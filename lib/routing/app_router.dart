@@ -16,10 +16,14 @@ import '../../features/courses/pages/my_schedule_page.dart';
 import '../../features/campus_info/pages/news_detail_page.dart';
 import '../../features/campus_info/pages/news_page.dart';
 import '../../features/campus_info/pages/traffic_page.dart';
+import '../../features/irs/pages/irs_auto_detect_settings_page.dart';
 import '../../features/irs/pages/irs_detail_page.dart';
 import '../../features/irs/pages/irs_history_page.dart';
-import '../../features/irs/pages/irs_list_page.dart' show IrsDebugLogPage, IrsListPage;
+import '../../features/irs/pages/irs_list_page.dart' show IrsListPage;
+import '../../features/settings/pages/language_selection_page.dart';
+import '../../features/settings/pages/permission_handler_page.dart';
 import '../../features/settings/pages/settings_page.dart';
+import '../../features/settings/pages/theme_selection_page.dart';
 import '../../shared/widgets/app_scaffold.dart';
 
 /// 路由 Provider
@@ -140,10 +144,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '${RoutePaths.irs}/detail',
             builder: (context, state) => const IrsDetailPage(),
           ),
-          GoRoute(
-            path: RoutePaths.irsDebugLog,
-            builder: (context, state) => const IrsDebugLogPage(),
-          ),
 
           // 校園資訊
           GoRoute(
@@ -168,6 +168,37 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const SettingsPage(),
           ),
         ],
+      ),
+
+      // 全螢幕權限授權引導頁（搬移自 YouBike-Flutter 設計）
+      GoRoute(
+        path: RoutePaths.permissions,
+        builder: (context, state) {
+          final step = state.uri.queryParameters['step'];
+          final initialType = step == 'battery'
+              ? AppPermissionType.batteryOptimization
+              : AppPermissionType.notification;
+          return PermissionHandlerPage(
+            initialType: initialType,
+            returnToPrevious: true,
+          );
+        },
+      ),
+
+      // IRS 背景自動偵測設定頁
+      GoRoute(
+        path: RoutePaths.irsAutoDetect,
+        builder: (context, state) => const IrsAutoDetectSettingsPage(),
+      ),
+
+      // 主題與語言選擇頁（YouBike-Flutter 風格）
+      GoRoute(
+        path: RoutePaths.settingsTheme,
+        builder: (context, state) => const ThemeSelectionPage(),
+      ),
+      GoRoute(
+        path: RoutePaths.settingsLanguage,
+        builder: (context, state) => const LanguageSelectionPage(),
       ),
     ],
     errorBuilder: (context, state) => _ErrorPage(error: state.error.toString()),
@@ -256,9 +287,9 @@ class _ErrorPage extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               FilledButton.icon(
-                onPressed: () => context.go(RoutePaths.calendar),
-                icon: const Icon(Icons.refresh),
-                label: const Text('返回行事曆'),
+                onPressed: () => context.go(RoutePaths.home),
+                icon: const Icon(Icons.home_outlined),
+                label: const Text('返回首頁'),
               ),
             ],
           ),

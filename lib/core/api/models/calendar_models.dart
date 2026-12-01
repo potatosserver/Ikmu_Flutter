@@ -90,19 +90,31 @@ class CalendarEvent {
   });
 
   factory CalendarEvent.fromJson(Map<String, dynamic> json) {
+    final allDayRaw = json['all_day'] ?? json['allDay'];
+    final allDay = allDayRaw is bool
+        ? allDayRaw
+        : (allDayRaw?.toString().toLowerCase() == 'false' ? false : true);
+    final seqRaw = json['seq'] ?? json['sequence'] ?? json['sno'];
+    final sequence = seqRaw is num
+        ? seqRaw.toInt()
+        : int.tryParse(seqRaw?.toString() ?? '');
     return CalendarEvent(
       id: json['id']?.toString() ?? json['sno']?.toString() ?? '',
       title: json['title']?.toString() ?? '',
-      typeCode: json['atype']?.toString() ?? '0',
-      typeName: json['atype_name']?.toString() ?? json['atypeName']?.toString(),
-      startTime: json['start_time']?.toString(),
-      endTime: json['end_time']?.toString(),
-      allDay: json['all_day'] as bool? ?? true,
+      typeCode: json['atype']?.toString() ?? json['typeCode']?.toString() ?? '0',
+      typeName: json['atype_name']?.toString() ??
+          json['atypeName']?.toString() ??
+          json['typeName']?.toString(),
+      startTime: json['start_time']?.toString() ?? json['startTime']?.toString(),
+      endTime: json['end_time']?.toString() ?? json['endTime']?.toString(),
+      allDay: allDay,
       location: json['location']?.toString(),
       info: json['info']?.toString(),
-      extendedInfo: json['einfo']?.toString() ?? json['extended_info']?.toString(),
+      extendedInfo: json['einfo']?.toString() ??
+          json['extended_info']?.toString() ??
+          json['extendedInfo']?.toString(),
       color: json['color']?.toString(),
-      sequence: (json['seq'] as num?)?.toInt() ?? (json['sno'] as num?)?.toInt(),
+      sequence: sequence,
       date: _parseRocDate(json['dateFrom']?.toString()) ?? json['date']?.toString(),
     );
   }

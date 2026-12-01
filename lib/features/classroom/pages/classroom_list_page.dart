@@ -6,6 +6,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core.dart';
+import '../../../core/l10n/app_localizations.dart';
+import '../../../core/ui/responsive.dart';
 
 /// 場地列表狀態
 @immutable
@@ -226,42 +228,26 @@ class ClassroomListPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(classroomListProvider);
     final notifier = ref.read(classroomListProvider.notifier);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('場地查詢'),
+        title: Text(l10n.classroomTitle),
         actions: [
           IconButton(
             icon: Icon(state.isGridView ? Icons.view_list : Icons.grid_view),
             onPressed: notifier.toggleView,
-            tooltip: state.isGridView ? '列表檢視' : '網格檢視',
-          ),
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: notifier.refresh,
-            tooltip: '重新整理',
+            tooltip: state.isGridView ? l10n.classroomListView : l10n.classroomGridView,
           ),
         ],
       ),
       body: Column(
         children: [
-          // 搜尋列
+          // Material 3 SearchBar
           Padding(
-            padding: const EdgeInsets.all(16),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: '搜尋場地名稱、代號、建築...',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: state.searchQuery.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () => notifier.updateSearch(''),
-                      )
-                    : null,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: _ClassroomSearchBar(
+              hintText: l10n.classroomSearchHint,
               onChanged: notifier.updateSearch,
             ),
           ),
@@ -277,7 +263,7 @@ class ClassroomListPage extends ConsumerWidget {
                 itemBuilder: (context, index) {
                   if (index == 0) {
                     return _CategoryChip(
-                      label: '全部',
+                      label: l10n.classroomAll,
                       isSelected: state.selectedCategory == null,
                       onTap: () => notifier.selectCategory(null),
                     );
@@ -400,41 +386,99 @@ class ClassroomListPage extends ConsumerWidget {
   }
 
   Widget _buildListView(BuildContext context, ClassroomListState state, ClassroomListNotifier notifier) {
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      itemCount: state.filteredRooms.length,
-      itemBuilder: (context, index) {
-        final room = state.filteredRooms[index];
-        return _RoomListTile(
-          room: room,
-          onTap: () => notifier.goToDetail(context, room),
-        );
-      },
+    return RefreshIndicator(
+      onRefresh: notifier.refresh,
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        itemCount: state.filteredRooms.length,
+        itemBuilder: (context, index) {
+          final room = state.filteredRooms[index];
+          return _RoomListTile(
+            room: room,
+            onTap: () => notifier.goToDetail(context, room),
+          );
+        },
+      ),
     );
   }
 
   Widget _buildGridView(BuildContext context, ClassroomListState state, ClassroomListNotifier notifier) {
-    return GridView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 1.1,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
+    final ratio = context.screenAspectRatio;
+    final columns = ratio >= 1.45 ? 4 : (ratio >= 1.0 ? 3 : 2);
+    return RefreshIndicator(
+      onRefresh: notifier.refresh,
+      child: GridView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: columns,
+          childAspectRatio: 1.15,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+        ),
+        itemCount: state.filteredRooms.length,
+        itemBuilder: (context, index) {
+          final room = state.filteredRooms[index];
+          return _RoomGridCard(
+            room: room,
+            onTap: () => notifier.goToDetail(context, room),
+          );
+        },
       ),
-      itemCount: state.filteredRooms.length,
-      itemBuilder: (context, index) {
-        final room = state.filteredRooms[index];
-        return _RoomGridCard(
-          room: room,
-          onTap: () => notifier.goToDetail(context, room),
-        );
+    );
+  }
+}
+
+/// Material 3 搜尋列
+class _ClassroomSearchBar extends StatefulWidget {
+  const _ClassroomSearchBar({
+    required this.hintText,
+    required this.onChanged,
+  });
+
+  final String hintText;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<_ClassroomSearchBar> createState() => _ClassroomSearchBarState();
+}
+
+class _ClassroomSearchBarState extends State<_ClassroomSearchBar> {
+  final TextEditingController _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SearchBar(
+      controller: _controller,
+      hintText: widget.hintText,
+      leading: const Icon(Icons.search),
+      trailing: [
+        if (_controller.text.isNotEmpty)
+          IconButton(
+            icon: const Icon(Icons.close),
+            onPressed: () {
+              _controller.clear();
+              widget.onChanged('');
+              setState(() {});
+            },
+          ),
+      ],
+      onChanged: (value) {
+        widget.onChanged(value);
+        setState(() {});
       },
     );
   }
 }
 
-/// 分類晶片
+/// 分類晶片 (Material 3 FilterChip)
 class _CategoryChip extends StatelessWidget {
   const _CategoryChip({
     required this.label,
@@ -448,23 +492,12 @@ class _CategoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: FilterChip(
         label: Text(label),
         selected: isSelected,
         onSelected: (_) => onTap(),
-        selectedColor: theme.colorScheme.primaryContainer,
-        labelStyle: TextStyle(
-          color: isSelected
-              ? theme.colorScheme.onPrimaryContainer
-              : theme.colorScheme.onSurface,
-          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
       ),
     );
   }
@@ -488,7 +521,7 @@ class _RoomListTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(

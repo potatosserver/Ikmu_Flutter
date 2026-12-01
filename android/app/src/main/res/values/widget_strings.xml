@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_schedule_5day_label">課表（大・5天）</string>
+    <string name="widget_schedule_5day_desc">顯示週一至週五完整 5 天週課表</string>
+    <string name="widget_schedule_3day_label">課表（中・3天）</string>
+    <string name="widget_schedule_3day_desc">顯示今天、明天與後天 3 天課程</string>
+    <string name="widget_schedule_1day_label">課表（小・當天）</string>
+    <string name="widget_schedule_1day_desc">顯示今日課表與下一堂課提醒</string>
+</resources>

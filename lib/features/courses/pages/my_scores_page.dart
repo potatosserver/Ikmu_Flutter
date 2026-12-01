@@ -60,19 +60,14 @@ class ScoresNotifier extends AutoDisposeNotifier<ScoresState> {
     return const ScoresState();
   }
 
-  /// 載入成績
-  Future<void> _loadScores() async {
+  /// 載入成績（支援指定學期與強制刷新）
+  Future<void> _loadScores({
+    String? targetSemester,
+    bool forceRefresh = false,
+  }) async {
     state = state.copyWith(isLoading: true, error: null);
 
     try {
-      const cacheKey = 'scores_data';
-      final cached = await _cache.getSimple<ScoresData>(CacheBoxes.courses, cacheKey);
-
-      if (cached != null) {
-        _processScoresData(cached);
-        return;
-      }
-
       // 取得當前登入的使用者憑證
       final credentials = ref.read(currentUserCredentialsProvider);
       if (credentials == null) {
@@ -82,37 +77,91 @@ class ScoresNotifier extends AutoDisposeNotifier<ScoresState> {
       final userId = credentials['userId']!;
       final password = credentials['password']!;
 
-      // 1. 取得學期清單 (Python: getMyAllSem)
-      final semesters = await _endpoints.courses.getSemesters(
-        userId: userId,
-        password: password,
-      );
-      debugPrint('[ScoresNotifier] 學期清單: ${semesters.length} 筆');
+      // 1. 取得學期清單 (優先使用 state 或快取，強制刷新時重抓)
+      List<SemesterInfo> semesters = state.semesters;
+      const semCacheKey = 'scores_semesters_v2';
+      if (semesters.isEmpty || forceRefresh) {
+        if (!forceRefresh) {
+          final cachedSems = await _cache.getSimple<dynamic>(
+            CacheBoxes.courses,
+            semCacheKey,
+          );
+          if (cachedSems is List && cachedSems.isNotEmpty) {
+            semesters = cachedSems
+                .whereType<Map>()
+                .map((e) => SemesterInfo.fromJson(Map<String, dynamic>.from(e)))
+                .toList();
+          }
+        }
+        if (semesters.isEmpty || forceRefresh) {
+          semesters = await _endpoints.courses.getSemesters(
+            userId: userId,
+            password: password,
+          );
+          debugPrint('[ScoresNotifier] 學期清單: ${semesters.length} 筆');
+          if (semesters.isNotEmpty) {
+            try {
+              await _cache.setSimple(
+                CacheBoxes.courses,
+                semCacheKey,
+                semesters
+                    .map((s) => {
+                          'id': s.id,
+                          'name': s.name,
+                          'isCurrent': s.isCurrent,
+                        })
+                    .toList(),
+                ttl: CacheTTL.courses,
+              );
+            } catch (_) {}
+          }
+        }
+      }
 
-      // 2. 選擇當前學期 (取第一個或當前學期)
-      String year = '';
-      String sem = '';
-      if (semesters.isNotEmpty) {
+      // 2. 決定要載入的目標學期
+      String selectedSemId = targetSemester ?? state.currentSemester ?? '';
+      if (selectedSemId.isEmpty && semesters.isNotEmpty) {
         final currentSem = semesters.firstWhere(
           (s) => s.isCurrent,
           orElse: () => semesters.first,
         );
-        // SemesterInfo.id 格式可能是 "115-1"，拆分 year/sem
-        final parts = currentSem.id.split('-');
-        if (parts.length >= 2) {
-          year = parts[0];
-          sem = parts[1];
-        } else {
-          year = currentSem.id;
-        }
-        debugPrint('[ScoresNotifier] 使用學期: ${currentSem.name} (year=$year, sem=$sem)');
+        selectedSemId = currentSem.id;
       }
+
+      final parts = selectedSemId.split('-');
+      final year = parts.isNotEmpty ? parts[0] : '';
+      final sem = parts.length >= 2 ? parts[1] : '';
 
       if (year.isEmpty || sem.isEmpty) {
         throw Exception('無法取得學期資訊');
       }
+      debugPrint('[ScoresNotifier] 載入學期成績: $selectedSemId (year=$year, sem=$sem)');
 
-      // 3. 取得成績 (Python: myscore_his)
+      // 3. 嘗試讀取該學期快取
+      final semDataCacheKey = 'scores_sem_v2_$selectedSemId';
+      if (!forceRefresh) {
+        final rawCached = await _cache.getSimple<dynamic>(
+          CacheBoxes.courses,
+          semDataCacheKey,
+        );
+        if (rawCached is Map) {
+          final cachedMap = Map<String, dynamic>.from(rawCached);
+          final dataMap = cachedMap['data'];
+          if (dataMap is Map) {
+            final cachedData = ScoresData.fromJson(
+              Map<String, dynamic>.from(dataMap),
+            );
+            _processScoresData(
+              cachedData,
+              semesters: semesters,
+              selectedSemester: selectedSemId,
+            );
+            return;
+          }
+        }
+      }
+
+      // 4. 取得該學期成績 (getMyScoreHistory)
       final response = await _endpoints.courses.getScores(
         year: year,
         sem: sem,
@@ -122,18 +171,21 @@ class ScoresNotifier extends AutoDisposeNotifier<ScoresState> {
 
       if (response != null && response.success && response.data != null) {
         final data = response.data!;
-        // 避免 Hive 無法序列化 freezed 類型，存為 Map
         try {
           await _cache.setSimple(
             CacheBoxes.courses,
-            cacheKey,
+            semDataCacheKey,
             {'_scores_data': true, 'data': data.toJson()},
             ttl: CacheTTL.courses,
           );
         } catch (_) {}
-        _processScoresData(data, semesters);
+        _processScoresData(
+          data,
+          semesters: semesters,
+          selectedSemester: selectedSemId,
+        );
       } else {
-        throw Exception(response?.message ?? 'Unknown error');
+        throw Exception(response?.message ?? '無法取得成績資料');
       }
     } catch (e) {
       debugPrint('[ScoresNotifier] 載入成績失敗: $e');
@@ -144,32 +196,58 @@ class ScoresNotifier extends AutoDisposeNotifier<ScoresState> {
     }
   }
 
-  void _processScoresData(ScoresData data, [List<SemesterInfo>? semesters]) {
-    final sems = semesters ?? data.semesters;
+  void _processScoresData(
+    ScoresData data, {
+    List<SemesterInfo>? semesters,
+    String? selectedSemester,
+  }) {
+    final sems = (semesters != null && semesters.isNotEmpty)
+        ? semesters
+        : data.semesters;
+    final resolvedSem = selectedSemester ??
+        data.currentSemester ??
+        (sems.isNotEmpty ? sems.first.id : null);
     state = state.copyWith(
       semesters: sems,
-      currentSemester: data.currentSemester ?? (sems.isNotEmpty ? sems.first.id : null),
+      currentSemester: resolvedSem,
       subjects: data.subjects,
       gpaTrend: data.gpaTrend,
       isLoading: false,
+      error: null,
     );
   }
 
-  /// 切換學期
-  void changeSemester(String semester) {
+  /// 切換學期並載入該學期成績
+  Future<void> changeSemester(String semester) async {
+    if (semester == state.currentSemester && state.subjects.isNotEmpty) return;
     state = state.copyWith(currentSemester: semester);
+    await _loadScores(targetSemester: semester);
   }
 
   /// 取得當前學期科目
   List<ScoreSubject> get currentSemesterSubjects {
     if (state.currentSemester == null) return state.subjects;
-    return state.subjects.where((s) => s.semester == state.currentSemester).toList();
+    final matched = state.subjects
+        .where((s) => s.semester == state.currentSemester)
+        .toList();
+    if (matched.isNotEmpty || state.subjects.any((s) => s.semester != null)) {
+      return matched;
+    }
+    return state.subjects;
   }
 
-  /// 刷新
+  /// 刷新目前學期成績
   Future<void> refresh() async {
-    await _cache.delete(CacheBoxes.courses, 'scores_data');
-    await _loadScores();
+    if (state.currentSemester != null) {
+      await _cache.delete(
+        CacheBoxes.courses,
+        'scores_sem_v2_${state.currentSemester}',
+      );
+    }
+    await _loadScores(
+      targetSemester: state.currentSemester,
+      forceRefresh: true,
+    );
   }
 }
 
@@ -190,29 +268,47 @@ class MyScoresPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('我的成績'),
+        bottom: state.isLoading && state.subjects.isNotEmpty
+            ? const PreferredSize(
+                preferredSize: Size.fromHeight(3),
+                child: LinearProgressIndicator(minHeight: 3),
+              )
+            : null,
         actions: [
           if (state.semesters.isNotEmpty)
             PopupMenuButton<String>(
-              icon: const Icon(Icons.school),
+              icon: const Icon(Icons.school_outlined),
+              tooltip: '切換學期',
               onSelected: notifier.changeSemester,
-              itemBuilder: (context) => state.semesters.map((s) => PopupMenuItem(
-                value: s.id,
-                child: Row(
-                  children: [
-                    Text(s.name),
-                    if (s.isCurrent) ...[
-                      const SizedBox(width: 8),
-                      Icon(Icons.check, size: 16, color: Theme.of(context).colorScheme.primary),
+              itemBuilder: (context) => state.semesters.map((s) {
+                final isSelected = s.id == state.currentSemester;
+                final parts = s.id.split('-');
+                final label = (s.name == s.id && parts.length >= 2)
+                    ? '${parts[0]} 學年度 第 ${parts[1]} 學期'
+                    : s.name;
+                return PopupMenuItem(
+                  value: s.id,
+                  child: Row(
+                    children: [
+                      Text(
+                        label,
+                        style: TextStyle(
+                          fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                        ),
+                      ),
+                      if (isSelected) ...[
+                        const SizedBox(width: 8),
+                        Icon(
+                          Icons.check_rounded,
+                          size: 16,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ],
                     ],
-                  ],
-                ),
-              )).toList(),
+                  ),
+                );
+              }).toList(),
             ),
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: notifier.refresh,
-            tooltip: '重新整理',
-          ),
         ],
       ),
       body: state.isLoading && state.subjects.isEmpty
@@ -278,7 +374,12 @@ class MyScoresPage extends ConsumerWidget {
       slivers: [
         // GPA 概覽卡片
         SliverToBoxAdapter(
-          child: _buildGpaOverview(context, state, semesterGpa, cumulativeGpa),
+          child: _buildGpaOverview(
+            context,
+            currentSubjects,
+            semesterGpa,
+            cumulativeGpa,
+          ),
         ),
 
         // GPA 趨勢圖
@@ -334,12 +435,20 @@ class MyScoresPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildGpaOverview(BuildContext context, ScoresState state, double semesterGpa, double cumulativeGpa) {
+  Widget _buildGpaOverview(
+    BuildContext context,
+    List<ScoreSubject> currentSubjects,
+    double semesterGpa,
+    double cumulativeGpa,
+  ) {
     final theme = Theme.of(context);
-    final currentSubjects = state.subjects.where((s) => s.semester == state.currentSemester).toList();
+    final gradedSubjects = currentSubjects.where((s) => s.score != null).toList();
     final passedSubjects = currentSubjects.where((s) => s.isPassed).toList();
     final totalCredits = currentSubjects.fold<double>(0, (sum, s) => sum + s.credit);
     final earnedCredits = passedSubjects.fold<double>(0, (sum, s) => sum + s.credit);
+    final passRateText = gradedSubjects.isEmpty
+        ? '--'
+        : '${((passedSubjects.length / gradedSubjects.length) * 100).toStringAsFixed(0)}%';
 
     return Container(
       margin: const EdgeInsets.all(16),
@@ -392,8 +501,8 @@ class MyScoresPage extends ConsumerWidget {
               Expanded(
                 child: _StatCard(
                   label: '及格率',
-                  value: currentSubjects.isEmpty ? '0%' : '${((passedSubjects.length / currentSubjects.length) * 100).toStringAsFixed(0)}%',
-                  icon: Icons.check_circle,
+                  value: passRateText,
+                  icon: Icons.check_circle_outline_rounded,
                 ),
               ),
             ],
@@ -532,18 +641,18 @@ class _ScoreTile extends StatelessWidget {
 
     switch (status) {
       case ScoreStatus.passed:
-        statusColor = Colors.green;
-        statusIcon = Icons.check_circle;
+        statusColor = theme.colorScheme.tertiary;
+        statusIcon = Icons.check_circle_rounded;
         statusText = '及格';
         break;
       case ScoreStatus.failed:
-        statusColor = Colors.red;
-        statusIcon = Icons.cancel;
+        statusColor = theme.colorScheme.error;
+        statusIcon = Icons.cancel_rounded;
         statusText = '不及格';
         break;
       case ScoreStatus.pending:
-        statusColor = Colors.orange;
-        statusIcon = Icons.schedule;
+        statusColor = theme.colorScheme.secondary;
+        statusIcon = Icons.schedule_rounded;
         statusText = '未出分';
         break;
     }
@@ -586,7 +695,7 @@ class _ScoreTile extends StatelessWidget {
                     )
                   else
                     Text(
-                      '未出分',
+                      subject.grade?.isNotEmpty == true ? subject.grade! : '未出分',
                       style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w500,
                             color: theme.colorScheme.onSurfaceVariant,
@@ -597,23 +706,46 @@ class _ScoreTile extends StatelessWidget {
               const SizedBox(height: 12),
               Text(subject.name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
-              Row(
+              Wrap(
+                spacing: 14,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  if (subject.teacher != null) ...[
-                    Icon(Icons.person_outline, size: 14, color: theme.colorScheme.onSurfaceVariant),
-                    const SizedBox(width: 4),
-                    Text(subject.teacher!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                    const SizedBox(width: 16),
-                  ],
-                  Icon(Icons.credit_card, size: 14, color: theme.colorScheme.onSurfaceVariant),
-                  const SizedBox(width: 4),
-                  Text('${subject.credit} 學分', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                  const SizedBox(width: 16),
-                  if (subject.grade != null) ...[
-                    Icon(Icons.grade, size: 14, color: theme.colorScheme.onSurfaceVariant),
-                    const SizedBox(width: 4),
-                    Text('等第: ${subject.grade}', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
-                  ],
+                  if (subject.type?.isNotEmpty == true)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.category_outlined, size: 14, color: theme.colorScheme.onSurfaceVariant),
+                        const SizedBox(width: 4),
+                        Text(subject.type!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                      ],
+                    ),
+                  if (subject.teacher != null)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.person_outline, size: 14, color: theme.colorScheme.onSurfaceVariant),
+                        const SizedBox(width: 4),
+                        Text(subject.teacher!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                      ],
+                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.credit_card, size: 14, color: theme.colorScheme.onSurfaceVariant),
+                      const SizedBox(width: 4),
+                      Text('${subject.credit} 學分', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                    ],
+                  ),
+                  if (hasScore && subject.grade != null)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.grade_outlined, size: 14, color: theme.colorScheme.onSurfaceVariant),
+                        const SizedBox(width: 4),
+                        Text('狀態: ${subject.grade}', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
+                      ],
+                    ),
                 ],
               ),
               if (hasScore && (subject.midterm != null || subject.finalExam != null || subject.homework != null)) ...[
@@ -655,7 +787,13 @@ class _ScoreTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (subject.score != null)
-                _DetailRow('總分', '${subject.score!.toStringAsFixed(1)} 分', valueColor: subject.isPassed ? Colors.green : Colors.red),
+                _DetailRow(
+                  '總分',
+                  '${subject.score!.toStringAsFixed(1)} 分',
+                  valueColor: subject.isPassed
+                      ? Theme.of(context).colorScheme.tertiary
+                      : Theme.of(context).colorScheme.error,
+                ),
               if (subject.grade != null) _DetailRow('等第', subject.grade!),
               _DetailRow('學分', '${subject.credit}'),
               _DetailRow('學期', subject.semester ?? '未知'),

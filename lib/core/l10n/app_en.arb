@@ -1,0 +1,252 @@
+{
+  "@@locale": "en",
+  "appTitle": "Ikmu Plus",
+  "appSubtitle": "Kaohsiung Medical University Mobile Portal",
+
+  "navHome": "Home",
+  "navCalendar": "Calendar",
+  "navSchedule": "Schedule",
+  "navIrs": "IRS",
+  "navSettings": "Settings",
+
+  "commonCancel": "Cancel",
+  "commonConfirm": "Confirm",
+  "commonClose": "Close",
+  "commonDone": "Done",
+  "commonContinue": "Continue",
+  "commonRetry": "Retry",
+  "commonRefresh": "Refresh",
+  "commonLater": "Later",
+  "commonOpenSettings": "Open Settings",
+
+  "homeWelcomeBack": "Welcome back, {name}",
+  "@homeWelcomeBack": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "homeStudentId": "Student ID: {id}",
+  "@homeStudentId": {
+    "placeholders": {
+      "id": { "type": "String" }
+    }
+  },
+  "homeWeatherTitle": "Kaohsiung Weather",
+  "homeWeatherLocation": "Sanmin Dist., Kaohsiung · KMU Campus",
+  "homeWeatherHumidity": "Humidity",
+  "homeWeatherWind": "Wind",
+  "homeWeatherFeelsLike": "Feels like",
+  "homeQuickActions": "Quick Actions",
+  "homeActionCalendar": "Calendar",
+  "homeActionClassroom": "Classrooms",
+  "homeActionSchedule": "Schedule",
+  "homeActionIrs": "IRS Quiz",
+  "homeActionNews": "Campus News",
+  "homeActionSettings": "Settings",
+
+  "settingsTitle": "Settings",
+  "settingsGroupAppearance": "Appearance & Language",
+  "settingsTheme": "Theme",
+  "settingsThemeSystem": "System default",
+  "settingsThemeLight": "Light",
+  "settingsThemeDark": "Dark",
+  "settingsLanguage": "Language",
+  "settingsLanguageSystem": "System default",
+  "settingsLanguageZh": "繁體中文",
+  "settingsLanguageEn": "English",
+
+  "settingsGroupIrs": "IRS & Notifications",
+  "settingsIrsSmartRecommend": "Smart Course Recommendation",
+  "settingsIrsSmartRecommendDesc": "Suggest in-progress classes based on schedule when opening IRS",
+  "settingsIrsBgDetect": "Background Auto-Detection",
+  "settingsIrsBgDetectOff": "Detect new IRS questions for selected courses in background",
+  "settingsIrsBgDetectEmpty": "Enabled · No courses selected",
+  "settingsIrsBgDetectCount": "Enabled · Monitoring {count} course(s)",
+  "@settingsIrsBgDetectCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "settingsPermissions": "Permissions",
+  "settingsPermissionsDesc": "Manage notification & battery optimization permissions",
+
+  "settingsGroupAccount": "Account",
+  "settingsProfile": "Profile",
+  "settingsResetPassword": "Reset Password",
+  "settingsResetPasswordDesc": "Send password reset email to your backup email",
+  "settingsLogout": "Sign Out",
+  "settingsLogoutConfirmTitle": "Sign Out",
+  "settingsLogoutConfirmBody": "Are you sure you want to sign out of your account?",
+
+  "settingsGroupStorage": "Data & Storage",
+  "settingsClearCache": "Clear Cache",
+  "settingsClearCacheCalculating": "Calculating...",
+  "settingsClearCacheCount": "Cached items: {count}",
+  "@settingsClearCacheCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "settingsClearCacheEmpty": "No cached data",
+  "settingsClearCacheConfirmTitle": "Clear Cache",
+  "settingsClearCacheConfirmBody": "This will clear cached schedules, calendar events, classrooms, and news. Your sign-in session and preferences will remain intact.",
+  "settingsClearCacheDone": "Cache cleared",
+
+  "settingsGroupAbout": "About",
+  "settingsVersion": "Version",
+  "settingsPrivacy": "Privacy Policy",
+  "settingsTerms": "Terms of Service",
+
+  "resetPwConfirmTitle": "Confirm Password Reset",
+  "resetPwConfirmHeadline": "Send a password reset request for account \"{userId}\"?",
+  "@resetPwConfirmHeadline": {
+    "placeholders": {
+      "userId": { "type": "String" }
+    }
+  },
+  "resetPwConfirmBody": "A reset email will be sent to your registered backup external email on MyKMU (valid for 1 hour).",
+  "resetPwConfirmAction": "Confirm Reset",
+  "resetPwSentTitle": "Reset Email Sent",
+  "resetPwSentHeadline": "Notification email sent!",
+  "resetPwSentBody": "Please check your backup external email inbox and follow the instructions to reset your password (valid for 1 hour).",
+
+  "permGrantButton": "Grant Permission",
+  "permSkipButton": "Skip for now",
+  "permGrantedLabel": "Authorized",
+  "permSkippedLabel": "Skipped for now",
+  "permGrantNow": "Grant now",
+  "permNotifTitle": "Enable Notifications",
+  "permNotifDesc": "Receive instant alerts when selected courses publish new IRS questions in the background, and tap to jump right to the answer page.",
+  "permBatteryTitle": "Allow Background Activity",
+  "permBatteryDesc": "Exempt iKMU from battery optimization so Android does not pause IRS question detection while the app is in the background.",
+  "permSkipNotifTitle": "Skip Notification Permission?",
+  "permSkipNotifDesc": "Without notifications, you won't be alerted when new IRS questions arrive in the background. You can enable it anytime in Settings > Permissions.",
+  "permSkipBatteryTitle": "Skip Battery Optimization Exemption?",
+  "permSkipBatteryDesc": "Without exemption, Android may pause background IRS detection during sleep. You can enable it anytime in Settings > Permissions.",
+  "permSkipConfirm": "Skip Anyway",
+
+  "irsBgPageTitle": "IRS Background Auto-Detection",
+  "irsBgPermsReady": "Background permissions are ready",
+  "irsBgPermsNeeded": "Permissions required for reliable alerts",
+  "irsBgViewPerms": "View",
+  "irsBgSetupPerms": "Authorize",
+  "irsBgPermNotif": "Notifications",
+  "irsBgPermBattery": "Battery Exemption",
+  "irsBgStatusGranted": "Granted",
+  "irsBgStatusDenied": "Not granted",
+  "irsBgMasterSwitch": "Enable Background Auto-Detection",
+  "irsBgSelectCoursesHeader": "Courses to Monitor ({count} selected)",
+  "@irsBgSelectCoursesHeader": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "irsBgClearAll": "Clear All",
+  "irsBgEmptyTitle": "No IRS courses available",
+  "irsBgEmptyDesc": "Sign in with your KMU account and tap refresh to load courses.",
+  "irsBgTeacherPrefix": "Instructor: {name}",
+  "@irsBgTeacherPrefix": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "irsBgFooterHint": "Tip: Monitoring activates automatically from 5 minutes before class until 5 minutes after class, staying idle outside class hours and ignoring old retained questions.",
+  "irsBgActiveCount": "Monitoring · {active} in-class ({total} selected)",
+  "@irsBgActiveCount": {
+    "placeholders": {
+      "active": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "irsBgStandbyCount": "Standby · Auto-starts 5 min before class ({total} selected)",
+  "@irsBgStandbyCount": {
+    "placeholders": {
+      "total": { "type": "int" }
+    }
+  },
+
+  "loginAccountLabel": "Student / Employee ID",
+  "loginAccountRequired": "Please enter your ID",
+  "loginPasswordLabel": "Password",
+  "loginPasswordRequired": "Please enter your password",
+  "loginRememberMe": "Remember me",
+  "loginForgotPassword": "Forgot password?",
+  "loginSignIn": "Sign In",
+
+  "scheduleTitle": "My Schedule",
+  "scheduleEmptyTitle": "No schedule data",
+  "scheduleEmptyDesc": "Pull to refresh or switch semester",
+  "scheduleLoadFailed": "Failed to load schedule",
+  "scheduleDayMon": "Mon",
+  "scheduleDayTue": "Tue",
+  "scheduleDayWed": "Wed",
+  "scheduleDayThu": "Thu",
+  "scheduleDayFri": "Fri",
+  "scheduleDaySat": "Sat",
+  "scheduleDaySun": "Sun",
+  "schedulePeriodCol": "Period",
+  "scheduleSwitchSemester": "Switch semester",
+  "scheduleExportImage": "Export schedule image",
+  "scheduleExportSuccess": "Schedule image saved to gallery",
+  "scheduleExportFailed": "Failed to export schedule image",
+
+  "calendarTitle": "Calendar",
+  "calendarToday": "Today",
+  "calendarMonth": "Month",
+  "calendarWeek": "Week",
+  "calendarDay": "Day",
+  "calendarNoEvents": "No events on this day",
+  "calendarAddEventTodo": "Adding events is coming soon",
+
+  "profileNameLabel": "Name",
+  "profileIdLabel": "ID",
+  "profileRoleLabel": "Role",
+  "profileStudentRole": "Student",
+
+  "classroomTitle": "Classrooms",
+  "classroomSearchHint": "Search room name, code, building...",
+  "classroomAll": "All",
+  "classroomListView": "List view",
+  "classroomGridView": "Grid view",
+  "classroomCount": "{count} classroom(s)",
+  "@classroomCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "classroomEmptyTitle": "No classrooms found",
+
+  "irsTitle": "IRS Quiz",
+  "irsRealtimeSettings": "Live Quiz Setup",
+  "irsSelectCourse": "Select Course",
+  "irsSelectTeacher": "Select Instructor",
+  "irsRealtimeQuiz": "Live Quiz",
+  "irsSelectPrompt": "Select a course and instructor first",
+  "irsQuestionnaireList": "Questionnaires",
+  "irsNoQuestionnaires": "No questionnaires available",
+  "irsPullToRefresh": "Pull down to refresh or try again later",
+  "irsHistoryTooltip": "History",
+  "irsAutoDetectTooltip": "Background auto-detection",
+  "irsHistoryTitle": "IRS History",
+  "irsHistoryAnswerTab": "Answers",
+  "irsHistoryAskTab": "Questions",
+  "irsConnected": "Connected",
+  "irsSubscribed": "Subscribed",
+  "irsDisconnected": "Disconnected",
+  "irsConnecting": "Connecting...",
+  "irsSmartRecommendTitle": "In Class Now",
+  "irsSmartRecommendAction": "Quick Select",
+  "irsSmartRecommendBanner": "Recommended by schedule (tap to select)",
+  "irsManualConnect": "Connect",
+  "irsWaitingQuestion": "Waiting for instructor to send a question...",
+  "irsUnscored": "Unscored",
+  "irsHistoryRecordTitle": "IRS Answer Record",
+  "irsHistoryCount": "{count} record(s)",
+  "@irsHistoryCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "irsHistoryNoAnswers": "No answer records",
+  "irsHistoryNoAsks": "No question records"
+}

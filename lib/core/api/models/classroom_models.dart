@@ -244,10 +244,13 @@ extension TimeSlotExtension on TimeSlot {
   String get statusColor {
     switch (status) {
       case 'available':
+      case 'free':
         return '#00C853'; // Green
       case 'occupied':
+      case 'busy':
         return '#FF1744'; // Red
       case 'maintenance':
+      case 'pending':
         return '#FFD600'; // Amber
       default:
         return '#757575'; // Grey
@@ -258,11 +261,14 @@ extension TimeSlotExtension on TimeSlot {
   String get statusLabel {
     switch (status) {
       case 'available':
+      case 'free':
         return '可借用';
       case 'occupied':
+      case 'busy':
         return '使用中';
       case 'maintenance':
-        return '維修中';
+      case 'pending':
+        return '借出/審核中';
       default:
         return '未知';
     }

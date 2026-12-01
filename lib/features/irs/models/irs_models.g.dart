@@ -156,20 +156,22 @@ Map<String, dynamic> _$$IrsQuestionnaireDetailImplToJson(
 _$IrsStudentClassImpl _$$IrsStudentClassImplFromJson(
         Map<String, dynamic> json) =>
     _$IrsStudentClassImpl(
-      id: json['classId'] as String,
-      name: json['className'] as String,
-      englishName: json['englishco'] as String?,
-      teacherNo: json['teafno'] as String?,
-      teacherName: json['teafnam'] as String?,
-      seqno: json['seqno'] as String?,
-      classRoom: json['classRoom'] as String?,
-      startTime: json['startTime'] as String?,
-      endTime: json['endTime'] as String?,
-      teacherList: (json['teacherList'] as List<dynamic>?)
-              ?.map(
-                  (e) => IrsRealtimeTeacher.fromJson(e as Map<String, dynamic>))
-              .toList() ??
-          const [],
+      id: _readClassId(json, 'classId') == null
+          ? ''
+          : _parseStringKeyOrEmpty(_readClassId(json, 'classId')),
+      name: _readClassName(json, 'className') == null
+          ? ''
+          : _parseStringKeyOrEmpty(_readClassName(json, 'className')),
+      englishName: _parseStringKey(json['englishco']),
+      teacherNo: _parseStringKey(json['teafno']),
+      teacherName: _parseStringKey(json['teafnam']),
+      seqno: _parseStringKey(json['seqno']),
+      classRoom: _parseStringKey(json['classRoom']),
+      startTime: _parseStringKey(json['startTime']),
+      endTime: _parseStringKey(json['endTime']),
+      teacherList: json['teacherList'] == null
+          ? const []
+          : _parseRealtimeTeacherList(json['teacherList']),
     );
 
 Map<String, dynamic> _$$IrsStudentClassImplToJson(
@@ -244,18 +246,28 @@ Map<String, dynamic> _$$IrsAnswerRecordImplToJson(
 
 _$IrsExamDetailImpl _$$IrsExamDetailImplFromJson(Map<String, dynamic> json) =>
     _$IrsExamDetailImpl(
-      description: json['description'] as String,
-      teacherno: json['teacherno'] as String,
-      teafNam: json['teafNam'] as String,
-      teafEnam: json['teafEnam'] as String?,
-      ansTime: json['ansTime'] as String,
-      totalScore: (json['totalScore'] as num).toInt(),
-      myScore: (json['myScore'] as num).toInt(),
-      hideAns: json['hideAns'] as bool? ?? false,
-      subquList: (json['subquList'] as List<dynamic>?)
-              ?.map((e) => IrsSubQuestion.fromJson(e as Map<String, dynamic>))
-              .toList() ??
-          const [],
+      description: json['description'] == null
+          ? ''
+          : _parseStringKeyOrEmpty(json['description']),
+      teacherno: json['teacherno'] == null
+          ? ''
+          : _parseStringKeyOrEmpty(json['teacherno']),
+      teafNam: json['teafNam'] == null
+          ? ''
+          : _parseStringKeyOrEmpty(json['teafNam']),
+      teafEnam: _parseStringKey(json['teafEnam']),
+      ansTime: json['ansTime'] == null
+          ? ''
+          : _parseStringKeyOrEmpty(json['ansTime']),
+      totalScore:
+          json['totalScore'] == null ? 0 : _parseIntKey(json['totalScore']),
+      myScore: json['myScore'] == null ? 0 : _parseIntKey(json['myScore']),
+      hideAns: json['hideAns'] == null
+          ? false
+          : _parseBoolKeyOrFalse(json['hideAns']),
+      subquList: json['subquList'] == null
+          ? const []
+          : _parseSubQuestionList(json['subquList']),
     );
 
 Map<String, dynamic> _$$IrsExamDetailImplToJson(_$IrsExamDetailImpl instance) =>
@@ -273,22 +285,24 @@ Map<String, dynamic> _$$IrsExamDetailImplToJson(_$IrsExamDetailImpl instance) =>
 
 _$IrsSubQuestionImpl _$$IrsSubQuestionImplFromJson(Map<String, dynamic> json) =>
     _$IrsSubQuestionImpl(
-      questionId: json['questionId'] as String?,
+      questionId: _parseStringKey(json['questionId']),
       questionType:
           json['questionType'] == null ? 2 : _parseIntKey(json['questionType']),
       description: json['description'] == null
           ? ''
           : _parseStringKeyOrEmpty(json['description']),
-      optionList: (json['optionList'] as List<dynamic>?)
-          ?.map((e) => IrsSubOption.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      stdAnswer: json['stdAnswer'] as String?,
-      myAnswer: json['myAnswer'] as String?,
-      score: (json['score'] as num?)?.toInt(),
-      correct: json['correct'] as bool? ?? false,
-      hideAns: json['hideAns'] as bool? ?? false,
-      scoreDesc: json['scoreDesc'] as String?,
-      imgPath: json['imgPath'] as String?,
+      optionList: _parseSubOptionList(json['optionList']),
+      stdAnswer: _parseStringKey(json['stdAnswer']),
+      myAnswer: _parseStringKey(json['myAnswer']),
+      score: _parseNullableIntKey(json['score']),
+      correct: json['correct'] == null
+          ? false
+          : _parseBoolKeyOrFalse(json['correct']),
+      hideAns: json['hideAns'] == null
+          ? false
+          : _parseBoolKeyOrFalse(json['hideAns']),
+      scoreDesc: _parseStringKey(json['scoreDesc']),
+      imgPath: _parseStringKey(json['imgPath']),
     );
 
 Map<String, dynamic> _$$IrsSubQuestionImplToJson(
@@ -309,9 +323,13 @@ Map<String, dynamic> _$$IrsSubQuestionImplToJson(
 
 _$IrsSubOptionImpl _$$IrsSubOptionImplFromJson(Map<String, dynamic> json) =>
     _$IrsSubOptionImpl(
-      optKey: json['optKey'] as String,
-      optVal: json['optVal'] as String,
-      correct: json['correct'] as bool? ?? false,
+      optKey:
+          json['optKey'] == null ? '' : _parseStringKeyOrEmpty(json['optKey']),
+      optVal:
+          json['optVal'] == null ? '' : _parseStringKeyOrEmpty(json['optVal']),
+      correct: json['correct'] == null
+          ? false
+          : _parseBoolKeyOrFalse(json['correct']),
     );
 
 Map<String, dynamic> _$$IrsSubOptionImplToJson(_$IrsSubOptionImpl instance) =>
@@ -324,14 +342,19 @@ Map<String, dynamic> _$$IrsSubOptionImplToJson(_$IrsSubOptionImpl instance) =>
 _$IrsRealtimeSubQuestionImpl _$$IrsRealtimeSubQuestionImplFromJson(
         Map<String, dynamic> json) =>
     _$IrsRealtimeSubQuestionImpl(
-      subQuOrder: (json['subQuOrder'] as num).toInt(),
-      questionType: json['questionType'] as String,
-      description: json['description'] as String,
-      options: (json['options'] as List<dynamic>)
-          .map((e) => IrsRealtimeOption.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      imgPath: json['imgPath'] as String?,
-      imgFile: json['imgFile'] as String?,
+      subQuOrder:
+          json['subQuOrder'] == null ? 0 : _parseIntKey(json['subQuOrder']),
+      questionType: json['questionType'] == null
+          ? '2'
+          : _parseStringKeyOrEmpty(json['questionType']),
+      description: json['description'] == null
+          ? ''
+          : _parseStringKeyOrEmpty(json['description']),
+      options: _readRealtimeOptions(json, 'optionList') == null
+          ? const []
+          : _parseRealtimeOptionList(_readRealtimeOptions(json, 'optionList')),
+      imgPath: _parseStringKey(json['imgPath']),
+      imgFile: _parseStringKey(json['imgFile']),
     );
 
 Map<String, dynamic> _$$IrsRealtimeSubQuestionImplToJson(
@@ -340,7 +363,7 @@ Map<String, dynamic> _$$IrsRealtimeSubQuestionImplToJson(
       'subQuOrder': instance.subQuOrder,
       'questionType': instance.questionType,
       'description': instance.description,
-      'options': instance.options,
+      'optionList': instance.options,
       'imgPath': instance.imgPath,
       'imgFile': instance.imgFile,
     };
@@ -348,37 +371,43 @@ Map<String, dynamic> _$$IrsRealtimeSubQuestionImplToJson(
 _$IrsRealtimeQuestionImpl _$$IrsRealtimeQuestionImplFromJson(
         Map<String, dynamic> json) =>
     _$IrsRealtimeQuestionImpl(
-      id: json['questionId'] as String,
-      content: json['content'] as String,
-      type: (json['questionType'] as num).toInt(),
-      options: (json['options'] as List<dynamic>)
-          .map((e) => IrsRealtimeOption.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      secno: json['secno'] as String,
-      answerTime: json['answerTime'] as String,
-      imagePath: json['imagePath'] as String?,
-      imgFile: json['imgFile'] as String?,
-      subQuestions: (json['subQuestions'] as List<dynamic>?)
-              ?.map((e) =>
-                  IrsRealtimeSubQuestion.fromJson(e as Map<String, dynamic>))
-              .toList() ??
-          const [],
-      seqList: json['seqList'] as String?,
-      period: (json['period'] as num?)?.toInt() ?? 0,
+      id: _readRealtimeQuestionId(json, 'questionId') == null
+          ? ''
+          : _parseStringKeyOrEmpty(_readRealtimeQuestionId(json, 'questionId')),
+      content: _readRealtimeContent(json, 'description') == null
+          ? ''
+          : _parseStringKeyOrEmpty(_readRealtimeContent(json, 'description')),
+      type:
+          json['questionType'] == null ? 2 : _parseIntKey(json['questionType']),
+      options: _readRealtimeOptions(json, 'optionList') == null
+          ? const []
+          : _parseRealtimeOptionList(_readRealtimeOptions(json, 'optionList')),
+      secno: json['secno'] == null ? '' : _parseStringKeyOrEmpty(json['secno']),
+      answerTime: _readRealtimeAnswerTime(json, 'endTime') == null
+          ? ''
+          : _parseStringKeyOrEmpty(_readRealtimeAnswerTime(json, 'endTime')),
+      imagePath: _parseStringKey(_readRealtimeImagePath(json, 'imgPath')),
+      imgFile: _parseStringKey(json['imgFile']),
+      subQuestions: _readRealtimeSubQuestions(json, 'subQuList') == null
+          ? const []
+          : _parseRealtimeSubQuestionList(
+              _readRealtimeSubQuestions(json, 'subQuList')),
+      seqList: _parseStringKey(json['seqList']),
+      period: json['period'] == null ? 0 : _parseIntKey(json['period']),
     );
 
 Map<String, dynamic> _$$IrsRealtimeQuestionImplToJson(
         _$IrsRealtimeQuestionImpl instance) =>
     <String, dynamic>{
       'questionId': instance.id,
-      'content': instance.content,
+      'description': instance.content,
       'questionType': instance.type,
-      'options': instance.options,
+      'optionList': instance.options,
       'secno': instance.secno,
-      'answerTime': instance.answerTime,
-      'imagePath': instance.imagePath,
+      'endTime': instance.answerTime,
+      'imgPath': instance.imagePath,
       'imgFile': instance.imgFile,
-      'subQuestions': instance.subQuestions,
+      'subQuList': instance.subQuestions,
       'seqList': instance.seqList,
       'period': instance.period,
     };
@@ -386,8 +415,9 @@ Map<String, dynamic> _$$IrsRealtimeQuestionImplToJson(
 _$IrsRealtimeOptionImpl _$$IrsRealtimeOptionImplFromJson(
         Map<String, dynamic> json) =>
     _$IrsRealtimeOptionImpl(
-      key: json['optKey'] as String,
-      value: json['optVal'] as String,
+      key: json['optKey'] == null ? '' : _parseStringKeyOrEmpty(json['optKey']),
+      value:
+          json['optVal'] == null ? '' : _parseStringKeyOrEmpty(json['optVal']),
     );
 
 Map<String, dynamic> _$$IrsRealtimeOptionImplToJson(
@@ -400,8 +430,14 @@ Map<String, dynamic> _$$IrsRealtimeOptionImplToJson(
 _$IrsRealtimeTeacherImpl _$$IrsRealtimeTeacherImplFromJson(
         Map<String, dynamic> json) =>
     _$IrsRealtimeTeacherImpl(
-      id: json['teacherNo'] as String,
-      name: json['teacherName'] as String,
+      id: _readTeacherId(json, 'teacherNo') == null
+          ? ''
+          : _parseStringKeyOrEmpty(_readTeacherId(json, 'teacherNo')),
+      name: _readTeacherName(json, 'teacherName') == null
+          ? ''
+          : _parseStringKeyOrEmpty(_readTeacherName(json, 'teacherName')),
+      englishName: _parseStringKey(json['teafenam']),
+      seqno: _parseStringKey(json['seqno']),
     );
 
 Map<String, dynamic> _$$IrsRealtimeTeacherImplToJson(
@@ -409,6 +445,8 @@ Map<String, dynamic> _$$IrsRealtimeTeacherImplToJson(
     <String, dynamic>{
       'teacherNo': instance.id,
       'teacherName': instance.name,
+      'teafenam': instance.englishName,
+      'seqno': instance.seqno,
     };
 
 _$IrsRealtimeSubmitRequestImpl _$$IrsRealtimeSubmitRequestImplFromJson(

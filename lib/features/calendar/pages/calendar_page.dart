@@ -10,6 +10,7 @@ import 'package:marquee/marquee.dart';
 import 'dart:ui' as ui;
 
 import '../../../core.dart';
+import '../../../core/l10n/app_localizations.dart';
 
 /// 自動判斷是否需要跑馬燈的文字組件
 class AutoMarquee extends StatelessWidget {
@@ -63,6 +64,48 @@ class AutoMarquee extends StatelessWidget {
       },
     );
   }
+}
+
+/// Material 3 語意化行事曆事件色彩（支援淺/深色模式與高對比文字）
+Color _resolveCalendarEventColor(ColorScheme colorScheme, CalendarEvent event) {
+  if (event.color != null && event.color!.isNotEmpty) {
+    try {
+      final colorStr = event.color!.replaceAll('#', '');
+      if (colorStr.length == 6 || colorStr.length == 8) {
+        return Color(int.parse(colorStr.length == 6 ? 'FF$colorStr' : colorStr, radix: 16));
+      }
+    } catch (_) {}
+  }
+  final brightness = colorScheme.brightness;
+  Color tonal(Color seed) => ColorScheme.fromSeed(
+        seedColor: seed,
+        brightness: brightness,
+      ).primary;
+
+  switch (event.typeCode) {
+    case '1':
+    case '2':
+    case 'MEETING':
+      return colorScheme.primary;
+    case '3':
+    case '4':
+    case 'HOLIDAY':
+      return tonal(const Color(0xFF1E8E3E));
+    case '5':
+      return tonal(const Color(0xFF7B1FA2));
+    case 'EXAM':
+      return colorScheme.error;
+    case 'ASSIGNMENT':
+      return tonal(const Color(0xFFE37400));
+    default:
+      return colorScheme.tertiary;
+  }
+}
+
+Color _onCalendarEventColor(Color background) {
+  return ThemeData.estimateBrightnessForColor(background) == Brightness.dark
+      ? const Color(0xFFFFFFFF)
+      : const Color(0xFF111318);
 }
 
 /// 行事曆檢視模式
@@ -408,6 +451,7 @@ class CalendarPage extends ConsumerWidget {
     final state = ref.watch(calendarProvider);
     final notifier = ref.read(calendarProvider.notifier);
 
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
         title: _buildTitle(context, state),
@@ -417,45 +461,60 @@ class CalendarPage extends ConsumerWidget {
             onPressed: () {
               notifier.goToToday();
             },
-            tooltip: '今天',
-          ),
-          PopupMenuButton<CalendarView>(
-            icon: const Icon(Icons.view_module),
-            onSelected: notifier.setView,
-            itemBuilder: (context) => [
-              const PopupMenuItem(
-                value: CalendarView.month,
-                child: Text('月檢視'),
-              ),
-              const PopupMenuItem(
-                value: CalendarView.week,
-                child: Text('週檢視'),
-              ),
-              const PopupMenuItem(
-                value: CalendarView.day,
-                child: Text('日檢視'),
-              ),
-            ],
-          ),
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: notifier.refresh,
-            tooltip: '重新整理',
+            tooltip: l10n.calendarToday,
           ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: notifier.refresh,
-        child: state.isLoading && state.eventsByMonth.isEmpty
-            ? const Center(child: CircularProgressIndicator())
-            : state.error != null
-                ? _buildError(context, state.error!, notifier)
-                : _buildCalendarView(context, state, notifier),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<CalendarView>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                    value: CalendarView.month,
+                    label: Text(l10n.calendarMonth),
+                    icon: const Icon(Icons.calendar_view_month, size: 18),
+                  ),
+                  ButtonSegment(
+                    value: CalendarView.week,
+                    label: Text(l10n.calendarWeek),
+                    icon: const Icon(Icons.calendar_view_week, size: 18),
+                  ),
+                  ButtonSegment(
+                    value: CalendarView.day,
+                    label: Text(l10n.calendarDay),
+                    icon: const Icon(Icons.calendar_view_day, size: 18),
+                  ),
+                ],
+                selected: {state.view},
+                onSelectionChanged: (selection) {
+                  if (selection.isNotEmpty) {
+                    notifier.setView(selection.first);
+                  }
+                },
+              ),
+            ),
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: notifier.refresh,
+              child: state.isLoading && state.eventsByMonth.isEmpty
+                  ? const Center(child: CircularProgressIndicator())
+                  : state.error != null
+                      ? _buildError(context, state.error!, notifier)
+                      : _buildCalendarView(context, state, notifier),
+            ),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('新增事件功能開發中')),
+            SnackBar(content: Text(l10n.calendarAddEventTodo)),
           );
         },
         child: const Icon(Icons.add),
@@ -464,20 +523,28 @@ class CalendarPage extends ConsumerWidget {
   }
 
   Widget _buildTitle(BuildContext context, CalendarState state) {
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    final localeStr = isEn ? 'en_US' : 'zh_TW';
     switch (state.view) {
       case CalendarView.month:
         final month = state.currentMonth ?? DateTime.now();
-        return Text(DateFormat('yyyy 年 M 月', 'zh_TW').format(month));
+        return Text(
+          DateFormat(isEn ? 'MMMM yyyy' : 'yyyy 年 M 月', localeStr).format(month),
+        );
       case CalendarView.week:
         final selected = state.selectedDate ?? DateTime.now();
         final weekStart = CalendarNotifier.getWeekStart(selected);
         final weekEnd = weekStart.add(const Duration(days: 6));
+        final fmt = isEn ? 'MMM d' : 'M/d';
         return Text(
-          '${DateFormat('M/d', 'zh_TW').format(weekStart)} - ${DateFormat('M/d', 'zh_TW').format(weekEnd)}',
+          '${DateFormat(fmt, localeStr).format(weekStart)} - ${DateFormat(fmt, localeStr).format(weekEnd)}',
         );
       case CalendarView.day:
         final selected = state.selectedDate ?? DateTime.now();
-        return Text(DateFormat('yyyy 年 M 月 d 日 EEEE', 'zh_TW').format(selected));
+        return Text(
+          DateFormat(isEn ? 'EEE, MMM d, yyyy' : 'yyyy 年 M 月 d 日 EEEE', localeStr)
+              .format(selected),
+        );
     }
   }
 
@@ -681,7 +748,10 @@ class _MonthViewState extends State<_MonthView> {
 
   @override
   Widget build(BuildContext context) {
-    const weekdayNames = WeekdayMap.shortName;
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    final weekdayNames = isEn
+        ? const ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+        : WeekdayMap.shortName;
 
     return Column(
       children: [
@@ -911,23 +981,24 @@ class _MonthDayCell extends StatelessWidget {
                     itemCount: events.length.clamp(0, 4),
                     itemBuilder: (context, index) {
                       final event = events[index];
+                      final eventColor = _resolveCalendarEventColor(theme.colorScheme, event);
                       return InkWell(
                         onTap: () => onEventTap(event),
-                        borderRadius: BorderRadius.circular(3),
+                        borderRadius: BorderRadius.circular(4),
                         child: Container(
                           margin: const EdgeInsets.symmetric(vertical: 0.5),
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 2, vertical: 1),
+                              horizontal: 3, vertical: 1),
                           decoration: BoxDecoration(
-                            color: _getEventColor(event),
-                            borderRadius: BorderRadius.circular(3),
+                            color: eventColor,
+                            borderRadius: BorderRadius.circular(4),
                           ),
                           child: SizedBox(
                             height: 16,
                             child: AutoMarquee(
                               text: event.title,
                               style: theme.textTheme.labelSmall?.copyWith(
-                                    color: Colors.white,
+                                    color: _onCalendarEventColor(eventColor),
                                     fontWeight: FontWeight.w500,
                                   ),
                               velocity: 30.0,
@@ -957,36 +1028,6 @@ class _MonthDayCell extends StatelessWidget {
     );
   }
 
-  Color _getEventColor(CalendarEvent event) {
-    if (event.color != null && event.color!.isNotEmpty) {
-      try {
-        final colorStr = event.color!.replaceAll('#', '');
-        if (colorStr.length == 6 || colorStr.length == 8) {
-          return Color(int.parse('FF$colorStr', radix: 16));
-        }
-      } catch (_) {}
-    }
-    switch (event.typeCode) {
-      case '1':
-      case '2':
-        return Colors.blue;
-      case '3':
-      case '4':
-        return Colors.green;
-      case '5':
-        return Colors.purple;
-      case 'EXAM':
-        return Colors.red;
-      case 'ASSIGNMENT':
-        return Colors.orange;
-      case 'MEETING':
-        return Colors.blue;
-      case 'HOLIDAY':
-        return Colors.green;
-      default:
-        return Colors.teal;
-    }
-  }
 }
 
 /// 週檢視
@@ -1182,7 +1223,8 @@ class _WeekDayColumn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final weekdayName = DateFormat('EEEE', 'zh_TW').format(date);
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    final weekdayName = DateFormat(isEn ? 'EEE' : 'EEEE', isEn ? 'en_US' : 'zh_TW').format(date);
     final dayNumber = DateFormat('d').format(date);
 
     return InkWell(
@@ -1441,13 +1483,13 @@ class _EventCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = _getEventColor(event);
+    final color = _resolveCalendarEventColor(theme.colorScheme, event);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -1539,36 +1581,6 @@ class _EventCard extends StatelessWidget {
     }
   }
 
-  Color _getEventColor(CalendarEvent event) {
-    if (event.color != null && event.color!.isNotEmpty) {
-      try {
-        final colorStr = event.color!.replaceAll('#', '');
-        if (colorStr.length == 6 || colorStr.length == 8) {
-          return Color(int.parse('FF$colorStr', radix: 16));
-        }
-      } catch (_) {}
-    }
-    switch (event.typeCode) {
-      case '1':
-      case '2':
-        return Colors.blue;
-      case '3':
-      case '4':
-        return Colors.green;
-      case '5':
-        return Colors.purple;
-      case 'EXAM':
-        return Colors.red;
-      case 'ASSIGNMENT':
-        return Colors.orange;
-      case 'MEETING':
-        return Colors.blue;
-      case 'HOLIDAY':
-        return Colors.green;
-      default:
-        return Colors.teal;
-    }
-  }
 }
 
 /// 事件詳細資訊頁面
@@ -1580,7 +1592,7 @@ class EventDetailPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final color = _getEventColor(event);
+    final color = _resolveCalendarEventColor(theme.colorScheme, event);
     final startTime = event.parsedStartTime != null
         ? DateFormat('HH:mm').format(event.parsedStartTime!)
         : null;
@@ -1814,28 +1826,6 @@ class EventDetailPage extends ConsumerWidget {
     );
   }
 
-  Color _getEventColor(CalendarEvent event) {
-    switch (event.typeCode) {
-      case '1':
-      case '2':
-        return Colors.blue;
-      case '3':
-      case '4':
-        return Colors.green;
-      case '5':
-        return Colors.purple;
-      case 'EXAM':
-        return Colors.red;
-      case 'ASSIGNMENT':
-        return Colors.orange;
-      case 'MEETING':
-        return Colors.blue;
-      case 'HOLIDAY':
-        return Colors.green;
-      default:
-        return Colors.teal;
-    }
-  }
 
   String _getEventTypeLabel(String typeCode) {
     switch (typeCode) {
@@ -1873,7 +1863,7 @@ class _EventChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = _getEventColor(event);
+    final color = _resolveCalendarEventColor(theme.colorScheme, event);
 
     return InkWell(
       onTap: onTap,
@@ -1913,34 +1903,4 @@ class _EventChip extends StatelessWidget {
     );
   }
 
-  Color _getEventColor(CalendarEvent event) {
-    if (event.color != null && event.color!.isNotEmpty) {
-      try {
-        final colorStr = event.color!.replaceAll('#', '');
-        if (colorStr.length == 6 || colorStr.length == 8) {
-          return Color(int.parse('FF$colorStr', radix: 16));
-        }
-      } catch (_) {}
-    }
-    switch (event.typeCode) {
-      case '1':
-      case '2':
-        return Colors.blue;
-      case '3':
-      case '4':
-        return Colors.green;
-      case '5':
-        return Colors.purple;
-      case 'EXAM':
-        return Colors.red;
-      case 'ASSIGNMENT':
-        return Colors.orange;
-      case 'MEETING':
-        return Colors.blue;
-      case 'HOLIDAY':
-        return Colors.green;
-      default:
-        return Colors.teal;
-    }
-  }
 }

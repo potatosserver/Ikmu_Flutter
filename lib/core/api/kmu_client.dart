@@ -193,7 +193,7 @@ class KmuClient {
   /// 登出
   Future<void> logout() async {
     try {
-      await _dio.post('/logout');
+      await _dio.post(ApiEndpoints.logout);
     } finally {
       clearCredentials();
     }

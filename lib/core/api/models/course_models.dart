@@ -3,72 +3,194 @@
 import 'package:flutter/material.dart';
 import 'common_models.dart';
 
-/// 20種固定馬卡龍色系（不重複）
-const List<Color> macaronColors = [
-  Color(0xFFFFB3BA), // 0 粉紅
-  Color(0xFFFFDFBA), // 1 橘黃
-  Color(0xFFBAE1FF), // 2 淺藍
-  Color(0xFFBAFFC9), // 3 淺綠
-  Color(0xFFFFC6FF), // 4 粉紫
-  Color(0xFFFFD6BA), // 5 淺橘
-  Color(0xFFC9C9FF), // 6 淺紫
-  Color(0xFFC4E5FF), // 7 天藍
-  Color(0xFFC9FFF0), // 8 薄荷綠
-  Color(0xFFD1DCD5), // 9 豆沙紅
-  Color(0xFFE2C9A8), // 10 麥黃
-  Color(0xFFD5AAFF), // 11 紫色
-  Color(0xFFA0C4FF), // 12 亮藍
-  Color(0xFFB9FBC0), // 13 草綠
-  Color(0xFFFFE0E0), // 14 淺粉紅
-  Color(0xFFFFDAC1), // 15 肉桂橘
-  Color(0xFFE2CBFF), // 16 淡紫
-  Color(0xFFBDE0FE), // 17 水藍
-  Color(0xFFCDB4DB), // 18 灰紫
-  Color(0xFFFFE5B4), // 19 淺橘黃
+/// Material 3 馬卡龍課程色組（支援淺色／深色雙模式高對比協調配色）
+class MacaronColorPair {
+  const MacaronColorPair({
+    required this.lightBg,
+    required this.lightFg,
+    required this.lightBorder,
+    required this.darkBg,
+    required this.darkFg,
+    required this.darkBorder,
+  });
+
+  final Color lightBg;
+  final Color lightFg;
+  final Color lightBorder;
+  final Color darkBg;
+  final Color darkFg;
+  final Color darkBorder;
+
+  Color backgroundFor(Brightness brightness) =>
+      brightness == Brightness.dark ? darkBg : lightBg;
+
+  Color foregroundFor(Brightness brightness) =>
+      brightness == Brightness.dark ? darkFg : lightFg;
+
+  Color borderFor(Brightness brightness) =>
+      brightness == Brightness.dark ? darkBorder : lightBorder;
+}
+
+/// 20 種精心調校的 Material 3 柔和馬卡龍色系（色相均勻分布，深淺模式皆具高可讀性）
+const List<MacaronColorPair> macaronColorPairs = [
+  // 0 玫瑰粉 Rose
+  MacaronColorPair(
+    lightBg: Color(0xFFFFE4E8), lightFg: Color(0xFF5C1124), lightBorder: Color(0xFFF4B6C2),
+    darkBg: Color(0xFF4A2530), darkFg: Color(0xFFFFD6DF), darkBorder: Color(0xFF7D4152),
+  ),
+  // 1 晴空藍 Sky
+  MacaronColorPair(
+    lightBg: Color(0xFFDCEEFF), lightFg: Color(0xFF0A325C), lightBorder: Color(0xFFA7D0F8),
+    darkBg: Color(0xFF1F364D), darkFg: Color(0xFFCDE6FF), darkBorder: Color(0xFF3A5F85),
+  ),
+  // 2 薄荷綠 Mint
+  MacaronColorPair(
+    lightBg: Color(0xFFD9F7E6), lightFg: Color(0xFF0B4227), lightBorder: Color(0xFFA1E3BE),
+    darkBg: Color(0xFF1D3E2E), darkFg: Color(0xFFC4F3D9), darkBorder: Color(0xFF356B50),
+  ),
+  // 3 蜜桃橘 Peach
+  MacaronColorPair(
+    lightBg: Color(0xFFFFE9D6), lightFg: Color(0xFF5C2B06), lightBorder: Color(0xFFF7C79E),
+    darkBg: Color(0xFF4A2F1C), darkFg: Color(0xFFFFDEC2), darkBorder: Color(0xFF7D5234),
+  ),
+  // 4 薰衣草紫 Lavender
+  MacaronColorPair(
+    lightBg: Color(0xFFECE3FF), lightFg: Color(0xFF331966), lightBorder: Color(0xFFC9B5F5),
+    darkBg: Color(0xFF33264F), darkFg: Color(0xFFE3D6FF), darkBorder: Color(0xFF5A4585),
+  ),
+  // 5 奶油黃 Butter
+  MacaronColorPair(
+    lightBg: Color(0xFFFFF4CC), lightFg: Color(0xFF523C00), lightBorder: Color(0xFFF0DA86),
+    darkBg: Color(0xFF473B18), darkFg: Color(0xFFFFEBA8), darkBorder: Color(0xFF78652B),
+  ),
+  // 6 湖水青 Aqua
+  MacaronColorPair(
+    lightBg: Color(0xFFD6F5F7), lightFg: Color(0xFF073E45), lightBorder: Color(0xFF9BE0E6),
+    darkBg: Color(0xFF1A3D42), darkFg: Color(0xFFC2F0F5), darkBorder: Color(0xFF316A73),
+  ),
+  // 7 櫻花粉 Sakura
+  MacaronColorPair(
+    lightBg: Color(0xFFFCE2F6), lightFg: Color(0xFF59144A), lightBorder: Color(0xFFECB2DF),
+    darkBg: Color(0xFF472440), darkFg: Color(0xFFFAD2F1), darkBorder: Color(0xFF78406C),
+  ),
+  // 8 開心果綠 Pistachio
+  MacaronColorPair(
+    lightBg: Color(0xFFE9F7D4), lightFg: Color(0xFF284208), lightBorder: Color(0xFFC6E39B),
+    darkBg: Color(0xFF2F3E1D), darkFg: Color(0xFFDEF2BF), darkBorder: Color(0xFF536B35),
+  ),
+  // 9 矢車菊藍 Periwinkle
+  MacaronColorPair(
+    lightBg: Color(0xFFE0E6FF), lightFg: Color(0xFF172766), lightBorder: Color(0xFFB3C0F7),
+    darkBg: Color(0xFF242D4F), darkFg: Color(0xFFD4DDFF), darkBorder: Color(0xFF415187),
+  ),
+  // 10 珊瑚杏 Coral
+  MacaronColorPair(
+    lightBg: Color(0xFFFFE2DB), lightFg: Color(0xFF5E1D12), lightBorder: Color(0xFFF7B8A8),
+    darkBg: Color(0xFF4D2720), darkFg: Color(0xFFFFD4C9), darkBorder: Color(0xFF82463A),
+  ),
+  // 11 鼠尾草綠 Sage
+  MacaronColorPair(
+    lightBg: Color(0xFFE1EFE6), lightFg: Color(0xFF1B3D29), lightBorder: Color(0xFFB4D4C0),
+    darkBg: Color(0xFF24382D), darkFg: Color(0xFFD0E8D9), darkBorder: Color(0xFF416350),
+  ),
+  // 12 紫丁香 Lilac
+  MacaronColorPair(
+    lightBg: Color(0xFFF2E2FA), lightFg: Color(0xFF43165C), lightBorder: Color(0xFFD8B2EC),
+    darkBg: Color(0xFF3C254A), darkFg: Color(0xFFECD2FA), darkBorder: Color(0xFF67427D),
+  ),
+  // 13 奶茶杏 MilkTea
+  MacaronColorPair(
+    lightBg: Color(0xFFF5E8DA), lightFg: Color(0xFF4D3115), lightBorder: Color(0xFFDDC2A6),
+    darkBg: Color(0xFF403123), darkFg: Color(0xFFF0DFCE), darkBorder: Color(0xFF6E553E),
+  ),
+  // 14 冰川藍 Glacier
+  MacaronColorPair(
+    lightBg: Color(0xFFDDF1FA), lightFg: Color(0xFF0C384F), lightBorder: Color(0xFFA8D7EC),
+    darkBg: Color(0xFF1E3745), darkFg: Color(0xFFCEEAF7), darkBorder: Color(0xFF366078),
+  ),
+  // 15 檸檬綠 Lime
+  MacaronColorPair(
+    lightBg: Color(0xFFF3F7D0), lightFg: Color(0xFF3C4206), lightBorder: Color(0xFFDAE394),
+    darkBg: Color(0xFF3B3E1C), darkFg: Color(0xFFECF2BA), darkBorder: Color(0xFF666B33),
+  ),
+  // 16 莓果粉 Berry
+  MacaronColorPair(
+    lightBg: Color(0xFFFBE1EA), lightFg: Color(0xFF5E1232), lightBorder: Color(0xFFEDB0C7),
+    darkBg: Color(0xFF4A2233), darkFg: Color(0xFFFAD0E0), darkBorder: Color(0xFF7D3D58),
+  ),
+  // 17 碧玉青 Jade
+  MacaronColorPair(
+    lightBg: Color(0xFFD6F5EC), lightFg: Color(0xFF084033), lightBorder: Color(0xFF9BE0CE),
+    darkBg: Color(0xFF1B3D35), darkFg: Color(0xFFC2F2E5), darkBorder: Color(0xFF326B5E),
+  ),
+  // 18 杏仁橘 Apricot
+  MacaronColorPair(
+    lightBg: Color(0xFFFFEBD9), lightFg: Color(0xFF59310C), lightBorder: Color(0xFFF5CCA6),
+    darkBg: Color(0xFF47321E), darkFg: Color(0xFFFFE2C7), darkBorder: Color(0xFF7A5737),
+  ),
+  // 19 霧藍灰 MistBlue
+  MacaronColorPair(
+    lightBg: Color(0xFFE3ECF5), lightFg: Color(0xFF1C324A), lightBorder: Color(0xFFB8CCE0),
+    darkBg: Color(0xFF263340), darkFg: Color(0xFFD6E4F2), darkBorder: Color(0xFF445A70),
+  ),
 ];
 
-/// 為課程列表分配不重複的馬卡龍色索引
-/// 相同課程名稱獲得相同索引，不同課程盡量不重複
-Map<String, int> _allocateCourseColors(List<Course> courses) {
+/// 相容舊版公開常數：20 種固定馬卡龍色系（淺色背景）
+final List<Color> macaronColors =
+    macaronColorPairs.map((p) => p.lightBg).toList(growable: false);
+
+/// 正規化課程名稱作為配色去重鍵（同名同課一定同色，不同課盡可能零重複）
+String normalizeCourseColorKey(Course course) {
+  final trimmed = course.name.trim();
+  if (trimmed.isNotEmpty) return trimmed;
+  return course.id;
+}
+
+/// 為課程列表分配不重複的馬卡龍色索引（0..19）
+/// - 相同課程名稱獲得相同索引
+/// - 最多 20 門不同課程保證 100% 零重複（採用互質步長 + 線性探測）
+/// - 依排序後的課程名稱穩定分配，不隨 API 順序跳動
+Map<String, int> allocateCourseMacaronColors(List<Course> courses) {
+  final paletteLen = macaronColorPairs.length;
   final colorAssignments = <String, int>{};
   final usedIndices = <int>{};
-  final sortedNames = <String>[];
+  final uniqueKeys = <String>{};
 
-  // 收集所有不同課程名稱並排序（確保分配穩定）
   for (final course in courses) {
-    if (!sortedNames.contains(course.name)) {
-      sortedNames.add(course.name);
-    }
+    uniqueKeys.add(normalizeCourseColorKey(course));
   }
-  sortedNames.sort();
+  final sortedKeys = uniqueKeys.toList()..sort();
 
-  for (int i = 0; i < sortedNames.length; i++) {
-    final name = sortedNames[i];
-    // 嘗試找一個未使用的索引，循環使用 0-19
-    int index;
-    int attempts = 0;
-    do {
-      index = (i * 3 + 7) % 20; // 步長3，減少相鄰課程撞色機率
-      attempts++;
-      if (attempts > 20) break;
-    } while (usedIndices.contains(index));
-
-    colorAssignments[name] = index;
-    usedIndices.add(index);
+  for (int i = 0; i < sortedKeys.length; i++) {
+    final key = sortedKeys[i];
+    // 7 與 20 互質，讓相鄰排序課程色相拉開；若超過 20 門課才允許循環復用
+    final baseIndex = (i * 7 + 3) % paletteLen;
+    int chosen = baseIndex;
+    if (usedIndices.length < paletteLen) {
+      for (int probe = 0; probe < paletteLen; probe++) {
+        final candidate = (baseIndex + probe) % paletteLen;
+        if (!usedIndices.contains(candidate)) {
+          chosen = candidate;
+          break;
+        }
+      }
+      usedIndices.add(chosen);
+    }
+    colorAssignments[key] = chosen;
   }
 
   return colorAssignments;
 }
 
-/// 根據課程名稱取得固定顏色（回傳 HEX 字串）
-String _getCourseColorHex(String name, Map<String, int> colorAssignments) {
-  final index = colorAssignments[name];
-  if (index == null) {
-    // 回退：純名稱雜湊選色
-    final hash = name.codeUnits.fold(0, (a, b) => a + b);
-    return '#${macaronColors[hash % 20].value.toRadixString(16).padLeft(8, '0').substring(2)}';
-  }
-  return '#${macaronColors[index].value.toRadixString(16).padLeft(8, '0').substring(2)}';
+/// 取得指定課程的 Material 3 馬卡龍色組
+MacaronColorPair resolveCourseMacaronPair(
+  Course course,
+  Map<String, int> colorAssignments,
+) {
+  final key = normalizeCourseColorKey(course);
+  final index = colorAssignments[key] ??
+      (key.codeUnits.fold<int>(0, (a, b) => a + b) % macaronColorPairs.length);
+  return macaronColorPairs[index % macaronColorPairs.length];
 }
 
 
@@ -176,55 +298,66 @@ class Course {
   });
 
   factory Course.fromJson(Map<String, dynamic> json) {
-    // Python API 欄位對應
+    // 同時支援原生 API 欄位與本機快取 toJson() 欄位 (確保快取 Round-Trip 不失真)
+    final rawId = json['id']?.toString().trim() ?? '';
     final year = json['year']?.toString() ?? '0';
     final sem = json['sem']?.toString() ?? '0';
     final seqno = json['seqno']?.toString().trim() ?? '';
-    final id = '$year-$sem-$seqno';
+    final id = rawId.isNotEmpty ? rawId : '$year-$sem-$seqno';
 
-    final chineseco = json['chineseco'] as String? ?? '';
-    final englishco = json['englishco'] as String? ?? '';
-    final name = chineseco.isNotEmpty ? chineseco : englishco;
+    final chineseco = json['chineseco']?.toString().trim() ?? '';
+    final englishco = json['englishco']?.toString().trim() ?? '';
+    final cachedName = json['name']?.toString().trim() ?? '';
+    final name = chineseco.isNotEmpty
+        ? chineseco
+        : (cachedName.isNotEmpty ? cachedName : englishco);
 
-    // wk 是 "1,3,5" 格式的星期幾 (Python API: 字串)
-    // Python API: 0=Sunday, 1=Monday, ..., 6=Saturday
-    // Flutter weekday: 1=Monday, 2=Tuesday, ..., 7=Sunday
-    final wkStr = json['wk']?.toString().trim() ?? '';
+    // 星期幾：優先讀取本機快取 weekday (1-7)，再解析 API wk (0=Sunday, 1-6=Mon-Sat)
+    final wkStr = json['wk']?.toString().trim() ??
+        json['weeks']?.toString().trim() ??
+        '';
     int weekday = 1;
-    if (wkStr.isNotEmpty && wkStr != '0' && wkStr != 'null') {
-      // 取第一個星期
+    final cachedWeekday = json['weekday'];
+    if (cachedWeekday is num && cachedWeekday >= 1 && cachedWeekday <= 7) {
+      weekday = cachedWeekday.toInt();
+    } else if (cachedWeekday is String) {
+      final parsed = int.tryParse(cachedWeekday.trim());
+      if (parsed != null && parsed >= 1 && parsed <= 7) {
+        weekday = parsed;
+      }
+    } else if (wkStr.isNotEmpty && wkStr != '0' && wkStr != 'null') {
       final firstWk = wkStr.split(',').first.trim();
       final pyWk = int.tryParse(firstWk) ?? 1;
-      // Python 0=Sunday → Flutter 7; Python 1-6 → Flutter 1-6
       weekday = pyWk == 0 ? 7 : pyWk;
     }
 
     // wac CSV 節次欄位 (從 qurq0006.php join 進來)
-    // periodCode = 第一節代碼 (1~9 / A~D)
-    // periods = 展開後的連續節次清單
     final periodCodeRaw = json['periodCode']?.toString().trim();
     final periodsRaw = json['periods'];
     List<String> periods;
     if (periodsRaw is List) {
       periods = periodsRaw.map((e) => e.toString()).toList();
     } else if (periodCodeRaw != null && periodCodeRaw.isNotEmpty) {
-      // 支援範圍格式如 "1-3"，展開為 ["1","2","3"]
       final expanded = KmuPeriod.expandRange(periodCodeRaw, null);
       periods = expanded.isNotEmpty ? expanded : [periodCodeRaw];
     } else {
       periods = <String>[];
     }
 
-    // 從第一節推導上課時間 (若無 wac 資料則 fallback 預設值)
+    // 從第一節推導上課時間 (若無 periods 則優先保留快取 startTime/endTime)
+    final cachedStart = json['startTime']?.toString().trim();
+    final cachedEnd = json['endTime']?.toString().trim();
     String startTime;
     String endTime;
     if (periods.isNotEmpty) {
-      startTime = KmuPeriod.startTimeOf(periods.first) ?? '08:00';
+      startTime = KmuPeriod.startTimeOf(periods.first) ??
+          (cachedStart != null && cachedStart.isNotEmpty ? cachedStart : '08:00');
       final lastPeriod = periods.last;
-      endTime = KmuPeriod.endTimeOf(lastPeriod) ?? '08:50';
+      endTime = KmuPeriod.endTimeOf(lastPeriod) ??
+          (cachedEnd != null && cachedEnd.isNotEmpty ? cachedEnd : '08:50');
     } else {
-      startTime = '08:00';
-      endTime = '08:50';
+      startTime = (cachedStart != null && cachedStart.isNotEmpty) ? cachedStart : '08:00';
+      endTime = (cachedEnd != null && cachedEnd.isNotEmpty) ? cachedEnd : '08:50';
     }
 
     // credit 可能是字串或數字 (Python API: "0", "2", "3" 或 0/2/3)
@@ -236,23 +369,36 @@ class Course {
       credit = double.tryParse(creditRaw) ?? 0.0;
     }
 
-    // sm: 必修/選修/通識 -> type
+    // sm: 必修/選修/通識 -> type (若快取已帶 type 則保留)
     final sm = json['sm']?.toString() ?? '';
-    final type = sm.contains('必修')
-        ? 'required'
-        : sm.contains('選修')
-            ? 'elective'
-            : sm.contains('通識')
-                ? 'general'
-                : 'other';
+    final cachedType = json['type']?.toString().trim();
+    final type = (cachedType != null && cachedType.isNotEmpty)
+        ? cachedType
+        : sm.contains('必修')
+            ? 'required'
+            : sm.contains('選修')
+                ? 'elective'
+                : sm.contains('通識')
+                    ? 'general'
+                    : 'other';
 
     // 學期
-    final semester = '$year-$sem';
+    final cachedSemester = json['semester']?.toString().trim();
+    final semester = (cachedSemester != null && cachedSemester.isNotEmpty)
+        ? cachedSemester
+        : '$year-$sem';
 
-    // 課程色碼：依名稱雜湊選取馬卡龍色（跨檔案直接用公開 macaronColors）
+    // 課程色碼
+    final cachedColor = json['color']?.toString().trim();
     final hash = name.codeUnits.fold(0, (a, b) => a + b);
-    final colorIndex = hash % 20;
-    final color = '#${macaronColors[colorIndex].value.toRadixString(16).padLeft(8, '0').substring(2)}';
+    final colorIndex = hash % macaronColorPairs.length;
+    final argb = macaronColorPairs[colorIndex].lightBg.toARGB32();
+    final color = (cachedColor != null && cachedColor.isNotEmpty)
+        ? cachedColor
+        : '#${argb.toRadixString(16).padLeft(8, '0').substring(2)}';
+
+    final startWeekRaw = json['startWeek'];
+    final endWeekRaw = json['endWeek'];
 
     return Course(
       id: id,
@@ -260,16 +406,18 @@ class Course {
       weekday: weekday,
       startTime: startTime,
       endTime: endTime,
-      startWeek: 1,
-      endWeek: 18,
+      startWeek: startWeekRaw is num ? startWeekRaw.toInt() : 1,
+      endWeek: endWeekRaw is num ? endWeekRaw.toInt() : 18,
       credit: credit,
-      teacher: json['teacherName']?.toString(),
-      classroom: json['roomNo']?.toString(),
-      building: null,
-      weeks: wkStr,
+      teacher: json['teacherName']?.toString() ??
+          json['teacher']?.toString() ??
+          json['teafnam']?.toString(),
+      classroom: json['roomNo']?.toString() ?? json['classroom']?.toString(),
+      building: json['building']?.toString(),
+      weeks: wkStr.isNotEmpty ? wkStr : null,
       type: type,
       color: color,
-      department: json['csk']?.toString(),
+      department: json['csk']?.toString() ?? json['department']?.toString(),
       semester: semester,
       // Python API 詳細欄位
       cm: json['cm']?.toString(),
@@ -661,13 +809,31 @@ class ScoreSubject {
   });
 
   factory ScoreSubject.fromJson(Map<String, dynamic> json) {
+    final chineseName = json['chineseco']?.toString().trim() ?? '';
+    final englishName = json['englishco']?.toString().trim() ?? '';
+    final rawName = json['name']?.toString().trim() ?? '';
+    final resolvedName = rawName.isNotEmpty
+        ? rawName
+        : (chineseName.isNotEmpty ? chineseName : englishName);
+    final sm = json['sm']?.toString().trim();
+    final csk = json['csk']?.toString().trim();
+    final statecod = json['statecod']?.toString().trim();
+    final rawGrade = json['grade']?.toString().trim();
+    final isPendingState = statecod != null && statecod.contains('未');
+    final parsedScore = isPendingState ? null : _parseDouble(json['score']);
     return ScoreSubject(
-      id: json['id']?.toString() ?? json['courseCode']?.toString() ?? '',
-      name: json['name']?.toString() ?? json['chineseco']?.toString() ?? '',
+      id: json['id']?.toString() ??
+          json['courseCode']?.toString() ??
+          json['cono']?.toString() ??
+          json['seqno']?.toString() ??
+          '',
+      name: resolvedName,
       credit: _parseDouble(json['credit']) ?? 0.0,
-      courseCode: json['courseCode']?.toString(),
-      score: _parseDouble(json['score']),
-      grade: json['grade']?.toString(),
+      courseCode: json['courseCode']?.toString() ?? json['cono']?.toString(),
+      score: parsedScore,
+      grade: (rawGrade != null && rawGrade.isNotEmpty)
+          ? rawGrade
+          : (statecod != null && statecod.isNotEmpty ? statecod : null),
       rank: _parseInt(json['rank']),
       totalStudents: _parseInt(json['totalStudents']),
       average: _parseDouble(json['average']),
@@ -676,10 +842,15 @@ class ScoreSubject {
       homework: _parseDouble(json['homework']),
       attendance: _parseDouble(json['attendance']),
       other: _parseDouble(json['other']),
-      teacher: json['teacher']?.toString() ?? json['teacherName']?.toString(),
+      teacher: json['teacher']?.toString() ??
+          json['teacherName']?.toString() ??
+          json['teafnam']?.toString(),
       semester: json['semester']?.toString(),
-      type: json['type']?.toString(),
-      department: json['department']?.toString() ?? json['deptnam']?.toString(),
+      type: json['type']?.toString() ??
+          ((sm != null && sm.isNotEmpty) ? sm : json['esm']?.toString()),
+      department: json['department']?.toString() ??
+          json['deptnam']?.toString() ??
+          ((csk != null && csk.isNotEmpty) ? csk : json['ecsk']?.toString()),
     );
   }
 
@@ -771,10 +942,34 @@ class MyScoresResponse {
   });
 
   factory MyScoresResponse.fromJson(Map<String, dynamic> json) {
+    final rawData = json['data'];
+    final semester = json['semester']?.toString();
+    ScoresData? scoresData;
+    if (rawData is Map) {
+      scoresData = ScoresData.fromJson(Map<String, dynamic>.from(rawData));
+    } else if (rawData is List) {
+      // 官方 getMyScoreHistory 回傳 items 為 List<Map>
+      final subjects = rawData
+          .whereType<Map>()
+          .map((e) {
+            final map = Map<String, dynamic>.from(e);
+            if (semester != null &&
+                semester.isNotEmpty &&
+                (map['semester'] == null || map['semester'].toString().isEmpty)) {
+              map['semester'] = semester;
+            }
+            return ScoreSubject.fromJson(map);
+          })
+          .toList();
+      scoresData = ScoresData(
+        subjects: subjects,
+        currentSemester: semester,
+      );
+    }
     return MyScoresResponse(
       success: json['success'] as bool? ?? false,
       message: json['message']?.toString() ?? '',
-      data: json['data'] != null ? ScoresData.fromJson(json['data'] as Map<String, dynamic>) : null,
+      data: scoresData,
     );
   }
 

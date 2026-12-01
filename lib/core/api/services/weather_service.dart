@@ -3,6 +3,7 @@
 // 對應 kaohsiung_live_bus 實作
 
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 
 import '../../constants/location_constants.dart';
 
@@ -42,8 +43,66 @@ class WeatherData {
   /// 取得天氣描述 (中文)
   String get description => _getWeatherDescription(weatherCode);
 
-  /// 取得天氣圖示 (Emoji)
-  String get icon => _getWeatherIcon(weatherCode, isDay);
+  /// 依目前語系取得天氣描述（支援繁體中文與 English）
+  String localizedDescription(Locale locale) {
+    if (locale.languageCode == 'en') {
+      return _getWeatherDescriptionEn(weatherCode);
+    }
+    return _getWeatherDescription(weatherCode);
+  }
+
+  static String _getWeatherDescriptionEn(int code) {
+    switch (code) {
+      case 0:
+        return 'Clear sky';
+      case 1:
+        return 'Mainly clear';
+      case 2:
+        return 'Partly cloudy';
+      case 3:
+        return 'Overcast';
+      case 45:
+      case 48:
+        return 'Foggy';
+      case 51:
+      case 53:
+      case 55:
+        return 'Drizzle';
+      case 56:
+      case 57:
+        return 'Freezing drizzle';
+      case 61:
+        return 'Light rain';
+      case 63:
+        return 'Moderate rain';
+      case 65:
+        return 'Heavy rain';
+      case 66:
+      case 67:
+        return 'Freezing rain';
+      case 71:
+      case 73:
+      case 75:
+      case 77:
+        return 'Snow';
+      case 80:
+      case 81:
+      case 82:
+        return 'Rain showers';
+      case 85:
+      case 86:
+        return 'Snow showers';
+      case 95:
+      case 96:
+      case 99:
+        return 'Thunderstorm';
+      default:
+        return 'Unknown';
+    }
+  }
+
+  /// 取得天氣圖示 (Material Icon)
+  IconData get iconData => _getWeatherIconData(weatherCode, isDay);
 
   /// 格式化顯示用溫度
   String get temperatureDisplay => '${temperature.round()}°C';
@@ -117,53 +176,47 @@ class WeatherData {
     }
   }
 
-  static String _getWeatherIcon(int code, bool isDay) {
+  static IconData _getWeatherIconData(int code, bool isDay) {
     switch (code) {
       case 0:
-        return isDay ? '☀️' : '🌙';
+        return isDay ? Icons.wb_sunny_rounded : Icons.nightlight_round;
       case 1:
-        return isDay ? '🌤️' : '☁️';
+        return isDay ? Icons.wb_sunny_outlined : Icons.nights_stay_outlined;
       case 2:
-        return isDay ? '⛅' : '☁️';
+        return isDay ? Icons.wb_cloudy_outlined : Icons.cloud_outlined;
       case 3:
-        return '☁️';
+        return Icons.cloud_rounded;
       case 45:
       case 48:
-        return '🌫️';
+        return Icons.foggy;
       case 51:
       case 53:
       case 55:
-        return '🌧️';
-      case 56:
-      case 57:
-        return '🌨️';
       case 61:
       case 63:
-        return '🌧️';
-      case 65:
-        return '☔';
+        return Icons.grain_rounded;
+      case 56:
+      case 57:
       case 66:
       case 67:
-        return '🧊🌧️';
       case 71:
       case 73:
       case 75:
-        return '❄️';
       case 77:
-        return '🌨️';
+      case 85:
+      case 86:
+        return Icons.ac_unit_rounded;
+      case 65:
+        return Icons.umbrella_rounded;
       case 80:
       case 81:
       case 82:
-        return '⛈️';
-      case 85:
-      case 86:
-        return '🌨️';
       case 95:
       case 96:
       case 99:
-        return '⚡';
+        return Icons.thunderstorm_rounded;
       default:
-        return '❓';
+        return Icons.help_outline_rounded;
     }
   }
 }

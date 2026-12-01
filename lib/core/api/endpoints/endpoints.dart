@@ -3,12 +3,13 @@
 
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:ikmu_flutter/core/api/kmu_client.dart';
 import 'package:ikmu_flutter/core/constants/api_constants.dart';
 import 'package:ikmu_flutter/core/api/models.dart';
 import 'package:ikmu_flutter/core/utils/crypto_utils.dart';
 import 'package:ikmu_flutter/core/utils/date_utils.dart';
-import 'package:ikmu_flutter/features/irs/utils/irs_debug_log.dart';
 
 /// 認證端點
 class AuthEndpoint {
@@ -81,6 +82,59 @@ class AuthEndpoint {
       success: false,
       message: response['message']?.toString() ?? '密碼修改失敗',
     );
+  }
+
+  /// 忘記密碼：向 MyKMU 送出密碼重設通知信請求
+  /// POST https://my.kmu.edu.tw/index.php (application/x-www-form-urlencoded)
+  /// 參數：esno (職號/學號), act=resetPwRequest
+  Future<ApiResponse> requestPasswordReset({
+    required String esno,
+  }) async {
+    final trimmed = esno.trim();
+    if (trimmed.isEmpty) {
+      return const ApiResponse(
+        success: false,
+        message: '請輸入職號或學號',
+      );
+    }
+
+    try {
+      final response = await _client.dio.post<dynamic>(
+        kKmuMyPortalUrl,
+        data: <String, dynamic>{
+          'esno': trimmed,
+          'act': 'resetPwRequest',
+        },
+        options: Options(
+          contentType: Headers.formUrlEncodedContentType,
+          responseType: ResponseType.plain,
+          followRedirects: true,
+          validateStatus: (status) => status != null && status < 500,
+        ),
+      );
+
+      final code = response.statusCode ?? 0;
+      if (code >= 200 && code < 400) {
+        return const ApiResponse(
+          success: true,
+          message: '已成功送出通知信！請檢查您的備用校外電子郵件信箱以進行後續操作。',
+        );
+      }
+      return ApiResponse(
+        success: false,
+        message: '伺服器回應異常 (HTTP $code)，請稍後再試',
+      );
+    } on DioException catch (e) {
+      return ApiResponse(
+        success: false,
+        message: '連線失敗，請檢查網路後重試 (${e.message ?? e.type.name})',
+      );
+    } catch (e) {
+      return ApiResponse(
+        success: false,
+        message: '送出失敗：$e',
+      );
+    }
   }
 }
 
@@ -268,13 +322,13 @@ class ClassroomEndpoint {
     }
   }
 
-  /// 取得場地使用狀況（對齊 Python: /getClassroomUsageByDate）
+  /// 取得場地使用狀況（對齊官方 ClassRoomQueryNewActivity: getClassroomUsageByDate）
   Future<ClassroomUsageResponse?> getUsage({
     required String roomId,
     required String date,
   }) async {
     final response = await _client.get(
-      '/getClassroomUsageByDate',
+      ApiEndpoints.classroomUsageByDate,
       queryParameters: <String, dynamic>{
         'plano': roomId,
         'date': date,
@@ -445,6 +499,7 @@ class CourseEndpoint {
       return MyScoresResponse.fromJson(<String, dynamic>{
         'success': true,
         'message': response['message']?.toString() ?? '成功',
+        'semester': '$year-$sem',
         'data': response['data'],
       });
     }
@@ -489,7 +544,7 @@ class CampusInfoEndpoint {
 
   final KmuClient _client;
 
-  /// 取得新聞列表
+  /// 取得新聞列表 (對齊官方 NewsActivity.java: p=頁碼, f=分類[1/2/4], s=每頁筆數)
   Future<NewsListResponse?> getNewsList({
     String? category,
     int page = 1,
@@ -498,18 +553,32 @@ class CampusInfoEndpoint {
     final response = await _client.get(
       ApiEndpoints.newsList,
       queryParameters: <String, dynamic>{
-        if (category != null) 'category': category,
-        'page': page,
-        'page_size': pageSize,
+        'p': page.toString(),
+        'f': (category != null && category.isNotEmpty) ? category : '1',
+        's': pageSize.toString(),
       },
     );
 
-    if (response['success'] == true && response['data'] != null) {
-      return NewsListResponse.fromJson(
-        Map<String, dynamic>.from(response['data'] as Map),
+    if (response['success'] == true) {
+      final rawData = response['data'];
+      final Map<String, dynamic>? normalizedData;
+      if (rawData is Map) {
+        normalizedData = Map<String, dynamic>.from(rawData);
+      } else if (rawData is List) {
+        normalizedData = <String, dynamic>{'items': rawData};
+      } else {
+        normalizedData = null;
+      }
+      return NewsListResponse(
+        success: true,
+        message: response['message']?.toString() ?? '成功',
+        data: normalizedData,
       );
     }
-    return null;
+    return NewsListResponse(
+      success: false,
+      message: response['message']?.toString() ?? '取得新聞失敗',
+    );
   }
 
   /// 取得新聞詳情
@@ -521,12 +590,26 @@ class CampusInfoEndpoint {
       queryParameters: <String, dynamic>{'news_id': newsId},
     );
 
-    if (response['success'] == true && response['data'] != null) {
-      return NewsDetailResponse.fromJson(
-        Map<String, dynamic>.from(response['data'] as Map),
+    if (response['success'] == true) {
+      final rawData = response['data'];
+      final Map<String, dynamic>? normalizedData;
+      if (rawData is Map) {
+        normalizedData = Map<String, dynamic>.from(rawData);
+      } else if (rawData is List && rawData.isNotEmpty && rawData.first is Map) {
+        normalizedData = Map<String, dynamic>.from(rawData.first as Map);
+      } else {
+        normalizedData = null;
+      }
+      return NewsDetailResponse(
+        success: true,
+        message: response['message']?.toString() ?? '成功',
+        data: normalizedData,
       );
     }
-    return null;
+    return NewsDetailResponse(
+      success: false,
+      message: response['message']?.toString() ?? '取得新聞詳情失敗',
+    );
   }
 
   /// 取得 POI
@@ -559,11 +642,6 @@ class CampusInfoEndpoint {
 /// IRS 端點
 class IrsEndpoint {
   IrsEndpoint(this._client);
-
-  // 原生 URL_IRS_MQTTSEND 與 URL_IRS_STU_ABNORMAL 對應路徑
-  // 若與校內伺服器實際路徑不同，請於 TBD.md 實測項目確認並同步 ApiEndpoints
-  static const String _irsMqttSendPath = 'mqttSend'; // 對應 strings.xml URL_IRS_MQTTSEND = /appwsv3/mqttSend
-  static const String _irsStuAbnormalPath = '/irs/stu/abnormal';
 
   final KmuClient _client;
   String _currentUserId = '';
@@ -710,8 +788,9 @@ class IrsEndpoint {
     };
   }
 
-  /// IRS 即時答題：透過後端 HTTP POST 轉發 MQTT 訊息 (對應 URL_IRS_MQTTSEND)
-  /// 參數為 topic, msg, quid, [msgType]
+  /// IRS 即時答題：透過後端 HTTP POST 轉發 MQTT 訊息 (對應 URL_IRS_MQTTSEND = mqttSend)
+  /// 對齊官方 IRSActivity.java SendData4Type99：POST 參數僅包含 topic, msg, quid
+  /// (msgType 僅供前端辨識用途，不送出至伺服器)
   Future<bool> sendMqttMessage({
     required String topic,
     required String msg,
@@ -719,18 +798,17 @@ class IrsEndpoint {
     String? msgType,
   }) async {
     final response = await _client.post(
-      _irsMqttSendPath,
+      ApiEndpoints.irsMqttSend,
       data: <String, dynamic>{
         'topic': topic,
         'msg': msg,
         'quid': quid,
-        if (msgType != null) 'msgType': msgType,
       },
     );
     return response['success'] == true;
   }
 
-  /// IRS 學生端異常/逾時/離開回報 (對應 URL_IRS_STU_ABNORMAL)
+  /// IRS 學生端異常/逾時/離開回報 (對應 URL_IRS_STU_ABNORMAL = irs/stu/abnormal)
   /// status: "1"=作答逾時, "2"=頁面暫停/離開
   Future<bool> sendAbnormal({
     required String quid,
@@ -738,7 +816,7 @@ class IrsEndpoint {
     required String studentId,
   }) async {
     final response = await _client.post(
-      _irsStuAbnormalPath,
+      ApiEndpoints.irsStuAbnormal,
       data: <String, dynamic>{
         'quid': quid,
         'status': status,
@@ -753,12 +831,12 @@ class IrsEndpoint {
   Future<List<IrsRealtimeTeacher>> getTeacherClasses({
     required String classId,
   }) async {
-    IrsDebugLog.log('[IRS_ENDPOINT] getTeacherClasses: classId=$classId');
+    debugPrint('[IRS_ENDPOINT] getTeacherClasses: classId=$classId');
     final response = await _client.post(
       ApiEndpoints.irsCurrentTeacherClass,
       data: <String, dynamic>{'classid': classId},
     );
-    IrsDebugLog.log(
+    debugPrint(
       '[IRS_ENDPOINT] 回傳: success=${response['success']}, data type=${response['data']?.runtimeType}',
     );
 
@@ -767,7 +845,7 @@ class IrsEndpoint {
           .whereType<Map>()
           .map((e) => IrsRealtimeTeacher.fromJson(Map<String, dynamic>.from(e)))
           .toList();
-      IrsDebugLog.log('[IRS_ENDPOINT] 解析 List 完成: ${list.length} 筆');
+      debugPrint('[IRS_ENDPOINT] 解析 List 完成: ${list.length} 筆');
       return list;
     }
     if (response['success'] == true && response['data'] is Map) {
@@ -779,7 +857,7 @@ class IrsEndpoint {
               (e) => IrsRealtimeTeacher.fromJson(Map<String, dynamic>.from(e)),
             )
             .toList();
-        IrsDebugLog.log('[IRS_ENDPOINT] 解析 items 完成: ${list.length} 筆');
+        debugPrint('[IRS_ENDPOINT] 解析 items 完成: ${list.length} 筆');
         return list;
       }
       if (data.values.isNotEmpty) {
@@ -789,11 +867,11 @@ class IrsEndpoint {
               (e) => IrsRealtimeTeacher.fromJson(Map<String, dynamic>.from(e)),
             )
             .toList();
-        IrsDebugLog.log('[IRS_ENDPOINT] 解析 Map values 完成: ${list.length} 筆');
+        debugPrint('[IRS_ENDPOINT] 解析 Map values 完成: ${list.length} 筆');
         return list;
       }
     }
-    IrsDebugLog.log('[IRS_ENDPOINT] 回傳空陣列');
+    debugPrint('[IRS_ENDPOINT] 回傳空陣列');
     return <IrsRealtimeTeacher>[];
   }
 
@@ -834,13 +912,54 @@ class IrsEndpoint {
     };
   }
 
-  /// 學生端：取得課程列表 (含 teacherList)
+  /// 學生端：取得歷史課程列表 (對齊 IRSRecordActivity -> irs/stu/class)
+  /// POST body: {'stuno': userId}，回傳欄位 cono/chineseco/englishco，補齊 classId/className 相容
   Future<List<IrsStudentClass>> getStudentClasses({
     required String userId,
   }) async {
     final response = await _client.post(
-      '${ApiEndpoints.irsCurrentClass}/$userId',
-      data: <String, dynamic>{'userId': userId},
+      ApiEndpoints.irsStudentClass,
+      data: <String, dynamic>{
+        'stuno': userId,
+      },
+    );
+
+    if (response['success'] == true) {
+      final data = response['data'];
+      List<dynamic>? list;
+      if (data is List) {
+        list = data;
+      } else if (data is Map && data['items'] is List) {
+        list = data['items'] as List<dynamic>;
+      }
+      if (list != null) {
+        return list.whereType<Map>().map((e) {
+          final map = Map<String, dynamic>.from(e);
+          // 相容 irs/stu/class 回傳欄位 (cono, chineseco) 與 irsCurrentClass (classId, className)
+          map['classId'] ??= map['cono']?.toString() ?? '';
+          map['className'] ??= map['chineseco']?.toString() ?? map['englishco']?.toString() ?? '';
+          return IrsStudentClass.fromJson(map);
+        }).toList();
+      }
+    }
+    return <IrsStudentClass>[];
+  }
+
+  /// 即時答題：取得當下上課中課程列表 (對齊官方 MyKMUActivity.java:1014-1026)
+  /// - 學生身分：POST irsCurrentClass/{userId} (空 body)
+  /// - 非學生(教職員)：POST irsCurrentTeacherClass/{userId} (空 body)
+  Future<List<IrsStudentClass>> getCurrentClasses({
+    required String userId,
+    String? userType,
+  }) async {
+    final isStudent =
+        userType == null || userType.isEmpty || userType == '學生';
+    final basePath = isStudent
+        ? ApiEndpoints.irsCurrentClass
+        : ApiEndpoints.irsCurrentTeacherClass;
+    final response = await _client.post(
+      '$basePath/$userId',
+      data: const <String, dynamic>{},
     );
 
     if (response['success'] == true) {
