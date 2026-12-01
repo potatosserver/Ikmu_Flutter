@@ -1,0 +1,179 @@
+package com.potatossever.ikmuplus
+
+import android.content.ContentValues
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+import java.io.File
+import java.io.FileOutputStream
+
+class MainActivity : FlutterActivity() {
+    companion object {
+        private const val CHANNEL = "com.potatossever.ikmuplus/irs_monitor"
+    }
+
+    private var methodChannel: MethodChannel? = null
+    private var pendingNotificationPayload: String? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        extractNotificationPayload(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val payload = extractNotificationPayload(intent)
+        if (!payload.isNullOrEmpty()) {
+            methodChannel?.invokeMethod("onNotificationTap", payload)
+            pendingNotificationPayload = null
+        }
+    }
+
+    private fun extractNotificationPayload(intent: Intent?): String? {
+        val payload = intent?.getStringExtra(
+            IrsMonitorForegroundService.EXTRA_IRS_NOTIFICATION_PAYLOAD,
+        )
+        if (!payload.isNullOrEmpty()) {
+            pendingNotificationPayload = payload
+        }
+        return payload
+    }
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
+        methodChannel = channel
+        channel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "syncConfig" -> {
+                    val enabled = call.argument<Boolean>("enabled") ?: false
+                    val userId = call.argument<String>("userId") ?: ""
+                    val windowsJson = call.argument<String>("windowsJson") ?: "[]"
+                    try {
+                        IrsMonitorConfigStore.save(applicationContext, enabled, userId, windowsJson)
+                        IrsAlarmScheduler.rescheduleAndEvaluate(applicationContext)
+                        result.success(
+                            mapOf(
+                                "isRunning" to IrsMonitorForegroundService.isRunning,
+                                "isConnected" to IrsMonitorForegroundService.isMqttConnected,
+                                "lastDetectedLabel" to IrsMonitorForegroundService.lastDetectedLabel,
+                            ),
+                        )
+                    } catch (e: Exception) {
+                        result.error("SYNC_FAILED", e.message, null)
+                    }
+                }
+                "getStatus" -> {
+                    result.success(
+                        mapOf(
+                            "isRunning" to IrsMonitorForegroundService.isRunning,
+                            "isConnected" to IrsMonitorForegroundService.isMqttConnected,
+                            "lastDetectedLabel" to IrsMonitorForegroundService.lastDetectedLabel,
+                        ),
+                    )
+                }
+                "consumePendingNotificationPayload" -> {
+                    val payload = pendingNotificationPayload
+                    pendingNotificationPayload = null
+                    result.success(payload)
+                }
+                "startService" -> {
+                    val title = call.argument<String>("title") ?: "i高醫 IRS 上課偵測中"
+                    val content = call.argument<String>("content") ?: "正在監聽已選擇課程的即時題目"
+                    try {
+                        IrsMonitorForegroundService.start(applicationContext, title, content)
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.error("START_FAILED", e.message, null)
+                    }
+                }
+                "stopService" -> {
+                    try {
+                        IrsAlarmScheduler.cancelAlarm(applicationContext)
+                        IrsMonitorForegroundService.stop(applicationContext)
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.error("STOP_FAILED", e.message, null)
+                    }
+                }
+                "isRunning" -> {
+                    result.success(IrsMonitorForegroundService.isRunning)
+                }
+                "syncScheduleWidget" -> {
+                    val semester = call.argument<String>("semester") ?: ""
+                    val coursesJson = call.argument<String>("coursesJson") ?: "[]"
+                    val lang = call.argument<String>("lang")
+                    try {
+                        ScheduleWidgetRenderer.saveSchedule(applicationContext, semester, coursesJson, lang)
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.error("WIDGET_SYNC_FAILED", e.message, null)
+                    }
+                }
+                "setWidgetLocale" -> {
+                    val lang = call.argument<String>("lang") ?: ""
+                    try {
+                        ScheduleWidgetRenderer.setLanguage(applicationContext, lang)
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.error("WIDGET_LOCALE_FAILED", e.message, null)
+                    }
+                }
+                "saveImageToGallery" -> {
+                    val bytes = call.argument<ByteArray>("bytes")
+                    val fileName = call.argument<String>("fileName")
+                        ?: "IkmuPlus_Schedule_${System.currentTimeMillis()}.png"
+                    if (bytes == null || bytes.isEmpty()) {
+                        result.error("INVALID_BYTES", "Image bytes are empty", null)
+                    } else {
+                        try {
+                            val saved = savePngToGallery(bytes, fileName)
+                            result.success(saved)
+                        } catch (e: Exception) {
+                            result.error("SAVE_FAILED", e.message, null)
+                        }
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    private fun savePngToGallery(bytes: ByteArray, fileName: String): String {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val resolver = applicationContext.contentResolver
+            val values = ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
+                put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/Ikmu Plus")
+                put(MediaStore.Images.Media.IS_PENDING, 1)
+            }
+            val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                ?: throw IllegalStateException("MediaStore insert returned null")
+            resolver.openOutputStream(uri)?.use { stream ->
+                stream.write(bytes)
+                stream.flush()
+            } ?: throw IllegalStateException("Unable to open MediaStore output stream")
+            values.clear()
+            values.put(MediaStore.Images.Media.IS_PENDING, 0)
+            resolver.update(uri, values, null, null)
+            return "Pictures/Ikmu Plus/$fileName"
+        } else {
+            val dir = File(
+                applicationContext.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
+                    ?: applicationContext.filesDir,
+                "Ikmu Plus",
+            )
+            if (!dir.exists()) dir.mkdirs()
+            val outFile = File(dir, fileName)
+            FileOutputStream(outFile).use { it.write(bytes) }
+            return outFile.absolutePath
+        }
+    }
+}

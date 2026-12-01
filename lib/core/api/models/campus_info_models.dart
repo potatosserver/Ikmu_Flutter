@@ -26,22 +26,44 @@ abstract class NewsItem with _$NewsItem {
   }) = _NewsItem;
 
   factory NewsItem.fromJson(Map<String, dynamic> json) {
+    final categoryRaw = json['category']?.toString();
+    String? resolvedCategoryName = json['category_name']?.toString();
+    if (resolvedCategoryName == null && categoryRaw != null) {
+      if (categoryRaw == '0' || categoryRaw == '1') {
+        resolvedCategoryName = '校園公告';
+      } else if (categoryRaw == '2' || categoryRaw == '3') {
+        resolvedCategoryName = '學務公告';
+      } else if (categoryRaw == '4' || categoryRaw == '5') {
+        resolvedCategoryName = '教務公告';
+      }
+    }
+    final isImportantRaw = json['is_important'];
+    final viewsRaw = json['views'];
     return NewsItem(
-      id: json['id'] as String,
-      title: json['title'] as String,
-      summary: json['summary'] as String?,
-      content: json['content'] as String?,
-      category: json['category'] as String?,
-      categoryName: json['category_name'] as String?,
-      publishDate: json['publish_date'] as String,
-      author: json['author'] as String?,
-      source: json['source'] as String?,
-      imageUrl: json['image_url'] as String?,
-      linkUrl: json['link_url'] as String?,
-      isImportant: json['is_important'] as bool? ?? false,
-      views: json['views'] as int? ?? 0,
+      id: (json['id'] ?? json['serialno'] ?? json['serialNo'] ?? '').toString(),
+      title: (json['title'] ?? '').toString(),
+      summary: json['summary']?.toString(),
+      content: (json['content'] ?? json['info'])?.toString(),
+      category: categoryRaw,
+      categoryName: resolvedCategoryName,
+      publishDate: (json['publish_date'] ??
+              json['dateTime'] ??
+              json['datetime'] ??
+              '')
+          .toString(),
+      author: (json['author'] ?? json['unit'])?.toString(),
+      source: json['source']?.toString(),
+      imageUrl: json['image_url']?.toString(),
+      linkUrl: (json['link_url'] ?? json['url'])?.toString(),
+      isImportant: isImportantRaw is bool
+          ? isImportantRaw
+          : isImportantRaw?.toString().toLowerCase() == 'true',
+      views: viewsRaw is num
+          ? viewsRaw.toInt()
+          : (int.tryParse(viewsRaw?.toString() ?? '') ?? 0),
       attachments: (json['attachments'] as List?)
-              ?.map((e) => NewsAttachment.fromJson(e as Map<String, dynamic>))
+              ?.whereType<Map>()
+              .map((e) => NewsAttachment.fromJson(Map<String, dynamic>.from(e)))
               .toList() ??
           [],
     );
@@ -179,20 +201,25 @@ abstract class POI with _$POI {
   }) = _POI;
 
   factory POI.fromJson(Map<String, dynamic> json) {
+    double parseCoord(Object? raw) {
+      if (raw is num) return raw.toDouble();
+      return double.tryParse(raw?.toString().trim() ?? '') ?? 0.0;
+    }
+
     return POI(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      category: json['category'] as String,
-      categoryName: json['category_name'] as String?,
-      description: json['description'] as String?,
-      address: json['address'] as String?,
-      phone: json['phone'] as String?,
-      latitude: (json['latitude'] as num).toDouble(),
-      longitude: (json['longitude'] as num).toDouble(),
-      imageUrl: json['image_url'] as String?,
-      openTime: json['open_time'] as String?,
-      closeTime: json['close_time'] as String?,
-      tags: (json['tags'] as List?)?.map((e) => e as String).toList() ?? [],
+      id: (json['id'] ?? json['sno'] ?? json['no'] ?? '').toString(),
+      name: (json['name'] ?? json['title'] ?? '').toString(),
+      category: (json['category'] ?? json['type'] ?? '').toString(),
+      categoryName: (json['category_name'] ?? json['typeName'])?.toString(),
+      description: (json['description'] ?? json['info'])?.toString(),
+      address: json['address']?.toString(),
+      phone: (json['phone'] ?? json['tel'])?.toString(),
+      latitude: parseCoord(json['latitude'] ?? json['lat']),
+      longitude: parseCoord(json['longitude'] ?? json['lng']),
+      imageUrl: (json['image_url'] ?? json['img'])?.toString(),
+      openTime: json['open_time']?.toString(),
+      closeTime: json['close_time']?.toString(),
+      tags: (json['tags'] as List?)?.map((e) => e.toString()).toList() ?? [],
     );
   }
 }
@@ -225,15 +252,27 @@ abstract class GalleryItem with _$GalleryItem {
   }) = _GalleryItem;
 
   factory GalleryItem.fromJson(Map<String, dynamic> json) {
+    String resolvedImageUrl = (json['image_url'] ?? json['img'] ?? '').toString();
+    if (resolvedImageUrl.isEmpty && json['picList'] is List) {
+      final pics = json['picList'] as List;
+      if (pics.isNotEmpty) {
+        final first = pics.first;
+        if (first is Map) {
+          resolvedImageUrl = (first['pic'] ?? first['url'] ?? first['image_url'] ?? '').toString();
+        } else {
+          resolvedImageUrl = first.toString();
+        }
+      }
+    }
     return GalleryItem(
-      id: json['id'] as String,
-      title: json['title'] as String,
-      imageUrl: json['image_url'] as String,
-      thumbnailUrl: json['thumbnail_url'] as String?,
-      description: json['description'] as String?,
-      category: json['category'] as String?,
-      photographer: json['photographer'] as String?,
-      date: json['date'] as String?,
+      id: (json['id'] ?? json['sno'] ?? json['name'] ?? '').toString(),
+      title: (json['title'] ?? json['name'] ?? json['ename'] ?? '').toString(),
+      imageUrl: resolvedImageUrl,
+      thumbnailUrl: json['thumbnail_url']?.toString(),
+      description: (json['description'] ?? json['ename'])?.toString(),
+      category: json['category']?.toString(),
+      photographer: json['photographer']?.toString(),
+      date: json['date']?.toString(),
     );
   }
 }

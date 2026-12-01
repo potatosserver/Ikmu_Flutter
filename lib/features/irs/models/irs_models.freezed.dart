@@ -1621,6 +1621,8 @@ mixin _$IrsState {
   int get historyTab => throw _privateConstructorUsedError;
   String? get selectedCourseId =>
       throw _privateConstructorUsedError; // IRS 即時答題 & 詳情
+  List<IrsStudentClass> get currentClasses =>
+      throw _privateConstructorUsedError;
   List<IrsRealtimeTeacher> get availableTeachers =>
       throw _privateConstructorUsedError;
   IrsExamDetail? get examDetail => throw _privateConstructorUsedError;
@@ -1652,6 +1654,7 @@ abstract class $IrsStateCopyWith<$Res> {
       List<IrsAnswerRecord> askRecords,
       int historyTab,
       String? selectedCourseId,
+      List<IrsStudentClass> currentClasses,
       List<IrsRealtimeTeacher> availableTeachers,
       IrsExamDetail? examDetail,
       bool isLoadingHistory,
@@ -1688,6 +1691,7 @@ class _$IrsStateCopyWithImpl<$Res, $Val extends IrsState>
     Object? askRecords = null,
     Object? historyTab = null,
     Object? selectedCourseId = freezed,
+    Object? currentClasses = null,
     Object? availableTeachers = null,
     Object? examDetail = freezed,
     Object? isLoadingHistory = null,
@@ -1747,6 +1751,10 @@ class _$IrsStateCopyWithImpl<$Res, $Val extends IrsState>
           ? _value.selectedCourseId
           : selectedCourseId // ignore: cast_nullable_to_non_nullable
               as String?,
+      currentClasses: null == currentClasses
+          ? _value.currentClasses
+          : currentClasses // ignore: cast_nullable_to_non_nullable
+              as List<IrsStudentClass>,
       availableTeachers: null == availableTeachers
           ? _value.availableTeachers
           : availableTeachers // ignore: cast_nullable_to_non_nullable
@@ -1818,6 +1826,7 @@ abstract class _$$IrsStateImplCopyWith<$Res>
       List<IrsAnswerRecord> askRecords,
       int historyTab,
       String? selectedCourseId,
+      List<IrsStudentClass> currentClasses,
       List<IrsRealtimeTeacher> availableTeachers,
       IrsExamDetail? examDetail,
       bool isLoadingHistory,
@@ -1854,6 +1863,7 @@ class __$$IrsStateImplCopyWithImpl<$Res>
     Object? askRecords = null,
     Object? historyTab = null,
     Object? selectedCourseId = freezed,
+    Object? currentClasses = null,
     Object? availableTeachers = null,
     Object? examDetail = freezed,
     Object? isLoadingHistory = null,
@@ -1913,6 +1923,10 @@ class __$$IrsStateImplCopyWithImpl<$Res>
           ? _value.selectedCourseId
           : selectedCourseId // ignore: cast_nullable_to_non_nullable
               as String?,
+      currentClasses: null == currentClasses
+          ? _value._currentClasses
+          : currentClasses // ignore: cast_nullable_to_non_nullable
+              as List<IrsStudentClass>,
       availableTeachers: null == availableTeachers
           ? _value._availableTeachers
           : availableTeachers // ignore: cast_nullable_to_non_nullable
@@ -1954,6 +1968,7 @@ class _$IrsStateImpl implements _IrsState {
       final List<IrsAnswerRecord> askRecords = const [],
       this.historyTab = 0,
       this.selectedCourseId,
+      final List<IrsStudentClass> currentClasses = const [],
       final List<IrsRealtimeTeacher> availableTeachers = const [],
       this.examDetail,
       this.isLoadingHistory = false,
@@ -1965,6 +1980,7 @@ class _$IrsStateImpl implements _IrsState {
         _studentClasses = studentClasses,
         _answerRecords = answerRecords,
         _askRecords = askRecords,
+        _currentClasses = currentClasses,
         _availableTeachers = availableTeachers;
 
   final List<IrsQuestionnaire> _questionnaires;
@@ -2042,8 +2058,17 @@ class _$IrsStateImpl implements _IrsState {
   @override
   final String? selectedCourseId;
 // IRS 即時答題 & 詳情
-  final List<IrsRealtimeTeacher> _availableTeachers;
+  final List<IrsStudentClass> _currentClasses;
 // IRS 即時答題 & 詳情
+  @override
+  @JsonKey()
+  List<IrsStudentClass> get currentClasses {
+    if (_currentClasses is EqualUnmodifiableListView) return _currentClasses;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_currentClasses);
+  }
+
+  final List<IrsRealtimeTeacher> _availableTeachers;
   @override
   @JsonKey()
   List<IrsRealtimeTeacher> get availableTeachers {
@@ -2066,7 +2091,7 @@ class _$IrsStateImpl implements _IrsState {
 
   @override
   String toString() {
-    return 'IrsState(questionnaires: $questionnaires, currentQuestionnaire: $currentQuestionnaire, isLoading: $isLoading, isSubmitting: $isSubmitting, error: $error, currentQuestionIndex: $currentQuestionIndex, userAnswers: $userAnswers, userTextAnswers: $userTextAnswers, studentClasses: $studentClasses, answerRecords: $answerRecords, askRecords: $askRecords, historyTab: $historyTab, selectedCourseId: $selectedCourseId, availableTeachers: $availableTeachers, examDetail: $examDetail, isLoadingHistory: $isLoadingHistory, isLoadingExamDetail: $isLoadingExamDetail, historyError: $historyError)';
+    return 'IrsState(questionnaires: $questionnaires, currentQuestionnaire: $currentQuestionnaire, isLoading: $isLoading, isSubmitting: $isSubmitting, error: $error, currentQuestionIndex: $currentQuestionIndex, userAnswers: $userAnswers, userTextAnswers: $userTextAnswers, studentClasses: $studentClasses, answerRecords: $answerRecords, askRecords: $askRecords, historyTab: $historyTab, selectedCourseId: $selectedCourseId, currentClasses: $currentClasses, availableTeachers: $availableTeachers, examDetail: $examDetail, isLoadingHistory: $isLoadingHistory, isLoadingExamDetail: $isLoadingExamDetail, historyError: $historyError)';
   }
 
   @override
@@ -2100,6 +2125,8 @@ class _$IrsStateImpl implements _IrsState {
             (identical(other.selectedCourseId, selectedCourseId) ||
                 other.selectedCourseId == selectedCourseId) &&
             const DeepCollectionEquality()
+                .equals(other._currentClasses, _currentClasses) &&
+            const DeepCollectionEquality()
                 .equals(other._availableTeachers, _availableTeachers) &&
             (identical(other.examDetail, examDetail) ||
                 other.examDetail == examDetail) &&
@@ -2112,26 +2139,28 @@ class _$IrsStateImpl implements _IrsState {
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      const DeepCollectionEquality().hash(_questionnaires),
-      currentQuestionnaire,
-      isLoading,
-      isSubmitting,
-      error,
-      currentQuestionIndex,
-      const DeepCollectionEquality().hash(_userAnswers),
-      const DeepCollectionEquality().hash(_userTextAnswers),
-      const DeepCollectionEquality().hash(_studentClasses),
-      const DeepCollectionEquality().hash(_answerRecords),
-      const DeepCollectionEquality().hash(_askRecords),
-      historyTab,
-      selectedCourseId,
-      const DeepCollectionEquality().hash(_availableTeachers),
-      examDetail,
-      isLoadingHistory,
-      isLoadingExamDetail,
-      historyError);
+  int get hashCode => Object.hashAll([
+        runtimeType,
+        const DeepCollectionEquality().hash(_questionnaires),
+        currentQuestionnaire,
+        isLoading,
+        isSubmitting,
+        error,
+        currentQuestionIndex,
+        const DeepCollectionEquality().hash(_userAnswers),
+        const DeepCollectionEquality().hash(_userTextAnswers),
+        const DeepCollectionEquality().hash(_studentClasses),
+        const DeepCollectionEquality().hash(_answerRecords),
+        const DeepCollectionEquality().hash(_askRecords),
+        historyTab,
+        selectedCourseId,
+        const DeepCollectionEquality().hash(_currentClasses),
+        const DeepCollectionEquality().hash(_availableTeachers),
+        examDetail,
+        isLoadingHistory,
+        isLoadingExamDetail,
+        historyError
+      ]);
 
   @JsonKey(ignore: true)
   @override
@@ -2155,6 +2184,7 @@ abstract class _IrsState implements IrsState {
       final List<IrsAnswerRecord> askRecords,
       final int historyTab,
       final String? selectedCourseId,
+      final List<IrsStudentClass> currentClasses,
       final List<IrsRealtimeTeacher> availableTeachers,
       final IrsExamDetail? examDetail,
       final bool isLoadingHistory,
@@ -2188,6 +2218,8 @@ abstract class _IrsState implements IrsState {
   @override
   String? get selectedCourseId;
   @override // IRS 即時答題 & 詳情
+  List<IrsStudentClass> get currentClasses;
+  @override
   List<IrsRealtimeTeacher> get availableTeachers;
   @override
   IrsExamDetail? get examDetail;
@@ -2209,23 +2241,31 @@ IrsStudentClass _$IrsStudentClassFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$IrsStudentClass {
-  @JsonKey(name: 'classId')
+  @JsonKey(
+      name: 'classId',
+      readValue: _readClassId,
+      fromJson: _parseStringKeyOrEmpty)
   String get id => throw _privateConstructorUsedError;
-  @JsonKey(name: 'className')
+  @JsonKey(
+      name: 'className',
+      readValue: _readClassName,
+      fromJson: _parseStringKeyOrEmpty)
   String get name => throw _privateConstructorUsedError;
-  @JsonKey(name: 'englishco')
+  @JsonKey(name: 'englishco', fromJson: _parseStringKey)
   String? get englishName => throw _privateConstructorUsedError;
-  @JsonKey(name: 'teafno')
+  @JsonKey(name: 'teafno', fromJson: _parseStringKey)
   String? get teacherNo => throw _privateConstructorUsedError;
-  @JsonKey(name: 'teafnam')
+  @JsonKey(name: 'teafnam', fromJson: _parseStringKey)
   String? get teacherName => throw _privateConstructorUsedError;
-  @JsonKey(name: 'seqno')
+  @JsonKey(name: 'seqno', fromJson: _parseStringKey)
   String? get seqno => throw _privateConstructorUsedError;
-  @JsonKey(name: 'classRoom')
+  @JsonKey(name: 'classRoom', fromJson: _parseStringKey)
   String? get classRoom => throw _privateConstructorUsedError;
+  @JsonKey(fromJson: _parseStringKey)
   String? get startTime => throw _privateConstructorUsedError;
+  @JsonKey(fromJson: _parseStringKey)
   String? get endTime => throw _privateConstructorUsedError;
-  @JsonKey(name: 'teacherList')
+  @JsonKey(name: 'teacherList', fromJson: _parseRealtimeTeacherList)
   List<IrsRealtimeTeacher> get teacherList =>
       throw _privateConstructorUsedError;
 
@@ -2242,16 +2282,26 @@ abstract class $IrsStudentClassCopyWith<$Res> {
       _$IrsStudentClassCopyWithImpl<$Res, IrsStudentClass>;
   @useResult
   $Res call(
-      {@JsonKey(name: 'classId') String id,
-      @JsonKey(name: 'className') String name,
-      @JsonKey(name: 'englishco') String? englishName,
-      @JsonKey(name: 'teafno') String? teacherNo,
-      @JsonKey(name: 'teafnam') String? teacherName,
-      @JsonKey(name: 'seqno') String? seqno,
-      @JsonKey(name: 'classRoom') String? classRoom,
-      String? startTime,
-      String? endTime,
-      @JsonKey(name: 'teacherList') List<IrsRealtimeTeacher> teacherList});
+      {@JsonKey(
+          name: 'classId',
+          readValue: _readClassId,
+          fromJson: _parseStringKeyOrEmpty)
+      String id,
+      @JsonKey(
+          name: 'className',
+          readValue: _readClassName,
+          fromJson: _parseStringKeyOrEmpty)
+      String name,
+      @JsonKey(name: 'englishco', fromJson: _parseStringKey)
+      String? englishName,
+      @JsonKey(name: 'teafno', fromJson: _parseStringKey) String? teacherNo,
+      @JsonKey(name: 'teafnam', fromJson: _parseStringKey) String? teacherName,
+      @JsonKey(name: 'seqno', fromJson: _parseStringKey) String? seqno,
+      @JsonKey(name: 'classRoom', fromJson: _parseStringKey) String? classRoom,
+      @JsonKey(fromJson: _parseStringKey) String? startTime,
+      @JsonKey(fromJson: _parseStringKey) String? endTime,
+      @JsonKey(name: 'teacherList', fromJson: _parseRealtimeTeacherList)
+      List<IrsRealtimeTeacher> teacherList});
 }
 
 /// @nodoc
@@ -2332,16 +2382,26 @@ abstract class _$$IrsStudentClassImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {@JsonKey(name: 'classId') String id,
-      @JsonKey(name: 'className') String name,
-      @JsonKey(name: 'englishco') String? englishName,
-      @JsonKey(name: 'teafno') String? teacherNo,
-      @JsonKey(name: 'teafnam') String? teacherName,
-      @JsonKey(name: 'seqno') String? seqno,
-      @JsonKey(name: 'classRoom') String? classRoom,
-      String? startTime,
-      String? endTime,
-      @JsonKey(name: 'teacherList') List<IrsRealtimeTeacher> teacherList});
+      {@JsonKey(
+          name: 'classId',
+          readValue: _readClassId,
+          fromJson: _parseStringKeyOrEmpty)
+      String id,
+      @JsonKey(
+          name: 'className',
+          readValue: _readClassName,
+          fromJson: _parseStringKeyOrEmpty)
+      String name,
+      @JsonKey(name: 'englishco', fromJson: _parseStringKey)
+      String? englishName,
+      @JsonKey(name: 'teafno', fromJson: _parseStringKey) String? teacherNo,
+      @JsonKey(name: 'teafnam', fromJson: _parseStringKey) String? teacherName,
+      @JsonKey(name: 'seqno', fromJson: _parseStringKey) String? seqno,
+      @JsonKey(name: 'classRoom', fromJson: _parseStringKey) String? classRoom,
+      @JsonKey(fromJson: _parseStringKey) String? startTime,
+      @JsonKey(fromJson: _parseStringKey) String? endTime,
+      @JsonKey(name: 'teacherList', fromJson: _parseRealtimeTeacherList)
+      List<IrsRealtimeTeacher> teacherList});
 }
 
 /// @nodoc
@@ -2415,16 +2475,24 @@ class __$$IrsStudentClassImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$IrsStudentClassImpl extends _IrsStudentClass {
   const _$IrsStudentClassImpl(
-      {@JsonKey(name: 'classId') required this.id,
-      @JsonKey(name: 'className') required this.name,
-      @JsonKey(name: 'englishco') this.englishName,
-      @JsonKey(name: 'teafno') this.teacherNo,
-      @JsonKey(name: 'teafnam') this.teacherName,
-      @JsonKey(name: 'seqno') this.seqno,
-      @JsonKey(name: 'classRoom') this.classRoom,
-      this.startTime,
-      this.endTime,
-      @JsonKey(name: 'teacherList')
+      {@JsonKey(
+          name: 'classId',
+          readValue: _readClassId,
+          fromJson: _parseStringKeyOrEmpty)
+      this.id = '',
+      @JsonKey(
+          name: 'className',
+          readValue: _readClassName,
+          fromJson: _parseStringKeyOrEmpty)
+      this.name = '',
+      @JsonKey(name: 'englishco', fromJson: _parseStringKey) this.englishName,
+      @JsonKey(name: 'teafno', fromJson: _parseStringKey) this.teacherNo,
+      @JsonKey(name: 'teafnam', fromJson: _parseStringKey) this.teacherName,
+      @JsonKey(name: 'seqno', fromJson: _parseStringKey) this.seqno,
+      @JsonKey(name: 'classRoom', fromJson: _parseStringKey) this.classRoom,
+      @JsonKey(fromJson: _parseStringKey) this.startTime,
+      @JsonKey(fromJson: _parseStringKey) this.endTime,
+      @JsonKey(name: 'teacherList', fromJson: _parseRealtimeTeacherList)
       final List<IrsRealtimeTeacher> teacherList = const []})
       : _teacherList = teacherList,
         super._();
@@ -2433,33 +2501,41 @@ class _$IrsStudentClassImpl extends _IrsStudentClass {
       _$$IrsStudentClassImplFromJson(json);
 
   @override
-  @JsonKey(name: 'classId')
+  @JsonKey(
+      name: 'classId',
+      readValue: _readClassId,
+      fromJson: _parseStringKeyOrEmpty)
   final String id;
   @override
-  @JsonKey(name: 'className')
+  @JsonKey(
+      name: 'className',
+      readValue: _readClassName,
+      fromJson: _parseStringKeyOrEmpty)
   final String name;
   @override
-  @JsonKey(name: 'englishco')
+  @JsonKey(name: 'englishco', fromJson: _parseStringKey)
   final String? englishName;
   @override
-  @JsonKey(name: 'teafno')
+  @JsonKey(name: 'teafno', fromJson: _parseStringKey)
   final String? teacherNo;
   @override
-  @JsonKey(name: 'teafnam')
+  @JsonKey(name: 'teafnam', fromJson: _parseStringKey)
   final String? teacherName;
   @override
-  @JsonKey(name: 'seqno')
+  @JsonKey(name: 'seqno', fromJson: _parseStringKey)
   final String? seqno;
   @override
-  @JsonKey(name: 'classRoom')
+  @JsonKey(name: 'classRoom', fromJson: _parseStringKey)
   final String? classRoom;
   @override
+  @JsonKey(fromJson: _parseStringKey)
   final String? startTime;
   @override
+  @JsonKey(fromJson: _parseStringKey)
   final String? endTime;
   final List<IrsRealtimeTeacher> _teacherList;
   @override
-  @JsonKey(name: 'teacherList')
+  @JsonKey(name: 'teacherList', fromJson: _parseRealtimeTeacherList)
   List<IrsRealtimeTeacher> get teacherList {
     if (_teacherList is EqualUnmodifiableListView) return _teacherList;
     // ignore: implicit_dynamic_type
@@ -2526,16 +2602,28 @@ class _$IrsStudentClassImpl extends _IrsStudentClass {
 
 abstract class _IrsStudentClass extends IrsStudentClass {
   const factory _IrsStudentClass(
-      {@JsonKey(name: 'classId') required final String id,
-      @JsonKey(name: 'className') required final String name,
-      @JsonKey(name: 'englishco') final String? englishName,
-      @JsonKey(name: 'teafno') final String? teacherNo,
-      @JsonKey(name: 'teafnam') final String? teacherName,
-      @JsonKey(name: 'seqno') final String? seqno,
-      @JsonKey(name: 'classRoom') final String? classRoom,
-      final String? startTime,
-      final String? endTime,
-      @JsonKey(name: 'teacherList')
+      {@JsonKey(
+          name: 'classId',
+          readValue: _readClassId,
+          fromJson: _parseStringKeyOrEmpty)
+      final String id,
+      @JsonKey(
+          name: 'className',
+          readValue: _readClassName,
+          fromJson: _parseStringKeyOrEmpty)
+      final String name,
+      @JsonKey(name: 'englishco', fromJson: _parseStringKey)
+      final String? englishName,
+      @JsonKey(name: 'teafno', fromJson: _parseStringKey)
+      final String? teacherNo,
+      @JsonKey(name: 'teafnam', fromJson: _parseStringKey)
+      final String? teacherName,
+      @JsonKey(name: 'seqno', fromJson: _parseStringKey) final String? seqno,
+      @JsonKey(name: 'classRoom', fromJson: _parseStringKey)
+      final String? classRoom,
+      @JsonKey(fromJson: _parseStringKey) final String? startTime,
+      @JsonKey(fromJson: _parseStringKey) final String? endTime,
+      @JsonKey(name: 'teacherList', fromJson: _parseRealtimeTeacherList)
       final List<IrsRealtimeTeacher> teacherList}) = _$IrsStudentClassImpl;
   const _IrsStudentClass._() : super._();
 
@@ -2543,32 +2631,40 @@ abstract class _IrsStudentClass extends IrsStudentClass {
       _$IrsStudentClassImpl.fromJson;
 
   @override
-  @JsonKey(name: 'classId')
+  @JsonKey(
+      name: 'classId',
+      readValue: _readClassId,
+      fromJson: _parseStringKeyOrEmpty)
   String get id;
   @override
-  @JsonKey(name: 'className')
+  @JsonKey(
+      name: 'className',
+      readValue: _readClassName,
+      fromJson: _parseStringKeyOrEmpty)
   String get name;
   @override
-  @JsonKey(name: 'englishco')
+  @JsonKey(name: 'englishco', fromJson: _parseStringKey)
   String? get englishName;
   @override
-  @JsonKey(name: 'teafno')
+  @JsonKey(name: 'teafno', fromJson: _parseStringKey)
   String? get teacherNo;
   @override
-  @JsonKey(name: 'teafnam')
+  @JsonKey(name: 'teafnam', fromJson: _parseStringKey)
   String? get teacherName;
   @override
-  @JsonKey(name: 'seqno')
+  @JsonKey(name: 'seqno', fromJson: _parseStringKey)
   String? get seqno;
   @override
-  @JsonKey(name: 'classRoom')
+  @JsonKey(name: 'classRoom', fromJson: _parseStringKey)
   String? get classRoom;
   @override
+  @JsonKey(fromJson: _parseStringKey)
   String? get startTime;
   @override
+  @JsonKey(fromJson: _parseStringKey)
   String? get endTime;
   @override
-  @JsonKey(name: 'teacherList')
+  @JsonKey(name: 'teacherList', fromJson: _parseRealtimeTeacherList)
   List<IrsRealtimeTeacher> get teacherList;
   @override
   @JsonKey(ignore: true)
@@ -3288,23 +3384,23 @@ IrsExamDetail _$IrsExamDetailFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$IrsExamDetail {
-  @JsonKey(name: 'description')
+  @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
   String get description => throw _privateConstructorUsedError;
-  @JsonKey(name: 'teacherno')
+  @JsonKey(name: 'teacherno', fromJson: _parseStringKeyOrEmpty)
   String get teacherno => throw _privateConstructorUsedError;
-  @JsonKey(name: 'teafNam')
+  @JsonKey(name: 'teafNam', fromJson: _parseStringKeyOrEmpty)
   String get teafNam => throw _privateConstructorUsedError;
-  @JsonKey(name: 'teafEnam')
+  @JsonKey(name: 'teafEnam', fromJson: _parseStringKey)
   String? get teafEnam => throw _privateConstructorUsedError;
-  @JsonKey(name: 'ansTime')
+  @JsonKey(name: 'ansTime', fromJson: _parseStringKeyOrEmpty)
   String get ansTime => throw _privateConstructorUsedError;
-  @JsonKey(name: 'totalScore')
+  @JsonKey(name: 'totalScore', fromJson: _parseIntKey)
   int get totalScore => throw _privateConstructorUsedError;
-  @JsonKey(name: 'myScore')
+  @JsonKey(name: 'myScore', fromJson: _parseIntKey)
   int get myScore => throw _privateConstructorUsedError;
-  @JsonKey(name: 'hideAns')
+  @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
   bool get hideAns => throw _privateConstructorUsedError;
-  @JsonKey(name: 'subquList')
+  @JsonKey(name: 'subquList', fromJson: _parseSubQuestionList)
   List<IrsSubQuestion> get subquList => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -3320,15 +3416,20 @@ abstract class $IrsExamDetailCopyWith<$Res> {
       _$IrsExamDetailCopyWithImpl<$Res, IrsExamDetail>;
   @useResult
   $Res call(
-      {@JsonKey(name: 'description') String description,
-      @JsonKey(name: 'teacherno') String teacherno,
-      @JsonKey(name: 'teafNam') String teafNam,
-      @JsonKey(name: 'teafEnam') String? teafEnam,
-      @JsonKey(name: 'ansTime') String ansTime,
-      @JsonKey(name: 'totalScore') int totalScore,
-      @JsonKey(name: 'myScore') int myScore,
-      @JsonKey(name: 'hideAns') bool hideAns,
-      @JsonKey(name: 'subquList') List<IrsSubQuestion> subquList});
+      {@JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
+      String description,
+      @JsonKey(name: 'teacherno', fromJson: _parseStringKeyOrEmpty)
+      String teacherno,
+      @JsonKey(name: 'teafNam', fromJson: _parseStringKeyOrEmpty)
+      String teafNam,
+      @JsonKey(name: 'teafEnam', fromJson: _parseStringKey) String? teafEnam,
+      @JsonKey(name: 'ansTime', fromJson: _parseStringKeyOrEmpty)
+      String ansTime,
+      @JsonKey(name: 'totalScore', fromJson: _parseIntKey) int totalScore,
+      @JsonKey(name: 'myScore', fromJson: _parseIntKey) int myScore,
+      @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse) bool hideAns,
+      @JsonKey(name: 'subquList', fromJson: _parseSubQuestionList)
+      List<IrsSubQuestion> subquList});
 }
 
 /// @nodoc
@@ -3404,15 +3505,20 @@ abstract class _$$IrsExamDetailImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {@JsonKey(name: 'description') String description,
-      @JsonKey(name: 'teacherno') String teacherno,
-      @JsonKey(name: 'teafNam') String teafNam,
-      @JsonKey(name: 'teafEnam') String? teafEnam,
-      @JsonKey(name: 'ansTime') String ansTime,
-      @JsonKey(name: 'totalScore') int totalScore,
-      @JsonKey(name: 'myScore') int myScore,
-      @JsonKey(name: 'hideAns') bool hideAns,
-      @JsonKey(name: 'subquList') List<IrsSubQuestion> subquList});
+      {@JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
+      String description,
+      @JsonKey(name: 'teacherno', fromJson: _parseStringKeyOrEmpty)
+      String teacherno,
+      @JsonKey(name: 'teafNam', fromJson: _parseStringKeyOrEmpty)
+      String teafNam,
+      @JsonKey(name: 'teafEnam', fromJson: _parseStringKey) String? teafEnam,
+      @JsonKey(name: 'ansTime', fromJson: _parseStringKeyOrEmpty)
+      String ansTime,
+      @JsonKey(name: 'totalScore', fromJson: _parseIntKey) int totalScore,
+      @JsonKey(name: 'myScore', fromJson: _parseIntKey) int myScore,
+      @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse) bool hideAns,
+      @JsonKey(name: 'subquList', fromJson: _parseSubQuestionList)
+      List<IrsSubQuestion> subquList});
 }
 
 /// @nodoc
@@ -3481,15 +3587,20 @@ class __$$IrsExamDetailImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$IrsExamDetailImpl extends _IrsExamDetail {
   const _$IrsExamDetailImpl(
-      {@JsonKey(name: 'description') required this.description,
-      @JsonKey(name: 'teacherno') required this.teacherno,
-      @JsonKey(name: 'teafNam') required this.teafNam,
-      @JsonKey(name: 'teafEnam') this.teafEnam,
-      @JsonKey(name: 'ansTime') required this.ansTime,
-      @JsonKey(name: 'totalScore') required this.totalScore,
-      @JsonKey(name: 'myScore') required this.myScore,
-      @JsonKey(name: 'hideAns') this.hideAns = false,
-      @JsonKey(name: 'subquList')
+      {@JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
+      this.description = '',
+      @JsonKey(name: 'teacherno', fromJson: _parseStringKeyOrEmpty)
+      this.teacherno = '',
+      @JsonKey(name: 'teafNam', fromJson: _parseStringKeyOrEmpty)
+      this.teafNam = '',
+      @JsonKey(name: 'teafEnam', fromJson: _parseStringKey) this.teafEnam,
+      @JsonKey(name: 'ansTime', fromJson: _parseStringKeyOrEmpty)
+      this.ansTime = '',
+      @JsonKey(name: 'totalScore', fromJson: _parseIntKey) this.totalScore = 0,
+      @JsonKey(name: 'myScore', fromJson: _parseIntKey) this.myScore = 0,
+      @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
+      this.hideAns = false,
+      @JsonKey(name: 'subquList', fromJson: _parseSubQuestionList)
       final List<IrsSubQuestion> subquList = const []})
       : _subquList = subquList,
         super._();
@@ -3498,32 +3609,32 @@ class _$IrsExamDetailImpl extends _IrsExamDetail {
       _$$IrsExamDetailImplFromJson(json);
 
   @override
-  @JsonKey(name: 'description')
+  @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
   final String description;
   @override
-  @JsonKey(name: 'teacherno')
+  @JsonKey(name: 'teacherno', fromJson: _parseStringKeyOrEmpty)
   final String teacherno;
   @override
-  @JsonKey(name: 'teafNam')
+  @JsonKey(name: 'teafNam', fromJson: _parseStringKeyOrEmpty)
   final String teafNam;
   @override
-  @JsonKey(name: 'teafEnam')
+  @JsonKey(name: 'teafEnam', fromJson: _parseStringKey)
   final String? teafEnam;
   @override
-  @JsonKey(name: 'ansTime')
+  @JsonKey(name: 'ansTime', fromJson: _parseStringKeyOrEmpty)
   final String ansTime;
   @override
-  @JsonKey(name: 'totalScore')
+  @JsonKey(name: 'totalScore', fromJson: _parseIntKey)
   final int totalScore;
   @override
-  @JsonKey(name: 'myScore')
+  @JsonKey(name: 'myScore', fromJson: _parseIntKey)
   final int myScore;
   @override
-  @JsonKey(name: 'hideAns')
+  @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
   final bool hideAns;
   final List<IrsSubQuestion> _subquList;
   @override
-  @JsonKey(name: 'subquList')
+  @JsonKey(name: 'subquList', fromJson: _parseSubQuestionList)
   List<IrsSubQuestion> get subquList {
     if (_subquList is EqualUnmodifiableListView) return _subquList;
     // ignore: implicit_dynamic_type
@@ -3586,47 +3697,53 @@ class _$IrsExamDetailImpl extends _IrsExamDetail {
 
 abstract class _IrsExamDetail extends IrsExamDetail {
   const factory _IrsExamDetail(
-          {@JsonKey(name: 'description') required final String description,
-          @JsonKey(name: 'teacherno') required final String teacherno,
-          @JsonKey(name: 'teafNam') required final String teafNam,
-          @JsonKey(name: 'teafEnam') final String? teafEnam,
-          @JsonKey(name: 'ansTime') required final String ansTime,
-          @JsonKey(name: 'totalScore') required final int totalScore,
-          @JsonKey(name: 'myScore') required final int myScore,
-          @JsonKey(name: 'hideAns') final bool hideAns,
-          @JsonKey(name: 'subquList') final List<IrsSubQuestion> subquList}) =
-      _$IrsExamDetailImpl;
+      {@JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
+      final String description,
+      @JsonKey(name: 'teacherno', fromJson: _parseStringKeyOrEmpty)
+      final String teacherno,
+      @JsonKey(name: 'teafNam', fromJson: _parseStringKeyOrEmpty)
+      final String teafNam,
+      @JsonKey(name: 'teafEnam', fromJson: _parseStringKey)
+      final String? teafEnam,
+      @JsonKey(name: 'ansTime', fromJson: _parseStringKeyOrEmpty)
+      final String ansTime,
+      @JsonKey(name: 'totalScore', fromJson: _parseIntKey) final int totalScore,
+      @JsonKey(name: 'myScore', fromJson: _parseIntKey) final int myScore,
+      @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
+      final bool hideAns,
+      @JsonKey(name: 'subquList', fromJson: _parseSubQuestionList)
+      final List<IrsSubQuestion> subquList}) = _$IrsExamDetailImpl;
   const _IrsExamDetail._() : super._();
 
   factory _IrsExamDetail.fromJson(Map<String, dynamic> json) =
       _$IrsExamDetailImpl.fromJson;
 
   @override
-  @JsonKey(name: 'description')
+  @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
   String get description;
   @override
-  @JsonKey(name: 'teacherno')
+  @JsonKey(name: 'teacherno', fromJson: _parseStringKeyOrEmpty)
   String get teacherno;
   @override
-  @JsonKey(name: 'teafNam')
+  @JsonKey(name: 'teafNam', fromJson: _parseStringKeyOrEmpty)
   String get teafNam;
   @override
-  @JsonKey(name: 'teafEnam')
+  @JsonKey(name: 'teafEnam', fromJson: _parseStringKey)
   String? get teafEnam;
   @override
-  @JsonKey(name: 'ansTime')
+  @JsonKey(name: 'ansTime', fromJson: _parseStringKeyOrEmpty)
   String get ansTime;
   @override
-  @JsonKey(name: 'totalScore')
+  @JsonKey(name: 'totalScore', fromJson: _parseIntKey)
   int get totalScore;
   @override
-  @JsonKey(name: 'myScore')
+  @JsonKey(name: 'myScore', fromJson: _parseIntKey)
   int get myScore;
   @override
-  @JsonKey(name: 'hideAns')
+  @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
   bool get hideAns;
   @override
-  @JsonKey(name: 'subquList')
+  @JsonKey(name: 'subquList', fromJson: _parseSubQuestionList)
   List<IrsSubQuestion> get subquList;
   @override
   @JsonKey(ignore: true)
@@ -3640,27 +3757,27 @@ IrsSubQuestion _$IrsSubQuestionFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$IrsSubQuestion {
-  @JsonKey(name: 'questionId')
+  @JsonKey(name: 'questionId', fromJson: _parseStringKey)
   String? get questionId => throw _privateConstructorUsedError;
   @JsonKey(name: 'questionType', fromJson: _parseIntKey)
   int get questionType => throw _privateConstructorUsedError;
   @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
   String get description => throw _privateConstructorUsedError;
-  @JsonKey(name: 'optionList')
+  @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
   List<IrsSubOption>? get optionList => throw _privateConstructorUsedError;
-  @JsonKey(name: 'stdAnswer')
+  @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey)
   String? get stdAnswer => throw _privateConstructorUsedError;
-  @JsonKey(name: 'myAnswer')
+  @JsonKey(name: 'myAnswer', fromJson: _parseStringKey)
   String? get myAnswer => throw _privateConstructorUsedError;
-  @JsonKey(name: 'score')
+  @JsonKey(name: 'score', fromJson: _parseNullableIntKey)
   int? get score => throw _privateConstructorUsedError;
-  @JsonKey(name: 'correct')
+  @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
   bool get correct => throw _privateConstructorUsedError;
-  @JsonKey(name: 'hideAns')
+  @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
   bool get hideAns => throw _privateConstructorUsedError;
-  @JsonKey(name: 'scoreDesc')
+  @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey)
   String? get scoreDesc => throw _privateConstructorUsedError;
-  @JsonKey(name: 'imgPath')
+  @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
   String? get imgPath => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -3676,18 +3793,20 @@ abstract class $IrsSubQuestionCopyWith<$Res> {
       _$IrsSubQuestionCopyWithImpl<$Res, IrsSubQuestion>;
   @useResult
   $Res call(
-      {@JsonKey(name: 'questionId') String? questionId,
+      {@JsonKey(name: 'questionId', fromJson: _parseStringKey)
+      String? questionId,
       @JsonKey(name: 'questionType', fromJson: _parseIntKey) int questionType,
       @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
       String description,
-      @JsonKey(name: 'optionList') List<IrsSubOption>? optionList,
-      @JsonKey(name: 'stdAnswer') String? stdAnswer,
-      @JsonKey(name: 'myAnswer') String? myAnswer,
-      @JsonKey(name: 'score') int? score,
-      @JsonKey(name: 'correct') bool correct,
-      @JsonKey(name: 'hideAns') bool hideAns,
-      @JsonKey(name: 'scoreDesc') String? scoreDesc,
-      @JsonKey(name: 'imgPath') String? imgPath});
+      @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
+      List<IrsSubOption>? optionList,
+      @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey) String? stdAnswer,
+      @JsonKey(name: 'myAnswer', fromJson: _parseStringKey) String? myAnswer,
+      @JsonKey(name: 'score', fromJson: _parseNullableIntKey) int? score,
+      @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse) bool correct,
+      @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse) bool hideAns,
+      @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey) String? scoreDesc,
+      @JsonKey(name: 'imgPath', fromJson: _parseStringKey) String? imgPath});
 }
 
 /// @nodoc
@@ -3773,18 +3892,20 @@ abstract class _$$IrsSubQuestionImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {@JsonKey(name: 'questionId') String? questionId,
+      {@JsonKey(name: 'questionId', fromJson: _parseStringKey)
+      String? questionId,
       @JsonKey(name: 'questionType', fromJson: _parseIntKey) int questionType,
       @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
       String description,
-      @JsonKey(name: 'optionList') List<IrsSubOption>? optionList,
-      @JsonKey(name: 'stdAnswer') String? stdAnswer,
-      @JsonKey(name: 'myAnswer') String? myAnswer,
-      @JsonKey(name: 'score') int? score,
-      @JsonKey(name: 'correct') bool correct,
-      @JsonKey(name: 'hideAns') bool hideAns,
-      @JsonKey(name: 'scoreDesc') String? scoreDesc,
-      @JsonKey(name: 'imgPath') String? imgPath});
+      @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
+      List<IrsSubOption>? optionList,
+      @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey) String? stdAnswer,
+      @JsonKey(name: 'myAnswer', fromJson: _parseStringKey) String? myAnswer,
+      @JsonKey(name: 'score', fromJson: _parseNullableIntKey) int? score,
+      @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse) bool correct,
+      @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse) bool hideAns,
+      @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey) String? scoreDesc,
+      @JsonKey(name: 'imgPath', fromJson: _parseStringKey) String? imgPath});
 }
 
 /// @nodoc
@@ -3863,19 +3984,22 @@ class __$$IrsSubQuestionImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$IrsSubQuestionImpl extends _IrsSubQuestion {
   const _$IrsSubQuestionImpl(
-      {@JsonKey(name: 'questionId') this.questionId,
+      {@JsonKey(name: 'questionId', fromJson: _parseStringKey) this.questionId,
       @JsonKey(name: 'questionType', fromJson: _parseIntKey)
       this.questionType = 2,
       @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
       this.description = '',
-      @JsonKey(name: 'optionList') final List<IrsSubOption>? optionList,
-      @JsonKey(name: 'stdAnswer') this.stdAnswer,
-      @JsonKey(name: 'myAnswer') this.myAnswer,
-      @JsonKey(name: 'score') this.score,
-      @JsonKey(name: 'correct') this.correct = false,
-      @JsonKey(name: 'hideAns') this.hideAns = false,
-      @JsonKey(name: 'scoreDesc') this.scoreDesc,
-      @JsonKey(name: 'imgPath') this.imgPath})
+      @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
+      final List<IrsSubOption>? optionList,
+      @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey) this.stdAnswer,
+      @JsonKey(name: 'myAnswer', fromJson: _parseStringKey) this.myAnswer,
+      @JsonKey(name: 'score', fromJson: _parseNullableIntKey) this.score,
+      @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
+      this.correct = false,
+      @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
+      this.hideAns = false,
+      @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey) this.scoreDesc,
+      @JsonKey(name: 'imgPath', fromJson: _parseStringKey) this.imgPath})
       : _optionList = optionList,
         super._();
 
@@ -3883,7 +4007,7 @@ class _$IrsSubQuestionImpl extends _IrsSubQuestion {
       _$$IrsSubQuestionImplFromJson(json);
 
   @override
-  @JsonKey(name: 'questionId')
+  @JsonKey(name: 'questionId', fromJson: _parseStringKey)
   final String? questionId;
   @override
   @JsonKey(name: 'questionType', fromJson: _parseIntKey)
@@ -3893,7 +4017,7 @@ class _$IrsSubQuestionImpl extends _IrsSubQuestion {
   final String description;
   final List<IrsSubOption>? _optionList;
   @override
-  @JsonKey(name: 'optionList')
+  @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
   List<IrsSubOption>? get optionList {
     final value = _optionList;
     if (value == null) return null;
@@ -3903,25 +4027,25 @@ class _$IrsSubQuestionImpl extends _IrsSubQuestion {
   }
 
   @override
-  @JsonKey(name: 'stdAnswer')
+  @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey)
   final String? stdAnswer;
   @override
-  @JsonKey(name: 'myAnswer')
+  @JsonKey(name: 'myAnswer', fromJson: _parseStringKey)
   final String? myAnswer;
   @override
-  @JsonKey(name: 'score')
+  @JsonKey(name: 'score', fromJson: _parseNullableIntKey)
   final int? score;
   @override
-  @JsonKey(name: 'correct')
+  @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
   final bool correct;
   @override
-  @JsonKey(name: 'hideAns')
+  @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
   final bool hideAns;
   @override
-  @JsonKey(name: 'scoreDesc')
+  @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey)
   final String? scoreDesc;
   @override
-  @JsonKey(name: 'imgPath')
+  @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
   final String? imgPath;
 
   @override
@@ -3987,26 +4111,34 @@ class _$IrsSubQuestionImpl extends _IrsSubQuestion {
 
 abstract class _IrsSubQuestion extends IrsSubQuestion {
   const factory _IrsSubQuestion(
-      {@JsonKey(name: 'questionId') final String? questionId,
+      {@JsonKey(name: 'questionId', fromJson: _parseStringKey)
+      final String? questionId,
       @JsonKey(name: 'questionType', fromJson: _parseIntKey)
       final int questionType,
       @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
       final String description,
-      @JsonKey(name: 'optionList') final List<IrsSubOption>? optionList,
-      @JsonKey(name: 'stdAnswer') final String? stdAnswer,
-      @JsonKey(name: 'myAnswer') final String? myAnswer,
-      @JsonKey(name: 'score') final int? score,
-      @JsonKey(name: 'correct') final bool correct,
-      @JsonKey(name: 'hideAns') final bool hideAns,
-      @JsonKey(name: 'scoreDesc') final String? scoreDesc,
-      @JsonKey(name: 'imgPath') final String? imgPath}) = _$IrsSubQuestionImpl;
+      @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
+      final List<IrsSubOption>? optionList,
+      @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey)
+      final String? stdAnswer,
+      @JsonKey(name: 'myAnswer', fromJson: _parseStringKey)
+      final String? myAnswer,
+      @JsonKey(name: 'score', fromJson: _parseNullableIntKey) final int? score,
+      @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
+      final bool correct,
+      @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
+      final bool hideAns,
+      @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey)
+      final String? scoreDesc,
+      @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
+      final String? imgPath}) = _$IrsSubQuestionImpl;
   const _IrsSubQuestion._() : super._();
 
   factory _IrsSubQuestion.fromJson(Map<String, dynamic> json) =
       _$IrsSubQuestionImpl.fromJson;
 
   @override
-  @JsonKey(name: 'questionId')
+  @JsonKey(name: 'questionId', fromJson: _parseStringKey)
   String? get questionId;
   @override
   @JsonKey(name: 'questionType', fromJson: _parseIntKey)
@@ -4015,28 +4147,28 @@ abstract class _IrsSubQuestion extends IrsSubQuestion {
   @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
   String get description;
   @override
-  @JsonKey(name: 'optionList')
+  @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
   List<IrsSubOption>? get optionList;
   @override
-  @JsonKey(name: 'stdAnswer')
+  @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey)
   String? get stdAnswer;
   @override
-  @JsonKey(name: 'myAnswer')
+  @JsonKey(name: 'myAnswer', fromJson: _parseStringKey)
   String? get myAnswer;
   @override
-  @JsonKey(name: 'score')
+  @JsonKey(name: 'score', fromJson: _parseNullableIntKey)
   int? get score;
   @override
-  @JsonKey(name: 'correct')
+  @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
   bool get correct;
   @override
-  @JsonKey(name: 'hideAns')
+  @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
   bool get hideAns;
   @override
-  @JsonKey(name: 'scoreDesc')
+  @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey)
   String? get scoreDesc;
   @override
-  @JsonKey(name: 'imgPath')
+  @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
   String? get imgPath;
   @override
   @JsonKey(ignore: true)
@@ -4050,11 +4182,11 @@ IrsSubOption _$IrsSubOptionFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$IrsSubOption {
-  @JsonKey(name: 'optKey')
+  @JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
   String get optKey => throw _privateConstructorUsedError;
-  @JsonKey(name: 'optVal')
+  @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
   String get optVal => throw _privateConstructorUsedError;
-  @JsonKey(name: 'correct')
+  @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
   bool get correct => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -4070,9 +4202,9 @@ abstract class $IrsSubOptionCopyWith<$Res> {
       _$IrsSubOptionCopyWithImpl<$Res, IrsSubOption>;
   @useResult
   $Res call(
-      {@JsonKey(name: 'optKey') String optKey,
-      @JsonKey(name: 'optVal') String optVal,
-      @JsonKey(name: 'correct') bool correct});
+      {@JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty) String optKey,
+      @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty) String optVal,
+      @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse) bool correct});
 }
 
 /// @nodoc
@@ -4118,9 +4250,9 @@ abstract class _$$IrsSubOptionImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {@JsonKey(name: 'optKey') String optKey,
-      @JsonKey(name: 'optVal') String optVal,
-      @JsonKey(name: 'correct') bool correct});
+      {@JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty) String optKey,
+      @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty) String optVal,
+      @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse) bool correct});
 }
 
 /// @nodoc
@@ -4159,22 +4291,25 @@ class __$$IrsSubOptionImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$IrsSubOptionImpl extends _IrsSubOption {
   const _$IrsSubOptionImpl(
-      {@JsonKey(name: 'optKey') required this.optKey,
-      @JsonKey(name: 'optVal') required this.optVal,
-      @JsonKey(name: 'correct') this.correct = false})
+      {@JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
+      this.optKey = '',
+      @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
+      this.optVal = '',
+      @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
+      this.correct = false})
       : super._();
 
   factory _$IrsSubOptionImpl.fromJson(Map<String, dynamic> json) =>
       _$$IrsSubOptionImplFromJson(json);
 
   @override
-  @JsonKey(name: 'optKey')
+  @JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
   final String optKey;
   @override
-  @JsonKey(name: 'optVal')
+  @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
   final String optVal;
   @override
-  @JsonKey(name: 'correct')
+  @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
   final bool correct;
 
   @override
@@ -4212,22 +4347,25 @@ class _$IrsSubOptionImpl extends _IrsSubOption {
 
 abstract class _IrsSubOption extends IrsSubOption {
   const factory _IrsSubOption(
-      {@JsonKey(name: 'optKey') required final String optKey,
-      @JsonKey(name: 'optVal') required final String optVal,
-      @JsonKey(name: 'correct') final bool correct}) = _$IrsSubOptionImpl;
+      {@JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
+      final String optKey,
+      @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
+      final String optVal,
+      @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
+      final bool correct}) = _$IrsSubOptionImpl;
   const _IrsSubOption._() : super._();
 
   factory _IrsSubOption.fromJson(Map<String, dynamic> json) =
       _$IrsSubOptionImpl.fromJson;
 
   @override
-  @JsonKey(name: 'optKey')
+  @JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
   String get optKey;
   @override
-  @JsonKey(name: 'optVal')
+  @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
   String get optVal;
   @override
-  @JsonKey(name: 'correct')
+  @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
   bool get correct;
   @override
   @JsonKey(ignore: true)
@@ -4242,17 +4380,20 @@ IrsRealtimeSubQuestion _$IrsRealtimeSubQuestionFromJson(
 
 /// @nodoc
 mixin _$IrsRealtimeSubQuestion {
-  @JsonKey(name: 'subQuOrder')
+  @JsonKey(name: 'subQuOrder', fromJson: _parseIntKey)
   int get subQuOrder => throw _privateConstructorUsedError;
-  @JsonKey(name: 'questionType')
+  @JsonKey(name: 'questionType', fromJson: _parseStringKeyOrEmpty)
   String get questionType => throw _privateConstructorUsedError;
-  @JsonKey(name: 'description')
+  @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
   String get description => throw _privateConstructorUsedError;
-  @JsonKey(name: 'options')
+  @JsonKey(
+      name: 'optionList',
+      readValue: _readRealtimeOptions,
+      fromJson: _parseRealtimeOptionList)
   List<IrsRealtimeOption> get options => throw _privateConstructorUsedError;
-  @JsonKey(name: 'imgPath')
+  @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
   String? get imgPath => throw _privateConstructorUsedError;
-  @JsonKey(name: 'imgFile')
+  @JsonKey(name: 'imgFile', fromJson: _parseStringKey)
   String? get imgFile => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -4268,12 +4409,18 @@ abstract class $IrsRealtimeSubQuestionCopyWith<$Res> {
       _$IrsRealtimeSubQuestionCopyWithImpl<$Res, IrsRealtimeSubQuestion>;
   @useResult
   $Res call(
-      {@JsonKey(name: 'subQuOrder') int subQuOrder,
-      @JsonKey(name: 'questionType') String questionType,
-      @JsonKey(name: 'description') String description,
-      @JsonKey(name: 'options') List<IrsRealtimeOption> options,
-      @JsonKey(name: 'imgPath') String? imgPath,
-      @JsonKey(name: 'imgFile') String? imgFile});
+      {@JsonKey(name: 'subQuOrder', fromJson: _parseIntKey) int subQuOrder,
+      @JsonKey(name: 'questionType', fromJson: _parseStringKeyOrEmpty)
+      String questionType,
+      @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
+      String description,
+      @JsonKey(
+          name: 'optionList',
+          readValue: _readRealtimeOptions,
+          fromJson: _parseRealtimeOptionList)
+      List<IrsRealtimeOption> options,
+      @JsonKey(name: 'imgPath', fromJson: _parseStringKey) String? imgPath,
+      @JsonKey(name: 'imgFile', fromJson: _parseStringKey) String? imgFile});
 }
 
 /// @nodoc
@@ -4336,12 +4483,18 @@ abstract class _$$IrsRealtimeSubQuestionImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {@JsonKey(name: 'subQuOrder') int subQuOrder,
-      @JsonKey(name: 'questionType') String questionType,
-      @JsonKey(name: 'description') String description,
-      @JsonKey(name: 'options') List<IrsRealtimeOption> options,
-      @JsonKey(name: 'imgPath') String? imgPath,
-      @JsonKey(name: 'imgFile') String? imgFile});
+      {@JsonKey(name: 'subQuOrder', fromJson: _parseIntKey) int subQuOrder,
+      @JsonKey(name: 'questionType', fromJson: _parseStringKeyOrEmpty)
+      String questionType,
+      @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
+      String description,
+      @JsonKey(
+          name: 'optionList',
+          readValue: _readRealtimeOptions,
+          fromJson: _parseRealtimeOptionList)
+      List<IrsRealtimeOption> options,
+      @JsonKey(name: 'imgPath', fromJson: _parseStringKey) String? imgPath,
+      @JsonKey(name: 'imgFile', fromJson: _parseStringKey) String? imgFile});
 }
 
 /// @nodoc
@@ -4397,12 +4550,18 @@ class __$$IrsRealtimeSubQuestionImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$IrsRealtimeSubQuestionImpl extends _IrsRealtimeSubQuestion {
   const _$IrsRealtimeSubQuestionImpl(
-      {@JsonKey(name: 'subQuOrder') required this.subQuOrder,
-      @JsonKey(name: 'questionType') required this.questionType,
-      @JsonKey(name: 'description') required this.description,
-      @JsonKey(name: 'options') required final List<IrsRealtimeOption> options,
-      @JsonKey(name: 'imgPath') this.imgPath,
-      @JsonKey(name: 'imgFile') this.imgFile})
+      {@JsonKey(name: 'subQuOrder', fromJson: _parseIntKey) this.subQuOrder = 0,
+      @JsonKey(name: 'questionType', fromJson: _parseStringKeyOrEmpty)
+      this.questionType = '2',
+      @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
+      this.description = '',
+      @JsonKey(
+          name: 'optionList',
+          readValue: _readRealtimeOptions,
+          fromJson: _parseRealtimeOptionList)
+      final List<IrsRealtimeOption> options = const [],
+      @JsonKey(name: 'imgPath', fromJson: _parseStringKey) this.imgPath,
+      @JsonKey(name: 'imgFile', fromJson: _parseStringKey) this.imgFile})
       : _options = options,
         super._();
 
@@ -4410,17 +4569,20 @@ class _$IrsRealtimeSubQuestionImpl extends _IrsRealtimeSubQuestion {
       _$$IrsRealtimeSubQuestionImplFromJson(json);
 
   @override
-  @JsonKey(name: 'subQuOrder')
+  @JsonKey(name: 'subQuOrder', fromJson: _parseIntKey)
   final int subQuOrder;
   @override
-  @JsonKey(name: 'questionType')
+  @JsonKey(name: 'questionType', fromJson: _parseStringKeyOrEmpty)
   final String questionType;
   @override
-  @JsonKey(name: 'description')
+  @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
   final String description;
   final List<IrsRealtimeOption> _options;
   @override
-  @JsonKey(name: 'options')
+  @JsonKey(
+      name: 'optionList',
+      readValue: _readRealtimeOptions,
+      fromJson: _parseRealtimeOptionList)
   List<IrsRealtimeOption> get options {
     if (_options is EqualUnmodifiableListView) return _options;
     // ignore: implicit_dynamic_type
@@ -4428,10 +4590,10 @@ class _$IrsRealtimeSubQuestionImpl extends _IrsRealtimeSubQuestion {
   }
 
   @override
-  @JsonKey(name: 'imgPath')
+  @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
   final String? imgPath;
   @override
-  @JsonKey(name: 'imgFile')
+  @JsonKey(name: 'imgFile', fromJson: _parseStringKey)
   final String? imgFile;
 
   @override
@@ -4483,12 +4645,20 @@ class _$IrsRealtimeSubQuestionImpl extends _IrsRealtimeSubQuestion {
 
 abstract class _IrsRealtimeSubQuestion extends IrsRealtimeSubQuestion {
   const factory _IrsRealtimeSubQuestion(
-      {@JsonKey(name: 'subQuOrder') required final int subQuOrder,
-      @JsonKey(name: 'questionType') required final String questionType,
-      @JsonKey(name: 'description') required final String description,
-      @JsonKey(name: 'options') required final List<IrsRealtimeOption> options,
-      @JsonKey(name: 'imgPath') final String? imgPath,
-      @JsonKey(name: 'imgFile')
+      {@JsonKey(name: 'subQuOrder', fromJson: _parseIntKey)
+      final int subQuOrder,
+      @JsonKey(name: 'questionType', fromJson: _parseStringKeyOrEmpty)
+      final String questionType,
+      @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
+      final String description,
+      @JsonKey(
+          name: 'optionList',
+          readValue: _readRealtimeOptions,
+          fromJson: _parseRealtimeOptionList)
+      final List<IrsRealtimeOption> options,
+      @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
+      final String? imgPath,
+      @JsonKey(name: 'imgFile', fromJson: _parseStringKey)
       final String? imgFile}) = _$IrsRealtimeSubQuestionImpl;
   const _IrsRealtimeSubQuestion._() : super._();
 
@@ -4496,22 +4666,25 @@ abstract class _IrsRealtimeSubQuestion extends IrsRealtimeSubQuestion {
       _$IrsRealtimeSubQuestionImpl.fromJson;
 
   @override
-  @JsonKey(name: 'subQuOrder')
+  @JsonKey(name: 'subQuOrder', fromJson: _parseIntKey)
   int get subQuOrder;
   @override
-  @JsonKey(name: 'questionType')
+  @JsonKey(name: 'questionType', fromJson: _parseStringKeyOrEmpty)
   String get questionType;
   @override
-  @JsonKey(name: 'description')
+  @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
   String get description;
   @override
-  @JsonKey(name: 'options')
+  @JsonKey(
+      name: 'optionList',
+      readValue: _readRealtimeOptions,
+      fromJson: _parseRealtimeOptionList)
   List<IrsRealtimeOption> get options;
   @override
-  @JsonKey(name: 'imgPath')
+  @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
   String? get imgPath;
   @override
-  @JsonKey(name: 'imgFile')
+  @JsonKey(name: 'imgFile', fromJson: _parseStringKey)
   String? get imgFile;
   @override
   @JsonKey(ignore: true)
@@ -4525,28 +4698,46 @@ IrsRealtimeQuestion _$IrsRealtimeQuestionFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$IrsRealtimeQuestion {
-  @JsonKey(name: 'questionId')
+  @JsonKey(
+      name: 'questionId',
+      readValue: _readRealtimeQuestionId,
+      fromJson: _parseStringKeyOrEmpty)
   String get id => throw _privateConstructorUsedError;
-  @JsonKey(name: 'content')
+  @JsonKey(
+      name: 'description',
+      readValue: _readRealtimeContent,
+      fromJson: _parseStringKeyOrEmpty)
   String get content => throw _privateConstructorUsedError;
-  @JsonKey(name: 'questionType')
+  @JsonKey(name: 'questionType', fromJson: _parseIntKey)
   int get type => throw _privateConstructorUsedError;
-  @JsonKey(name: 'options')
+  @JsonKey(
+      name: 'optionList',
+      readValue: _readRealtimeOptions,
+      fromJson: _parseRealtimeOptionList)
   List<IrsRealtimeOption> get options => throw _privateConstructorUsedError;
-  @JsonKey(name: 'secno')
+  @JsonKey(name: 'secno', fromJson: _parseStringKeyOrEmpty)
   String get secno => throw _privateConstructorUsedError;
-  @JsonKey(name: 'answerTime')
+  @JsonKey(
+      name: 'endTime',
+      readValue: _readRealtimeAnswerTime,
+      fromJson: _parseStringKeyOrEmpty)
   String get answerTime => throw _privateConstructorUsedError;
-  @JsonKey(name: 'imagePath')
+  @JsonKey(
+      name: 'imgPath',
+      readValue: _readRealtimeImagePath,
+      fromJson: _parseStringKey)
   String? get imagePath => throw _privateConstructorUsedError;
-  @JsonKey(name: 'imgFile')
+  @JsonKey(name: 'imgFile', fromJson: _parseStringKey)
   String? get imgFile => throw _privateConstructorUsedError;
-  @JsonKey(name: 'subQuestions')
+  @JsonKey(
+      name: 'subQuList',
+      readValue: _readRealtimeSubQuestions,
+      fromJson: _parseRealtimeSubQuestionList)
   List<IrsRealtimeSubQuestion> get subQuestions =>
       throw _privateConstructorUsedError;
-  @JsonKey(name: 'seqList')
+  @JsonKey(name: 'seqList', fromJson: _parseStringKey)
   String? get seqList => throw _privateConstructorUsedError;
-  @JsonKey(name: 'period')
+  @JsonKey(name: 'period', fromJson: _parseIntKey)
   int get period => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -4562,17 +4753,41 @@ abstract class $IrsRealtimeQuestionCopyWith<$Res> {
       _$IrsRealtimeQuestionCopyWithImpl<$Res, IrsRealtimeQuestion>;
   @useResult
   $Res call(
-      {@JsonKey(name: 'questionId') String id,
-      @JsonKey(name: 'content') String content,
-      @JsonKey(name: 'questionType') int type,
-      @JsonKey(name: 'options') List<IrsRealtimeOption> options,
-      @JsonKey(name: 'secno') String secno,
-      @JsonKey(name: 'answerTime') String answerTime,
-      @JsonKey(name: 'imagePath') String? imagePath,
-      @JsonKey(name: 'imgFile') String? imgFile,
-      @JsonKey(name: 'subQuestions') List<IrsRealtimeSubQuestion> subQuestions,
-      @JsonKey(name: 'seqList') String? seqList,
-      @JsonKey(name: 'period') int period});
+      {@JsonKey(
+          name: 'questionId',
+          readValue: _readRealtimeQuestionId,
+          fromJson: _parseStringKeyOrEmpty)
+      String id,
+      @JsonKey(
+          name: 'description',
+          readValue: _readRealtimeContent,
+          fromJson: _parseStringKeyOrEmpty)
+      String content,
+      @JsonKey(name: 'questionType', fromJson: _parseIntKey) int type,
+      @JsonKey(
+          name: 'optionList',
+          readValue: _readRealtimeOptions,
+          fromJson: _parseRealtimeOptionList)
+      List<IrsRealtimeOption> options,
+      @JsonKey(name: 'secno', fromJson: _parseStringKeyOrEmpty) String secno,
+      @JsonKey(
+          name: 'endTime',
+          readValue: _readRealtimeAnswerTime,
+          fromJson: _parseStringKeyOrEmpty)
+      String answerTime,
+      @JsonKey(
+          name: 'imgPath',
+          readValue: _readRealtimeImagePath,
+          fromJson: _parseStringKey)
+      String? imagePath,
+      @JsonKey(name: 'imgFile', fromJson: _parseStringKey) String? imgFile,
+      @JsonKey(
+          name: 'subQuList',
+          readValue: _readRealtimeSubQuestions,
+          fromJson: _parseRealtimeSubQuestionList)
+      List<IrsRealtimeSubQuestion> subQuestions,
+      @JsonKey(name: 'seqList', fromJson: _parseStringKey) String? seqList,
+      @JsonKey(name: 'period', fromJson: _parseIntKey) int period});
 }
 
 /// @nodoc
@@ -4658,17 +4873,41 @@ abstract class _$$IrsRealtimeQuestionImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {@JsonKey(name: 'questionId') String id,
-      @JsonKey(name: 'content') String content,
-      @JsonKey(name: 'questionType') int type,
-      @JsonKey(name: 'options') List<IrsRealtimeOption> options,
-      @JsonKey(name: 'secno') String secno,
-      @JsonKey(name: 'answerTime') String answerTime,
-      @JsonKey(name: 'imagePath') String? imagePath,
-      @JsonKey(name: 'imgFile') String? imgFile,
-      @JsonKey(name: 'subQuestions') List<IrsRealtimeSubQuestion> subQuestions,
-      @JsonKey(name: 'seqList') String? seqList,
-      @JsonKey(name: 'period') int period});
+      {@JsonKey(
+          name: 'questionId',
+          readValue: _readRealtimeQuestionId,
+          fromJson: _parseStringKeyOrEmpty)
+      String id,
+      @JsonKey(
+          name: 'description',
+          readValue: _readRealtimeContent,
+          fromJson: _parseStringKeyOrEmpty)
+      String content,
+      @JsonKey(name: 'questionType', fromJson: _parseIntKey) int type,
+      @JsonKey(
+          name: 'optionList',
+          readValue: _readRealtimeOptions,
+          fromJson: _parseRealtimeOptionList)
+      List<IrsRealtimeOption> options,
+      @JsonKey(name: 'secno', fromJson: _parseStringKeyOrEmpty) String secno,
+      @JsonKey(
+          name: 'endTime',
+          readValue: _readRealtimeAnswerTime,
+          fromJson: _parseStringKeyOrEmpty)
+      String answerTime,
+      @JsonKey(
+          name: 'imgPath',
+          readValue: _readRealtimeImagePath,
+          fromJson: _parseStringKey)
+      String? imagePath,
+      @JsonKey(name: 'imgFile', fromJson: _parseStringKey) String? imgFile,
+      @JsonKey(
+          name: 'subQuList',
+          readValue: _readRealtimeSubQuestions,
+          fromJson: _parseRealtimeSubQuestionList)
+      List<IrsRealtimeSubQuestion> subQuestions,
+      @JsonKey(name: 'seqList', fromJson: _parseStringKey) String? seqList,
+      @JsonKey(name: 'period', fromJson: _parseIntKey) int period});
 }
 
 /// @nodoc
@@ -4747,18 +4986,41 @@ class __$$IrsRealtimeQuestionImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$IrsRealtimeQuestionImpl extends _IrsRealtimeQuestion {
   const _$IrsRealtimeQuestionImpl(
-      {@JsonKey(name: 'questionId') required this.id,
-      @JsonKey(name: 'content') required this.content,
-      @JsonKey(name: 'questionType') required this.type,
-      @JsonKey(name: 'options') required final List<IrsRealtimeOption> options,
-      @JsonKey(name: 'secno') required this.secno,
-      @JsonKey(name: 'answerTime') required this.answerTime,
-      @JsonKey(name: 'imagePath') this.imagePath,
-      @JsonKey(name: 'imgFile') this.imgFile,
-      @JsonKey(name: 'subQuestions')
+      {@JsonKey(
+          name: 'questionId',
+          readValue: _readRealtimeQuestionId,
+          fromJson: _parseStringKeyOrEmpty)
+      this.id = '',
+      @JsonKey(
+          name: 'description',
+          readValue: _readRealtimeContent,
+          fromJson: _parseStringKeyOrEmpty)
+      this.content = '',
+      @JsonKey(name: 'questionType', fromJson: _parseIntKey) this.type = 2,
+      @JsonKey(
+          name: 'optionList',
+          readValue: _readRealtimeOptions,
+          fromJson: _parseRealtimeOptionList)
+      final List<IrsRealtimeOption> options = const [],
+      @JsonKey(name: 'secno', fromJson: _parseStringKeyOrEmpty) this.secno = '',
+      @JsonKey(
+          name: 'endTime',
+          readValue: _readRealtimeAnswerTime,
+          fromJson: _parseStringKeyOrEmpty)
+      this.answerTime = '',
+      @JsonKey(
+          name: 'imgPath',
+          readValue: _readRealtimeImagePath,
+          fromJson: _parseStringKey)
+      this.imagePath,
+      @JsonKey(name: 'imgFile', fromJson: _parseStringKey) this.imgFile,
+      @JsonKey(
+          name: 'subQuList',
+          readValue: _readRealtimeSubQuestions,
+          fromJson: _parseRealtimeSubQuestionList)
       final List<IrsRealtimeSubQuestion> subQuestions = const [],
-      @JsonKey(name: 'seqList') this.seqList,
-      @JsonKey(name: 'period') this.period = 0})
+      @JsonKey(name: 'seqList', fromJson: _parseStringKey) this.seqList,
+      @JsonKey(name: 'period', fromJson: _parseIntKey) this.period = 0})
       : _options = options,
         _subQuestions = subQuestions,
         super._();
@@ -4767,17 +5029,26 @@ class _$IrsRealtimeQuestionImpl extends _IrsRealtimeQuestion {
       _$$IrsRealtimeQuestionImplFromJson(json);
 
   @override
-  @JsonKey(name: 'questionId')
+  @JsonKey(
+      name: 'questionId',
+      readValue: _readRealtimeQuestionId,
+      fromJson: _parseStringKeyOrEmpty)
   final String id;
   @override
-  @JsonKey(name: 'content')
+  @JsonKey(
+      name: 'description',
+      readValue: _readRealtimeContent,
+      fromJson: _parseStringKeyOrEmpty)
   final String content;
   @override
-  @JsonKey(name: 'questionType')
+  @JsonKey(name: 'questionType', fromJson: _parseIntKey)
   final int type;
   final List<IrsRealtimeOption> _options;
   @override
-  @JsonKey(name: 'options')
+  @JsonKey(
+      name: 'optionList',
+      readValue: _readRealtimeOptions,
+      fromJson: _parseRealtimeOptionList)
   List<IrsRealtimeOption> get options {
     if (_options is EqualUnmodifiableListView) return _options;
     // ignore: implicit_dynamic_type
@@ -4785,20 +5056,29 @@ class _$IrsRealtimeQuestionImpl extends _IrsRealtimeQuestion {
   }
 
   @override
-  @JsonKey(name: 'secno')
+  @JsonKey(name: 'secno', fromJson: _parseStringKeyOrEmpty)
   final String secno;
   @override
-  @JsonKey(name: 'answerTime')
+  @JsonKey(
+      name: 'endTime',
+      readValue: _readRealtimeAnswerTime,
+      fromJson: _parseStringKeyOrEmpty)
   final String answerTime;
   @override
-  @JsonKey(name: 'imagePath')
+  @JsonKey(
+      name: 'imgPath',
+      readValue: _readRealtimeImagePath,
+      fromJson: _parseStringKey)
   final String? imagePath;
   @override
-  @JsonKey(name: 'imgFile')
+  @JsonKey(name: 'imgFile', fromJson: _parseStringKey)
   final String? imgFile;
   final List<IrsRealtimeSubQuestion> _subQuestions;
   @override
-  @JsonKey(name: 'subQuestions')
+  @JsonKey(
+      name: 'subQuList',
+      readValue: _readRealtimeSubQuestions,
+      fromJson: _parseRealtimeSubQuestionList)
   List<IrsRealtimeSubQuestion> get subQuestions {
     if (_subQuestions is EqualUnmodifiableListView) return _subQuestions;
     // ignore: implicit_dynamic_type
@@ -4806,10 +5086,10 @@ class _$IrsRealtimeQuestionImpl extends _IrsRealtimeQuestion {
   }
 
   @override
-  @JsonKey(name: 'seqList')
+  @JsonKey(name: 'seqList', fromJson: _parseStringKey)
   final String? seqList;
   @override
-  @JsonKey(name: 'period')
+  @JsonKey(name: 'period', fromJson: _parseIntKey)
   final int period;
 
   @override
@@ -4871,55 +5151,100 @@ class _$IrsRealtimeQuestionImpl extends _IrsRealtimeQuestion {
 
 abstract class _IrsRealtimeQuestion extends IrsRealtimeQuestion {
   const factory _IrsRealtimeQuestion(
-      {@JsonKey(name: 'questionId') required final String id,
-      @JsonKey(name: 'content') required final String content,
-      @JsonKey(name: 'questionType') required final int type,
-      @JsonKey(name: 'options') required final List<IrsRealtimeOption> options,
-      @JsonKey(name: 'secno') required final String secno,
-      @JsonKey(name: 'answerTime') required final String answerTime,
-      @JsonKey(name: 'imagePath') final String? imagePath,
-      @JsonKey(name: 'imgFile') final String? imgFile,
-      @JsonKey(name: 'subQuestions')
-      final List<IrsRealtimeSubQuestion> subQuestions,
-      @JsonKey(name: 'seqList') final String? seqList,
-      @JsonKey(name: 'period') final int period}) = _$IrsRealtimeQuestionImpl;
+          {@JsonKey(
+              name: 'questionId',
+              readValue: _readRealtimeQuestionId,
+              fromJson: _parseStringKeyOrEmpty)
+          final String id,
+          @JsonKey(
+              name: 'description',
+              readValue: _readRealtimeContent,
+              fromJson: _parseStringKeyOrEmpty)
+          final String content,
+          @JsonKey(name: 'questionType', fromJson: _parseIntKey) final int type,
+          @JsonKey(
+              name: 'optionList',
+              readValue: _readRealtimeOptions,
+              fromJson: _parseRealtimeOptionList)
+          final List<IrsRealtimeOption> options,
+          @JsonKey(name: 'secno', fromJson: _parseStringKeyOrEmpty)
+          final String secno,
+          @JsonKey(
+              name: 'endTime',
+              readValue: _readRealtimeAnswerTime,
+              fromJson: _parseStringKeyOrEmpty)
+          final String answerTime,
+          @JsonKey(
+              name: 'imgPath',
+              readValue: _readRealtimeImagePath,
+              fromJson: _parseStringKey)
+          final String? imagePath,
+          @JsonKey(name: 'imgFile', fromJson: _parseStringKey)
+          final String? imgFile,
+          @JsonKey(
+              name: 'subQuList',
+              readValue: _readRealtimeSubQuestions,
+              fromJson: _parseRealtimeSubQuestionList)
+          final List<IrsRealtimeSubQuestion> subQuestions,
+          @JsonKey(name: 'seqList', fromJson: _parseStringKey)
+          final String? seqList,
+          @JsonKey(name: 'period', fromJson: _parseIntKey) final int period}) =
+      _$IrsRealtimeQuestionImpl;
   const _IrsRealtimeQuestion._() : super._();
 
   factory _IrsRealtimeQuestion.fromJson(Map<String, dynamic> json) =
       _$IrsRealtimeQuestionImpl.fromJson;
 
   @override
-  @JsonKey(name: 'questionId')
+  @JsonKey(
+      name: 'questionId',
+      readValue: _readRealtimeQuestionId,
+      fromJson: _parseStringKeyOrEmpty)
   String get id;
   @override
-  @JsonKey(name: 'content')
+  @JsonKey(
+      name: 'description',
+      readValue: _readRealtimeContent,
+      fromJson: _parseStringKeyOrEmpty)
   String get content;
   @override
-  @JsonKey(name: 'questionType')
+  @JsonKey(name: 'questionType', fromJson: _parseIntKey)
   int get type;
   @override
-  @JsonKey(name: 'options')
+  @JsonKey(
+      name: 'optionList',
+      readValue: _readRealtimeOptions,
+      fromJson: _parseRealtimeOptionList)
   List<IrsRealtimeOption> get options;
   @override
-  @JsonKey(name: 'secno')
+  @JsonKey(name: 'secno', fromJson: _parseStringKeyOrEmpty)
   String get secno;
   @override
-  @JsonKey(name: 'answerTime')
+  @JsonKey(
+      name: 'endTime',
+      readValue: _readRealtimeAnswerTime,
+      fromJson: _parseStringKeyOrEmpty)
   String get answerTime;
   @override
-  @JsonKey(name: 'imagePath')
+  @JsonKey(
+      name: 'imgPath',
+      readValue: _readRealtimeImagePath,
+      fromJson: _parseStringKey)
   String? get imagePath;
   @override
-  @JsonKey(name: 'imgFile')
+  @JsonKey(name: 'imgFile', fromJson: _parseStringKey)
   String? get imgFile;
   @override
-  @JsonKey(name: 'subQuestions')
+  @JsonKey(
+      name: 'subQuList',
+      readValue: _readRealtimeSubQuestions,
+      fromJson: _parseRealtimeSubQuestionList)
   List<IrsRealtimeSubQuestion> get subQuestions;
   @override
-  @JsonKey(name: 'seqList')
+  @JsonKey(name: 'seqList', fromJson: _parseStringKey)
   String? get seqList;
   @override
-  @JsonKey(name: 'period')
+  @JsonKey(name: 'period', fromJson: _parseIntKey)
   int get period;
   @override
   @JsonKey(ignore: true)
@@ -4933,9 +5258,9 @@ IrsRealtimeOption _$IrsRealtimeOptionFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$IrsRealtimeOption {
-  @JsonKey(name: 'optKey')
+  @JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
   String get key => throw _privateConstructorUsedError;
-  @JsonKey(name: 'optVal')
+  @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
   String get value => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -4951,8 +5276,8 @@ abstract class $IrsRealtimeOptionCopyWith<$Res> {
       _$IrsRealtimeOptionCopyWithImpl<$Res, IrsRealtimeOption>;
   @useResult
   $Res call(
-      {@JsonKey(name: 'optKey') String key,
-      @JsonKey(name: 'optVal') String value});
+      {@JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty) String key,
+      @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty) String value});
 }
 
 /// @nodoc
@@ -4993,8 +5318,8 @@ abstract class _$$IrsRealtimeOptionImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {@JsonKey(name: 'optKey') String key,
-      @JsonKey(name: 'optVal') String value});
+      {@JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty) String key,
+      @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty) String value});
 }
 
 /// @nodoc
@@ -5028,18 +5353,19 @@ class __$$IrsRealtimeOptionImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$IrsRealtimeOptionImpl extends _IrsRealtimeOption {
   const _$IrsRealtimeOptionImpl(
-      {@JsonKey(name: 'optKey') required this.key,
-      @JsonKey(name: 'optVal') required this.value})
+      {@JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty) this.key = '',
+      @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
+      this.value = ''})
       : super._();
 
   factory _$IrsRealtimeOptionImpl.fromJson(Map<String, dynamic> json) =>
       _$$IrsRealtimeOptionImplFromJson(json);
 
   @override
-  @JsonKey(name: 'optKey')
+  @JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
   final String key;
   @override
-  @JsonKey(name: 'optVal')
+  @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
   final String value;
 
   @override
@@ -5077,19 +5403,20 @@ class _$IrsRealtimeOptionImpl extends _IrsRealtimeOption {
 
 abstract class _IrsRealtimeOption extends IrsRealtimeOption {
   const factory _IrsRealtimeOption(
-          {@JsonKey(name: 'optKey') required final String key,
-          @JsonKey(name: 'optVal') required final String value}) =
-      _$IrsRealtimeOptionImpl;
+      {@JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
+      final String key,
+      @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
+      final String value}) = _$IrsRealtimeOptionImpl;
   const _IrsRealtimeOption._() : super._();
 
   factory _IrsRealtimeOption.fromJson(Map<String, dynamic> json) =
       _$IrsRealtimeOptionImpl.fromJson;
 
   @override
-  @JsonKey(name: 'optKey')
+  @JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
   String get key;
   @override
-  @JsonKey(name: 'optVal')
+  @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
   String get value;
   @override
   @JsonKey(ignore: true)
@@ -5451,10 +5778,20 @@ IrsRealtimeTeacher _$IrsRealtimeTeacherFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$IrsRealtimeTeacher {
-  @JsonKey(name: 'teacherNo')
+  @JsonKey(
+      name: 'teacherNo',
+      readValue: _readTeacherId,
+      fromJson: _parseStringKeyOrEmpty)
   String get id => throw _privateConstructorUsedError;
-  @JsonKey(name: 'teacherName')
+  @JsonKey(
+      name: 'teacherName',
+      readValue: _readTeacherName,
+      fromJson: _parseStringKeyOrEmpty)
   String get name => throw _privateConstructorUsedError;
+  @JsonKey(name: 'teafenam', fromJson: _parseStringKey)
+  String? get englishName => throw _privateConstructorUsedError;
+  @JsonKey(name: 'seqno', fromJson: _parseStringKey)
+  String? get seqno => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -5469,8 +5806,18 @@ abstract class $IrsRealtimeTeacherCopyWith<$Res> {
       _$IrsRealtimeTeacherCopyWithImpl<$Res, IrsRealtimeTeacher>;
   @useResult
   $Res call(
-      {@JsonKey(name: 'teacherNo') String id,
-      @JsonKey(name: 'teacherName') String name});
+      {@JsonKey(
+          name: 'teacherNo',
+          readValue: _readTeacherId,
+          fromJson: _parseStringKeyOrEmpty)
+      String id,
+      @JsonKey(
+          name: 'teacherName',
+          readValue: _readTeacherName,
+          fromJson: _parseStringKeyOrEmpty)
+      String name,
+      @JsonKey(name: 'teafenam', fromJson: _parseStringKey) String? englishName,
+      @JsonKey(name: 'seqno', fromJson: _parseStringKey) String? seqno});
 }
 
 /// @nodoc
@@ -5488,6 +5835,8 @@ class _$IrsRealtimeTeacherCopyWithImpl<$Res, $Val extends IrsRealtimeTeacher>
   $Res call({
     Object? id = null,
     Object? name = null,
+    Object? englishName = freezed,
+    Object? seqno = freezed,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -5498,6 +5847,14 @@ class _$IrsRealtimeTeacherCopyWithImpl<$Res, $Val extends IrsRealtimeTeacher>
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
               as String,
+      englishName: freezed == englishName
+          ? _value.englishName
+          : englishName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      seqno: freezed == seqno
+          ? _value.seqno
+          : seqno // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -5511,8 +5868,18 @@ abstract class _$$IrsRealtimeTeacherImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {@JsonKey(name: 'teacherNo') String id,
-      @JsonKey(name: 'teacherName') String name});
+      {@JsonKey(
+          name: 'teacherNo',
+          readValue: _readTeacherId,
+          fromJson: _parseStringKeyOrEmpty)
+      String id,
+      @JsonKey(
+          name: 'teacherName',
+          readValue: _readTeacherName,
+          fromJson: _parseStringKeyOrEmpty)
+      String name,
+      @JsonKey(name: 'teafenam', fromJson: _parseStringKey) String? englishName,
+      @JsonKey(name: 'seqno', fromJson: _parseStringKey) String? seqno});
 }
 
 /// @nodoc
@@ -5528,6 +5895,8 @@ class __$$IrsRealtimeTeacherImplCopyWithImpl<$Res>
   $Res call({
     Object? id = null,
     Object? name = null,
+    Object? englishName = freezed,
+    Object? seqno = freezed,
   }) {
     return _then(_$IrsRealtimeTeacherImpl(
       id: null == id
@@ -5538,6 +5907,14 @@ class __$$IrsRealtimeTeacherImplCopyWithImpl<$Res>
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
               as String,
+      englishName: freezed == englishName
+          ? _value.englishName
+          : englishName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      seqno: freezed == seqno
+          ? _value.seqno
+          : seqno // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -5546,23 +5923,45 @@ class __$$IrsRealtimeTeacherImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$IrsRealtimeTeacherImpl extends _IrsRealtimeTeacher {
   const _$IrsRealtimeTeacherImpl(
-      {@JsonKey(name: 'teacherNo') required this.id,
-      @JsonKey(name: 'teacherName') required this.name})
+      {@JsonKey(
+          name: 'teacherNo',
+          readValue: _readTeacherId,
+          fromJson: _parseStringKeyOrEmpty)
+      this.id = '',
+      @JsonKey(
+          name: 'teacherName',
+          readValue: _readTeacherName,
+          fromJson: _parseStringKeyOrEmpty)
+      this.name = '',
+      @JsonKey(name: 'teafenam', fromJson: _parseStringKey) this.englishName,
+      @JsonKey(name: 'seqno', fromJson: _parseStringKey) this.seqno})
       : super._();
 
   factory _$IrsRealtimeTeacherImpl.fromJson(Map<String, dynamic> json) =>
       _$$IrsRealtimeTeacherImplFromJson(json);
 
   @override
-  @JsonKey(name: 'teacherNo')
+  @JsonKey(
+      name: 'teacherNo',
+      readValue: _readTeacherId,
+      fromJson: _parseStringKeyOrEmpty)
   final String id;
   @override
-  @JsonKey(name: 'teacherName')
+  @JsonKey(
+      name: 'teacherName',
+      readValue: _readTeacherName,
+      fromJson: _parseStringKeyOrEmpty)
   final String name;
+  @override
+  @JsonKey(name: 'teafenam', fromJson: _parseStringKey)
+  final String? englishName;
+  @override
+  @JsonKey(name: 'seqno', fromJson: _parseStringKey)
+  final String? seqno;
 
   @override
   String toString() {
-    return 'IrsRealtimeTeacher(id: $id, name: $name)';
+    return 'IrsRealtimeTeacher(id: $id, name: $name, englishName: $englishName, seqno: $seqno)';
   }
 
   @override
@@ -5571,12 +5970,15 @@ class _$IrsRealtimeTeacherImpl extends _IrsRealtimeTeacher {
         (other.runtimeType == runtimeType &&
             other is _$IrsRealtimeTeacherImpl &&
             (identical(other.id, id) || other.id == id) &&
-            (identical(other.name, name) || other.name == name));
+            (identical(other.name, name) || other.name == name) &&
+            (identical(other.englishName, englishName) ||
+                other.englishName == englishName) &&
+            (identical(other.seqno, seqno) || other.seqno == seqno));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, id, name);
+  int get hashCode => Object.hash(runtimeType, id, name, englishName, seqno);
 
   @JsonKey(ignore: true)
   @override
@@ -5595,20 +5997,43 @@ class _$IrsRealtimeTeacherImpl extends _IrsRealtimeTeacher {
 
 abstract class _IrsRealtimeTeacher extends IrsRealtimeTeacher {
   const factory _IrsRealtimeTeacher(
-          {@JsonKey(name: 'teacherNo') required final String id,
-          @JsonKey(name: 'teacherName') required final String name}) =
-      _$IrsRealtimeTeacherImpl;
+      {@JsonKey(
+          name: 'teacherNo',
+          readValue: _readTeacherId,
+          fromJson: _parseStringKeyOrEmpty)
+      final String id,
+      @JsonKey(
+          name: 'teacherName',
+          readValue: _readTeacherName,
+          fromJson: _parseStringKeyOrEmpty)
+      final String name,
+      @JsonKey(name: 'teafenam', fromJson: _parseStringKey)
+      final String? englishName,
+      @JsonKey(name: 'seqno', fromJson: _parseStringKey)
+      final String? seqno}) = _$IrsRealtimeTeacherImpl;
   const _IrsRealtimeTeacher._() : super._();
 
   factory _IrsRealtimeTeacher.fromJson(Map<String, dynamic> json) =
       _$IrsRealtimeTeacherImpl.fromJson;
 
   @override
-  @JsonKey(name: 'teacherNo')
+  @JsonKey(
+      name: 'teacherNo',
+      readValue: _readTeacherId,
+      fromJson: _parseStringKeyOrEmpty)
   String get id;
   @override
-  @JsonKey(name: 'teacherName')
+  @JsonKey(
+      name: 'teacherName',
+      readValue: _readTeacherName,
+      fromJson: _parseStringKeyOrEmpty)
   String get name;
+  @override
+  @JsonKey(name: 'teafenam', fromJson: _parseStringKey)
+  String? get englishName;
+  @override
+  @JsonKey(name: 'seqno', fromJson: _parseStringKey)
+  String? get seqno;
   @override
   @JsonKey(ignore: true)
   _$$IrsRealtimeTeacherImplCopyWith<_$IrsRealtimeTeacherImpl> get copyWith =>

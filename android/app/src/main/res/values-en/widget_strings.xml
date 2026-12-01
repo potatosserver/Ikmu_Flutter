@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_schedule_5day_label">Schedule (Large · 5-Day)</string>
+    <string name="widget_schedule_5day_desc">Full Mon–Fri 5-day weekly schedule</string>
+    <string name="widget_schedule_3day_label">Schedule (Medium · 3-Day)</string>
+    <string name="widget_schedule_3day_desc">Today, tomorrow, and the next day</string>
+    <string name="widget_schedule_1day_label">Schedule (Small · Today)</string>
+    <string name="widget_schedule_1day_desc">Today\'s classes at a glance</string>
+</resources>

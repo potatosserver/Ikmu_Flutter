@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 13+ Material You 主題圖示（Monochrome）向量版 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="600"
+    android:viewportHeight="600">
+    <group
+        android:pivotX="300"
+        android:pivotY="300"
+        android:scaleX="0.62"
+        android:scaleY="0.62">
+
+        <!-- 外圍地球圓環與經緯線 -->
+        <path
+            android:strokeColor="#FF000000"
+            android:strokeWidth="16"
+            android:pathData="M 300,56 A 244,244 0 1,0 300,544 A 244,244 0 1,0 300,56 Z" />
+
+        <group>
+            <clip-path android:pathData="M 300,56 A 244,244 0 1,0 300,544 A 244,244 0 1,0 300,56 Z" />
+            <path
+                android:strokeColor="#FF000000"
+                android:strokeAlpha="0.55"
+                android:strokeWidth="9"
+                android:pathData="M 300,56 L 300,544 M 56,300 L 544,300" />
+            <path
+                android:strokeColor="#FF000000"
+                android:strokeAlpha="0.45"
+                android:strokeWidth="8"
+                android:pathData="M 300,56 A 115,244 0 1,0 300,544 A 115,244 0 1,0 300,56 Z" />
+            <path
+                android:strokeColor="#FF000000"
+                android:strokeAlpha="0.45"
+                android:strokeWidth="8"
+                android:pathData="M 80,210 A 900,900 0 0,1 520,210 M 80,390 A 900,900 0 0,0 520,390" />
+        </group>
+
+        <!-- 中央高醫盾徽與玉山稜線（單色高辨識度剪影） -->
+        <group android:translateY="6">
+            <path
+                android:fillColor="#FF000000"
+                android:pathData="M 300,480 C 285,480 145,230 140,215 C 133,195 145,150 170,150 L 430,150 C 455,150 467,195 460,215 C 455,230 315,480 300,480 Z M 300,442 L 424,225 C 430,212 422,178 404,178 L 196,178 C 178,178 170,212 176,225 Z" />
+            <!-- 上半天空實心剪影（對應原圖深海藍區域，下方玉山區域留白） -->
+            <group>
+                <clip-path android:pathData="M 300,446 C 289,446 172,235 168,224 C 162,208 171,172 192,172 L 408,172 C 429,172 438,208 432,224 C 428,235 311,446 300,446 Z" />
+                <path
+                    android:fillColor="#FF000000"
+                    android:pathData="M 130,310 L 185,270 L 245,305 L 300,256 L 355,305 L 415,270 L 470,310 L 470,140 L 130,140 Z" />
+            </group>
+        </group>
+    </group>
+</vector>

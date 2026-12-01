@@ -4,6 +4,9 @@
 /// KMU API 基礎 URL
 const String kKmuApiBaseUrl = 'https://mbms.kmu.edu.tw/appwsv3/';
 
+/// MyKMU 入口網站 URL (密碼重設等)
+const String kKmuMyPortalUrl = 'https://my.kmu.edu.tw/index.php';
+
 /// 座位預約 API (僅校內網路可存取)
 const String kKmuSeatApiBaseUrl = 'https://sbms.lib.kmu.edu.tw/booking/APPAPI/';
 
@@ -57,13 +60,15 @@ class ApiEndpoints {
   static const String irsStudentAskList = 'irs/stu/askList';
   static const String irsStudentExamDetail = 'irs/stu/examDetail';
 
-  // IRS 即時答題端點 (選課程/選老師/答題) - 對應 strings.xml
-  static const String irsCurrent = 'irsCurrent'; // 取得當前狀態 (status, secno, endTime)
-  static const String irsPaperFill = 'irsPaperFill'; // 對應 strings.xml URL_IRS_PAPERFILL = /appwsv3/irsPaperFill
-  static const String irsCurrentClass = 'irsCurrentClass'; // 取得課程列表 (含 teacherList) + userId path
-  static const String irsCurrentTeacherClass = 'irsCurrentTeacherClass'; // 不再使用，teacherList 在課程中
-  static const String irsStuCurrentQu = 'irs/stu/currentQu'; // 取得當前題目 (無下劃線)
-  static const String irsStuApplogin = 'irs/stu/applogin'; // IRS 學生登入
+  // IRS 即時答題端點 (選課程/選老師/答題) - 對應官方 strings.xml
+  static const String irsCurrent = 'irsCurrent'; // URL_IRS_CURRENT: 取得當前狀態 (status, secno, endTime)
+  static const String irsPaperFill = 'irsPaperFill'; // URL_IRS_PAPERFILL: 多題連答
+  static const String irsCurrentClass = 'irsCurrentClass'; // URL_IRS_CURRENT_CLASS: 學生當下課程列表 (含 teacherList) + /{userId}
+  static const String irsCurrentTeacherClass = 'irsCurrentTeacherClass'; // URL_IRS_CURRENT_TEACHER_CLASS: 教師當下課程列表 + /{userId}
+  static const String irsStuCurrentQu = 'irs/stu/currentQu'; // URL_IRS_STU_CURRENT_QU: 取得當前題目
+  static const String irsStuApplogin = 'irs/stu/applogin'; // URL_IRS_STU_APPLOGIN: IRS 學生登入
+  static const String irsMqttSend = 'mqttSend'; // URL_IRS_MQTTSEND: HTTP POST 轉發 MQTT
+  static const String irsStuAbnormal = 'irs/stu/abnormal'; // URL_IRS_STU_ABNORMAL: 學生端異常/逾時/離開回報
 }
 
 /// 3DES 加密金鑰

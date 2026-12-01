@@ -12,16 +12,21 @@ import 'dart:typed_data';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
 import '../../../core.dart';
+import '../../../core/l10n/app_localizations.dart';
+import '../../../core/ui/responsive.dart';
+import '../../../core/services/notification_service.dart';
+import '../../courses/pages/my_schedule_page.dart';
 import '../providers/irs_providers.dart';
-import '../utils/irs_debug_log.dart';
+import '../services/irs_background_monitor_service.dart';
+import '../utils/irs_course_recommender.dart';
 import '../../../core/api/services/irs_mqtt_service.dart';
 
 class IrsListPage extends ConsumerStatefulWidget {
@@ -36,15 +41,14 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
       'https://mbms.kmu.edu.tw:443/KmuIrs/file.serv?fileID=';
 
   IrsMqttService? _mqttService;
-  Timer? _reconnectTimer;
   Timer? _autoSelectTimer;
+  String? _reportedAbnormalQuid;
 
   String? _selectedClassId;
   String? _selectedTeacherNo;
   List<IrsStudentClass> _classes = <IrsStudentClass>[];
   List<IrsRealtimeTeacher> _teachers = <IrsRealtimeTeacher>[];
 
-  bool _isConnecting = false;
   bool _isConnected = false;
   bool _isSubscribed = false;
   bool _isAutoConnecting = false;
@@ -151,42 +155,21 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
 
   void _onMqttConnectionChanged(bool connected) {
     if (!mounted) return;
-    setState(() => _isConnected = connected);
-    if (!connected) {
-      _startReconnect();
-    } else {
-      _reconnectTimer?.cancel();
-    }
-  }
-
-  void _startReconnect() {
-    _reconnectTimer?.cancel();
-    _reconnectTimer = Timer.periodic(const Duration(seconds: 10), (_) async {
-      if (_isConnected || _isConnecting || _isAutoConnecting) return;
-      if (_selectedClassId == null || _selectedTeacherNo == null) return;
-      final authState = ref.read(authControllerProvider);
-      final userId = authState.userId;
-      if (userId == null || userId.isEmpty) return;
-
-      final mqttService = _getMqttService();
-      final success = await mqttService.connect(
-        userId: userId,
-        userType: authState.userProfile?.userType,
-      );
-      if (success && mounted) {
-        setState(() => _isConnected = true);
-        await mqttService.subscribeToQuestion(
-          classId: _selectedClassId!,
-          teacherNo: _selectedTeacherNo!,
-        );
-        if (mounted) setState(() => _isSubscribed = true);
+    setState(() {
+      _isConnected = connected;
+      if (connected && _selectedClassId != null && _selectedTeacherNo != null) {
+        _isSubscribed = true;
+      } else if (!connected) {
+        _isSubscribed = false;
       }
     });
   }
 
   void _onMqttError(String error) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
       SnackBar(content: Text('MQTT 錯誤：$error')),
     );
   }
@@ -207,10 +190,10 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
     if (userId == null || userId.isEmpty) return;
 
     final notifier = ref.read(irsProvider.notifier);
-    await notifier.loadStudentClasses();
+    await notifier.loadCurrentClasses();
     if (!mounted) return;
 
-    final classes = ref.read(irsProvider).studentClasses;
+    final classes = ref.read(irsProvider).currentClasses;
     if (classes.isEmpty) return;
 
     // 找出當前時間範圍內的課程
@@ -236,7 +219,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
 
     // 自動選擇課程
     if (_selectedClassId != currentClass.id) {
-      await _onClassChanged(currentClass.id!);
+      await _onClassChanged(currentClass.id);
     }
 
     // 自動連線 MQTT
@@ -247,15 +230,67 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
 
   Future<void> _loadClasses() async {
     final notifier = ref.read(irsProvider.notifier);
-    await notifier.loadStudentClasses();
+    await notifier.loadCurrentClasses();
     if (!mounted) return;
     setState(() {
-      _classes = ref.read(irsProvider).studentClasses;
+      _classes = ref.read(irsProvider).currentClasses;
     });
+    // 若使用者由 IRS 通知點擊進入，立即自動選取該課程與老師並載入題目
+    final pendingTarget = ref.read(irsPendingNotificationTargetProvider);
+    if (pendingTarget != null && pendingTarget.isValid) {
+      unawaited(_applyNotificationTarget(pendingTarget));
+    }
+  }
+
+  /// 從背景偵測通知點擊進來時，自動選取對應課程／老師並立即載入當前題目
+  Future<void> _applyNotificationTarget(IrsNotificationTarget target) async {
+    ref.read(irsPendingNotificationTargetProvider.notifier).state = null;
+    if (!mounted || !target.isValid) return;
+
+    if (_classes.isEmpty) {
+      await ref.read(irsProvider.notifier).loadCurrentClasses();
+      if (!mounted) return;
+      setState(() {
+        _classes = ref.read(irsProvider).currentClasses;
+      });
+    }
+
+    // 選取課程（若尚未選或不同）
+    if (_selectedClassId != target.classId) {
+      await _onClassChanged(target.classId);
+      if (!mounted) return;
+    }
+
+    // 若目標老師不在 _teachers 中，仍補上該老師資料以確保可連線
+    final hasTeacher = _teachers.any((t) => t.id == target.teacherNo);
+    if (!hasTeacher) {
+      setState(() {
+        _teachers = <IrsRealtimeTeacher>[
+          ..._teachers,
+          IrsRealtimeTeacher(
+            id: target.teacherNo,
+            name: target.teacherName.isNotEmpty
+                ? target.teacherName
+                : target.teacherNo,
+            seqno: target.seqno,
+          ),
+        ];
+      });
+    }
+
+    if (target.seqno != null && target.seqno!.isNotEmpty) {
+      _currentSeqno = target.seqno;
+    }
+
+    if (_selectedTeacherNo != target.teacherNo) {
+      await _onTeacherChanged(target.teacherNo);
+    } else {
+      await _autoConnectAndSubscribe();
+    }
   }
 
   Future<void> _onClassChanged(String? classId) async {
-    IrsDebugLog.log('[IRS] _onClassChanged: classId=$classId');
+    debugPrint('[IRS] _onClassChanged: classId=$classId');
     if (_selectedClassId != null && _selectedClassId != classId) {
       await _unsubscribe();
     }
@@ -278,13 +313,13 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
 
     if (classId != null && classId.isNotEmpty) {
       final notifier = ref.read(irsProvider.notifier);
-      IrsDebugLog.log('[IRS] 正在載入老師列表...');
+      debugPrint('[IRS] 正在載入老師列表...');
       await notifier.loadTeacherClasses(classId);
       if (!mounted) return;
       final teachers = ref.read(irsProvider).availableTeachers;
-      IrsDebugLog.log('[IRS] 載入老師完成: ${teachers.length} 位');
+      debugPrint('[IRS] 載入老師完成: ${teachers.length} 位');
       for (final t in teachers) {
-        IrsDebugLog.log('[IRS]   老師: id=${t.id}, name=${t.name}');
+        debugPrint('[IRS]   老師: id=${t.id}, name=${t.name}');
       }
       setState(() {
         _teachers = teachers;
@@ -292,7 +327,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
 
       // 自動選擇第一個老師並連線（如果只有一個老師）
       if (_teachers.length == 1) {
-        IrsDebugLog.log('[IRS] 單一老師自動選擇: ${_teachers.first.id}');
+        debugPrint('[IRS] 單一老師自動選擇: ${_teachers.first.id}');
         await _onTeacherChanged(_teachers.first.id);
       }
     }
@@ -302,8 +337,19 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
     if (_selectedTeacherNo != null && _selectedTeacherNo != teacherNo) {
       await _unsubscribe();
     }
+    // 對齊官方 MyKMUActivity.java:679：seqno 優先取選中教師項目的 seqno
+    String? teacherSeqno;
+    for (final t in _teachers) {
+      if (t.id == teacherNo && (t.seqno ?? '').isNotEmpty) {
+        teacherSeqno = t.seqno;
+        break;
+      }
+    }
     setState(() {
       _selectedTeacherNo = teacherNo;
+      if (teacherSeqno != null) {
+        _currentSeqno = teacherSeqno;
+      }
       _clearQuestion();
     });
 
@@ -317,6 +363,9 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
     _currentQuestion = null;
     _activeQuid = null;
     _selectedOptions.clear();
+    _examSingleAnswers.clear();
+    _examMultiAnswers.clear();
+    _examTextAnswers.clear();
     _textAnswer = '';
     _hasAnswered = false;
     _periodCount = 0;
@@ -340,10 +389,20 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
       if (userId == null || userId.isEmpty) {
         throw Exception('使用者 ID 為空');
       }
-      await mqttService.connect(
+      final connected = await mqttService.connect(
         userId: userId,
         userType: authState.userProfile?.userType,
       );
+      if (!connected) {
+        if (mounted) {
+          setState(() {
+            _isConnected = false;
+            _isSubscribed = false;
+            _isAutoConnecting = false;
+          });
+        }
+        return;
+      }
 
       await mqttService.subscribeToQuestion(
         classId: _selectedClassId!,
@@ -355,6 +414,9 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
         _isSubscribed = true;
         _isAutoConnecting = false;
       });
+      // 對齊官方 IRSActivity.java GetIRSCurrentQu：訂閱完成後主動拉取目前進行中的題目，
+      // 確保點擊背景通知進入或中途切入時不會漏接已發出的即時題目
+      unawaited(_fetchCurrentQuestion(silent: true));
     } catch (e) {
       if (!mounted) return;
       setState(() => _isAutoConnecting = false);
@@ -378,7 +440,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
         bt: '',
       );
       if (!mounted) return;
-      IrsDebugLog.log('[IRS] applogin 結果: $loginResult');
+      debugPrint('[IRS] applogin 結果: $loginResult');
     }
 
     final currentData = await notifier.getIRSCurrentData(
@@ -387,7 +449,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
       teacherNo: _selectedTeacherNo!,
     );
     if (!mounted) return;
-    IrsDebugLog.log('[IRS] current 狀態: $currentData');
+    debugPrint('[IRS] current 狀態: $currentData');
 
     if (currentData == null) return;
 
@@ -424,17 +486,46 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
         _canAskTeacher = status != '1';
       });
       if (status == '1' && reason.isNotEmpty) {
-        await showDialog<void>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: Text(reason),
-            actions: <Widget>[
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('確定'),
-              ),
-            ],
-          ),
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(reason)),
+        );
+      }
+    }
+  }
+
+  /// 對齊官方 IRSActivity.java GetIRSCurrentQu (POST irs/stu/currentQu)
+  /// 拉取目前進行中的題目（quType == "99" 取 examData，其餘取 quData）
+  Future<void> _fetchCurrentQuestion({bool silent = false}) async {
+    if (_selectedClassId == null || _selectedTeacherNo == null) return;
+    try {
+      final data = await ref.read(endpointsProvider).irs.getCurrentQuestion(
+            classId: _selectedClassId!,
+            studentId: _getAnsUserId(),
+            teacherNo: _selectedTeacherNo!,
+          );
+      if (!mounted) return;
+      if (data == null) {
+        if (!silent) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('目前沒有進行中的即時題目')),
+          );
+        }
+        return;
+      }
+      final quType = data['quType']?.toString() ?? '';
+      final rawQuestion = quType == '99' ? data['examData'] : data['quData'];
+      if (rawQuestion is Map) {
+        await _processIncomingQuestion(Map<String, dynamic>.from(rawQuestion));
+      } else if (!silent) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('目前沒有進行中的即時題目')),
+        );
+      }
+    } catch (e) {
+      debugPrint('[IRS] 拉取目前題目失敗: $e');
+      if (!silent && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('取得目前題目失敗：$e')),
         );
       }
     }
@@ -525,7 +616,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
         }
         break;
       case IrsMqttMsgType.answerConfirm:
-        IrsDebugLog.log('[IRS] 收到作答訊息確認');
+        debugPrint('[IRS] 收到作答訊息確認');
         break;
       case IrsMqttMsgType.studentAsk:
         _showInfoDialog('學生發問', message.rawPayload);
@@ -534,10 +625,10 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
         _showInfoDialog('教師回覆', message.rawPayload);
         break;
       case IrsMqttMsgType.heartbeat:
-        IrsDebugLog.log('[IRS] 收到心跳訊息 (98)');
+        debugPrint('[IRS] 收到心跳訊息 (98)');
         break;
       case IrsMqttMsgType.unknown:
-        IrsDebugLog.log('[IRS] 未知訊息類型: ${message.rawPayload}');
+        debugPrint('[IRS] 未知訊息類型: ${message.rawPayload}');
         break;
     }
   }
@@ -555,7 +646,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
         _currentSeqno!.isNotEmpty &&
         seqList.isNotEmpty &&
         !seqList.contains(_currentSeqno!)) {
-      IrsDebugLog.log('[IRS] seqList 不包含 $_currentSeqno，忽略題目');
+      debugPrint('[IRS] seqList 不包含 $_currentSeqno，忽略題目');
       return;
     }
 
@@ -570,7 +661,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
         return false;
       });
       if (!isAssigned) {
-        IrsDebugLog.log('[IRS] 學生 $ansUserId 不在 assignStuList 內，忽略題目');
+        debugPrint('[IRS] 學生 $ansUserId 不在 assignStuList 內，忽略題目');
         return;
       }
     }
@@ -582,7 +673,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
       final diffSeconds =
           endTime.difference(DateTime.now()).inSeconds - _phoneTimeDiffSeconds;
       if (diffSeconds < 0) {
-        IrsDebugLog.log('[IRS] 題目已逾時 (diff=$diffSeconds)，忽略');
+        debugPrint('[IRS] 題目已逾時 (diff=$diffSeconds)，忽略');
         return;
       }
       if (periodSeconds <= 0 || diffSeconds < periodSeconds) {
@@ -596,7 +687,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
       final answeredKey = '${ansUserId}_$questionId';
       final alreadyAnswered = prefs.getString(answeredKey) ?? '';
       if (alreadyAnswered.isNotEmpty) {
-        IrsDebugLog.log('[IRS] 題目 $questionId 已經作答過，忽略');
+        debugPrint('[IRS] 題目 $questionId 已經作答過，忽略');
         return;
       }
     } catch (_) {}
@@ -612,7 +703,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
           questionId: questionId,
           questionType: questionType,
           ansUserId: ansUserId,
-          os: Platform.isIOS ? 'ios' : 'android',
+          os: (!kIsWeb && Platform.isIOS) ? 'ios' : 'android',
           version: _cachedAppVersion,
           token: '',
           device: _cachedDeviceModel,
@@ -624,6 +715,9 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
       _currentQuestion = question;
       _activeQuid = questionId;
       _selectedOptions.clear();
+      _examSingleAnswers.clear();
+      _examMultiAnswers.clear();
+      _examTextAnswers.clear();
       _textAnswer = '';
       _hasAnswered = false;
     });
@@ -812,8 +906,13 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
         if (sub.questionType == '2') {
           ans = _examSingleAnswers[sub.subQuOrder] ?? '';
         } else if (sub.questionType == '3') {
-          final keys = (_examMultiAnswers[sub.subQuOrder] ?? <String>{}).toList();
-          ans = keys.join('_');
+          final selectedSet = _examMultiAnswers[sub.subQuOrder] ?? <String>{};
+          // 對齊官方 IRSActivity.java：依選項原順序輸出（如 1_3 而非 3_1）
+          final orderedKeys = sub.options
+              .map((o) => o.key)
+              .where(selectedSet.contains)
+              .toList();
+          ans = orderedKeys.join('_');
         } else if (sub.questionType == '4') {
           ans = (_examTextAnswers[sub.subQuOrder] ?? '').trim();
         }
@@ -877,10 +976,15 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
     }
 
     // 單選 (2) / 多選 (3) / 文字 (4)
-    final selectedKeys = _selectedOptions.entries
-        .where((e) => e.value)
-        .map((e) => e.key)
-        .toList();
+    final selectedKeys = q.options.isNotEmpty
+        ? q.options
+            .map((o) => o.key)
+            .where((k) => _selectedOptions[k] == true)
+            .toList()
+        : _selectedOptions.entries
+            .where((e) => e.value)
+            .map((e) => e.key)
+            .toList();
 
     final String answerText;
     if (q.type == 3) {
@@ -959,21 +1063,30 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
 
   /// 送出多題連答 (irs/stu/paperFill)
   Future<void> _submitPaperFillData({bool autoSubmit = false}) async {
-    if (_selectedClassId == null || _selectedTeacherNo == null) return;
+    if (_selectedClassId == null || _selectedTeacherNo == null || _isSubmitting) {
+      return;
+    }
+
+    final answers =
+        _paperFillControllers.map((c) => c.text.trim()).toList();
+    final filledCount = answers.where((a) => a.isNotEmpty).length;
 
     if (!autoSubmit) {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('確定送出連答答案？'),
+          title: const Text('確定送出多題連答？'),
+          content: Text(
+            '共 ${_paperFillControllers.length} 題（已填寫 $filledCount 題），送出後將無法修改。',
+          ),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
               child: const Text('取消'),
             ),
-            TextButton(
+            FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('確定'),
+              child: const Text('確定送出'),
             ),
           ],
         ),
@@ -981,33 +1094,81 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
       if (confirmed != true || !mounted) return;
     }
 
-    final answers =
-        _paperFillControllers.map((c) => c.text.trim()).toList();
-    final ok = await ref.read(irsProvider.notifier).submitPaperFill(
-          classId: _selectedClassId!,
-          studentId: _getAnsUserId(),
-          teacherNo: _selectedTeacherNo!,
-          secno: _secno,
-          username: _getAnsUserName(),
-          answers: answers,
-        );
+    setState(() => _isSubmitting = true);
+    try {
+      final ok = await ref.read(irsProvider.notifier).submitPaperFill(
+            classId: _selectedClassId!,
+            studentId: _getAnsUserId(),
+            teacherNo: _selectedTeacherNo!,
+            secno: _secno,
+            username: _getAnsUserName(),
+            answers: answers,
+          );
 
-    if (!mounted) return;
-    if (ok) {
-      _ctCountdownTimer?.cancel();
-      setState(() => _canSubmitPaperFill = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('連答答案已送出')),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            ref.read(irsProvider).historyError ?? '連答送出失敗',
+      if (!mounted) return;
+      if (ok) {
+        _ctCountdownTimer?.cancel();
+        setState(() {
+          _canSubmitPaperFill = false;
+          _ctPeriodCount = 0;
+        });
+        if (autoSubmit) {
+          await showDialog<void>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              title: const Text('多題連答時間到了'),
+              content: const Text('系統已自動送出您的連答答案。'),
+              actions: <Widget>[
+                FilledButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('確定'),
+                ),
+              ],
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('連答答案已送出')),
+          );
+        }
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              ref.read(irsProvider).historyError ?? '連答送出失敗，請重試',
+            ),
           ),
-        ),
-      );
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
     }
+  }
+
+  void _addPaperFillField() {
+    setState(() {
+      _paperFillControllers.add(TextEditingController());
+    });
+  }
+
+  void _removePaperFillField() {
+    if (_paperFillControllers.length <= 1) return;
+    setState(() {
+      final removed = _paperFillControllers.removeLast();
+      removed.dispose();
+    });
+  }
+
+  String _formatCountdown(int totalSeconds) {
+    final hours = totalSeconds ~/ 3600;
+    final minutes = (totalSeconds % 3600) ~/ 60;
+    final seconds = totalSeconds % 60;
+    final mm = minutes.toString().padLeft(2, '0');
+    final ss = seconds.toString().padLeft(2, '0');
+    if (hours > 0) {
+      return '${hours.toString().padLeft(2, '0')}:$mm:$ss';
+    }
+    return '$mm:$ss';
   }
 
   /// 送出學生提問 (msgType: "3", topic: "stuask")
@@ -1042,10 +1203,13 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
     }
   }
 
-  @override
-  void dispose() {
+  void _reportAbnormalLeaveIfNeeded() {
     final quid = _activeQuid;
-    if (quid != null && quid.isNotEmpty && !_hasAnswered) {
+    if (quid != null &&
+        quid.isNotEmpty &&
+        !_hasAnswered &&
+        _reportedAbnormalQuid != quid) {
+      _reportedAbnormalQuid = quid;
       unawaited(
         ref.read(irsProvider.notifier).sendAbnormal(
               quid: quid,
@@ -1054,10 +1218,20 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
             ),
       );
     }
-    _mqttService?.disconnect();
+  }
+
+  @override
+  void deactivate() {
+    super.deactivate();
+    _reportAbnormalLeaveIfNeeded();
+  }
+
+  @override
+  void dispose() {
+    _reportAbnormalLeaveIfNeeded();
+    _mqttService?.dispose();
     _countdownTimer?.cancel();
     _ctCountdownTimer?.cancel();
-    _reconnectTimer?.cancel();
     _autoSelectTimer?.cancel();
     for (final c in _paperFillControllers) {
       c.dispose();
@@ -1070,89 +1244,141 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
   Widget build(BuildContext context) {
     final state = ref.watch(irsProvider);
     final notifier = ref.read(irsProvider.notifier);
+    final bgMonitor = ref.watch(irsBackgroundMonitorProvider);
     final theme = Theme.of(context);
 
+    // 監聽通知點擊事件（即使已在 IRS 分頁也能即時切換至出題課程）
+    ref.listen<IrsNotificationTarget?>(
+      irsPendingNotificationTargetProvider,
+      (previous, next) {
+        if (next != null && next.isValid) {
+          unawaited(_applyNotificationTarget(next));
+        }
+      },
+    );
+
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('IRS 答題系統'),
+        title: Text(l10n.irsTitle),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: notifier.refresh,
-            tooltip: '重新整理',
+            icon: Icon(
+              bgMonitor.enabled && bgMonitor.watchedCourses.isNotEmpty
+                  ? Icons.notifications_active_rounded
+                  : Icons.notifications_none_rounded,
+              color: bgMonitor.enabled && bgMonitor.watchedCourses.isNotEmpty
+                  ? theme.colorScheme.primary
+                  : null,
+            ),
+            onPressed: () => context.push(RoutePaths.irsAutoDetect),
+            tooltip: l10n.irsAutoDetectTooltip,
           ),
           IconButton(
             icon: const Icon(Icons.history),
             onPressed: () => context.push(RoutePaths.irsHistory),
-            tooltip: '歷史記錄',
-          ),
-          IconButton(
-            icon: const Icon(Icons.bug_report),
-            onPressed: () => context.push(RoutePaths.irsDebugLog),
-            tooltip: '除錯日誌',
+            tooltip: l10n.irsHistoryTooltip,
           ),
         ],
       ),
       body: RefreshIndicator(
         onRefresh: notifier.refresh,
-        child: CustomScrollView(
-          slivers: [
-            // 課程/老師選擇區塊 + 連線狀態
-            SliverToBoxAdapter(
-              child: _buildClassTeacherSelector(theme),
-            ),
-            // 即時答題區塊（置頂）
-            SliverToBoxAdapter(
-              child: _buildRealtimeSection(theme),
-            ),
-            // 問卷列表
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                child: Text(
-                  '問卷列表',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+        child: context.isWideAspect
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 4,
+                    child: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: _buildClassTeacherSelector(theme),
+                    ),
                   ),
-                ),
+                  Expanded(
+                    flex: 6,
+                    child: CustomScrollView(
+                      slivers: [
+                        SliverToBoxAdapter(
+                          child: _buildRealtimeSection(theme),
+                        ),
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                            child: Text(
+                              l10n.irsQuestionnaireList,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                        state.isLoading && state.questionnaires.isEmpty
+                            ? const SliverFillRemaining(
+                                child: Center(child: CircularProgressIndicator()))
+                            : state.error != null
+                                ? SliverFillRemaining(
+                                    child: _buildError(context, state.error!, notifier))
+                                : state.questionnaires.isEmpty
+                                    ? SliverFillRemaining(child: _buildEmptyState(context))
+                                    : _buildListView(context, state, notifier),
+                      ],
+                    ),
+                  ),
+                ],
+              )
+            : CustomScrollView(
+                slivers: [
+                  // 課程/老師選擇區塊 + 連線狀態
+                  SliverToBoxAdapter(
+                    child: _buildClassTeacherSelector(theme),
+                  ),
+                  // 即時答題區塊（置頂）
+                  SliverToBoxAdapter(
+                    child: _buildRealtimeSection(theme),
+                  ),
+                  // 問卷列表
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                      child: Text(
+                        l10n.irsQuestionnaireList,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  state.isLoading && state.questionnaires.isEmpty
+                      ? const SliverFillRemaining(
+                          child: Center(child: CircularProgressIndicator()))
+                      : state.error != null
+                          ? SliverFillRemaining(
+                              child: _buildError(context, state.error!, notifier))
+                          : state.questionnaires.isEmpty
+                              ? SliverFillRemaining(child: _buildEmptyState(context))
+                              : _buildListView(context, state, notifier),
+                ],
               ),
-            ),
-            state.isLoading && state.questionnaires.isEmpty
-                ? const SliverFillRemaining(
-                    child: Center(child: CircularProgressIndicator()))
-                : state.error != null
-                    ? SliverFillRemaining(
-                        child: _buildError(context, state.error!, notifier))
-                    : state.questionnaires.isEmpty
-                        ? SliverFillRemaining(child: _buildEmptyState(context))
-                        : _buildListView(context, state, notifier),
-          ],
-        ),
       ),
     );
   }
 
   Widget _buildClassTeacherSelector(ThemeData theme) {
+    final l10n = AppLocalizations.of(context);
     final currentClass = _classes.where((c) => c.id == _selectedClassId).firstOrNull;
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-        border: Border(
-          bottom: BorderSide(
-            color: theme.colorScheme.outlineVariant,
-            width: 0.5,
-          ),
-        ),
-      ),
-      child: Column(
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Text(
-                '即時答題設定',
+                l10n.irsRealtimeSettings,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -1168,35 +1394,141 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
               else if (_isSubscribed)
                 _ConnectionBadge(
                   isConnected: _isConnected,
-                  label: '已訂閱',
-                  color: Colors.green,
+                  label: l10n.irsSubscribed,
+                  color: theme.colorScheme.tertiary,
                 )
               else if (_selectedClassId != null && _selectedTeacherNo != null)
                 _ConnectionBadge(
                   isConnected: _isConnected,
-                  label: '未連線',
-                  color: Colors.orange,
+                  label: l10n.irsDisconnected,
+                  color: theme.colorScheme.secondary,
                 ),
             ],
           ),
+          // 依手機時間與課表智慧推薦課程（受設定頁開關控制）
+          if (ref.watch(irsSmartRecommendProvider)) ...[
+            Builder(
+              builder: (context) {
+                final scheduleCourses = ref.watch(scheduleProvider).courses;
+                final recommendations = recommendIrsCourses(
+                  irsClasses: _classes,
+                  scheduleCourses: scheduleCourses,
+                );
+                if (recommendations.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+                final colorScheme = Theme.of(context).colorScheme;
+                final textTheme = Theme.of(context).textTheme;
+                return Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: colorScheme.primaryContainer.withValues(alpha: 0.45),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: colorScheme.primary.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.auto_awesome_rounded,
+                              size: 16,
+                              color: colorScheme.primary,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              l10n.irsSmartRecommendBanner,
+                              style: textTheme.labelMedium?.copyWith(
+                                color: colorScheme.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: recommendations.map((rec) {
+                            final isSelected =
+                                _selectedClassId == rec.irsClass.id;
+                            final isNow =
+                                rec.status == IrsRecommendStatus.inProgress;
+                            final subtitleParts = <String>[
+                              rec.statusLabel,
+                              if (rec.timeLabel.isNotEmpty) rec.timeLabel,
+                              if (rec.scheduleCourse.classroom?.isNotEmpty == true)
+                                rec.scheduleCourse.classroom!,
+                            ];
+                            return ActionChip(
+                              avatar: Icon(
+                                isSelected
+                                    ? Icons.check_circle_rounded
+                                    : (isNow
+                                        ? Icons.play_circle_filled_rounded
+                                        : Icons.schedule_rounded),
+                                size: 18,
+                                color: isSelected
+                                    ? colorScheme.onPrimary
+                                    : (isNow
+                                        ? colorScheme.primary
+                                        : colorScheme.onSecondaryContainer),
+                              ),
+                              label: Text(
+                                '${rec.irsClass.displayName}・${subtitleParts.join(' ')}',
+                                style: textTheme.labelMedium?.copyWith(
+                                  color: isSelected
+                                      ? colorScheme.onPrimary
+                                      : colorScheme.onSurface,
+                                  fontWeight: isNow || isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                ),
+                              ),
+                              backgroundColor: isSelected
+                                  ? colorScheme.primary
+                                  : colorScheme.surfaceContainerLowest,
+                              side: BorderSide(
+                                color: isSelected || isNow
+                                    ? colorScheme.primary
+                                    : colorScheme.outlineVariant,
+                              ),
+                              onPressed: () => _onClassChanged(rec.irsClass.id),
+                            );
+                          }).toList(),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
           const SizedBox(height: 12),
           // 課程選擇
           DropdownButtonFormField<String>(
             value: _selectedClassId?.isNotEmpty == true ? _selectedClassId : null,
             items: _classes.map((c) {
               return DropdownMenuItem<String>(
-                value: c.id ?? '',
+                value: c.id,
                 child: Text(c.displayName),
               );
             }).toList(),
             onChanged: _onClassChanged,
-            decoration: const InputDecoration(
-              labelText: '選擇課程',
-              border: OutlineInputBorder(),
-              prefixIcon: Icon(Icons.school, size: 20),
+            decoration: InputDecoration(
+              labelText: l10n.irsSelectCourse,
+              prefixIcon: const Icon(Icons.school_outlined, size: 20),
             ),
           ),
-          if (currentClass != null) ...[
+          if (currentClass != null &&
+              ((currentClass.startTime?.isNotEmpty == true) ||
+                  (currentClass.endTime?.isNotEmpty == true))) ...[
             const SizedBox(height: 4),
             Padding(
               padding: const EdgeInsets.only(left: 12),
@@ -1222,29 +1554,23 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
             }).toList(),
             onChanged: _teachers.isEmpty ? null : _onTeacherChanged,
             decoration: InputDecoration(
-              labelText: '選擇老師',
-              border: OutlineInputBorder(),
-              prefixIcon: const Icon(Icons.person, size: 20),
+              labelText: l10n.irsSelectTeacher,
+              prefixIcon: const Icon(Icons.person_outline, size: 20),
             ),
           ),
         ],
+      ),
       ),
     );
   }
 
   Widget _buildRealtimeSection(ThemeData theme) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-        border: Border(
-          bottom: BorderSide(
-            color: theme.colorScheme.outlineVariant,
-            width: 0.5,
-          ),
-        ),
-      ),
-      child: Column(
+    final l10n = AppLocalizations.of(context);
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -1255,7 +1581,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
               ),
               const SizedBox(width: 8),
               Text(
-                '即時答題',
+                l10n.irsRealtimeQuiz,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -1263,7 +1589,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
               const Spacer(),
               if (_selectedClassId == null || _selectedTeacherNo == null)
                 Text(
-                  '請先選擇課程與老師',
+                  l10n.irsSelectPrompt,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -1272,24 +1598,23 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
                 OutlinedButton.icon(
                   onPressed: _autoConnectAndSubscribe,
                   icon: const Icon(Icons.cloud_upload, size: 18),
-                  label: const Text('手動連線'),
+                  label: Text(l10n.irsManualConnect),
                 )
               else if (_isAutoConnecting)
-                const SizedBox(
-                  width: 80,
-                  child: Center(
-                    child: SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
+                Text(
+                  l10n.irsConnecting,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.primary,
+                    fontWeight: FontWeight.w500,
                   ),
                 )
               else
                 _ConnectionBadge(
                   isConnected: _isConnected,
-                  label: _isSubscribed ? '已連線' : '連線中...',
-                  color: _isConnected ? Colors.green : Colors.orange,
+                  label: _isSubscribed ? l10n.irsConnected : l10n.irsConnecting,
+                  color: _isConnected
+                      ? theme.colorScheme.tertiary
+                      : theme.colorScheme.secondary,
                 ),
             ],
           ),
@@ -1304,13 +1629,30 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
             else
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest,
+                  color: theme.colorScheme.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+                  ),
                 ),
-                child: const Center(
-                  child: Text('等待老師發題...'),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.hourglass_empty_rounded,
+                      size: 18,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      l10n.irsWaitingQuestion,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
               ),
           ],
@@ -1323,6 +1665,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
             _buildAskTeacherSection(theme),
           ],
         ],
+      ),
       ),
     );
   }
@@ -1394,7 +1737,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
                 height: 140,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: Colors.grey.withValues(alpha: 0.1),
+                  color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
                     color: theme.colorScheme.outlineVariant,
@@ -1554,24 +1897,168 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
     );
   }
 
+  bool _isExamSubQuestionAnswered(IrsRealtimeSubQuestion sub) {
+    if (sub.questionType == '2') {
+      return (_examSingleAnswers[sub.subQuOrder] ?? '').isNotEmpty;
+    }
+    if (sub.questionType == '3') {
+      return (_examMultiAnswers[sub.subQuOrder] ?? <String>{}).isNotEmpty;
+    }
+    return (_examTextAnswers[sub.subQuOrder] ?? '').trim().isNotEmpty;
+  }
+
+  String _examSubTypeLabel(String type) {
+    switch (type) {
+      case '2':
+        return '單選';
+      case '3':
+        return '多選';
+      case '4':
+        return '填空';
+      default:
+        return '作答';
+    }
+  }
+
   Widget _buildExamPaperInputs(ThemeData theme, IrsRealtimeQuestion q) {
+    final cs = theme.colorScheme;
+    final total = q.subQuestions.length;
+    final answeredCount =
+        q.subQuestions.where(_isExamSubQuestionAnswered).length;
+    final progress = total > 0 ? answeredCount / total : 0.0;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
+        // 作答進度列
+        Container(
+          padding: const EdgeInsets.all(12),
+          margin: const EdgeInsets.only(bottom: 12),
+          decoration: BoxDecoration(
+            color: cs.primaryContainer.withValues(alpha: 0.35),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  Text(
+                    '試卷作答進度',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: cs.onSurface,
+                    ),
+                  ),
+                  Text(
+                    '已完成 $answeredCount / $total 題',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: answeredCount == total ? cs.tertiary : cs.primary,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(999),
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 6,
+                  color: answeredCount == total ? cs.tertiary : cs.primary,
+                ),
+              ),
+            ],
+          ),
+        ),
         ...q.subQuestions.asMap().entries.map((entry) {
           final index = entry.key;
           final sub = entry.value;
+          final isAnswered = _isExamSubQuestionAnswered(sub);
           return Card(
+            elevation: 0,
             margin: const EdgeInsets.only(bottom: 12),
+            color: cs.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(
+                color: isAnswered
+                    ? cs.tertiary.withValues(alpha: 0.55)
+                    : cs.outlineVariant,
+                width: isAnswered ? 1.2 : 1,
+              ),
+            ),
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: cs.secondaryContainer,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          _examSubTypeLabel(sub.questionType),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: cs.onSecondaryContainer,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const Spacer(),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isAnswered
+                              ? cs.tertiaryContainer
+                              : cs.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Icon(
+                              isAnswered
+                                  ? Icons.check_circle_rounded
+                                  : Icons.radio_button_unchecked_rounded,
+                              size: 13,
+                              color: isAnswered
+                                  ? cs.onTertiaryContainer
+                                  : cs.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              isAnswered ? '已作答' : '未作答',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: isAnswered
+                                    ? cs.onTertiaryContainer
+                                    : cs.onSurfaceVariant,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
                   Text(
                     '${index + 1}. ${sub.description}',
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w600,
+                      height: 1.4,
                     ),
                   ),
                   if (sub.imgPath != null && sub.imgPath!.isNotEmpty) ...<Widget>[
@@ -1579,7 +2066,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
                     OutlinedButton.icon(
                       onPressed: () =>
                           unawaited(_showImageDialog(sub.imgPath!)),
-                      icon: const Icon(Icons.image, size: 18),
+                      icon: const Icon(Icons.image_outlined, size: 18),
                       label: const Text('查看子題圖片'),
                     ),
                   ],
@@ -1600,6 +2087,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
                             value: opt.key,
                             title: Text('${opt.key}. ${opt.value}'),
                             controlAffinity: ListTileControlAffinity.leading,
+                            contentPadding: EdgeInsets.zero,
                             dense: true,
                           );
                         }).toList(),
@@ -1625,6 +2113,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
                           },
                           title: Text('${opt.key}. ${opt.value}'),
                           controlAffinity: ListTileControlAffinity.leading,
+                          contentPadding: EdgeInsets.zero,
                           dense: true,
                         );
                       }).toList(),
@@ -1637,8 +2126,11 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
                         isDense: true,
                       ),
                       maxLines: 2,
-                      onChanged: (v) =>
-                          _examTextAnswers[sub.subQuOrder] = v,
+                      onChanged: (v) {
+                        setState(() {
+                          _examTextAnswers[sub.subQuOrder] = v;
+                        });
+                      },
                     ),
                 ],
               ),
@@ -1650,13 +2142,20 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
           child: FilledButton.icon(
             onPressed: _isSubmitting ? null : _submitAnswer,
             icon: _isSubmitting
-                ? const SizedBox(
+                ? SizedBox(
                     width: 16,
                     height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: cs.onPrimary,
+                    ),
                   )
-                : const Icon(Icons.send),
-            label: Text(_isSubmitting ? '送出中...' : '送出試卷'),
+                : const Icon(Icons.send_rounded),
+            label: Text(
+              _isSubmitting
+                  ? '送出中...'
+                  : '送出試卷（已完成 $answeredCount / $total 題）',
+            ),
           ),
         ),
       ],
@@ -1716,74 +2215,162 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
   }
 
   Widget _buildPaperFillSection(ThemeData theme) {
+    final cs = theme.colorScheme;
+    final canSubmit =
+        (_canSubmitPaperFill || _ctPeriodCount > 0) && !_isSubmitting;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
+        color: cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: theme.colorScheme.outlineVariant,
-          width: 0.5,
+          color: _ctPeriodCount > 0
+              ? cs.primary.withValues(alpha: 0.45)
+              : cs.outlineVariant,
+          width: 1,
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text(
-                '多題連答 (最多 5 題)',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
+              Icon(Icons.edit_note_rounded, color: cs.primary, size: 22),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '多題連答（共 ${_paperFillControllers.length} 題）',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               if (_ctPeriodCount > 0)
-                Text(
-                  '剩餘 $_ctPeriodCount 秒自動送出',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w500,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _ctPeriodCount <= 30
+                        ? cs.errorContainer
+                        : cs.primaryContainer,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Icon(
+                        Icons.timer_outlined,
+                        size: 14,
+                        color: _ctPeriodCount <= 30
+                            ? cs.onErrorContainer
+                            : cs.onPrimaryContainer,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        _formatCountdown(_ctPeriodCount),
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: _ctPeriodCount <= 30
+                              ? cs.onErrorContainer
+                              : cs.onPrimaryContainer,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
             ],
           ),
           const SizedBox(height: 12),
-          ...List<Widget>.generate(5, (index) {
+          ...List<Widget>.generate(_paperFillControllers.length, (index) {
+            final isLast = index == _paperFillControllers.length - 1;
             return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: TextField(
-                controller: _paperFillControllers[index],
-                decoration: InputDecoration(
-                  labelText: '第 ${index + 1} 題答案',
-                  border: const OutlineInputBorder(),
-                  isDense: true,
-                ),
-                maxLines: 2,
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  Container(
+                    width: 28,
+                    height: 28,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: cs.primaryContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      '${index + 1}',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: cs.onPrimaryContainer,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextField(
+                      controller: _paperFillControllers[index],
+                      textInputAction:
+                          isLast ? TextInputAction.done : TextInputAction.next,
+                      decoration: InputDecoration(
+                        hintText: '輸入第 ${index + 1} 題答案',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             );
           }),
-          const SizedBox(height: 8),
+          // 對齊官方 IRSActivity.java btn41 / btn42：可動態增減題數
+          Row(
+            children: <Widget>[
+              OutlinedButton.icon(
+                onPressed: _isSubmitting ? null : _addPaperFillField,
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: const Text('新增題目'),
+              ),
+              const SizedBox(width: 8),
+              if (_paperFillControllers.length > 1)
+                TextButton.icon(
+                  onPressed: _isSubmitting ? null : _removePaperFillField,
+                  icon: const Icon(Icons.remove_rounded, size: 18),
+                  label: const Text('減少一題'),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
-              onPressed:
-                  (_canSubmitPaperFill || _ctPeriodCount > 0) && !_isSubmitting
-                      ? _submitPaperFillData
-                      : null,
+              onPressed: canSubmit ? _submitPaperFillData : null,
               icon: _isSubmitting
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 16,
                       height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: cs.onPrimary,
+                      ),
                     )
-                  : const Icon(Icons.send),
+                  : const Icon(Icons.send_rounded),
               label: Text(
                 _isSubmitting
                     ? '送出中...'
                     : (_ctPeriodCount > 0
-                        ? '送出連答 (自動倒數中)'
+                        ? '送出連答（倒數結束自動送出）'
                         : '送出連答'),
               ),
             ),
@@ -1902,14 +2489,14 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
           ),
           const SizedBox(height: 16),
           Text(
-            '目前無可用問卷',
+            AppLocalizations.of(context).irsNoQuestionnaires,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
           ),
           const SizedBox(height: 8),
           Text(
-            '請稍後再試或下拉重新整理',
+            AppLocalizations.of(context).irsPullToRefresh,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -1946,62 +2533,6 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
     } catch (_) {
       return '$start - $end';
     }
-  }
-}
-
-/// IRS 除錯日誌頁面
-class IrsDebugLogPage extends ConsumerWidget {
-  const IrsDebugLogPage({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final logs = IrsDebugLog.logs;
-    final theme = Theme.of(context);
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('IRS 除錯日誌'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.copy_all),
-            onPressed: () {
-              Clipboard.setData(ClipboardData(text: IrsDebugLog.allLogs));
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('日誌已複製到剪貼簿')),
-              );
-            },
-            tooltip: '複製全部日誌',
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete_outline),
-            onPressed: () {
-              IrsDebugLog.clear();
-              (context as Element).markNeedsBuild();
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('日誌已清除')),
-              );
-            },
-            tooltip: '清除日誌',
-          ),
-        ],
-      ),
-      body: logs.isEmpty
-          ? const Center(child: Text('暫無日誌'))
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: logs.length,
-              itemBuilder: (context, index) {
-                final log = logs[logs.length - 1 - index]; // 最新在上
-                return SelectableText(
-                  log,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontFamily: 'monospace',
-                    fontSize: 11,
-                  ),
-                );
-              },
-            ),
-    );
   }
 }
 
@@ -2087,13 +2618,13 @@ class _QuestionnaireCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Colors.green.withValues(alpha: 0.1),
+                        color: theme.colorScheme.tertiaryContainer,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         '已完成',
                         style: theme.textTheme.labelSmall?.copyWith(
-                          color: Colors.green,
+                          color: theme.colorScheme.onTertiaryContainer,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

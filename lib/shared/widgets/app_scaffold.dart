@@ -6,6 +6,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core.dart';
+import '../../core/l10n/app_localizations.dart';
+import '../../core/ui/responsive.dart';
 
 /// 應用主 Scaffold - 底部導航 + 頁面內容
 class AppScaffold extends ConsumerStatefulWidget {
@@ -60,17 +62,24 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
   @override
   void initState() {
     super.initState();
-    // 根據初始路由設定當前索引
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _updateIndexFromRoute();
+      if (mounted) _updateIndexFromRoute();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _updateIndexFromRoute();
   }
 
   void _updateIndexFromRoute() {
     final location = GoRouterState.of(context).matchedLocation;
     for (int i = 0; i < _navItems.length; i++) {
       if (location.startsWith(_navItems[i].path)) {
-        setState(() => _currentIndex = i);
+        if (_currentIndex != i) {
+          setState(() => _currentIndex = i);
+        }
         break;
       }
     }
@@ -84,8 +93,81 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
     setState(() => _currentIndex = index);
   }
 
+  String _localizedLabel(String path, AppLocalizations l10n) {
+    switch (path) {
+      case RoutePaths.home:
+        return l10n.navHome;
+      case RoutePaths.calendar:
+        return l10n.navCalendar;
+      case RoutePaths.schedule:
+        return l10n.navSchedule;
+      case RoutePaths.irs:
+        return l10n.navIrs;
+      case RoutePaths.settings:
+        return l10n.navSettings;
+      default:
+        return '';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final useRail = context.useNavigationRail;
+    final extendedRail = context.useExtendedNavigationRail;
+
+    if (useRail) {
+      return Scaffold(
+        body: SafeArea(
+          child: Row(
+            children: [
+              NavigationRail(
+                selectedIndex: _currentIndex,
+                onDestinationSelected: _onTap,
+                extended: extendedRail,
+                labelType: extendedRail
+                    ? NavigationRailLabelType.none
+                    : NavigationRailLabelType.all,
+                backgroundColor: theme.colorScheme.surfaceContainer,
+                indicatorColor: theme.colorScheme.primaryContainer,
+                indicatorShape: const StadiumBorder(),
+                selectedIconTheme: IconThemeData(
+                  color: theme.colorScheme.onPrimaryContainer,
+                ),
+                unselectedIconTheme: IconThemeData(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                selectedLabelTextStyle: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSurface,
+                  fontWeight: FontWeight.w700,
+                ),
+                unselectedLabelTextStyle: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w500,
+                ),
+                destinations: _navItems
+                    .map(
+                      (item) => NavigationRailDestination(
+                        icon: Icon(item.icon),
+                        selectedIcon: Icon(item.activeIcon),
+                        label: Text(_localizedLabel(item.path, l10n)),
+                      ),
+                    )
+                    .toList(),
+              ),
+              VerticalDivider(
+                width: 1,
+                thickness: 1,
+                color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+              ),
+              Expanded(child: widget.child),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       body: SafeArea(
         top: true,
@@ -98,7 +180,7 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
         destinations: _navItems.map((item) => NavigationDestination(
           icon: Icon(item.icon),
           selectedIcon: Icon(item.activeIcon),
-          label: item.label,
+          label: _localizedLabel(item.path, l10n),
         )).toList(),
         height: 72,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,

@@ -2,6 +2,7 @@
 // 集中管理所有 Riverpod Provider
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -95,6 +96,91 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
   }
 }
 
+/// 應用程式語系 Provider（null 代表跟隨系統預設）
+final localeProvider = StateNotifierProvider<LocaleNotifier, Locale?>((ref) {
+  return LocaleNotifier();
+}, name: 'localeProvider');
+
+class LocaleNotifier extends StateNotifier<Locale?> {
+  LocaleNotifier() : super(null) {
+    _load();
+  }
+
+  static const String _prefKey = 'app_locale_code';
+
+  Future<void> _load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final code = prefs.getString(_prefKey);
+      if (code == 'zh') {
+        state = const Locale('zh');
+      } else if (code == 'en') {
+        state = const Locale('en');
+      } else {
+        state = null;
+      }
+    } catch (_) {
+      state = null;
+    }
+  }
+
+  Future<void> setLanguageCode(String? code) async {
+    if (code == 'zh') {
+      state = const Locale('zh');
+    } else if (code == 'en') {
+      state = const Locale('en');
+    } else {
+      state = null;
+    }
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (code == null || code.isEmpty) {
+        await prefs.remove(_prefKey);
+      } else {
+        await prefs.setString(_prefKey, code);
+      }
+    } catch (_) {}
+    // 同步語系到 Android 桌面課表小工具
+    try {
+      const MethodChannel('com.potatossever.ikmuplus/irs_monitor')
+          .invokeMethod<bool>('setWidgetLocale', <String, String>{
+        'lang': code ?? '',
+      });
+    } catch (_) {}
+  }
+}
+
+/// IRS 依課表智慧推薦課程開關 Provider (預設開啟)
+final irsSmartRecommendProvider =
+    StateNotifierProvider<IrsSmartRecommendNotifier, bool>((ref) {
+  return IrsSmartRecommendNotifier();
+}, name: 'irsSmartRecommendProvider');
+
+class IrsSmartRecommendNotifier extends StateNotifier<bool> {
+  IrsSmartRecommendNotifier() : super(true) {
+    _load();
+  }
+
+  static const String _prefKey = 'irs_smart_course_recommend';
+
+  Future<void> _load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      state = prefs.getBool(_prefKey) ?? true;
+    } catch (_) {
+      state = true;
+    }
+  }
+
+  Future<void> setEnabled(bool enabled) async {
+    state = enabled;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_prefKey, enabled);
+    } catch (_) {}
+  }
+}
+
 /// 天氣服務 Provider
 final weatherServiceProvider = Provider<WeatherService>((ref) {
   return WeatherService();
@@ -126,9 +212,10 @@ class WeatherState {
 }
 
 /// 天氣 Notifier
-class WeatherNotifier extends AutoDisposeNotifier<WeatherState> {
+class WeatherNotifier extends Notifier<WeatherState> {
   @override
   WeatherState build() {
+    Future.microtask(fetchWeather);
     return const WeatherState(isLoading: true);
   }
 
@@ -153,6 +240,6 @@ class WeatherNotifier extends AutoDisposeNotifier<WeatherState> {
 }
 
 /// 天氣 Provider
-final weatherProvider = AutoDisposeNotifierProvider<WeatherNotifier, WeatherState>(() {
+final weatherProvider = NotifierProvider<WeatherNotifier, WeatherState>(() {
   return WeatherNotifier();
 }, name: 'weatherProvider');

@@ -1,6 +1,7 @@
 // App 入口點
 // 初始化 Riverpod、GoRouter、主題、快取服務
 
+import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +11,9 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 
 import 'core.dart';
+import 'core/l10n/app_localizations.dart';
+import 'core/services/notification_service.dart';
+import 'features/irs/services/irs_background_monitor_service.dart';
 import 'routing/app_router.dart';
 import 'core/ui/responsive.dart';
 
@@ -58,7 +62,10 @@ Future<void> main() async {
   
   // 初始化快取服務 (sqflite + shared_preferences)
   await CacheService.instance.initialize();
-  
+
+  // 初始化本地通知服務（IRS 新題目提醒與點擊跳轉）
+  await NotificationService.instance.initialize();
+
   // 執行 App
   runApp(
     const ProviderScope(
@@ -68,13 +75,50 @@ Future<void> main() async {
 }
 
 /// 主應用程式 Widget
-class IKmuApp extends ConsumerWidget {
+class IKmuApp extends ConsumerStatefulWidget {
   const IKmuApp({super.key});
-  
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<IKmuApp> createState() => _IKmuAppState();
+}
+
+class _IKmuAppState extends ConsumerState<IKmuApp> {
+  StreamSubscription<IrsNotificationTarget>? _notifSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _notifSub = NotificationService.instance.onTap.listen(_openIrsFromNotification);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final pending = NotificationService.instance.consumePendingTarget();
+      if (pending != null && pending.isValid) {
+        _openIrsFromNotification(pending);
+      }
+    });
+  }
+
+  void _openIrsFromNotification(IrsNotificationTarget target) {
+    if (!mounted) return;
+    ref.read(irsPendingNotificationTargetProvider.notifier).state = target;
+    final auth = ref.read(authControllerProvider);
+    if (auth.isLoggedIn) {
+      ref.read(routerProvider).go(RoutePaths.irs);
+    }
+  }
+
+  @override
+  void dispose() {
+    _notifSub?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
     final themeMode = ref.watch(themeModeProvider);
+    final appLocale = ref.watch(localeProvider);
+    // 確保 IRS 背景自動偵測服務在 App 啟動後自動依設定恢復監聽
+    ref.watch(irsBackgroundMonitorProvider);
     
     return MaterialApp.router(
       title: AppConstants.appName,
@@ -88,17 +132,15 @@ class IKmuApp extends ConsumerWidget {
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
       
-      // 本地化
+      // 本地化 (i18n)
       localizationsDelegates: const [
+        AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      supportedLocales: const [
-        Locale('zh', 'TW'),
-        Locale('en', 'US'),
-      ],
-      locale: const Locale('zh', 'TW'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: appLocale,
       
       // Builder 可在此包裹全域 Provider、錯誤邊界等
       builder: (context, child) {

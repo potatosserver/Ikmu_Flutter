@@ -522,3 +522,45 @@ class ResponsiveRadius {
     ).resolve(context);
   }
 }
+
+/// 依螢幕寬高比 (width / height) 判斷的佈局模式（完全不依賴固定像素數字大小）
+enum AspectLayoutMode {
+  /// 直向窄螢幕 (width / height < 0.85)
+  portrait,
+
+  /// 近方形／中寬螢幕 (0.85 <= width / height < 1.25)
+  medium,
+
+  /// 橫向寬螢幕 (width / height >= 1.25)
+  wide,
+}
+
+/// 基於螢幕長寬比 (width / height) 的自適應佈局擴充方法
+extension AspectLayoutContext on BuildContext {
+  /// 螢幕寬高比 (width / height)
+  double get screenAspectRatio {
+    final size = MediaQuery.sizeOf(this);
+    if (size.height <= 0) return 1.0;
+    return size.width / size.height;
+  }
+
+  /// 依寬高比判斷目前佈局形態
+  AspectLayoutMode get aspectLayoutMode {
+    final ratio = screenAspectRatio;
+    if (ratio >= 1.25) return AspectLayoutMode.wide;
+    if (ratio >= 0.85) return AspectLayoutMode.medium;
+    return AspectLayoutMode.portrait;
+  }
+
+  /// 中寬／寬螢幕 (width / height >= 0.85) 時，功能切換列改放左側 NavigationRail
+  bool get useNavigationRail => aspectLayoutMode != AspectLayoutMode.portrait;
+
+  /// 超寬螢幕 (width / height >= 1.55) 時，左側 NavigationRail 展開圖示＋文字並排
+  bool get useExtendedNavigationRail => screenAspectRatio >= 1.55;
+
+  /// 橫向寬螢幕 (width / height >= 1.05) 時啟用雙欄／橫向卡片佈局
+  bool get isWideAspect => screenAspectRatio >= 1.05;
+
+  /// 首頁 6 個快速功能是否一字排開 (width / height >= 0.95)
+  bool get useSingleRowQuickActions => screenAspectRatio >= 0.95;
+}

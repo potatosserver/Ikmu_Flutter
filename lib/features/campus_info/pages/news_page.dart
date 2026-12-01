@@ -12,13 +12,6 @@ class NewsPage extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('校園新聞'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: () {
-              // TODO: 重新整理
-            },
-            tooltip: '重新整理',
-          ),
           PopupMenuButton<String>(
             icon: const Icon(Icons.category),
             onSelected: (value) {

@@ -35,12 +35,14 @@ class AuthState {
   final String? userId;
   final String? password;
 
+  static const Object _unset = Object();
+
   AuthState copyWith({
     bool? isLoading,
     bool? isLoggedIn,
     UserProfile? userProfile,
     String? token,
-    String? error,
+    Object? error = _unset,
     bool? rememberMe,
     String? userId,
     String? password,
@@ -50,7 +52,7 @@ class AuthState {
       isLoggedIn: isLoggedIn ?? this.isLoggedIn,
       userProfile: userProfile ?? this.userProfile,
       token: token ?? this.token,
-      error: error ?? this.error,
+      error: identical(error, _unset) ? this.error : error as String?,
       rememberMe: rememberMe ?? this.rememberMe,
       userId: userId ?? this.userId,
       password: password ?? this.password,

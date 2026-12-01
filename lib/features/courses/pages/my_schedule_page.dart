@@ -2,7 +2,11 @@
 // 學期切換、週課表網格、課程詳情、Riverpod 狀態管理
 
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io' show Platform;
+import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -11,6 +15,7 @@ import '../../../core/api/models/course_models.dart';
 import '../../../core/api/models/common_models.dart';
 import '../../../core/api/services/wac_course_catalog.dart';
 import '../../../core/constants/api_constants.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 
 /// Intent for Ctrl+R (normal refresh)
@@ -47,25 +52,8 @@ class WeekScheduleGrid extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final today = _getTodayWeekday(); // 1~5
 
-    // 為課程分配不重複的馬卡龍色索引（頁面內實作，避免跨檔案私有函數）
-    final colorAssignments = <String, int>{};
-    final usedIndices = <int>{};
-    final sortedNames = <String>{};
-    for (final course in courses) {
-      sortedNames.add(course.name);
-    }
-    final sortedNameList = sortedNames.toList()..sort();
-    for (int i = 0; i < sortedNameList.length; i++) {
-      int index;
-      int attempts = 0;
-      do {
-        index = (i * 3 + 7) % 20;
-        attempts++;
-        if (attempts > 20) break;
-      } while (usedIndices.contains(index));
-      colorAssignments[sortedNameList[i]] = index;
-      usedIndices.add(index);
-    }
+    // 使用統一的零重複馬卡龍色分配器（最多 20 門不同課程保證不撞色）
+    final colorAssignments = allocateCourseMacaronColors(courses);
 
     // 建立課表查找表: weekday (1-5) -> periodCode -> List<Course>
     final Map<int, Map<String, List<Course>>> scheduleMap = {};
@@ -179,7 +167,13 @@ class WeekScheduleGrid extends StatelessWidget {
           child: Row(
             children: [
               SizedBox(width: _timeColumnWidth, child: const Center()),
-              ..._weekdayLabels.asMap().entries.map((entry) {
+              ...[
+                AppLocalizations.of(context).scheduleDayMon,
+                AppLocalizations.of(context).scheduleDayTue,
+                AppLocalizations.of(context).scheduleDayWed,
+                AppLocalizations.of(context).scheduleDayThu,
+                AppLocalizations.of(context).scheduleDayFri,
+              ].asMap().entries.map((entry) {
                 final weekday = entry.key + 1;
                 final isToday = weekday == today;
                 return Expanded(
@@ -195,7 +189,7 @@ class WeekScheduleGrid extends StatelessWidget {
                             )
                           : null,
                       child: Text(
-                        '星期${entry.value}',
+                        entry.value,
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w600,
                           color: isToday
@@ -278,7 +272,7 @@ class WeekScheduleGrid extends StatelessWidget {
     );
   }
 
-  /// 建立單一課程卡片 (M3 風格)
+  /// 建立單一課程卡片 (M3 馬卡龍風格，自動適配淺／深色模式且保證不撞色)
   Widget _buildCourseBlock(
     BuildContext context,
     _MergedCourseBlock block,
@@ -287,33 +281,36 @@ class WeekScheduleGrid extends StatelessWidget {
     Map<String, int> colorAssignments,
     ThemeData theme,
   ) {
-    final colorValue = int.tryParse(block.course.color?.replaceFirst('#', '') ?? '2196F3', radix: 16) ?? 0xFF2196F3;
-    final cardColor = Color(colorValue | 0xFF000000);
+    final brightness = theme.brightness;
+    final pair = resolveCourseMacaronPair(block.course, colorAssignments);
+    final bgColor = pair.backgroundFor(brightness);
+    final fgColor = pair.foregroundFor(brightness);
+    final borderColor = pair.borderFor(brightness);
 
     final topPosition = startIndex * rowHeight;
 
     return Positioned(
-      top: topPosition.toDouble(),
-      left: 0.5,
-      right: 0.5,
+      top: topPosition.toDouble() + 1.5,
+      left: 2.0,
+      right: 2.0,
       child: SizedBox(
-        height: block.spanPeriods * rowHeight - 4.0,
+        height: (block.spanPeriods * rowHeight - 4.0).clamp(24.0, double.infinity),
         child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(_cardRadius),
+          color: bgColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(_cardRadius),
+            side: BorderSide(
+              color: borderColor.withValues(alpha: 0.75),
+              width: 1,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => onCourseTap(block.course),
             borderRadius: BorderRadius.circular(_cardRadius),
-            child: Container(
+            splashColor: fgColor.withValues(alpha: 0.12),
+            child: Padding(
               padding: const EdgeInsets.all(_cardPadding),
-              decoration: BoxDecoration(
-                color: cardColor.withValues(alpha: 0.92),
-                borderRadius: BorderRadius.circular(_cardRadius),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.15),
-                  width: 1,
-                ),
-              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -321,48 +318,51 @@ class WeekScheduleGrid extends StatelessWidget {
                   // 課程名稱：置中，labelMedium w600，最多 2 行
                   Text(
                     block.course.name,
-                    maxLines: 2,
+                    maxLines: block.spanPeriods > 1 ? 3 : 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.labelMedium?.copyWith(
-                      color: Colors.black,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 12,
+                      color: fgColor,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 11.5,
+                      height: 1.2,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  // 教授：置中，labelSmall
-                  if (block.course.teacher?.isNotEmpty == true)
+                  if (block.course.teacher?.isNotEmpty == true) ...[
+                    const SizedBox(height: 2),
                     Text(
                       block.course.teacher!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.labelSmall?.copyWith(
-                        color: Colors.black87,
+                        color: fgColor.withValues(alpha: 0.78),
                         fontWeight: FontWeight.w500,
                         fontSize: 10,
                       ),
                     ),
-                  const SizedBox(height: 2),
-                  // 教室：置中，pill badge
-                  if (block.course.classroom?.isNotEmpty == true)
+                  ],
+                  if (block.course.classroom?.isNotEmpty == true) ...[
+                    const SizedBox(height: 3),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.12),
+                        color: fgColor.withValues(alpha: 0.10),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         block.course.classroom!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.labelSmall?.copyWith(
-                          color: Colors.black,
-                          fontWeight: FontWeight.w500,
+                          color: fgColor,
+                          fontWeight: FontWeight.w600,
                           fontSize: 9,
                           fontFeatures: [const FontFeature.tabularFigures()],
                         ),
                       ),
                     ),
+                  ],
                 ],
               ),
             ),
@@ -405,6 +405,7 @@ class ScheduleState {
     this.semesters = const [],
     this.currentSemester,
     this.isLoading = true,
+    this.isRefreshing = false,
     this.error,
   });
 
@@ -412,6 +413,7 @@ class ScheduleState {
   final List<SemesterInfo> semesters;
   final String? currentSemester;
   final bool isLoading;
+  final bool isRefreshing;
   final String? error;
 
   ScheduleState copyWith({
@@ -419,6 +421,7 @@ class ScheduleState {
     List<SemesterInfo>? semesters,
     String? currentSemester,
     bool? isLoading,
+    bool? isRefreshing,
     String? error,
   }) {
     return ScheduleState(
@@ -426,13 +429,17 @@ class ScheduleState {
       semesters: semesters ?? this.semesters,
       currentSemester: currentSemester ?? this.currentSemester,
       isLoading: isLoading ?? this.isLoading,
+      isRefreshing: isRefreshing ?? this.isRefreshing,
       error: error,
     );
   }
 }
 
-/// 課表 Notifier
-class ScheduleNotifier extends AutoDisposeNotifier<ScheduleState> {
+/// 課表 Notifier（保留狀態避免切換底部導覽分頁重複載入）
+class ScheduleNotifier extends Notifier<ScheduleState> {
+  static const String _cacheKey = 'schedule_data_v2';
+  bool _isFetching = false;
+
   @override
   ScheduleState build() {
     debugPrint('[ScheduleNotifier] build() — 排程 _loadSchedule');
@@ -446,51 +453,60 @@ class ScheduleNotifier extends AutoDisposeNotifier<ScheduleState> {
     return const ScheduleState(isLoading: true);
   }
 
-  /// 載入課表
-  Future<void> _loadSchedule() async {
+  /// 載入課表（快取優先：命中已補齊節次的快取直接秒顯，不重複請求）
+  Future<void> _loadSchedule({bool bypassCache = false}) async {
+    if (_isFetching) return;
+    _isFetching = true;
+
     final endpoints = ref.read(endpointsProvider);
     final cache = ref.read(cacheServiceProvider);
-    debugPrint('[ScheduleNotifier] _loadSchedule 開始');
+    final hasExistingCourses = state.courses.isNotEmpty;
 
-    state = state.copyWith(isLoading: true, error: null);
+    state = state.copyWith(
+      isLoading: !hasExistingCourses,
+      isRefreshing: hasExistingCourses,
+      error: null,
+    );
 
     try {
-      const cacheKey = 'schedule_data';
-      final cached = await cache.getSimple<Map<dynamic, dynamic>>(CacheBoxes.courses, cacheKey);
-      debugPrint('[ScheduleNotifier] cache hit: ${cached != null}');
+      if (!bypassCache) {
+        final cached = await cache.getSimple<Map<dynamic, dynamic>>(
+          CacheBoxes.courses,
+          _cacheKey,
+        );
+        if (cached != null && cached['_schedule_data'] == true) {
+          try {
+            final data = ScheduleData.fromJson(
+              Map<String, dynamic>.from(cached['data'] as Map<dynamic, dynamic>),
+            );
+            final cachedSemesters = (cached['semesters'] as List?)
+                    ?.whereType<Map>()
+                    .map((e) => SemesterInfo.fromJson(Map<String, dynamic>.from(e)))
+                    .toList() ??
+                const <SemesterInfo>[];
+            final hasPeriods = data.courses.any((c) => c.periods.isNotEmpty);
+            final hasValidYearSem = data.courses.any((c) {
+              final parts = c.id.split('-');
+              return parts.length >= 2 && parts[0] != '0' && parts[1] != '0';
+            });
 
-      if (cached != null && cached['_schedule_data'] == true) {
-        debugPrint('[ScheduleNotifier] 解析 cache data...');
-        final ScheduleData data;
-        try {
-          data = ScheduleData.fromJson(Map<String, dynamic>.from(cached['data'] as Map<dynamic, dynamic>));
-        } catch (e, st) {
-          debugPrint('[ScheduleNotifier] cache 解析失敗，清除: $e\n$st');
-          await cache.delete(CacheBoxes.courses, cacheKey);
-          state = state.copyWith(isLoading: true, error: null);
-          return await _loadSchedule();
-        }
-        debugPrint('[ScheduleNotifier] cache 解析完成: ${data.courses.length} 門課');
-        final hasPeriods = data.courses.any((c) => c.periods.isNotEmpty);
-        debugPrint('[ScheduleNotifier] hasPeriods: $hasPeriods');
-        final hasValidYearSem = data.courses.any((c) {
-          final parts = c.id.split('-');
-          return parts.length >= 2 && parts[0] != '0' && parts[1] != '0';
-        });
-        debugPrint('[ScheduleNotifier] hasValidYearSem: $hasValidYearSem');
-        if (data.courses.isEmpty || (!hasPeriods && data.courses.isNotEmpty) || !hasValidYearSem) {
-          if (data.courses.isEmpty) {
-            debugPrint('[ScheduleNotifier] cache 課程為空，清除並重新載入');
-          } else if (!hasValidYearSem) {
-            debugPrint('[ScheduleNotifier] cache year/sem 無效 (0-0)，清除並重新載入');
-          } else {
-            debugPrint('[ScheduleNotifier] 舊 cache 沒有節次資料，清除並重新載入');
+            if (data.courses.isNotEmpty && hasPeriods && hasValidYearSem) {
+              debugPrint(
+                '[ScheduleNotifier] 命中完整課表快取 (${data.courses.length} 門課)，直接顯示',
+              );
+              _processScheduleData(
+                data,
+                cachedSemesters,
+                fallbackSemester: cached['currentSemester']?.toString(),
+              );
+              return;
+            }
+            debugPrint('[ScheduleNotifier] 快取不完整，清除並重新下載');
+            await cache.delete(CacheBoxes.courses, _cacheKey);
+          } catch (e) {
+            debugPrint('[ScheduleNotifier] cache 解析失敗，清除: $e');
+            await cache.delete(CacheBoxes.courses, _cacheKey);
           }
-          await cache.delete(CacheBoxes.courses, cacheKey);
-          state = state.copyWith(isLoading: true, error: null);
-        } else {
-          await _enrichWithWacCatalog(data);
-          return;
         }
       }
 
@@ -514,33 +530,43 @@ class ScheduleNotifier extends AutoDisposeNotifier<ScheduleState> {
       );
 
       if (response != null && response.success && response.data != null) {
-        final data = response.data!;
+        final rawData = response.data!;
+        final currentSem = _resolveCurrentSemester(semesters, rawData.semester);
+
+        // 先顯示基本課表並補齊 WAC 節次，補齊完成後將完整資料回寫快取
+        final enrichedData = await _enrichWithWacCatalog(rawData);
+        _processScheduleData(
+          enrichedData,
+          semesters,
+          fallbackSemester: currentSem,
+        );
+
         try {
           await cache.setSimple(
             CacheBoxes.courses,
-            cacheKey,
-            {
+            _cacheKey,
+            <String, dynamic>{
               '_schedule_data': true,
-              'data': data.toJson(),
+              'currentSemester': currentSem,
+              'semesters': semesters
+                  .map(
+                    (s) => <String, dynamic>{
+                      'id': s.id,
+                      'name': s.name,
+                      'isCurrent': s.isCurrent,
+                      'startDate': s.startDate,
+                      'endDate': s.endDate,
+                    },
+                  )
+                  .toList(),
+              'data': enrichedData.toJson(),
             },
             ttl: CacheTTL.courses,
           );
+          debugPrint('[ScheduleNotifier] 已寫入完整含節次課表快取');
         } catch (e) {
           debugPrint('[ScheduleNotifier] 快取寫入失敗: $e');
         }
-
-        final currentSem = semesters.firstWhere((s) => s.isCurrent, orElse: () => semesters.first).id;
-
-        state = state.copyWith(
-          courses: data.courses,
-          semesters: semesters,
-          currentSemester: currentSem,
-          isLoading: false,
-          error: null,
-        );
-        debugPrint('[ScheduleNotifier] state 更新: courses=${state.courses.length}, currentSemester=${state.currentSemester}, isLoading=${state.isLoading}');
-
-        await _enrichWithWacCatalog(data);
       } else {
         throw Exception(response?.message ?? '取得課表失敗');
       }
@@ -548,18 +574,20 @@ class ScheduleNotifier extends AutoDisposeNotifier<ScheduleState> {
       debugPrint('[ScheduleNotifier] 載入課表失敗: $e');
       state = state.copyWith(
         isLoading: false,
-        error: '載入課表失敗: $e',
+        isRefreshing: false,
+        error: state.courses.isEmpty ? '載入課表失敗: $e' : null,
       );
+    } finally {
+      _isFetching = false;
     }
   }
 
-  /// 用 wac 全校課表 CSV 補齊節次/星期/教室
-  Future<void> _enrichWithWacCatalog(ScheduleData data) async {
+  /// 用 wac 全校課表 CSV 補齊節次/星期/教室（完整展開同一課程多時段）
+  Future<ScheduleData> _enrichWithWacCatalog(ScheduleData data) async {
     final cache = ref.read(cacheServiceProvider);
 
     if (data.courses.isEmpty) {
-      _processScheduleData(data, state.semesters);
-      return;
+      return data;
     }
 
     final firstId = data.courses.first.id;
@@ -568,18 +596,19 @@ class ScheduleNotifier extends AutoDisposeNotifier<ScheduleState> {
     final sem = idParts.length > 1 ? idParts[1] : '';
 
     if (year.isEmpty || sem.isEmpty) {
-      _processScheduleData(data, state.semesters);
-      return;
+      return data;
     }
 
     final catalogCacheKey = 'wac_catalog_${year}_$sem';
     WacCourseCatalog? catalog;
 
-    final cachedCatalog = await cache.getSimple<Map<dynamic, dynamic>>(CacheBoxes.courses, catalogCacheKey);
+    final cachedCatalog = await cache.getSimple<Map<dynamic, dynamic>>(
+      CacheBoxes.courses,
+      catalogCacheKey,
+    );
     if (cachedCatalog != null) {
       catalog = WacCourseCatalog.fromJson(Map<String, dynamic>.from(cachedCatalog));
       if (catalog.length == 0) {
-        debugPrint('[ScheduleNotifier] 快取目錄為空，清除並重新下載');
         await cache.delete(CacheBoxes.courses, catalogCacheKey);
         catalog = null;
       } else {
@@ -593,11 +622,9 @@ class ScheduleNotifier extends AutoDisposeNotifier<ScheduleState> {
         catalog = await WacCourseCatalog.load(year, sem).timeout(
           const Duration(seconds: 30),
           onTimeout: () {
-            debugPrint('[ScheduleNotifier] wac 目錄下載 timeout');
             throw TimeoutException('wac 下載超時', const Duration(seconds: 30));
           },
         );
-        debugPrint('[ScheduleNotifier] wac 目錄載入完成: ${catalog.length} 筆');
         if (catalog.length > 0) {
           await cache.setSimple(
             CacheBoxes.courses,
@@ -605,8 +632,6 @@ class ScheduleNotifier extends AutoDisposeNotifier<ScheduleState> {
             catalog.toJson(),
             ttl: CacheTTL.courses,
           );
-        } else {
-          debugPrint('[ScheduleNotifier] wac 目錄為空，不寫入快取');
         }
       } catch (e) {
         debugPrint('[ScheduleNotifier] wac 目錄下載失敗: $e — 將以無節次模式顯示課表');
@@ -615,75 +640,143 @@ class ScheduleNotifier extends AutoDisposeNotifier<ScheduleState> {
     }
 
     if (catalog == null) {
-      _processScheduleData(data, state.semesters);
-      return;
+      return data;
     }
 
-    debugPrint('[ScheduleNotifier] 開始 join seqno: ${data.courses.length} 門課, wac 有 ${catalog.length} 筆');
     final enrichedCourses = <Course>[];
-    int matched = 0;
     for (final course in data.courses) {
       if (course.seqno == null || course.seqno!.isEmpty) {
         enrichedCourses.add(course);
         continue;
       }
-      final seqnoTrimmed = course.seqno!.trim();
-      final wacEntries = catalog.findBySeqno(seqnoTrimmed);
+      final wacEntries = catalog.findBySeqno(course.seqno!.trim());
       if (wacEntries.isEmpty) {
         enrichedCourses.add(course);
         continue;
       }
-      matched++;
 
-      final wac = wacEntries.first;
-      final periods = wac.expandedPeriods;
-
-      enrichedCourses.add(course.copyWith(
-        weekday: int.tryParse(wac.weekday) ?? course.weekday,
-        startTime: KmuPeriod.startTimeOf(periods.first) ?? course.startTime,
-        endTime: KmuPeriod.endTimeOf(periods.last) ?? course.endTime,
-        periods: periods,
-        classroom: wac.room.isNotEmpty ? wac.room : course.classroom,
-        periodCode: periods.isNotEmpty ? periods.first : null,
-      ));
+      // 展開同一門課的所有上課時段（避免多天上課只顯示第一天）
+      for (final wac in wacEntries) {
+        final periods = wac.expandedPeriods;
+        if (periods.isEmpty) continue;
+        enrichedCourses.add(
+          course.copyWith(
+            weekday: int.tryParse(wac.weekday) ?? course.weekday,
+            startTime: KmuPeriod.startTimeOf(periods.first) ?? course.startTime,
+            endTime: KmuPeriod.endTimeOf(periods.last) ?? course.endTime,
+            periods: periods,
+            classroom: wac.room.isNotEmpty ? wac.room : course.classroom,
+            periodCode: periods.first,
+          ),
+        );
+      }
     }
 
-    debugPrint('[ScheduleNotifier] join 完成: matched=$matched, enriched=${enrichedCourses.length}');
-    _processScheduleData(ScheduleData(courses: enrichedCourses), state.semesters);
+    return ScheduleData(
+      courses: enrichedCourses,
+      semester: data.semester,
+      totalCredits: data.totalCredits,
+    );
   }
 
-  void _processScheduleData(ScheduleData data, List<SemesterInfo> semesters) {
-    final currentSem = semesters.firstWhere((s) => s.isCurrent, orElse: () => semesters.first).id;
+  String? _resolveCurrentSemester(
+    List<SemesterInfo> semesters,
+    String? fallback,
+  ) {
+    if (semesters.isNotEmpty) {
+      return semesters
+          .firstWhere((s) => s.isCurrent, orElse: () => semesters.first)
+          .id;
+    }
+    return fallback ?? state.currentSemester;
+  }
+
+  void _processScheduleData(
+    ScheduleData data,
+    List<SemesterInfo> semesters, {
+    String? fallbackSemester,
+  }) {
+    final currentSem = _resolveCurrentSemester(
+      semesters,
+      fallbackSemester ?? data.semester,
+    );
 
     state = state.copyWith(
       courses: data.courses,
-      semesters: semesters,
+      semesters: semesters.isNotEmpty ? semesters : state.semesters,
       currentSemester: currentSem,
       isLoading: false,
+      isRefreshing: false,
       error: null,
     );
-    debugPrint('[ScheduleNotifier] state 更新: courses=${state.courses.length}, currentSemester=${state.currentSemester}, isLoading=${state.isLoading}');
+
+    // 同步課表資料到 Android 桌面小工具（5 天 / 3 天 / 當天）
+    unawaited(_syncToDesktopWidgets(data.courses, currentSem));
   }
 
-  /// 刷新
+  static const MethodChannel _widgetChannel =
+      MethodChannel('com.potatossever.ikmuplus/irs_monitor');
+
+  Future<void> _syncToDesktopWidgets(
+    List<Course> courses,
+    String? semester,
+  ) async {
+    if (kIsWeb || !Platform.isAndroid) return;
+    try {
+      final colorMap = allocateCourseMacaronColors(courses);
+      final lang = ref.read(localeProvider)?.languageCode ?? '';
+      final payload = courses.map((c) {
+        final colorKey = normalizeCourseColorKey(c);
+        final colorIdx = colorMap[colorKey] ?? 0;
+        final pair = resolveCourseMacaronPair(c, colorMap);
+        return <String, dynamic>{
+          'id': c.id,
+          'name': c.name,
+          'classroom': c.classroom ?? '',
+          'teacher': c.teacher ?? '',
+          'weekday': c.weekday,
+          'startTime': c.startTime,
+          'endTime': c.endTime,
+          'periods': c.periods,
+          'colorIndex': colorIdx,
+          'lightBg': pair.lightBg.toARGB32(),
+          'lightFg': pair.lightFg.toARGB32(),
+          'lightBorder': pair.lightBorder.toARGB32(),
+          'darkBg': pair.darkBg.toARGB32(),
+          'darkFg': pair.darkFg.toARGB32(),
+          'darkBorder': pair.darkBorder.toARGB32(),
+        };
+      }).toList();
+      await _widgetChannel.invokeMethod<bool>(
+        'syncScheduleWidget',
+        <String, dynamic>{
+          'semester': semester ?? '',
+          'coursesJson': jsonEncode(payload),
+          'lang': lang,
+        },
+      );
+    } catch (e) {
+      debugPrint('[ScheduleNotifier] 同步桌面小工具失敗: $e');
+    }
+  }
+
+  /// 刷新（保留現有課表畫面，背景更新完成後無縫替換）
   /// [forceWacRefresh] 為 true 時同時清除 WAC 全校課表 CSV 快取
   Future<void> refresh({bool forceWacRefresh = false}) async {
     final cache = ref.read(cacheServiceProvider);
-    await cache.delete(CacheBoxes.courses, 'schedule_data');
+    await cache.delete(CacheBoxes.courses, _cacheKey);
+    await cache.delete(CacheBoxes.courses, 'schedule_data'); // 清理舊版鍵
     if (forceWacRefresh) {
       final currentState = state;
       if (currentState.currentSemester != null) {
         final parts = currentState.currentSemester!.split('-');
         if (parts.length >= 2) {
-          final year = parts[0];
-          final sem = parts[1];
-          final catalogCacheKey = 'wac_catalog_${year}_$sem';
+          final catalogCacheKey = 'wac_catalog_${parts[0]}_${parts[1]}';
           await cache.delete(CacheBoxes.courses, catalogCacheKey);
-          debugPrint('[ScheduleNotifier] 強制清除 WAC 目錄快取: $catalogCacheKey');
         }
       }
     }
-    await _loadSchedule();
+    await _loadSchedule(bypassCache: true);
   }
 
   /// 顯示課程詳細資料 Dialog
@@ -797,13 +890,338 @@ List<Widget> _buildTextbookList(List textbookList) {
 }
 
 /// 課表頁面
-class MySchedulePage extends ConsumerWidget {
+class MySchedulePage extends ConsumerStatefulWidget {
   const MySchedulePage({super.key});
 
   @override
-    Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MySchedulePage> createState() => _MySchedulePageState();
+}
+
+class _MySchedulePageState extends ConsumerState<MySchedulePage> {
+  static const MethodChannel _platformChannel =
+      MethodChannel('com.potatossever.ikmuplus/irs_monitor');
+
+  final GlobalKey _exportBoundaryKey = GlobalKey();
+  bool _isExporting = false;
+
+  Future<void> _exportScheduleImage(ScheduleState state) async {
+    if (_isExporting) return;
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    setState(() => _isExporting = true);
+    try {
+      final pngBytes = await _renderA4SchedulePng(
+        courses: state.courses,
+        semester: state.currentSemester,
+        theme: theme,
+        isEn: isEn,
+        title: l10n.scheduleTitle,
+      );
+      final sem = (state.currentSemester ?? 'schedule')
+          .replaceAll(RegExp(r'[^0-9A-Za-z_-]'), '_');
+      final ts = DateTime.now().millisecondsSinceEpoch;
+      final fileName = 'IkmuPlus_A4_${sem}_$ts.png';
+
+      if (!kIsWeb && Platform.isAndroid) {
+        final savedPath = await _platformChannel.invokeMethod<String>(
+          'saveImageToGallery',
+          <String, dynamic>{
+            'bytes': pngBytes,
+            'fileName': fileName,
+          },
+        );
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              savedPath != null && savedPath.isNotEmpty
+                  ? '${l10n.scheduleExportSuccess} (A4 · $fileName)'
+                  : l10n.scheduleExportSuccess,
+            ),
+          ),
+        );
+      } else {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.scheduleExportSuccess)),
+        );
+      }
+    } catch (e) {
+      debugPrint('[MySchedulePage] 匯出課表圖片失敗: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${l10n.scheduleExportFailed}: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isExporting = false);
+    }
+  }
+
+  /// 以標準 A4 直向比例 (1488 × 2104, 210:297) 離屏繪製高解析馬卡龍課表 PNG
+  Future<Uint8List> _renderA4SchedulePng({
+    required List<Course> courses,
+    required String? semester,
+    required ThemeData theme,
+    required bool isEn,
+    required String title,
+  }) async {
+    const double width = 1488.0;
+    const double height = 2104.0; // 標準 A4 比例 (1 : 1.414)
+    const double margin = 64.0;
+    const double headerH = 120.0;
+    const double dayHeaderH = 68.0;
+    const double timeColW = 128.0;
+
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final periods = KmuPeriod.all;
+    final colorMap = allocateCourseMacaronColors(courses);
+
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder, const Rect.fromLTWH(0, 0, width, height));
+
+    // 1. A4 紙張底色
+    canvas.drawRect(
+      const Rect.fromLTWH(0, 0, width, height),
+      Paint()..color = cs.surface,
+    );
+
+    // 2. 頁首標題列
+    final semLabel = (semester != null && semester.isNotEmpty) ? ' · $semester' : '';
+    _paintText(
+      canvas,
+      'Ikmu Plus · $title$semLabel',
+      const Offset(margin, margin + 10),
+      TextStyle(
+        color: cs.primary,
+        fontSize: 40,
+        fontWeight: FontWeight.w700,
+      ),
+      maxWidth: width - margin * 2,
+    );
+
+    final now = DateTime.now();
+    final dateStamp = '${now.year}/${now.month.toString().padLeft(2, '0')}/${now.day.toString().padLeft(2, '0')}';
+    _paintText(
+      canvas,
+      isEn ? 'Kaohsiung Medical University · $dateStamp' : '高雄醫學大學行動課表 · $dateStamp',
+      const Offset(margin, margin + 64),
+      TextStyle(
+        color: cs.onSurfaceVariant,
+        fontSize: 22,
+        fontWeight: FontWeight.w500,
+      ),
+      maxWidth: width - margin * 2,
+    );
+
+    // 3. 表格外框卡片
+    final tableTop = margin + headerH;
+    final tableRect = Rect.fromLTRB(margin, tableTop, width - margin, height - margin);
+    final tableRRect = RRect.fromRectAndRadius(tableRect, const Radius.circular(24));
+    canvas.drawRRect(tableRRect, Paint()..color = cs.surfaceContainerLowest);
+    canvas.drawRRect(
+      tableRRect,
+      Paint()
+        ..color = cs.outlineVariant
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
+
+    // 星期表頭
+    final dayBarRect = Rect.fromLTWH(tableRect.left, tableRect.top, tableRect.width, dayHeaderH);
+    canvas.save();
+    canvas.clipRRect(tableRRect);
+    canvas.drawRect(dayBarRect, Paint()..color = cs.surfaceContainerLow);
+
+    final colW = (tableRect.width - timeColW) / 5.0;
+    final days = isEn
+        ? const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
+        : const ['週一', '週二', '週三', '週四', '週五'];
+    for (int d = 0; d < 5; d++) {
+      final cx = tableRect.left + timeColW + d * colW + colW / 2;
+      _paintCenteredText(
+        canvas,
+        days[d],
+        Offset(cx, tableRect.top + dayHeaderH / 2),
+        TextStyle(
+          color: cs.onSurface,
+          fontSize: 26,
+          fontWeight: FontWeight.w700,
+        ),
+      );
+    }
+
+    // 格線與時間欄
+    final bodyTop = tableRect.top + dayHeaderH;
+    final rowH = (tableRect.bottom - bodyTop) / periods.length;
+    final gridPaint = Paint()
+      ..color = cs.outlineVariant.withValues(alpha: 0.5)
+      ..strokeWidth = 1.2;
+
+    for (int i = 0; i < periods.length; i++) {
+      final y = bodyTop + i * rowH;
+      canvas.drawLine(Offset(tableRect.left, y), Offset(tableRect.right, y), gridPaint);
+      final p = periods[i];
+      final parts = p.timeRange.split('-');
+      _paintCenteredText(
+        canvas,
+        p.code,
+        Offset(tableRect.left + timeColW / 2, y + rowH * 0.30),
+        TextStyle(color: cs.onSurface, fontSize: 24, fontWeight: FontWeight.w700),
+      );
+      if (parts.length == 2) {
+        _paintCenteredText(
+          canvas,
+          '${parts[0]}\n${parts[1]}',
+          Offset(tableRect.left + timeColW / 2, y + rowH * 0.68),
+          TextStyle(color: cs.onSurfaceVariant, fontSize: 16, height: 1.2),
+        );
+      }
+    }
+    for (int d = 0; d < 5; d++) {
+      final x = tableRect.left + timeColW + d * colW;
+      canvas.drawLine(Offset(x, tableRect.top), Offset(x, tableRect.bottom), gridPaint);
+    }
+
+    // 4. 合併連續節次並繪製馬卡龍課程方塊
+    final periodIndexMap = <String, int>{
+      for (int i = 0; i < periods.length; i++) periods[i].code: i,
+    };
+
+    for (final c in courses) {
+      if (c.weekday < 1 || c.weekday > 5 || c.periods.isEmpty) continue;
+      final idxs = c.periods
+          .map((p) => periodIndexMap[p])
+          .whereType<int>()
+          .toList()
+        ..sort();
+      if (idxs.isEmpty) continue;
+
+      final spans = <(int, int)>[];
+      int s = idxs.first;
+      int prev = s;
+      for (int k = 1; k < idxs.length; k++) {
+        if (idxs[k] == prev + 1) {
+          prev = idxs[k];
+        } else {
+          spans.add((s, prev));
+          s = idxs[k];
+          prev = s;
+        }
+      }
+      spans.add((s, prev));
+
+      final pair = resolveCourseMacaronPair(c, colorMap);
+      final bg = isDark ? pair.darkBg : pair.lightBg;
+      final fg = isDark ? pair.darkFg : pair.lightFg;
+      final border = isDark ? pair.darkBorder : pair.lightBorder;
+
+      for (final (startIdx, endIdx) in spans) {
+        final left = tableRect.left + timeColW + (c.weekday - 1) * colW + 8;
+        final right = tableRect.left + timeColW + c.weekday * colW - 8;
+        final top = bodyTop + startIdx * rowH + 6;
+        final bottom = bodyTop + (endIdx + 1) * rowH - 6;
+        final blockRRect = RRect.fromRectAndRadius(
+          Rect.fromLTRB(left, top, right, bottom),
+          const Radius.circular(14),
+        );
+        canvas.drawRRect(blockRRect, Paint()..color = bg);
+        canvas.drawRRect(
+          blockRRect,
+          Paint()
+            ..color = border
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
+
+        final innerW = (right - left) - 20;
+        final nameH = _paintText(
+          canvas,
+          c.name,
+          Offset(left + 10, top + 10),
+          TextStyle(
+            color: fg,
+            fontSize: 22,
+            fontWeight: FontWeight.w700,
+            height: 1.25,
+          ),
+          maxWidth: innerW,
+          maxLines: (endIdx - startIdx) >= 1 ? 3 : 2,
+        );
+
+        final metaParts = <String>[
+          if (c.classroom != null && c.classroom!.trim().isNotEmpty) c.classroom!.trim(),
+          if (c.teacher != null && c.teacher!.trim().isNotEmpty) c.teacher!.trim(),
+        ];
+        if (metaParts.isNotEmpty && top + 16 + nameH + 22 < bottom) {
+          _paintText(
+            canvas,
+            metaParts.join(' · '),
+            Offset(left + 10, top + 16 + nameH),
+            TextStyle(
+              color: fg.withValues(alpha: 0.85),
+              fontSize: 17,
+              fontWeight: FontWeight.w500,
+              height: 1.2,
+            ),
+            maxWidth: innerW,
+            maxLines: 2,
+          );
+        }
+      }
+    }
+
+    canvas.restore();
+
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(width.toInt(), height.toInt());
+    final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    if (byteData == null) {
+      throw Exception('PNG encoding failed');
+    }
+    return byteData.buffer.asUint8List();
+  }
+
+  double _paintText(
+    Canvas canvas,
+    String text,
+    Offset offset,
+    TextStyle style, {
+    required double maxWidth,
+    int maxLines = 1,
+  }) {
+    final tp = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      maxLines: maxLines,
+      ellipsis: '…',
+    )..layout(maxWidth: maxWidth);
+    tp.paint(canvas, offset);
+    return tp.height;
+  }
+
+  void _paintCenteredText(
+    Canvas canvas,
+    String text,
+    Offset center,
+    TextStyle style,
+  ) {
+    final tp = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, Offset(center.dx - tp.width / 2, center.dy - tp.height / 2));
+  }
+
+  @override
+  Widget build(BuildContext context) {
       final state = ref.watch(scheduleProvider);
       final notifier = ref.read(scheduleProvider.notifier);
+      final l10n = AppLocalizations.of(context);
 
       return FocusScope(
         autofocus: true,
@@ -827,36 +1245,72 @@ class MySchedulePage extends ConsumerWidget {
             },
             child: Scaffold(
               appBar: AppBar(
-                title: const Text('我的課表'),
+                title: Text(l10n.scheduleTitle),
+                bottom: state.isRefreshing && state.courses.isNotEmpty
+                    ? const PreferredSize(
+                        preferredSize: Size.fromHeight(3),
+                        child: LinearProgressIndicator(minHeight: 3),
+                      )
+                    : null,
                 actions: [
-                  if (state.isLoading)
-                    const Padding(
-                      padding: EdgeInsets.all(16),
-                      child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+                  if (state.courses.isNotEmpty)
+                    IconButton(
+                      icon: _isExporting
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.image_outlined),
+                      tooltip: l10n.scheduleExportImage,
+                      onPressed: _isExporting
+                          ? null
+                          : () => _exportScheduleImage(state),
                     ),
-                  IconButton(
-                    icon: const Icon(Icons.refresh),
-                    tooltip: '重新整理課表 (長按/Shift+點擊同時更新全校課表 CSV)',
-                    onPressed: () => notifier.refresh(),
-                    onLongPress: () => notifier.refresh(forceWacRefresh: true),
-                  ),
                 ],
               ),
               body: state.isLoading && state.courses.isEmpty
-                  ? const Center(child: CircularProgressIndicator())
+                  ? Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const CircularProgressIndicator(),
+                          const SizedBox(height: 16),
+                          Text(
+                            '正在載入課表...',
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
+                          ),
+                        ],
+                      ),
+                    )
                   : state.error != null
                       ? Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(state.error!, style: Theme.of(context).textTheme.titleMedium),
-                              const SizedBox(height: 16),
-                              ElevatedButton.icon(
-                                onPressed: () => notifier.refresh(),
-                                icon: const Icon(Icons.refresh),
-                                label: const Text('重試'),
-                              ),
-                            ],
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.error_outline_rounded,
+                                  size: 48,
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  state.error!,
+                                  style: Theme.of(context).textTheme.titleMedium,
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 16),
+                                FilledButton.tonalIcon(
+                                  onPressed: () => notifier.refresh(),
+                                  icon: const Icon(Icons.refresh_rounded),
+                                  label: const Text('重試'),
+                                ),
+                              ],
+                            ),
                           ),
                         )
                       : RefreshIndicator(
@@ -871,20 +1325,30 @@ class MySchedulePage extends ConsumerWidget {
 
   Widget _buildScheduleView(BuildContext context, ScheduleState state, ScheduleNotifier notifier) {
     final allCourses = state.courses;
+    final theme = Theme.of(context);
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
-        WeekScheduleGrid(
-          courses: allCourses,
-          onCourseTap: (course) => notifier.showCourseDetail(context, course),
+        RepaintBoundary(
+          key: _exportBoundaryKey,
+          child: ColoredBox(
+            color: theme.colorScheme.surface,
+            child: SizedBox(
+              height: 48.0 + KmuPeriod.all.length * 64.0,
+              child: WeekScheduleGrid(
+                courses: allCourses,
+                onCourseTap: (course) => notifier.showCourseDetail(context, course),
+              ),
+            ),
+          ),
         ),
       ],
     );
   }
 }
 
-/// 課表 Provider
-final scheduleProvider = AutoDisposeNotifierProvider<ScheduleNotifier, ScheduleState>(() {
+/// 課表 Provider（保留狀態避免切換底部導覽分頁時重複載入）
+final scheduleProvider = NotifierProvider<ScheduleNotifier, ScheduleState>(() {
   return ScheduleNotifier();
 });

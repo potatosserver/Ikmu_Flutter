@@ -3,10 +3,10 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../core.dart';
-import '../utils/irs_debug_log.dart';
 
 class IrsNotifier extends Notifier<IrsState> {
   late final Endpoints _endpoints;
@@ -140,29 +140,29 @@ class IrsNotifier extends Notifier<IrsState> {
 
   /// 載入學生課程列表
   Future<void> loadStudentClasses() async {
-    IrsDebugLog.log('[IRS_PROVIDER] loadStudentClasses 開始');
+    debugPrint('[IRS_PROVIDER] loadStudentClasses 開始');
     state = state.copyWith(isLoadingHistory: true, historyError: null);
 
     try {
       final authState = ref.read(authControllerProvider);
       final userId = authState.userId;
-      IrsDebugLog.log('[IRS_PROVIDER] userId=$userId');
+      debugPrint('[IRS_PROVIDER] userId=$userId');
       if (userId == null || userId.isEmpty) {
         throw Exception('使用者 ID 為空，請先登入');
       }
 
       _endpoints.irs.userId = userId;
       final classes = await _endpoints.irs.getStudentClasses(userId: userId);
-      IrsDebugLog.log('[IRS_PROVIDER] 載入課程完成: ${classes.length} 筆');
+      debugPrint('[IRS_PROVIDER] 載入課程完成: ${classes.length} 筆');
       for (final c in classes) {
-        IrsDebugLog.log('[IRS_PROVIDER]   課程: id=${c.id}, name=${c.displayName}');
+        debugPrint('[IRS_PROVIDER]   課程: id=${c.id}, name=${c.displayName}');
       }
       state = state.copyWith(
         studentClasses: classes,
         isLoadingHistory: false,
       );
     } catch (e) {
-      IrsDebugLog.log('[IRS_PROVIDER] 載入課程失敗: $e');
+      debugPrint('[IRS_PROVIDER] 載入課程失敗: $e');
       state = state.copyWith(
         isLoadingHistory: false,
         historyError: '載入課程失敗: $e',
@@ -170,44 +170,98 @@ class IrsNotifier extends Notifier<IrsState> {
     }
   }
 
+  /// 載入當下上課中課程列表 (即時答題使用，對齊官方 MyKMUActivity -> irsCurrentClass/{userId})
+  Future<void> loadCurrentClasses() async {
+    debugPrint('[IRS_PROVIDER] loadCurrentClasses 開始');
+    state = state.copyWith(isLoadingHistory: true, historyError: null);
+
+    try {
+      final authState = ref.read(authControllerProvider);
+      final userId = authState.userId;
+      final userType = authState.userProfile?.userType;
+      debugPrint('[IRS_PROVIDER] loadCurrentClasses userId=$userId, userType=$userType');
+      if (userId == null || userId.isEmpty) {
+        throw Exception('使用者 ID 為空，請先登入');
+      }
+
+      _endpoints.irs.userId = userId;
+      final classes = await _endpoints.irs.getCurrentClasses(
+        userId: userId,
+        userType: userType,
+      );
+      debugPrint('[IRS_PROVIDER] 載入當下課程完成: ${classes.length} 筆');
+      for (final c in classes) {
+        debugPrint(
+          '[IRS_PROVIDER]   當下課程: id=${c.id}, name=${c.displayName}, teachers=${c.teacherList.length}',
+        );
+      }
+      state = state.copyWith(
+        currentClasses: classes,
+        isLoadingHistory: false,
+      );
+    } catch (e) {
+      debugPrint('[IRS_PROVIDER] 載入當下課程失敗: $e');
+      state = state.copyWith(
+        isLoadingHistory: false,
+        historyError: '載入當下課程失敗: $e',
+      );
+    }
+  }
+
   /// 載入課程下的老師列表 (IRS 即時答題使用)
-  /// 優先從已載入課程的 teacherList 取得，若為空則呼叫 irs/stu/teacher_class (classid)
+  /// 對齊官方 MyKMUActivity.java:649-690：
+  /// 學生端老師清單直接位於 irsCurrentClass/{userId} 回傳課程的 teacherList；
+  /// 教師端則直接使用課程本身的 teafno / teafnam / seqno。
   Future<void> loadTeacherClasses(String classId) async {
-    IrsDebugLog.log('[IRS_PROVIDER] loadTeacherClasses: classId=$classId');
+    debugPrint('[IRS_PROVIDER] loadTeacherClasses: classId=$classId');
 
     IrsStudentClass? selectedClass;
-    for (final c in state.studentClasses) {
+    for (final c in state.currentClasses) {
       if (c.id == classId) {
         selectedClass = c;
         break;
       }
     }
-
-    if (selectedClass != null && selectedClass.teacherList.isNotEmpty) {
-      final teachers = selectedClass.teacherList;
-      IrsDebugLog.log(
-        '[IRS_PROVIDER] 從課程 teacherList 載入: ${teachers.length} 筆',
-      );
-      state = state.copyWith(availableTeachers: teachers);
-      return;
+    if (selectedClass == null) {
+      for (final c in state.studentClasses) {
+        if (c.id == classId) {
+          selectedClass = c;
+          break;
+        }
+      }
     }
 
-    try {
-      final teachers =
-          await _endpoints.irs.getTeacherClasses(classId: classId);
-      IrsDebugLog.log(
-        '[IRS_PROVIDER] 從 API teacher_class 載入: ${teachers.length} 筆',
-      );
-      state = state.copyWith(availableTeachers: teachers);
-    } catch (e) {
-      IrsDebugLog.log('[IRS_PROVIDER] 載入老師列表失敗: $e');
-      state = state.copyWith(availableTeachers: const <IrsRealtimeTeacher>[]);
+    if (selectedClass != null) {
+      if (selectedClass.teacherList.isNotEmpty) {
+        final teachers = selectedClass.teacherList;
+        debugPrint(
+          '[IRS_PROVIDER] 從課程 teacherList 載入: ${teachers.length} 筆',
+        );
+        state = state.copyWith(availableTeachers: teachers);
+        return;
+      }
+      // 教師端 (irsCurrentTeacherClass) 課程本身帶有 teafno / teafnam / seqno
+      if ((selectedClass.teacherNo ?? '').isNotEmpty) {
+        final teachers = <IrsRealtimeTeacher>[
+          IrsRealtimeTeacher(
+            id: selectedClass.teacherNo!,
+            name: selectedClass.teacherName ?? selectedClass.teacherNo!,
+            seqno: selectedClass.seqno,
+          ),
+        ];
+        debugPrint('[IRS_PROVIDER] 從課程 teafno 建構教師: ${teachers.first.id}');
+        state = state.copyWith(availableTeachers: teachers);
+        return;
+      }
     }
+
+    debugPrint('[IRS_PROVIDER] 該課程無對應教師清單');
+    state = state.copyWith(availableTeachers: const <IrsRealtimeTeacher>[]);
   }
 
   /// 載入學生作答記錄
   Future<void> loadAnswerRecords(String courseId) async {
-    IrsDebugLog.log('[IRS_PROVIDER] loadAnswerRecords: courseId=$courseId');
+    debugPrint('[IRS_PROVIDER] loadAnswerRecords: courseId=$courseId');
     state = state.copyWith(isLoadingHistory: true, historyError: null);
 
     try {
@@ -218,13 +272,13 @@ class IrsNotifier extends Notifier<IrsState> {
       }
 
       final records = await _endpoints.irs.getAnswerRecords(courseId);
-      IrsDebugLog.log('[IRS_PROVIDER] 載入作答記錄完成: ${records.length} 筆');
+      debugPrint('[IRS_PROVIDER] 載入作答記錄完成: ${records.length} 筆');
       state = state.copyWith(
         answerRecords: records,
         isLoadingHistory: false,
       );
     } catch (e) {
-      IrsDebugLog.log('[IRS_PROVIDER] 載入作答記錄失敗: $e');
+      debugPrint('[IRS_PROVIDER] 載入作答記錄失敗: $e');
       state = state.copyWith(
         isLoadingHistory: false,
         historyError: '載入作答記錄失敗: $e',
@@ -234,7 +288,7 @@ class IrsNotifier extends Notifier<IrsState> {
 
   /// 載入學生提問記錄
   Future<void> loadAskRecords(String courseId) async {
-    IrsDebugLog.log('[IRS_PROVIDER] loadAskRecords: courseId=$courseId');
+    debugPrint('[IRS_PROVIDER] loadAskRecords: courseId=$courseId');
     state = state.copyWith(isLoadingHistory: true, historyError: null);
 
     try {
@@ -245,13 +299,13 @@ class IrsNotifier extends Notifier<IrsState> {
       }
 
       final records = await _endpoints.irs.getAskRecords(courseId);
-      IrsDebugLog.log('[IRS_PROVIDER] 載入提問記錄完成: ${records.length} 筆');
+      debugPrint('[IRS_PROVIDER] 載入提問記錄完成: ${records.length} 筆');
       state = state.copyWith(
         askRecords: records,
         isLoadingHistory: false,
       );
     } catch (e) {
-      IrsDebugLog.log('[IRS_PROVIDER] 載入提問記錄失敗: $e');
+      debugPrint('[IRS_PROVIDER] 載入提問記錄失敗: $e');
       state = state.copyWith(
         isLoadingHistory: false,
         historyError: '載入提問記錄失敗: $e',

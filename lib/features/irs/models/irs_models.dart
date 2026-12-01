@@ -65,8 +65,141 @@ String _parseStringKeyOrEmpty(Object? value) => _asString(value) ?? '';
 /// 自訂 JSON key 解析器：將任意值安全轉 int
 int _parseIntKey(Object? value) => _asInt(value);
 
-/// 自訂 JSON key 解析器：將任意值安全轉 bool
+/// 自訂 JSON key 解析器：將任意值安全轉 int?
+int? _parseNullableIntKey(Object? value) {
+  if (value == null) return null;
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  return int.tryParse(value.toString().trim());
+}
+
+/// 自訂 JSON key 解析器：將任意值安全轉 bool?
 bool? _parseBoolKey(Object? value) => _asBool(value);
+
+/// 自訂 JSON key 解析器：將任意值安全轉 bool (非 nullable)
+bool _parseBoolKeyOrFalse(Object? value) => _asBool(value);
+
+List<IrsRealtimeOption> _parseRealtimeOptionList(Object? raw) {
+  if (raw == null) return const <IrsRealtimeOption>[];
+  Object? decoded = raw;
+  if (raw is String) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty || trimmed == 'null') return const <IrsRealtimeOption>[];
+    try {
+      decoded = jsonDecode(trimmed);
+    } catch (_) {
+      return const <IrsRealtimeOption>[];
+    }
+  }
+  if (decoded is List) {
+    return decoded
+        .whereType<Map>()
+        .map((e) => IrsRealtimeOption.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+  return const <IrsRealtimeOption>[];
+}
+
+List<IrsRealtimeSubQuestion> _parseRealtimeSubQuestionList(Object? raw) {
+  if (raw == null) return const <IrsRealtimeSubQuestion>[];
+  Object? decoded = raw;
+  if (raw is String) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty || trimmed == 'null') {
+      return const <IrsRealtimeSubQuestion>[];
+    }
+    try {
+      decoded = jsonDecode(trimmed);
+    } catch (_) {
+      return const <IrsRealtimeSubQuestion>[];
+    }
+  }
+  if (decoded is List) {
+    return decoded
+        .whereType<Map>()
+        .map(
+          (e) => IrsRealtimeSubQuestion.fromJson(Map<String, dynamic>.from(e)),
+        )
+        .toList();
+  }
+  return const <IrsRealtimeSubQuestion>[];
+}
+
+List<IrsRealtimeTeacher> _parseRealtimeTeacherList(Object? raw) {
+  if (raw == null) return const <IrsRealtimeTeacher>[];
+  Object? decoded = raw;
+  if (raw is String) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty || trimmed == 'null') {
+      return const <IrsRealtimeTeacher>[];
+    }
+    try {
+      decoded = jsonDecode(trimmed);
+    } catch (_) {
+      return const <IrsRealtimeTeacher>[];
+    }
+  }
+  if (decoded is List) {
+    return decoded
+        .whereType<Map>()
+        .map((e) => IrsRealtimeTeacher.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+  return const <IrsRealtimeTeacher>[];
+}
+
+List<IrsSubQuestion> _parseSubQuestionList(Object? raw) {
+  if (raw == null) return const <IrsSubQuestion>[];
+  Object? decoded = raw;
+  if (raw is String) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty || trimmed == 'null') return const <IrsSubQuestion>[];
+    try {
+      decoded = jsonDecode(trimmed);
+    } catch (_) {
+      return const <IrsSubQuestion>[];
+    }
+  }
+  if (decoded is List) {
+    return decoded
+        .whereType<Map>()
+        .map((e) => IrsSubQuestion.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+  return const <IrsSubQuestion>[];
+}
+
+// ===========================================
+// readValue 別名讀取器 (對齊官方 APK 各 API 回應鍵名)
+// ===========================================
+Object? _readClassId(Map json, String key) => json['classId'] ?? json['cono'];
+
+Object? _readClassName(Map json, String key) =>
+    json['className'] ?? json['chineseco'] ?? json['englishco'];
+
+Object? _readTeacherId(Map json, String key) =>
+    json['teacherNo'] ?? json['teafno'] ?? json['teacherno'];
+
+Object? _readTeacherName(Map json, String key) =>
+    json['teacherName'] ?? json['teafnam'] ?? json['teafenam'];
+
+Object? _readRealtimeQuestionId(Map json, String key) =>
+    json['questionId'] ?? json['quid'] ?? json['qseq'];
+
+Object? _readRealtimeContent(Map json, String key) =>
+    json['description'] ?? json['content'] ?? json['ques'];
+
+Object? _readRealtimeOptions(Map json, String key) =>
+    json['optionList'] ?? json['options'];
+
+Object? _readRealtimeSubQuestions(Map json, String key) =>
+    json['subQuList'] ?? json['subquList'] ?? json['subQuestions'];
+
+Object? _readRealtimeAnswerTime(Map json, String key) =>
+    json['endTime'] ?? json['answerTime'];
+
+Object? _readRealtimeImagePath(Map json, String key) =>
+    json['imgPath'] ?? json['imagePath'];
 
 /// IRS 問卷/答題活動
 @freezed
@@ -203,6 +336,7 @@ abstract class IrsState with _$IrsState {
     @Default(0) int historyTab,
     String? selectedCourseId,
     // IRS 即時答題 & 詳情
+    @Default([]) List<IrsStudentClass> currentClasses,
     @Default([]) List<IrsRealtimeTeacher> availableTeachers,
     IrsExamDetail? examDetail,
     @Default(false) bool isLoadingHistory,
@@ -217,23 +351,29 @@ abstract class IrsState with _$IrsState {
 // 學生歷史記錄模型 (對齊 IRSRecordActivity.java)
 // ===========================================
 
-/// 學生課程 (對齊 irsCurrentClass/{userId} 回傳)
-/// 欄位：classId, className, englishco, teafno, teafnam, seqno, teafenam, teacherList, classRoom
+/// 學生課程 (對齊 irsCurrentClass/{userId} 與 irs/stu/class 回傳)
+/// 欄位：classId/cono, className/chineseco, englishco, teafno, teafnam, seqno, teacherList, classRoom
 @freezed
 abstract class IrsStudentClass with _$IrsStudentClass {
   const IrsStudentClass._();
 
   const factory IrsStudentClass({
-    @JsonKey(name: 'classId') required String id,
-    @JsonKey(name: 'className') required String name,
-    @JsonKey(name: 'englishco') String? englishName,
-    @JsonKey(name: 'teafno') String? teacherNo,
-    @JsonKey(name: 'teafnam') String? teacherName,
-    @JsonKey(name: 'seqno') String? seqno,
-    @JsonKey(name: 'classRoom') String? classRoom,
-    String? startTime,
-    String? endTime,
-    @JsonKey(name: 'teacherList') @Default([]) List<IrsRealtimeTeacher> teacherList,
+    @JsonKey(name: 'classId', readValue: _readClassId, fromJson: _parseStringKeyOrEmpty)
+    @Default('')
+    String id,
+    @JsonKey(name: 'className', readValue: _readClassName, fromJson: _parseStringKeyOrEmpty)
+    @Default('')
+    String name,
+    @JsonKey(name: 'englishco', fromJson: _parseStringKey) String? englishName,
+    @JsonKey(name: 'teafno', fromJson: _parseStringKey) String? teacherNo,
+    @JsonKey(name: 'teafnam', fromJson: _parseStringKey) String? teacherName,
+    @JsonKey(name: 'seqno', fromJson: _parseStringKey) String? seqno,
+    @JsonKey(name: 'classRoom', fromJson: _parseStringKey) String? classRoom,
+    @JsonKey(fromJson: _parseStringKey) String? startTime,
+    @JsonKey(fromJson: _parseStringKey) String? endTime,
+    @JsonKey(name: 'teacherList', fromJson: _parseRealtimeTeacherList)
+    @Default([])
+    List<IrsRealtimeTeacher> teacherList,
   }) = _IrsStudentClass;
 
   factory IrsStudentClass.fromJson(Map<String, dynamic> json) =>
@@ -306,15 +446,29 @@ abstract class IrsExamDetail with _$IrsExamDetail {
   const IrsExamDetail._();
 
   const factory IrsExamDetail({
-    @JsonKey(name: 'description') required String description,
-    @JsonKey(name: 'teacherno') required String teacherno,
-    @JsonKey(name: 'teafNam') required String teafNam,
-    @JsonKey(name: 'teafEnam') String? teafEnam,
-    @JsonKey(name: 'ansTime') required String ansTime,
-    @JsonKey(name: 'totalScore') required int totalScore,
-    @JsonKey(name: 'myScore') required int myScore,
-    @JsonKey(name: 'hideAns') @Default(false) bool hideAns,
-    @JsonKey(name: 'subquList') @Default([]) List<IrsSubQuestion> subquList,
+    @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
+    @Default('')
+    String description,
+    @JsonKey(name: 'teacherno', fromJson: _parseStringKeyOrEmpty)
+    @Default('')
+    String teacherno,
+    @JsonKey(name: 'teafNam', fromJson: _parseStringKeyOrEmpty)
+    @Default('')
+    String teafNam,
+    @JsonKey(name: 'teafEnam', fromJson: _parseStringKey) String? teafEnam,
+    @JsonKey(name: 'ansTime', fromJson: _parseStringKeyOrEmpty)
+    @Default('')
+    String ansTime,
+    @JsonKey(name: 'totalScore', fromJson: _parseIntKey)
+    @Default(0)
+    int totalScore,
+    @JsonKey(name: 'myScore', fromJson: _parseIntKey) @Default(0) int myScore,
+    @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
+    @Default(false)
+    bool hideAns,
+    @JsonKey(name: 'subquList', fromJson: _parseSubQuestionList)
+    @Default([])
+    List<IrsSubQuestion> subquList,
   }) = _IrsExamDetail;
 
   factory IrsExamDetail.fromJson(Map<String, dynamic> json) =>
@@ -335,17 +489,26 @@ abstract class IrsSubQuestion with _$IrsSubQuestion {
   const IrsSubQuestion._();
 
   const factory IrsSubQuestion({
-    @JsonKey(name: 'questionId') String? questionId,
-    @JsonKey(name: 'questionType', fromJson: _parseIntKey) @Default(2) int questionType,
-    @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty) @Default('') String description,
-    @JsonKey(name: 'optionList') List<IrsSubOption>? optionList,
-    @JsonKey(name: 'stdAnswer') String? stdAnswer,
-    @JsonKey(name: 'myAnswer') String? myAnswer,
-    @JsonKey(name: 'score') int? score,
-    @JsonKey(name: 'correct') @Default(false) bool correct,
-    @JsonKey(name: 'hideAns') @Default(false) bool hideAns,
-    @JsonKey(name: 'scoreDesc') String? scoreDesc,
-    @JsonKey(name: 'imgPath') String? imgPath,
+    @JsonKey(name: 'questionId', fromJson: _parseStringKey) String? questionId,
+    @JsonKey(name: 'questionType', fromJson: _parseIntKey)
+    @Default(2)
+    int questionType,
+    @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
+    @Default('')
+    String description,
+    @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
+    List<IrsSubOption>? optionList,
+    @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey) String? stdAnswer,
+    @JsonKey(name: 'myAnswer', fromJson: _parseStringKey) String? myAnswer,
+    @JsonKey(name: 'score', fromJson: _parseNullableIntKey) int? score,
+    @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
+    @Default(false)
+    bool correct,
+    @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
+    @Default(false)
+    bool hideAns,
+    @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey) String? scoreDesc,
+    @JsonKey(name: 'imgPath', fromJson: _parseStringKey) String? imgPath,
   }) = _IrsSubQuestion;
 
   factory IrsSubQuestion.fromJson(Map<String, dynamic> json) =>
@@ -358,9 +521,15 @@ abstract class IrsSubOption with _$IrsSubOption {
   const IrsSubOption._();
 
   const factory IrsSubOption({
-    @JsonKey(name: 'optKey') required String optKey,
-    @JsonKey(name: 'optVal') required String optVal,
-    @JsonKey(name: 'correct') @Default(false) bool correct,
+    @JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
+    @Default('')
+    String optKey,
+    @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
+    @Default('')
+    String optVal,
+    @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
+    @Default(false)
+    bool correct,
   }) = _IrsSubOption;
 
   factory IrsSubOption.fromJson(Map<String, dynamic> json) =>
@@ -368,7 +537,7 @@ abstract class IrsSubOption with _$IrsSubOption {
 }
 
 // ===========================================
-// IRS 即時答題模型 (對齊 IRSActivity.java)
+// IRS 即時答題模型 (對齊官方 IRSActivity.java parseMsg)
 // ===========================================
 
 /// IRS 即時試卷子題 (questionType == "99" 的 subQuList)
@@ -377,12 +546,24 @@ abstract class IrsRealtimeSubQuestion with _$IrsRealtimeSubQuestion {
   const IrsRealtimeSubQuestion._();
 
   const factory IrsRealtimeSubQuestion({
-    @JsonKey(name: 'subQuOrder') required int subQuOrder,
-    @JsonKey(name: 'questionType') required String questionType,
-    @JsonKey(name: 'description') required String description,
-    @JsonKey(name: 'options') required List<IrsRealtimeOption> options,
-    @JsonKey(name: 'imgPath') String? imgPath,
-    @JsonKey(name: 'imgFile') String? imgFile,
+    @JsonKey(name: 'subQuOrder', fromJson: _parseIntKey)
+    @Default(0)
+    int subQuOrder,
+    @JsonKey(name: 'questionType', fromJson: _parseStringKeyOrEmpty)
+    @Default('2')
+    String questionType,
+    @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
+    @Default('')
+    String description,
+    @JsonKey(
+      name: 'optionList',
+      readValue: _readRealtimeOptions,
+      fromJson: _parseRealtimeOptionList,
+    )
+    @Default([])
+    List<IrsRealtimeOption> options,
+    @JsonKey(name: 'imgPath', fromJson: _parseStringKey) String? imgPath,
+    @JsonKey(name: 'imgFile', fromJson: _parseStringKey) String? imgFile,
   }) = _IrsRealtimeSubQuestion;
 
   factory IrsRealtimeSubQuestion.fromJson(Map<String, dynamic> json) =>
@@ -396,17 +577,56 @@ abstract class IrsRealtimeQuestion with _$IrsRealtimeQuestion {
   const IrsRealtimeQuestion._();
 
   const factory IrsRealtimeQuestion({
-    @JsonKey(name: 'questionId') required String id,
-    @JsonKey(name: 'content') required String content,
-    @JsonKey(name: 'questionType') required int type,
-    @JsonKey(name: 'options') required List<IrsRealtimeOption> options,
-    @JsonKey(name: 'secno') required String secno,
-    @JsonKey(name: 'answerTime') required String answerTime,
-    @JsonKey(name: 'imagePath') String? imagePath,
-    @JsonKey(name: 'imgFile') String? imgFile,
-    @JsonKey(name: 'subQuestions') @Default([]) List<IrsRealtimeSubQuestion> subQuestions,
-    @JsonKey(name: 'seqList') String? seqList,
-    @JsonKey(name: 'period') @Default(0) int period,
+    @JsonKey(
+      name: 'questionId',
+      readValue: _readRealtimeQuestionId,
+      fromJson: _parseStringKeyOrEmpty,
+    )
+    @Default('')
+    String id,
+    @JsonKey(
+      name: 'description',
+      readValue: _readRealtimeContent,
+      fromJson: _parseStringKeyOrEmpty,
+    )
+    @Default('')
+    String content,
+    @JsonKey(name: 'questionType', fromJson: _parseIntKey)
+    @Default(2)
+    int type,
+    @JsonKey(
+      name: 'optionList',
+      readValue: _readRealtimeOptions,
+      fromJson: _parseRealtimeOptionList,
+    )
+    @Default([])
+    List<IrsRealtimeOption> options,
+    @JsonKey(name: 'secno', fromJson: _parseStringKeyOrEmpty)
+    @Default('')
+    String secno,
+    @JsonKey(
+      name: 'endTime',
+      readValue: _readRealtimeAnswerTime,
+      fromJson: _parseStringKeyOrEmpty,
+    )
+    @Default('')
+    String answerTime,
+    @JsonKey(
+      name: 'imgPath',
+      readValue: _readRealtimeImagePath,
+      fromJson: _parseStringKey,
+    )
+    String? imagePath,
+    @JsonKey(name: 'imgFile', fromJson: _parseStringKey) String? imgFile,
+    @JsonKey(
+      name: 'subQuList',
+      readValue: _readRealtimeSubQuestions,
+      fromJson: _parseRealtimeSubQuestionList,
+    )
+    @Default([])
+    List<IrsRealtimeSubQuestion> subQuestions,
+    @JsonKey(name: 'seqList', fromJson: _parseStringKey) String? seqList,
+    @JsonKey(name: 'period', fromJson: _parseIntKey) @Default(0) int period,
   }) = _IrsRealtimeQuestion;
 
   factory IrsRealtimeQuestion.fromJson(Map<String, dynamic> json) =>
@@ -422,8 +642,12 @@ abstract class IrsRealtimeOption with _$IrsRealtimeOption {
   const IrsRealtimeOption._();
 
   const factory IrsRealtimeOption({
-    @JsonKey(name: 'optKey') required String key,
-    @JsonKey(name: 'optVal') required String value,
+    @JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
+    @Default('')
+    String key,
+    @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
+    @Default('')
+    String value,
   }) = _IrsRealtimeOption;
 
   factory IrsRealtimeOption.fromJson(Map<String, dynamic> json) =>
@@ -447,14 +671,28 @@ abstract class IrsRealtimeState with _$IrsRealtimeState {
   factory IrsRealtimeState.initial() => const IrsRealtimeState();
 }
 
-/// IRS 老師資訊
+/// IRS 老師資訊 (對齊官方 MyKMUActivity.java:679 teacherList 元素：teacherNo, teacherName, teafenam, seqno)
 @freezed
 abstract class IrsRealtimeTeacher with _$IrsRealtimeTeacher {
   const IrsRealtimeTeacher._();
 
   const factory IrsRealtimeTeacher({
-    @JsonKey(name: 'teacherNo') required String id,
-    @JsonKey(name: 'teacherName') required String name,
+    @JsonKey(
+      name: 'teacherNo',
+      readValue: _readTeacherId,
+      fromJson: _parseStringKeyOrEmpty,
+    )
+    @Default('')
+    String id,
+    @JsonKey(
+      name: 'teacherName',
+      readValue: _readTeacherName,
+      fromJson: _parseStringKeyOrEmpty,
+    )
+    @Default('')
+    String name,
+    @JsonKey(name: 'teafenam', fromJson: _parseStringKey) String? englishName,
+    @JsonKey(name: 'seqno', fromJson: _parseStringKey) String? seqno,
   }) = _IrsRealtimeTeacher;
 
   factory IrsRealtimeTeacher.fromJson(Map<String, dynamic> json) =>

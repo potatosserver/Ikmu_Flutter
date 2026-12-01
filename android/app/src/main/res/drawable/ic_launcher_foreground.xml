@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="600"
+    android:viewportHeight="600">
+    <!-- 縮放至 0.64 置中，確保完整校徽安全座落於 Android Adaptive Icon 66dp 安全區內 -->
+    <group
+        android:pivotX="300"
+        android:pivotY="300"
+        android:scaleX="0.64"
+        android:scaleY="0.64">
+
+        <!-- 外環白底 -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:strokeColor="#FFCBD5E1"
+            android:strokeWidth="3"
+            android:pathData="M 300,25 A 275,275 0 1,0 300,575 A 275,275 0 1,0 300,25 Z" />
+
+        <!-- 地球淺天藍底與外框 -->
+        <path
+            android:fillColor="#FFF0F9FF"
+            android:strokeColor="#FF0F172A"
+            android:strokeWidth="4"
+            android:pathData="M 300,74 A 226,226 0 1,0 300,526 A 226,226 0 1,0 300,74 Z" />
+
+        <!-- 7x7 經典正視地球經緯網格 -->
+        <group>
+            <clip-path android:pathData="M 300,74 A 226,226 0 1,0 300,526 A 226,226 0 1,0 300,74 Z" />
+            <!-- 中央經線與赤道 -->
+            <path
+                android:strokeColor="#FF0284C7"
+                android:strokeAlpha="0.65"
+                android:strokeWidth="3.2"
+                android:pathData="M 300,74 L 300,526 M 74,300 L 526,300" />
+            <!-- 經線橢圓 -->
+            <path
+                android:strokeColor="#FF0284C7"
+                android:strokeAlpha="0.48"
+                android:strokeWidth="2.6"
+                android:pathData="M 300,74 A 75,226 0 1,0 300,526 A 75,226 0 1,0 300,74 Z" />
+            <path
+                android:strokeColor="#FF0284C7"
+                android:strokeAlpha="0.48"
+                android:strokeWidth="2.6"
+                android:pathData="M 300,74 A 140,226 0 1,0 300,526 A 140,226 0 1,0 300,74 Z" />
+            <path
+                android:strokeColor="#FF0284C7"
+                android:strokeAlpha="0.48"
+                android:strokeWidth="2.6"
+                android:pathData="M 300,74 A 190,226 0 1,0 300,526 A 190,226 0 1,0 300,74 Z" />
+            <!-- 平行弧狀緯線 -->
+            <path
+                android:strokeColor="#FF0284C7"
+                android:strokeAlpha="0.48"
+                android:strokeWidth="2.6"
+                android:pathData="M 81,245 A 1500,1500 0 0,1 519,245 M 103,190 A 750,750 0 0,1 497,190 M 140,140 A 420,420 0 0,1 460,140" />
+            <path
+                android:strokeColor="#FF0284C7"
+                android:strokeAlpha="0.48"
+                android:strokeWidth="2.6"
+                android:pathData="M 81,355 A 1500,1500 0 0,0 519,355 M 103,410 A 750,750 0 0,0 497,410 M 140,460 A 420,420 0 0,0 460,460" />
+        </group>
+
+        <!-- 中央盾徽群組 -->
+        <group android:translateY="5">
+            <!-- 白色間隙外框 -->
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M 300,488 C 283,488 139,233 134,216 C 126,193 139,144 167,144 L 433,144 C 461,144 474,193 466,216 C 461,233 317,488 300,488 Z" />
+            <!-- 深藍灰外框 -->
+            <path
+                android:fillColor="#FF1E293B"
+                android:pathData="M 300,480 C 285,480 145,230 140,215 C 133,195 145,150 170,150 L 430,150 C 455,150 467,195 460,215 C 455,230 315,480 300,480 Z" />
+            <!-- 深海藍上半盾面 -->
+            <path
+                android:fillColor="#FF1E3A8A"
+                android:pathData="M 300,465 C 288,465 156,232 152,220 C 146,203 156,162 178,162 L 422,162 C 444,162 454,203 448,220 C 444,232 312,465 300,465 Z" />
+            <!-- 下半玉山赤紅層與白色稜線 -->
+            <group>
+                <clip-path android:pathData="M 300,465 C 288,465 156,232 152,220 C 146,203 156,162 178,162 L 422,162 C 444,162 454,203 448,220 C 444,232 312,465 300,465 Z" />
+                <path
+                    android:fillColor="#FFB91C1C"
+                    android:pathData="M 300,465 L 130,310 L 185,270 L 245,305 L 300,256 L 355,305 L 415,270 L 470,310 L 470,480 L 130,480 Z" />
+                <path
+                    android:strokeColor="#FFFFFFFF"
+                    android:strokeWidth="8"
+                    android:strokeLineCap="round"
+                    android:strokeLineJoin="round"
+                    android:pathData="M 140,305 L 185,270 L 245,305 L 300,256 L 355,305 L 415,270 L 460,305" />
+            </group>
+        </group>
+    </group>
+</vector>

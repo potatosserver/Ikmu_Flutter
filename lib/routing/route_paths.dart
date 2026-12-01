@@ -69,8 +69,8 @@ class RoutePaths {
   /// IRS 考試詳情頁面
   static const String irsExamDetail = '/irs/exam-detail';
 
-  /// IRS 除錯日誌頁面
-  static const String irsDebugLog = '/irs/debug-log';
+  /// IRS 背景自動偵測設定頁
+  static const String irsAutoDetect = '/irs/auto-detect';
 
   // ===========================================
   // 設定
@@ -78,4 +78,13 @@ class RoutePaths {
 
   /// 設定頁
   static const String settings = '/settings';
+
+  /// 主題選擇頁
+  static const String settingsTheme = '/settings/theme';
+
+  /// 語言選擇頁
+  static const String settingsLanguage = '/settings/language';
+
+  /// 權限授權引導頁
+  static const String permissions = '/permissions';
 }

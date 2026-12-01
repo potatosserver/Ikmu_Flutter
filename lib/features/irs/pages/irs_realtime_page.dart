@@ -9,6 +9,7 @@ import 'dart:typed_data';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -18,7 +19,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core.dart';
 import '../../../core/api/services/irs_mqtt_service.dart';
 import '../providers/irs_providers.dart';
-import '../utils/irs_debug_log.dart';
 
 class IrsRealtimePage extends ConsumerStatefulWidget {
   const IrsRealtimePage({super.key});
@@ -75,7 +75,7 @@ class _IrsRealtimePageState extends ConsumerState<IrsRealtimePage> {
   int _totalPeriod = 0;
   Timer? _countdownTimer;
   bool _hasAnswered = false;
-  Timer? _reconnectTimer;
+  String? _reportedAbnormalQuid;
 
   String _cachedAppVersion = '1.0.0';
   String _cachedDeviceModel = 'Flutter';
@@ -147,54 +147,31 @@ class _IrsRealtimePageState extends ConsumerState<IrsRealtimePage> {
   void _onMqttConnectionChanged(bool connected) {
     if (!mounted) return;
     setState(() => _isConnected = connected);
-    if (!connected) {
-      _startReconnect();
-    } else {
-      _reconnectTimer?.cancel();
+    // 重連邏輯已移至 IrsMqttService 內部，此處只同步 UI 狀態
+    if (connected && _selectedClassId != null && _selectedTeacherNo != null) {
+      setState(() => _isSubscribed = true);
+    } else if (!connected) {
+      setState(() => _isSubscribed = false);
     }
   }
 
-  void _startReconnect() {
-    _reconnectTimer?.cancel();
-    _reconnectTimer = Timer.periodic(const Duration(seconds: 10), (_) async {
-      if (_isConnected || _isConnecting) return;
-      final authState = ref.read(authControllerProvider);
-      final userId = authState.userId;
-      if (userId == null || userId.isEmpty) return;
-
-      final mqttService = _getMqttService();
-      final success = await mqttService.connect(
-        userId: userId,
-        userType: authState.userProfile?.userType,
-      );
-      if (success && mounted) {
-        setState(() => _isConnected = true);
-        if (_selectedClassId != null && _selectedTeacherNo != null) {
-          await mqttService.subscribeToQuestion(
-            classId: _selectedClassId!,
-            teacherNo: _selectedTeacherNo!,
-          );
-          if (mounted) {
-            setState(() => _isSubscribed = true);
-          }
-        }
-      }
-    });
-  }
+  // 移除 _startReconnect，改由 IrsMqttService 內部處理重連與重訂閱
 
   void _onMqttError(String error) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
       SnackBar(content: Text('MQTT 錯誤：$error')),
     );
   }
 
   Future<void> _loadClasses() async {
     final notifier = ref.read(irsProvider.notifier);
-    await notifier.loadStudentClasses();
+    await notifier.loadCurrentClasses();
     if (!mounted) return;
     setState(() {
-      _classes = ref.read(irsProvider).studentClasses;
+      _classes = ref.read(irsProvider).currentClasses;
     });
   }
 
@@ -233,8 +210,19 @@ class _IrsRealtimePageState extends ConsumerState<IrsRealtimePage> {
     if (_selectedTeacherNo != null && _selectedTeacherNo != teacherNo) {
       unawaited(_unsubscribe());
     }
+    // 對齊官方 MyKMUActivity.java:679：seqno 優先取選中教師項目的 seqno
+    String? teacherSeqno;
+    for (final t in _teachers) {
+      if (t.id == teacherNo && (t.seqno ?? '').isNotEmpty) {
+        teacherSeqno = t.seqno;
+        break;
+      }
+    }
     setState(() {
       _selectedTeacherNo = teacherNo;
+      if (teacherSeqno != null) {
+        _currentSeqno = teacherSeqno;
+      }
       _clearQuestion();
     });
   }
@@ -311,7 +299,7 @@ class _IrsRealtimePageState extends ConsumerState<IrsRealtimePage> {
         bt: '',
       );
       if (!mounted) return false;
-      IrsDebugLog.log('[IRS] applogin 結果: $loginResult');
+      debugPrint('[IRS] applogin 結果: $loginResult');
     }
 
     final currentData = await notifier.getIRSCurrentData(
@@ -320,7 +308,7 @@ class _IrsRealtimePageState extends ConsumerState<IrsRealtimePage> {
       teacherNo: _selectedTeacherNo!,
     );
     if (!mounted) return false;
-    IrsDebugLog.log('[IRS] current 狀態: $currentData');
+    debugPrint('[IRS] current 狀態: $currentData');
 
     if (currentData == null) return true;
 
@@ -525,7 +513,7 @@ class _IrsRealtimePageState extends ConsumerState<IrsRealtimePage> {
         }
         break;
       case IrsMqttMsgType.answerConfirm:
-        IrsDebugLog.log('[IRS] 收到作答訊息確認');
+        debugPrint('[IRS] 收到作答訊息確認');
         break;
       case IrsMqttMsgType.studentAsk:
         _showInfoDialog('學生發問', message.rawPayload);
@@ -534,10 +522,10 @@ class _IrsRealtimePageState extends ConsumerState<IrsRealtimePage> {
         _showInfoDialog('教師回覆', message.rawPayload);
         break;
       case IrsMqttMsgType.heartbeat:
-        IrsDebugLog.log('[IRS] 收到心跳訊息 (98)');
+        debugPrint('[IRS] 收到心跳訊息 (98)');
         break;
       case IrsMqttMsgType.unknown:
-        IrsDebugLog.log('[IRS] 未知訊息類型: ${message.rawPayload}');
+        debugPrint('[IRS] 未知訊息類型: ${message.rawPayload}');
         break;
     }
   }
@@ -555,7 +543,7 @@ class _IrsRealtimePageState extends ConsumerState<IrsRealtimePage> {
         _currentSeqno!.isNotEmpty &&
         seqList.isNotEmpty &&
         !seqList.contains(_currentSeqno!)) {
-      IrsDebugLog.log('[IRS] seqList 不包含 $_currentSeqno，忽略題目');
+      debugPrint('[IRS] seqList 不包含 $_currentSeqno，忽略題目');
       return;
     }
 
@@ -570,7 +558,7 @@ class _IrsRealtimePageState extends ConsumerState<IrsRealtimePage> {
         return false;
       });
       if (!isAssigned) {
-        IrsDebugLog.log('[IRS] 學生 $ansUserId 不在 assignStuList 內，忽略題目');
+        debugPrint('[IRS] 學生 $ansUserId 不在 assignStuList 內，忽略題目');
         return;
       }
     }
@@ -582,7 +570,7 @@ class _IrsRealtimePageState extends ConsumerState<IrsRealtimePage> {
       final diffSeconds =
           endTime.difference(DateTime.now()).inSeconds - _phoneTimeDiffSeconds;
       if (diffSeconds < 0) {
-        IrsDebugLog.log('[IRS] 題目已逾時 (diff=$diffSeconds)，忽略');
+        debugPrint('[IRS] 題目已逾時 (diff=$diffSeconds)，忽略');
         return;
       }
       if (periodSeconds <= 0 || diffSeconds < periodSeconds) {
@@ -596,7 +584,7 @@ class _IrsRealtimePageState extends ConsumerState<IrsRealtimePage> {
       final answeredKey = '${ansUserId}_$questionId';
       final alreadyAnswered = prefs.getString(answeredKey) ?? '';
       if (alreadyAnswered.isNotEmpty) {
-        IrsDebugLog.log('[IRS] 題目 $questionId 已經作答過，忽略');
+        debugPrint('[IRS] 題目 $questionId 已經作答過，忽略');
         return;
       }
     } catch (_) {}
@@ -612,7 +600,7 @@ class _IrsRealtimePageState extends ConsumerState<IrsRealtimePage> {
           questionId: questionId,
           questionType: questionType,
           ansUserId: ansUserId,
-          os: Platform.isIOS ? 'ios' : 'android',
+          os: (!kIsWeb && Platform.isIOS) ? 'ios' : 'android',
           version: _cachedAppVersion,
           token: '',
           device: _cachedDeviceModel,
@@ -1092,12 +1080,13 @@ class _IrsRealtimePageState extends ConsumerState<IrsRealtimePage> {
     }
   }
 
-  @override
-  void deactivate() {
-    super.deactivate();
-    // 對齊 IRSActivity.java onPause()：頁面暫離時上報異常 (status="2")
+  void _reportAbnormalLeaveIfNeeded() {
     final quid = _activeQuid;
-    if (quid != null && quid.isNotEmpty && !_hasAnswered) {
+    if (quid != null &&
+        quid.isNotEmpty &&
+        !_hasAnswered &&
+        _reportedAbnormalQuid != quid) {
+      _reportedAbnormalQuid = quid;
       unawaited(
         ref.read(irsProvider.notifier).sendAbnormal(
               quid: quid,
@@ -1109,21 +1098,18 @@ class _IrsRealtimePageState extends ConsumerState<IrsRealtimePage> {
   }
 
   @override
+  void deactivate() {
+    super.deactivate();
+    // 對齊 IRSActivity.java onPause()：頁面暫離時上報異常 (status="2")
+    _reportAbnormalLeaveIfNeeded();
+  }
+
+  @override
   void dispose() {
-    final quid = _activeQuid;
-    if (quid != null && quid.isNotEmpty && !_hasAnswered) {
-      unawaited(
-        ref.read(irsProvider.notifier).sendAbnormal(
-              quid: quid,
-              status: '2',
-              studentId: _getAnsUserId(),
-            ),
-      );
-    }
-    _mqttService?.disconnect();
+    _reportAbnormalLeaveIfNeeded();
+    _mqttService?.dispose();
     _countdownTimer?.cancel();
     _ctCountdownTimer?.cancel();
-    _reconnectTimer?.cancel();
     for (final c in _paperFillControllers) {
       c.dispose();
     }
@@ -1235,7 +1221,7 @@ class _IrsRealtimePageState extends ConsumerState<IrsRealtimePage> {
       statusColor = theme.colorScheme.primary;
       statusText = '連線中...';
     } else if (_isConnected) {
-      statusColor = Colors.green;
+      statusColor = theme.colorScheme.tertiary;
       statusText = 'MQTT 已連線';
     } else {
       statusColor = theme.colorScheme.error;
@@ -1344,7 +1330,7 @@ class _IrsRealtimePageState extends ConsumerState<IrsRealtimePage> {
                 height: 140,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: Colors.grey.withValues(alpha: 0.1),
+                  color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
                     color: theme.colorScheme.outlineVariant,

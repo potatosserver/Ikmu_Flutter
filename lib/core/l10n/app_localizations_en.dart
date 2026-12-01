@@ -1,0 +1,576 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Ikmu Plus';
+
+  @override
+  String get appSubtitle => 'Kaohsiung Medical University Mobile Portal';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navCalendar => 'Calendar';
+
+  @override
+  String get navSchedule => 'Schedule';
+
+  @override
+  String get navIrs => 'IRS';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonConfirm => 'Confirm';
+
+  @override
+  String get commonClose => 'Close';
+
+  @override
+  String get commonDone => 'Done';
+
+  @override
+  String get commonContinue => 'Continue';
+
+  @override
+  String get commonRetry => 'Retry';
+
+  @override
+  String get commonRefresh => 'Refresh';
+
+  @override
+  String get commonLater => 'Later';
+
+  @override
+  String get commonOpenSettings => 'Open Settings';
+
+  @override
+  String homeWelcomeBack(String name) {
+    return 'Welcome back, $name';
+  }
+
+  @override
+  String homeStudentId(String id) {
+    return 'Student ID: $id';
+  }
+
+  @override
+  String get homeWeatherTitle => 'Kaohsiung Weather';
+
+  @override
+  String get homeWeatherLocation => 'Sanmin Dist., Kaohsiung · KMU Campus';
+
+  @override
+  String get homeWeatherHumidity => 'Humidity';
+
+  @override
+  String get homeWeatherWind => 'Wind';
+
+  @override
+  String get homeWeatherFeelsLike => 'Feels like';
+
+  @override
+  String get homeQuickActions => 'Quick Actions';
+
+  @override
+  String get homeActionCalendar => 'Calendar';
+
+  @override
+  String get homeActionClassroom => 'Classrooms';
+
+  @override
+  String get homeActionSchedule => 'Schedule';
+
+  @override
+  String get homeActionIrs => 'IRS Quiz';
+
+  @override
+  String get homeActionNews => 'Campus News';
+
+  @override
+  String get homeActionSettings => 'Settings';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsGroupAppearance => 'Appearance & Language';
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get settingsThemeSystem => 'System default';
+
+  @override
+  String get settingsThemeLight => 'Light';
+
+  @override
+  String get settingsThemeDark => 'Dark';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsLanguageSystem => 'System default';
+
+  @override
+  String get settingsLanguageZh => '繁體中文';
+
+  @override
+  String get settingsLanguageEn => 'English';
+
+  @override
+  String get settingsGroupIrs => 'IRS & Notifications';
+
+  @override
+  String get settingsIrsSmartRecommend => 'Smart Course Recommendation';
+
+  @override
+  String get settingsIrsSmartRecommendDesc =>
+      'Suggest in-progress classes based on schedule when opening IRS';
+
+  @override
+  String get settingsIrsBgDetect => 'Background Auto-Detection';
+
+  @override
+  String get settingsIrsBgDetectOff =>
+      'Detect new IRS questions for selected courses in background';
+
+  @override
+  String get settingsIrsBgDetectEmpty => 'Enabled · No courses selected';
+
+  @override
+  String settingsIrsBgDetectCount(int count) {
+    return 'Enabled · Monitoring $count course(s)';
+  }
+
+  @override
+  String get settingsPermissions => 'Permissions';
+
+  @override
+  String get settingsPermissionsDesc =>
+      'Manage notification & battery optimization permissions';
+
+  @override
+  String get settingsGroupAccount => 'Account';
+
+  @override
+  String get settingsProfile => 'Profile';
+
+  @override
+  String get settingsResetPassword => 'Reset Password';
+
+  @override
+  String get settingsResetPasswordDesc =>
+      'Send password reset email to your backup email';
+
+  @override
+  String get settingsLogout => 'Sign Out';
+
+  @override
+  String get settingsLogoutConfirmTitle => 'Sign Out';
+
+  @override
+  String get settingsLogoutConfirmBody =>
+      'Are you sure you want to sign out of your account?';
+
+  @override
+  String get settingsGroupStorage => 'Data & Storage';
+
+  @override
+  String get settingsClearCache => 'Clear Cache';
+
+  @override
+  String get settingsClearCacheCalculating => 'Calculating...';
+
+  @override
+  String settingsClearCacheCount(int count) {
+    return 'Cached items: $count';
+  }
+
+  @override
+  String get settingsClearCacheEmpty => 'No cached data';
+
+  @override
+  String get settingsClearCacheConfirmTitle => 'Clear Cache';
+
+  @override
+  String get settingsClearCacheConfirmBody =>
+      'This will clear cached schedules, calendar events, classrooms, and news. Your sign-in session and preferences will remain intact.';
+
+  @override
+  String get settingsClearCacheDone => 'Cache cleared';
+
+  @override
+  String get settingsGroupAbout => 'About';
+
+  @override
+  String get settingsVersion => 'Version';
+
+  @override
+  String get settingsPrivacy => 'Privacy Policy';
+
+  @override
+  String get settingsTerms => 'Terms of Service';
+
+  @override
+  String get resetPwConfirmTitle => 'Confirm Password Reset';
+
+  @override
+  String resetPwConfirmHeadline(String userId) {
+    return 'Send a password reset request for account \"$userId\"?';
+  }
+
+  @override
+  String get resetPwConfirmBody =>
+      'A reset email will be sent to your registered backup external email on MyKMU (valid for 1 hour).';
+
+  @override
+  String get resetPwConfirmAction => 'Confirm Reset';
+
+  @override
+  String get resetPwSentTitle => 'Reset Email Sent';
+
+  @override
+  String get resetPwSentHeadline => 'Notification email sent!';
+
+  @override
+  String get resetPwSentBody =>
+      'Please check your backup external email inbox and follow the instructions to reset your password (valid for 1 hour).';
+
+  @override
+  String get permGrantButton => 'Grant Permission';
+
+  @override
+  String get permSkipButton => 'Skip for now';
+
+  @override
+  String get permGrantedLabel => 'Authorized';
+
+  @override
+  String get permSkippedLabel => 'Skipped for now';
+
+  @override
+  String get permGrantNow => 'Grant now';
+
+  @override
+  String get permNotifTitle => 'Enable Notifications';
+
+  @override
+  String get permNotifDesc =>
+      'Receive instant alerts when selected courses publish new IRS questions in the background, and tap to jump right to the answer page.';
+
+  @override
+  String get permBatteryTitle => 'Allow Background Activity';
+
+  @override
+  String get permBatteryDesc =>
+      'Exempt iKMU from battery optimization so Android does not pause IRS question detection while the app is in the background.';
+
+  @override
+  String get permSkipNotifTitle => 'Skip Notification Permission?';
+
+  @override
+  String get permSkipNotifDesc =>
+      'Without notifications, you won\'t be alerted when new IRS questions arrive in the background. You can enable it anytime in Settings > Permissions.';
+
+  @override
+  String get permSkipBatteryTitle => 'Skip Battery Optimization Exemption?';
+
+  @override
+  String get permSkipBatteryDesc =>
+      'Without exemption, Android may pause background IRS detection during sleep. You can enable it anytime in Settings > Permissions.';
+
+  @override
+  String get permSkipConfirm => 'Skip Anyway';
+
+  @override
+  String get irsBgPageTitle => 'IRS Background Auto-Detection';
+
+  @override
+  String get irsBgPermsReady => 'Background permissions are ready';
+
+  @override
+  String get irsBgPermsNeeded => 'Permissions required for reliable alerts';
+
+  @override
+  String get irsBgViewPerms => 'View';
+
+  @override
+  String get irsBgSetupPerms => 'Authorize';
+
+  @override
+  String get irsBgPermNotif => 'Notifications';
+
+  @override
+  String get irsBgPermBattery => 'Battery Exemption';
+
+  @override
+  String get irsBgStatusGranted => 'Granted';
+
+  @override
+  String get irsBgStatusDenied => 'Not granted';
+
+  @override
+  String get irsBgMasterSwitch => 'Enable Background Auto-Detection';
+
+  @override
+  String irsBgSelectCoursesHeader(int count) {
+    return 'Courses to Monitor ($count selected)';
+  }
+
+  @override
+  String get irsBgClearAll => 'Clear All';
+
+  @override
+  String get irsBgEmptyTitle => 'No IRS courses available';
+
+  @override
+  String get irsBgEmptyDesc =>
+      'Sign in with your KMU account and tap refresh to load courses.';
+
+  @override
+  String irsBgTeacherPrefix(String name) {
+    return 'Instructor: $name';
+  }
+
+  @override
+  String get irsBgFooterHint =>
+      'Tip: Monitoring activates automatically from 5 minutes before class until 5 minutes after class, staying idle outside class hours and ignoring old retained questions.';
+
+  @override
+  String irsBgActiveCount(int active, int total) {
+    return 'Monitoring · $active in-class ($total selected)';
+  }
+
+  @override
+  String irsBgStandbyCount(int total) {
+    return 'Standby · Auto-starts 5 min before class ($total selected)';
+  }
+
+  @override
+  String get loginAccountLabel => 'Student / Employee ID';
+
+  @override
+  String get loginAccountRequired => 'Please enter your ID';
+
+  @override
+  String get loginPasswordLabel => 'Password';
+
+  @override
+  String get loginPasswordRequired => 'Please enter your password';
+
+  @override
+  String get loginRememberMe => 'Remember me';
+
+  @override
+  String get loginForgotPassword => 'Forgot password?';
+
+  @override
+  String get loginSignIn => 'Sign In';
+
+  @override
+  String get scheduleTitle => 'My Schedule';
+
+  @override
+  String get scheduleEmptyTitle => 'No schedule data';
+
+  @override
+  String get scheduleEmptyDesc => 'Pull to refresh or switch semester';
+
+  @override
+  String get scheduleLoadFailed => 'Failed to load schedule';
+
+  @override
+  String get scheduleDayMon => 'Mon';
+
+  @override
+  String get scheduleDayTue => 'Tue';
+
+  @override
+  String get scheduleDayWed => 'Wed';
+
+  @override
+  String get scheduleDayThu => 'Thu';
+
+  @override
+  String get scheduleDayFri => 'Fri';
+
+  @override
+  String get scheduleDaySat => 'Sat';
+
+  @override
+  String get scheduleDaySun => 'Sun';
+
+  @override
+  String get schedulePeriodCol => 'Period';
+
+  @override
+  String get scheduleSwitchSemester => 'Switch semester';
+
+  @override
+  String get scheduleExportImage => 'Export schedule image';
+
+  @override
+  String get scheduleExportSuccess => 'Schedule image saved to gallery';
+
+  @override
+  String get scheduleExportFailed => 'Failed to export schedule image';
+
+  @override
+  String get calendarTitle => 'Calendar';
+
+  @override
+  String get calendarToday => 'Today';
+
+  @override
+  String get calendarMonth => 'Month';
+
+  @override
+  String get calendarWeek => 'Week';
+
+  @override
+  String get calendarDay => 'Day';
+
+  @override
+  String get calendarNoEvents => 'No events on this day';
+
+  @override
+  String get calendarAddEventTodo => 'Adding events is coming soon';
+
+  @override
+  String get profileNameLabel => 'Name';
+
+  @override
+  String get profileIdLabel => 'ID';
+
+  @override
+  String get profileRoleLabel => 'Role';
+
+  @override
+  String get profileStudentRole => 'Student';
+
+  @override
+  String get classroomTitle => 'Classrooms';
+
+  @override
+  String get classroomSearchHint => 'Search room name, code, building...';
+
+  @override
+  String get classroomAll => 'All';
+
+  @override
+  String get classroomListView => 'List view';
+
+  @override
+  String get classroomGridView => 'Grid view';
+
+  @override
+  String classroomCount(int count) {
+    return '$count classroom(s)';
+  }
+
+  @override
+  String get classroomEmptyTitle => 'No classrooms found';
+
+  @override
+  String get irsTitle => 'IRS Quiz';
+
+  @override
+  String get irsRealtimeSettings => 'Live Quiz Setup';
+
+  @override
+  String get irsSelectCourse => 'Select Course';
+
+  @override
+  String get irsSelectTeacher => 'Select Instructor';
+
+  @override
+  String get irsRealtimeQuiz => 'Live Quiz';
+
+  @override
+  String get irsSelectPrompt => 'Select a course and instructor first';
+
+  @override
+  String get irsQuestionnaireList => 'Questionnaires';
+
+  @override
+  String get irsNoQuestionnaires => 'No questionnaires available';
+
+  @override
+  String get irsPullToRefresh => 'Pull down to refresh or try again later';
+
+  @override
+  String get irsHistoryTooltip => 'History';
+
+  @override
+  String get irsAutoDetectTooltip => 'Background auto-detection';
+
+  @override
+  String get irsHistoryTitle => 'IRS History';
+
+  @override
+  String get irsHistoryAnswerTab => 'Answers';
+
+  @override
+  String get irsHistoryAskTab => 'Questions';
+
+  @override
+  String get irsConnected => 'Connected';
+
+  @override
+  String get irsSubscribed => 'Subscribed';
+
+  @override
+  String get irsDisconnected => 'Disconnected';
+
+  @override
+  String get irsConnecting => 'Connecting...';
+
+  @override
+  String get irsSmartRecommendTitle => 'In Class Now';
+
+  @override
+  String get irsSmartRecommendAction => 'Quick Select';
+
+  @override
+  String get irsSmartRecommendBanner =>
+      'Recommended by schedule (tap to select)';
+
+  @override
+  String get irsManualConnect => 'Connect';
+
+  @override
+  String get irsWaitingQuestion =>
+      'Waiting for instructor to send a question...';
+
+  @override
+  String get irsUnscored => 'Unscored';
+
+  @override
+  String get irsHistoryRecordTitle => 'IRS Answer Record';
+
+  @override
+  String irsHistoryCount(int count) {
+    return '$count record(s)';
+  }
+
+  @override
+  String get irsHistoryNoAnswers => 'No answer records';
+
+  @override
+  String get irsHistoryNoAsks => 'No question records';
+}

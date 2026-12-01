@@ -4,10 +4,11 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/ui/responsive.dart';
+import '../../../shared/widgets/kmu_logo.dart';
 
 class LoginPage extends HookConsumerWidget {
   const LoginPage({super.key});
@@ -33,95 +34,63 @@ class LoginPage extends HookConsumerWidget {
       }
     }
 
-    /// 測試模式：不登入直接進入 App (僅限不需認證的功能)
-    Future<void> handleGuestMode() async {
-      // 使用 AuthController 新增的 setAuthState 方法
-      authController.setAuthState(
-        isLoggedIn: true,
-        token: 'guest-token',
-        userId: 'guest',
-        password: '',
-        userProfile: const UserProfile(
-          userId: 'guest',
-          userName: '測試用戶 (Guest)',
-          userType: 'guest',
-        ),
-      );
-
-      // 同步設定 KmuClient token (供 API 呼叫使用)
-      final kmuClient = ref.read(kmuClientProvider);
-      kmuClient.setCredentials(userId: 'guest', token: 'guest-token');
-
-      if (context.mounted) {
-        context.go(RoutePaths.calendar);
-      }
-    }
-
     return ResponsiveLayout(
       child: Scaffold(
         body: SafeAreaAdapter(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.all(ResponsiveSpacing.responsive(context, mobile: 24, tablet: 32, desktop: 48)),
-              child: ResponsiveContainer(
-                mobileMaxWidth: double.infinity,
-                tabletMaxWidth: 440,
-                desktopMaxWidth: 440,
-                child: Card(
-                  elevation: context.responsive.isMobile ? 0 : 2,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(ResponsiveRadius.responsive(context, mobile: 16, desktop: 20)),
-                  ),
-                  child: Padding(
-                    padding: const ResponsiveValue<EdgeInsetsGeometry>(
-                      mobile: EdgeInsets.all(24),
-                      tablet: EdgeInsets.all(32),
-                      desktop: EdgeInsets.all(40),
-                    ).resolve(context),
-                    child: Form(
-                      key: formKey,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          // Logo - 響應式大小
-                          Icon(
-                            Icons.local_hospital,
-                            size: const ResponsiveValue<double>(
-                              mobile: 72,
-                              tablet: 88,
-                              desktop: 96,
-                            ).resolve(context),
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                          SizedBox(height: ResponsiveSpacing.responsive(context, mobile: 20, desktop: 28)),
-                          
-                          Text(
-                            'i高醫',
-                            style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: Theme.of(context).colorScheme.primary,
-                              fontSize: const ResponsiveValue<double>(
-                                mobile: 32,
-                                tablet: 36,
-                                desktop: 40,
-                              ).resolve(context),
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          SizedBox(height: ResponsiveSpacing.responsive(context, mobile: 6, desktop: 10)),
-                          Text(
-                            '高雄醫學大學行動查詢系統',
-                            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurfaceVariant,
-                              fontSize: const ResponsiveValue<double>(
-                                mobile: 15,
-                                tablet: 16,
-                                desktop: 17,
-                              ).resolve(context),
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
+          child: Stack(
+            children: [
+              Center(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.all(ResponsiveSpacing.responsive(context, mobile: 24, tablet: 32, desktop: 48)),
+                  child: ResponsiveContainer(
+                    mobileMaxWidth: double.infinity,
+                    tabletMaxWidth: 440,
+                    desktopMaxWidth: 440,
+                    child: Card(
+                      elevation: context.responsive.isMobile ? 0 : 2,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(ResponsiveRadius.responsive(context, mobile: 16, desktop: 20)),
+                      ),
+                      child: Padding(
+                        padding: const ResponsiveValue<EdgeInsetsGeometry>(
+                          mobile: EdgeInsets.all(24),
+                          tablet: EdgeInsets.all(32),
+                          desktop: EdgeInsets.all(40),
+                        ).resolve(context),
+                        child: Form(
+                          key: formKey,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // Logo - 高醫校徽向量圖
+                              Center(
+                                child: KmuLogo(
+                                  size: const ResponsiveValue<double>(
+                                    mobile: 112,
+                                    tablet: 128,
+                                    desktop: 140,
+                                  ).resolve(context),
+                                ),
+                              ),
+                              SizedBox(height: ResponsiveSpacing.responsive(context, mobile: 18, desktop: 24)),
+
+                              Text(
+                                'Ikmu Plus',
+                                style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                              SizedBox(height: ResponsiveSpacing.responsive(context, mobile: 6, desktop: 10)),
+                              Text(
+                                AppLocalizations.of(context).appSubtitle,
+                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
                           SizedBox(height: ResponsiveSpacing.responsive(context, mobile: 28, desktop: 36)),
 
                           // 錯誤訊息
@@ -152,11 +121,8 @@ class LoginPage extends HookConsumerWidget {
                           TextFormField(
                             controller: userIdController,
                             decoration: InputDecoration(
-                              labelText: '學號',
+                              labelText: AppLocalizations.of(context).loginAccountLabel,
                               prefixIcon: const Icon(Icons.person_outline),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(ResponsiveRadius.responsive(context, mobile: 10, desktop: 12)),
-                              ),
                               contentPadding: const ResponsiveValue<EdgeInsetsGeometry>(
                                 mobile: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                                 desktop: EdgeInsets.symmetric(horizontal: 20, vertical: 18),
@@ -164,7 +130,7 @@ class LoginPage extends HookConsumerWidget {
                             ),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
-                                return '請輸入學號';
+                                return AppLocalizations.of(context).loginAccountRequired;
                               }
                               return null;
                             },
@@ -184,7 +150,7 @@ class LoginPage extends HookConsumerWidget {
                           TextFormField(
                             controller: passwordController,
                             decoration: InputDecoration(
-                              labelText: '密碼',
+                              labelText: AppLocalizations.of(context).loginPasswordLabel,
                               prefixIcon: const Icon(Icons.lock_outline),
                               suffixIcon: IconButton(
                                 icon: Icon(
@@ -194,9 +160,6 @@ class LoginPage extends HookConsumerWidget {
                                 ),
                                 onPressed: () => obscurePassword.value = !obscurePassword.value,
                               ),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(ResponsiveRadius.responsive(context, mobile: 10, desktop: 12)),
-                              ),
                               contentPadding: const ResponsiveValue<EdgeInsetsGeometry>(
                                 mobile: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                                 desktop: EdgeInsets.symmetric(horizontal: 20, vertical: 18),
@@ -205,7 +168,7 @@ class LoginPage extends HookConsumerWidget {
                             obscureText: obscurePassword.value,
                             validator: (value) {
                               if (value == null || value.isEmpty) {
-                                return '請輸入密碼';
+                                return AppLocalizations.of(context).loginPasswordRequired;
                               }
                               return null;
                             },
@@ -222,42 +185,57 @@ class LoginPage extends HookConsumerWidget {
                           ),
                           SizedBox(height: ResponsiveSpacing.responsive(context, mobile: 14, desktop: 18)),
 
-                          // 記住我 + 忘記密碼
-                          Row(
+                          // 記住我 + 忘記密碼（避免英文模式文字擠壓換行）
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 4,
                             children: [
-                              Checkbox(
-                                value: rememberMe.value,
-                                onChanged: authState.isLoading
+                              InkWell(
+                                borderRadius: BorderRadius.circular(8),
+                                onTap: authState.isLoading
                                     ? null
-                                    : (value) => rememberMe.value = value ?? false,
-                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              ),
-                              Flexible(
-                                child: Text(
-                                  '記住我',
-                                  style: TextStyle(
-                                    fontSize: const ResponsiveValue<double>(
-                                      mobile: 14,
-                                      tablet: 15,
-                                      desktop: 16,
-                                    ).resolve(context),
+                                    : () => rememberMe.value = !rememberMe.value,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(right: 6, top: 4, bottom: 4),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Checkbox(
+                                        value: rememberMe.value,
+                                        onChanged: authState.isLoading
+                                            ? null
+                                            : (value) => rememberMe.value = value ?? false,
+                                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        visualDensity: VisualDensity.compact,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        AppLocalizations.of(context).loginRememberMe,
+                                        softWrap: false,
+                                        style: Theme.of(context).textTheme.bodyMedium,
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
-                              const Spacer(),
                               TextButton(
-                                onPressed: () {
-                                  // TODO: 忘記密碼
-                                },
+                                onPressed: authState.isLoading
+                                    ? null
+                                    : () => _showForgotPasswordDialog(
+                                          context,
+                                          ref,
+                                          initialEsno: userIdController.text.trim(),
+                                        ),
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                  minimumSize: Size.zero,
+                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                ),
                                 child: Text(
-                                  '忘記密碼？',
-                                  style: TextStyle(
-                                    fontSize: const ResponsiveValue<double>(
-                                      mobile: 14,
-                                      tablet: 15,
-                                      desktop: 16,
-                                    ).resolve(context),
-                                  ),
+                                  AppLocalizations.of(context).loginForgotPassword,
+                                  softWrap: false,
                                 ),
                               ),
                             ],
@@ -267,66 +245,21 @@ class LoginPage extends HookConsumerWidget {
                           // 登入按鈕
                           SizedBox(
                             width: double.infinity,
-                            height: const ResponsiveValue<double>(
-                              mobile: 50,
-                              tablet: 52,
-                              desktop: 56,
-                            ).resolve(context),
+                            height: 48,
                             child: FilledButton(
                               onPressed: authState.isLoading ? null : handleLogin,
-                              style: FilledButton.styleFrom(
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(ResponsiveRadius.responsive(context, mobile: 10, desktop: 12)),
-                                ),
-                                textStyle: TextStyle(
-                                  fontSize: const ResponsiveValue<double>(
-                                    mobile: 16,
-                                    tablet: 17,
-                                    desktop: 18,
-                                  ).resolve(context),
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
                               child: authState.isLoading
-                                  ? const SizedBox(
+                                  ? SizedBox(
                                       height: 22,
                                       width: 22,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2.5,
-                                        valueColor: AlwaysStoppedAnimation(Colors.white),
+                                        valueColor: AlwaysStoppedAnimation(
+                                          Theme.of(context).colorScheme.onPrimary,
+                                        ),
                                       ),
                                     )
-                                  : const Text('登入'),
-                            ),
-                          ),
-                          SizedBox(height: ResponsiveSpacing.responsive(context, mobile: 10, desktop: 14)),
-                          // 測試模式按鈕 (不需登入)
-                          SizedBox(
-                            width: double.infinity,
-                            height: const ResponsiveValue<double>(
-                              mobile: 50,
-                              tablet: 52,
-                              desktop: 56,
-                            ).resolve(context),
-                            child: OutlinedButton.icon(
-                              onPressed: authState.isLoading ? null : handleGuestMode,
-                              icon: const Icon(Icons.science_outlined),
-                              label: const Text('測試模式 (不登入)'),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: Theme.of(context).colorScheme.primary,
-                                side: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(ResponsiveRadius.responsive(context, mobile: 10, desktop: 12)),
-                                ),
-                                textStyle: TextStyle(
-                                  fontSize: const ResponsiveValue<double>(
-                                    mobile: 16,
-                                    tablet: 17,
-                                    desktop: 18,
-                                  ).resolve(context),
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
+                                  : Text(AppLocalizations.of(context).loginSignIn),
                             ),
                           ),
                         ],
@@ -336,9 +269,257 @@ class LoginPage extends HookConsumerWidget {
                 ),
               ),
             ),
+              ),
+              // 右上角語言切換按鈕
+              Positioned(
+                top: 12,
+                right: 16,
+                child: _LoginLanguageButton(),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
+}
+
+/// 登入畫面右上角語言切換按鈕 (M3 PopupMenuButton)
+class _LoginLanguageButton extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final locale = ref.watch(localeProvider);
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final currentCode = locale?.languageCode ?? Localizations.localeOf(context).languageCode;
+    final label = currentCode == 'en' ? 'EN' : '中文';
+
+    return PopupMenuButton<String>(
+      tooltip: l10n.settingsLanguage,
+      onSelected: (value) {
+        final notifier = ref.read(localeProvider.notifier);
+        if (value == 'system') {
+          notifier.setLanguageCode(null);
+        } else {
+          notifier.setLanguageCode(value);
+        }
+      },
+      itemBuilder: (context) => [
+        CheckedPopupMenuItem<String>(
+          value: 'system',
+          checked: locale == null,
+          child: Text(l10n.settingsLanguageSystem),
+        ),
+        CheckedPopupMenuItem<String>(
+          value: 'zh',
+          checked: locale?.languageCode == 'zh',
+          child: Text(l10n.settingsLanguageZh),
+        ),
+        CheckedPopupMenuItem<String>(
+          value: 'en',
+          checked: locale?.languageCode == 'en',
+          child: Text(l10n.settingsLanguageEn),
+        ),
+      ],
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: theme.colorScheme.outlineVariant),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.language, size: 18, color: theme.colorScheme.primary),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.onSurface,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Material 3 密碼重設對話框 (對接 https://my.kmu.edu.tw/index.php act=resetPwRequest)
+Future<void> _showForgotPasswordDialog(
+  BuildContext context,
+  WidgetRef ref, {
+  String initialEsno = '',
+}) async {
+  final formKey = GlobalKey<FormState>();
+  final esnoController = TextEditingController(text: initialEsno);
+  var isSubmitting = false;
+  var isSubmitted = false;
+  String? errorText;
+
+  await showDialog<void>(
+    context: context,
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, setDialogState) {
+        final theme = Theme.of(ctx);
+        final colorScheme = theme.colorScheme;
+
+        return AlertDialog(
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('密碼重設'),
+              const SizedBox(height: 2),
+              Text(
+                'Forgot Your KMU Password?',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+          content: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 250),
+              child: isSubmitted
+                  ? Container(
+                      key: const ValueKey('reset_success'),
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: colorScheme.tertiaryContainer,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.mark_email_read_outlined,
+                            size: 40,
+                            color: colorScheme.onTertiaryContainer,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            '已成功送出通知信！',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: colorScheme.onTertiaryContainer,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            '請檢查您的備用校外電子郵件信箱以進行後續操作（連結有效時間為一小時）。',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onTertiaryContainer,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    )
+                  : Form(
+                      key: formKey,
+                      child: Column(
+                        key: const ValueKey('reset_form'),
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            '若您先前已註冊備用的校外電子郵件信箱，請輸入您的職號／學號後送出，我們將立即寄出一封通知信件至您的備用信箱（有效時間為一小時）。',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          if (errorText != null) ...[
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: colorScheme.errorContainer,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                errorText!,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onErrorContainer,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                          TextFormField(
+                            controller: esnoController,
+                            enabled: !isSubmitting,
+                            autofocus: initialEsno.isEmpty,
+                            textInputAction: TextInputAction.done,
+                            decoration: const InputDecoration(
+                              labelText: '職號／學號',
+                              hintText: 'Employee No. / Student No.',
+                              prefixIcon: Icon(Icons.badge_outlined),
+                            ),
+                            validator: (v) =>
+                                (v == null || v.trim().isEmpty) ? '請輸入職號或學號' : null,
+                          ),
+                        ],
+                      ),
+                    ),
+            ),
+          ),
+          actions: isSubmitted
+              ? [
+                  FilledButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: const Text('完成'),
+                  ),
+                ]
+              : [
+                  TextButton(
+                    onPressed: isSubmitting ? null : () => Navigator.pop(ctx),
+                    child: const Text('取消'),
+                  ),
+                  FilledButton(
+                    onPressed: isSubmitting
+                        ? null
+                        : () async {
+                            if (!(formKey.currentState?.validate() ?? false)) {
+                              return;
+                            }
+                            setDialogState(() {
+                              isSubmitting = true;
+                              errorText = null;
+                            });
+                            final res = await ref
+                                .read(endpointsProvider)
+                                .auth
+                                .requestPasswordReset(esno: esnoController.text);
+                            if (!ctx.mounted) return;
+                            setDialogState(() {
+                              isSubmitting = false;
+                              if (res.success) {
+                                isSubmitted = true;
+                              } else {
+                                errorText = res.message;
+                              }
+                            });
+                          },
+                    child: isSubmitting
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Text('送出'),
+                  ),
+                ],
+        );
+      },
+    ),
+  );
+
+  esnoController.dispose();
 }

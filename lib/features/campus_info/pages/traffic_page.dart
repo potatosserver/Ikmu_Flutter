@@ -11,15 +11,6 @@ class TrafficPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('交通資訊'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: () {
-              // TODO: 重新整理
-            },
-            tooltip: '重新整理',
-          ),
-        ],
       ),
       body: Center(
         child: Column(

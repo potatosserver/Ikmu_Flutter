@@ -2,13 +2,16 @@
 // 對應 KMU IRS 學生端：作答記錄 / 提問記錄 / 考試詳情
 // 完整對齊 IRSRecordActivity.java：getQAData + show99View
 
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../core.dart';
+import '../../../core/l10n/app_localizations.dart';
+import '../../../core/ui/responsive.dart';
 import '../providers/irs_providers.dart';
-import '../utils/irs_debug_log.dart';
 
 class IrsHistoryPage extends ConsumerWidget {
   const IrsHistoryPage({super.key});
@@ -18,32 +21,20 @@ class IrsHistoryPage extends ConsumerWidget {
     final state = ref.watch(irsProvider);
     final notifier = ref.read(irsProvider.notifier);
 
-    // 進入頁面時自動載入課程列表
+    // 進入頁面時自動載入課程列表 (僅在無錯誤且未載入時觸發一次，避免無限迴圈)
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (state.studentClasses.isEmpty && !state.isLoadingHistory) {
-        IrsDebugLog.log('[IRS_HISTORY] 進入頁面，載入課程列表');
+      if (state.studentClasses.isEmpty &&
+          !state.isLoadingHistory &&
+          state.historyError == null) {
+        debugPrint('[IRS_HISTORY] 進入頁面，載入課程列表');
         notifier.loadStudentClasses();
       }
     });
 
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('IRS 作答/提問記錄'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: () {
-              IrsDebugLog.log('[IRS_HISTORY] 手動重新整理課程');
-              notifier.loadStudentClasses();
-            },
-            tooltip: '重新整理課程',
-          ),
-          IconButton(
-            icon: const Icon(Icons.bug_report),
-            onPressed: () => context.push(RoutePaths.irsDebugLog),
-            tooltip: '除錯日誌',
-          ),
-        ],
+        title: Text(l10n.irsHistoryTitle),
       ),
       body: state.isLoadingHistory && state.studentClasses.isEmpty
           ? const Center(child: CircularProgressIndicator())
@@ -133,7 +124,7 @@ class IrsHistoryPage extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '選擇課程',
+                AppLocalizations.of(context).irsSelectCourse,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -153,10 +144,9 @@ class IrsHistoryPage extends ConsumerWidget {
                     _loadRecords(context, notifier, courseId);
                   }
                 },
-                decoration: const InputDecoration(
-                  border: OutlineInputBorder(),
-                  hintText: '請選擇課程',
-                  prefixIcon: Icon(Icons.school, size: 20),
+                decoration: InputDecoration(
+                  hintText: AppLocalizations.of(context).irsSelectCourse,
+                  prefixIcon: const Icon(Icons.school_outlined, size: 20),
                 ),
               ),
               const SizedBox(height: 16),
@@ -174,7 +164,10 @@ class IrsHistoryPage extends ConsumerWidget {
               ? const Center(child: CircularProgressIndicator())
               : state.historyError != null
                   ? Center(child: Text(state.historyError!))
-                  : state.answerRecords.isEmpty && state.askRecords.isEmpty
+                  : (state.historyTab == 0
+                          ? state.answerRecords
+                          : state.askRecords)
+                      .isEmpty
                       ? _buildNoRecordsState(context, state.historyTab)
                       : _buildRecordsList(context, state, notifier, ref),
         ),
@@ -183,7 +176,7 @@ class IrsHistoryPage extends ConsumerWidget {
   }
 
   void _loadRecords(BuildContext context, IrsNotifier notifier, String courseId) {
-    IrsDebugLog.log('[IRS_HISTORY] 選擇課程: $courseId，載入作答/提問記錄');
+    debugPrint('[IRS_HISTORY] 選擇課程: $courseId，載入作答/提問記錄');
     notifier.loadAnswerRecords(courseId);
     notifier.loadAskRecords(courseId);
   }
@@ -201,7 +194,9 @@ class IrsHistoryPage extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            isAskTab ? '目前無提問記錄' : '目前無作答記錄',
+            isAskTab
+                ? AppLocalizations.of(context).irsHistoryNoAsks
+                : AppLocalizations.of(context).irsHistoryNoAnswers,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -222,7 +217,6 @@ class IrsHistoryPage extends ConsumerWidget {
 
   Widget _buildRecordsList(BuildContext context, IrsState state, IrsNotifier notifier, WidgetRef ref) {
     final records = state.historyTab == 0 ? state.answerRecords : state.askRecords;
-    final tabTitle = state.historyTab == 0 ? '作答記錄' : '提問記錄';
     final selectedCourseId = state.selectedCourseId;
 
     return RefreshIndicator(
@@ -239,38 +233,75 @@ class IrsHistoryPage extends ConsumerWidget {
       child: Column(
         children: [
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: records.length,
-              itemBuilder: (context, index) {
-                final record = records[index];
-                return _RecordCard(
-                  record: record,
-                  onTap: () async {
-                    try {
-                      await notifier.loadExamDetail(record);
-                      if (context.mounted) {
-                        // 重新讀取最新 state，確保 examDetail 已更新
-                        final latestState = ref.read(irsProvider);
-                        _showExamDetailDialog(context, latestState, record);
-                      }
-                    } catch (e) {
-                      IrsDebugLog.log('[IRS_HISTORY] 載入詳情失敗: $e');
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('載入詳情失敗：$e')),
-                        );
-                      }
-                    }
-                  },
-                );
-              },
-            ),
+            child: context.isWideAspect
+                ? GridView.builder(
+                    padding: const EdgeInsets.all(16),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      mainAxisExtent: 120,
+                    ),
+                    itemCount: records.length,
+                    itemBuilder: (context, index) {
+                      final record = records[index];
+                      return _RecordCard(
+                        record: record,
+                        onTap: () async {
+                          try {
+                            await notifier.loadExamDetail(record);
+                            if (context.mounted) {
+                              final latestState = ref.read(irsProvider);
+                              _showExamDetailDialog(context, latestState, record);
+                            }
+                          } catch (e) {
+                            debugPrint('[IRS_HISTORY] 載入詳情失敗: $e');
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('載入詳情失敗：$e')),
+                              );
+                            }
+                          }
+                        },
+                      );
+                    },
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: records.length,
+                    itemBuilder: (context, index) {
+                      final record = records[index];
+                      return _RecordCard(
+                        record: record,
+                        onTap: () async {
+                          try {
+                            await notifier.loadExamDetail(record);
+                            if (context.mounted) {
+                              // 重新讀取最新 state，確保 examDetail 已更新
+                              final latestState = ref.read(irsProvider);
+                              _showExamDetailDialog(context, latestState, record);
+                            }
+                          } catch (e) {
+                            debugPrint('[IRS_HISTORY] 載入詳情失敗: $e');
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('載入詳情失敗：$e')),
+                              );
+                            }
+                          }
+                        },
+                      );
+                    },
+                  ),
           ),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(
-              records.isEmpty ? '目前無 $tabTitle' : '共 ${records.length} 筆 $tabTitle',
+              records.isEmpty
+                  ? (state.historyTab == 0
+                      ? AppLocalizations.of(context).irsHistoryNoAnswers
+                      : AppLocalizations.of(context).irsHistoryNoAsks)
+                  : AppLocalizations.of(context).irsHistoryCount(records.length),
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -282,7 +313,7 @@ class IrsHistoryPage extends ConsumerWidget {
   }
 }
 
-/// 記錄分頁標籤
+/// 記錄分頁標籤 (Material 3 SegmentedButton)
 class _RecordTabs extends ConsumerWidget {
   const _RecordTabs({
     required this.state,
@@ -294,26 +325,29 @@ class _RecordTabs extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Row(
-      children: [
-        Expanded(
-          child: FilterChip(
-            selected: state.historyTab == 0,
-            label: const Text('作答記錄'),
-            onSelected: (_) => notifier.setHistoryTab(0),
-            avatar: const Icon(Icons.check_circle, size: 16),
+    final l10n = AppLocalizations.of(context);
+    return SizedBox(
+      width: double.infinity,
+      child: SegmentedButton<int>(
+        segments: [
+          ButtonSegment<int>(
+            value: 0,
+            label: Text(l10n.irsHistoryAnswerTab),
+            icon: const Icon(Icons.assignment_turned_in_outlined),
           ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: FilterChip(
-            selected: state.historyTab == 1,
-            label: const Text('提問記錄'),
-            onSelected: (_) => notifier.setHistoryTab(1),
-            avatar: const Icon(Icons.question_answer, size: 16),
+          ButtonSegment<int>(
+            value: 1,
+            label: Text(l10n.irsHistoryAskTab),
+            icon: const Icon(Icons.question_answer_outlined),
           ),
-        ),
-      ],
+        ],
+        selected: {state.historyTab},
+        onSelectionChanged: (selection) {
+          if (selection.isNotEmpty) {
+            notifier.setHistoryTab(selection.first);
+          }
+        },
+      ),
     );
   }
 }
@@ -337,50 +371,57 @@ class _RecordCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: Text(
-                      record.courseName ?? '',
+                      (record.title?.isNotEmpty == true)
+                          ? record.title!
+                          : (record.courseName?.isNotEmpty == true
+                              ? record.courseName!
+                              : AppLocalizations.of(context).irsHistoryRecordTitle),
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: isPassed
-                          ? Colors.green.withValues(alpha: 0.1)
-                          : Colors.orange.withValues(alpha: 0.1),
+                      color: record.totalScore == 0
+                          ? theme.colorScheme.surfaceContainerHighest
+                          : (isPassed
+                              ? theme.colorScheme.tertiaryContainer
+                              : theme.colorScheme.secondaryContainer),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      '${record.myScore}/${record.totalScore} 分',
+                      record.totalScore == 0
+                          ? AppLocalizations.of(context).irsUnscored
+                          : '${record.myScore}/${record.totalScore} 分',
                       style: theme.textTheme.labelSmall?.copyWith(
-                        color: isPassed ? Colors.green : Colors.orange,
+                        color: record.totalScore == 0
+                            ? theme.colorScheme.onSurfaceVariant
+                            : (isPassed
+                                ? theme.colorScheme.onTertiaryContainer
+                                : theme.colorScheme.onSecondaryContainer),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              Text(
-                record.title ?? '',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               Row(
                 children: [
                   _InfoChip(
@@ -388,10 +429,10 @@ class _RecordCard extends StatelessWidget {
                     label: record.answerTime ?? record.askTime ?? '',
                     color: theme.colorScheme.secondary,
                   ),
-                  const SizedBox(width: 8),
+                  const Spacer(),
                   Icon(
-                    Icons.chevron_right,
-                    size: 18,
+                    Icons.chevron_right_rounded,
+                    size: 20,
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ],
@@ -459,7 +500,7 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
   Widget statusChip;
   if (!hasScore) {
     statusChip = Chip(
-      label: Text('不計分', style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600)),
+      label: Text(AppLocalizations.of(context).irsUnscored, style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600)),
       backgroundColor: colorScheme.surfaceContainerHighest,
       side: BorderSide(color: colorScheme.outlineVariant),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
@@ -526,7 +567,7 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                                 ? record.courseName!
                                 : (record.courseId?.isNotEmpty == true
                                     ? record.courseId!
-                                    : 'IRS 作答記錄'),
+                                    : AppLocalizations.of(context).irsHistoryRecordTitle),
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                               color: colorScheme.onSurface,
@@ -619,32 +660,71 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                       ),
                       const SizedBox(height: 16),
 
-                      // 我的答案 / 正確性
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.person,
-                            size: 16,
-                            color: Colors.grey,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              '我的答案：${record.myAnswer?.isEmpty == true ? '未作答' : record.myAnswer ?? ''} ${record.correct == true ? '✅ 答對' : (record.correct == false ? '❌ 答錯' : '')}',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: record.correct == true
-                                    ? Colors.green.shade700
-                                    : (record.correct == false
-                                        ? Colors.red.shade700
-                                        : theme.colorScheme.onSurfaceVariant),
-                                fontWeight: FontWeight.w500,
-                              ),
-                              softWrap: true,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
+                      // 我的答案 / 正確性（試卷題不顯示頂層「未作答/答錯」，改於各子題內顯示）
+                      if (!isExamPaper) ...[
+                        Builder(
+                          builder: (context) {
+                            final isHidden = record.hideAns == true;
+                            final myAnsText = (record.myAnswer == null ||
+                                    record.myAnswer!.isEmpty)
+                                ? '未作答'
+                                : record.myAnswer!;
+                            final Color statusColor;
+                            IconData? statusIcon;
+                            String statusLabel = '';
+
+                            if (isHidden) {
+                              statusColor = colorScheme.onSurfaceVariant;
+                              statusIcon = Icons.help_outline_rounded;
+                              statusLabel = '尚未公佈';
+                            } else if (record.correct == true) {
+                              statusColor = colorScheme.tertiary;
+                              statusIcon = Icons.check_circle_rounded;
+                              statusLabel = '答對';
+                            } else if (record.correct == false) {
+                              statusColor = colorScheme.error;
+                              statusIcon = Icons.cancel_rounded;
+                              statusLabel = '答錯';
+                            } else {
+                              statusColor = colorScheme.onSurfaceVariant;
+                            }
+
+                            return Row(
+                              children: [
+                                Icon(
+                                  Icons.person_outline_rounded,
+                                  size: 16,
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    '我的答案：$myAnsText',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: statusColor,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    softWrap: true,
+                                  ),
+                                ),
+                                if (statusIcon != null) ...[
+                                  const SizedBox(width: 8),
+                                  Icon(statusIcon, size: 16, color: statusColor),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    statusLabel,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: statusColor,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 16),
+                      ],
 
                       // 試卷子題列表 (questionType == 99)
                       if (isExamPaper && examDetail != null && examDetail.subQuestions.isNotEmpty) ...[
@@ -681,10 +761,11 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                                   if (sub.imgPath != null && sub.imgPath!.isNotEmpty) ...[
                                     const SizedBox(height: 8),
                                     OutlinedButton.icon(
-                                      onPressed: () {
-                                        // TODO: 圖片預覽
-                                      },
-                                      icon: const Icon(Icons.image, size: 18),
+                                      onPressed: () => _showHistoryImageDialog(
+                                        context,
+                                        sub.imgPath!,
+                                      ),
+                                      icon: const Icon(Icons.image_outlined, size: 18),
                                       label: const Text('查看子題圖片'),
                                     ),
                                   ],
@@ -697,136 +778,241 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                         }),
                       ] else if (!isExamPaper && record.options != null && record.options!.isNotEmpty) ...[
                         // 單題：M3 風格選項卡片
-                        Text(
-                          '選項',
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: colorScheme.onSurfaceVariant,
-                          ),
+                        Builder(
+                          builder: (context) {
+                            final isAnswerHidden = record.hideAns == true;
+                            final stdTokens = _splitAnswerTokens(record.stdAnswer);
+                            final myTokens = _splitAnswerTokens(record.myAnswer);
+                            final hasAnyOptCorrect = record.options!.any(
+                              (o) => o['correct'] == true,
+                            );
+                            final hasPublishedAnswer = !isAnswerHidden &&
+                                (hasAnyOptCorrect || stdTokens.isNotEmpty);
+
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Text(
+                                      '選項',
+                                      style: theme.textTheme.titleSmall?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                        color: colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                    if (isAnswerHidden) ...[
+                                      const SizedBox(width: 8),
+                                      Chip(
+                                        label: Text(
+                                          '尚未公佈標準答案',
+                                          style: theme.textTheme.labelSmall?.copyWith(
+                                            color: colorScheme.onSecondaryContainer,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        backgroundColor: colorScheme.secondaryContainer,
+                                        side: BorderSide.none,
+                                        visualDensity: VisualDensity.compact,
+                                        materialTapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                ...record.options!.map((opt) {
+                                  final optKey = opt['optKey']?.toString().trim() ?? '';
+                                  final optVal = opt['optVal']?.toString() ?? '';
+                                  final isSelected = myTokens.contains(optKey) ||
+                                      record.myAnswer?.trim() == optKey;
+                                  final rawOptCorrect = opt['correct'] == true ||
+                                      stdTokens.contains(optKey);
+
+                                  // 判定選項視覺狀態：
+                                  // 1. 若尚未公佈正確答案 (hideAns=true)：僅標示「我的答案」(藍色中性)，絕不誤標「答錯」
+                                  // 2. 若後端未在 optionList/stdAnswer 標記正確選項，但 record.correct == true：選中項顯示「答對」
+                                  // 3. 若已公佈正確答案：依正確與否標示「答對 / 正確答案 / 答錯」
+                                  final bool showAsCorrect;
+                                  final bool showAsWrong;
+                                  final bool showAsNeutralSelected;
+
+                                  if (isAnswerHidden) {
+                                    showAsCorrect = false;
+                                    showAsWrong = false;
+                                    showAsNeutralSelected = isSelected;
+                                  } else if (hasPublishedAnswer) {
+                                    showAsCorrect = rawOptCorrect ||
+                                        (isSelected && record.correct == true);
+                                    showAsWrong = isSelected && !showAsCorrect;
+                                    showAsNeutralSelected = false;
+                                  } else {
+                                    // 後端未附標準答案選項標記，改依 record.correct 判定
+                                    showAsCorrect = isSelected && record.correct == true;
+                                    showAsWrong = isSelected && record.correct == false;
+                                    showAsNeutralSelected =
+                                        isSelected && record.correct == null;
+                                  }
+
+                                  Color bgColor;
+                                  Color borderColor;
+                                  IconData? circleIcon;
+                                  Color? circleIconColor;
+                                  Widget? statusChip;
+
+                                  if (showAsCorrect) {
+                                    bgColor = colorScheme.tertiaryContainer;
+                                    borderColor = colorScheme.tertiary;
+                                    circleIcon = Icons.check_rounded;
+                                    circleIconColor = colorScheme.onTertiary;
+                                    statusChip = Chip(
+                                      label: Text(
+                                        isSelected ? '答對' : '正確答案',
+                                        style: theme.textTheme.labelSmall?.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          color: colorScheme.onTertiaryContainer,
+                                        ),
+                                      ),
+                                      backgroundColor: colorScheme.tertiaryContainer,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 0,
+                                      ),
+                                      visualDensity: VisualDensity.compact,
+                                      materialTapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                    );
+                                  } else if (showAsWrong) {
+                                    bgColor = colorScheme.errorContainer;
+                                    borderColor = colorScheme.error;
+                                    circleIcon = Icons.close_rounded;
+                                    circleIconColor = colorScheme.onError;
+                                    statusChip = Chip(
+                                      label: Text(
+                                        '答錯',
+                                        style: theme.textTheme.labelSmall?.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          color: colorScheme.onErrorContainer,
+                                        ),
+                                      ),
+                                      backgroundColor: colorScheme.errorContainer,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 0,
+                                      ),
+                                      visualDensity: VisualDensity.compact,
+                                      materialTapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                    );
+                                  } else if (showAsNeutralSelected) {
+                                    bgColor = colorScheme.primaryContainer;
+                                    borderColor = colorScheme.primary;
+                                    circleIcon = Icons.check_rounded;
+                                    circleIconColor = colorScheme.onPrimary;
+                                    statusChip = Chip(
+                                      label: Text(
+                                        '我的答案',
+                                        style: theme.textTheme.labelSmall?.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          color: colorScheme.onPrimaryContainer,
+                                        ),
+                                      ),
+                                      backgroundColor: colorScheme.primaryContainer,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 0,
+                                      ),
+                                      visualDensity: VisualDensity.compact,
+                                      materialTapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                    );
+                                  } else {
+                                    bgColor = colorScheme.surfaceContainerLowest;
+                                    borderColor = colorScheme.outlineVariant;
+                                    circleIcon = null;
+                                    circleIconColor = null;
+                                    statusChip = null;
+                                  }
+
+                                  final isHighlighted =
+                                      showAsCorrect || showAsWrong || showAsNeutralSelected;
+
+                                  return Card(
+                                    margin: const EdgeInsets.only(bottom: 8),
+                                    color: bgColor,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      side: BorderSide(color: borderColor, width: 1.5),
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 12,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            width: 24,
+                                            height: 24,
+                                            decoration: BoxDecoration(
+                                              color: isHighlighted
+                                                  ? borderColor
+                                                  : Colors.transparent,
+                                              border: Border.all(
+                                                color: borderColor,
+                                                width: 2,
+                                              ),
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: circleIcon != null
+                                                ? Icon(
+                                                    circleIcon,
+                                                    size: 14,
+                                                    color: circleIconColor,
+                                                  )
+                                                : null,
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: Text(
+                                              '$optKey. $optVal',
+                                              style: theme.textTheme.bodyMedium?.copyWith(
+                                                color: colorScheme.onSurface,
+                                              ),
+                                              softWrap: true,
+                                            ),
+                                          ),
+                                          if (statusChip != null) statusChip,
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                }),
+                              ],
+                            );
+                          },
                         ),
-                        const SizedBox(height: 8),
-                        ...record.options!.asMap().entries.map((entry) {
-                          final opt = entry.value as Map<String, dynamic>;
-                          final optKey = opt['optKey']?.toString() ?? '';
-                          final optVal = opt['optVal']?.toString() ?? '';
-                          final bool optCorrect = opt['correct'] as bool? ?? false;
-                          final bool isSelected = record.myAnswer == optKey;
-
-                          // M3: 決定選項狀態與樣式
-                          Color bgColor;
-                          Color borderColor;
-                          Widget? statusChip;
-
-                          if (optCorrect) {
-                            // 正確答案（無論是否被選中）
-                            bgColor = colorScheme.tertiaryContainer;
-                            borderColor = colorScheme.tertiary;
-                            statusChip = Chip(
-                              label: Text(isSelected ? '答對' : '正確答案',
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    color: colorScheme.onTertiaryContainer,
-                                  )),
-                              backgroundColor: colorScheme.tertiaryContainer,
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
-                              visualDensity: VisualDensity.compact,
-                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            );
-                          } else if (isSelected) {
-                            // 我選的但錯誤
-                            bgColor = colorScheme.errorContainer;
-                            borderColor = colorScheme.error;
-                            statusChip = Chip(
-                              label: Text('答錯',
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    color: colorScheme.onErrorContainer,
-                                  )),
-                              backgroundColor: colorScheme.errorContainer,
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
-                              visualDensity: VisualDensity.compact,
-                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            );
-                          } else {
-                            // 普通未選選項
-                            bgColor = colorScheme.surfaceContainerLowest;
-                            borderColor = colorScheme.outlineVariant;
-                            statusChip = null;
-                          }
-
-                          return Card(
-                            margin: const EdgeInsets.only(bottom: 8),
-                            color: bgColor,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              side: BorderSide(color: borderColor, width: 1.5),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                              child: Row(
-                                children: [
-                                  // 選項標記圓圈
-                                  Container(
-                                    width: 24,
-                                    height: 24,
-                                    decoration: BoxDecoration(
-                                      color: optCorrect || isSelected
-                                          ? borderColor
-                                          : Colors.transparent,
-                                      border: Border.all(
-                                        color: borderColor,
-                                        width: 2,
-                                      ),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: (optCorrect || isSelected)
-                                        ? Icon(
-                                            optCorrect ? Icons.check : Icons.close,
-                                            size: 14,
-                                            color: optCorrect
-                                                ? colorScheme.onTertiaryContainer
-                                                : colorScheme.onErrorContainer,
-                                          )
-                                        : null,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  // 選項文字
-                                  Expanded(
-                                    child: Text(
-                                      '$optKey. $optVal',
-                                      style: theme.textTheme.bodyMedium?.copyWith(
-                                        color: colorScheme.onSurface,
-                                      ),
-                                      softWrap: true,
-                                    ),
-                                  ),
-                                  // 狀態 Chip
-                                  if (statusChip != null) statusChip,
-                                ],
-                              ),
-                            ),
-                          );
-                        }),
                       ],
 
                       const SizedBox(height: 16),
 
-                      // 標準答案
-                      if (record.stdAnswer?.isNotEmpty == true) ...[
+                      // 標準答案（未隱藏時才顯示）
+                      if (record.hideAns != true &&
+                          record.stdAnswer?.isNotEmpty == true) ...[
                         Row(
                           children: [
-                            const Icon(
-                              Icons.verified,
+                            Icon(
+                              Icons.verified_rounded,
                               size: 16,
-                              color: Colors.blue,
+                              color: colorScheme.primary,
                             ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 '標準答案：${record.stdAnswer}',
                                 style: theme.textTheme.bodySmall?.copyWith(
-                                  color: Colors.blue.shade700,
-                                  fontWeight: FontWeight.w500,
+                                  color: colorScheme.primary,
+                                  fontWeight: FontWeight.w600,
                                 ),
                                 softWrap: true,
                               ),
@@ -840,17 +1026,17 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                       if (record.scoreDesc?.isNotEmpty == true) ...[
                         Row(
                           children: [
-                            const Icon(
-                              Icons.info_outline,
+                            Icon(
+                              Icons.info_outline_rounded,
                               size: 16,
-                              color: Colors.grey,
+                              color: colorScheme.onSurfaceVariant,
                             ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 record.scoreDesc!,
                                 style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
+                                  color: colorScheme.onSurfaceVariant,
                                 ),
                                 softWrap: true,
                               ),
@@ -864,10 +1050,10 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                       if (record.imgPath?.isNotEmpty == true) ...[
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.image_outlined,
                               size: 16,
-                              color: Colors.grey,
+                              color: theme.colorScheme.onSurfaceVariant,
                             ),
                             const SizedBox(width: 8),
                             Expanded(
@@ -886,50 +1072,6 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                   ),
                 ),
               ),
-
-              // 底部操作列 (M3: FilledButton.tonal 膠囊狀 + 時間資訊)
-              SafeArea(
-                top: false,
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                  decoration: BoxDecoration(
-                    color: colorScheme.surfaceContainerLowest,
-                    border: Border(
-                      top: BorderSide(
-                        color: colorScheme.outlineVariant.withValues(alpha: 0.3),
-                      ),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      // 時間資訊
-                      Text(
-                        record.answerTime ?? record.askTime ?? '',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      // 關閉按鈕 (M3 FilledButton.tonal - 膠囊狀)
-                      FilledButton.tonal(
-                        onPressed: () => Navigator.pop(context),
-                        style: FilledButton.styleFrom(
-                          shape: const StadiumBorder(), // 膠囊狀圓角
-                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-                          minimumSize: const Size(0, 36),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        child: Text(
-                          '關閉',
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
             ],
           ),
         ),
@@ -938,115 +1080,119 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
   );
 }
 
+Set<String> _splitAnswerTokens(String? raw) {
+  if (raw == null || raw.trim().isEmpty) return const <String>{};
+  return raw
+      .split(RegExp(r'[_,，、\s]+'))
+      .map((s) => s.trim())
+      .where((s) => s.isNotEmpty)
+      .toSet();
+}
+
 Widget _buildSubQuestionDetail(ThemeData theme, IrsSubQuestion sub) {
+  final colorScheme = theme.colorScheme;
+  final isHidden = sub.hideAns;
+  final myTokens = _splitAnswerTokens(sub.myAnswer);
+  final stdTokens = _splitAnswerTokens(sub.stdAnswer);
+  final hasAnyOptCorrect = sub.optionList?.any((o) => o.correct) ?? false;
+  final hasPublishedAnswer =
+      !isHidden && (hasAnyOptCorrect || stdTokens.isNotEmpty);
+
   switch (sub.questionType) {
     case 2: // 單選
-      if (sub.optionList is List && sub.optionList!.isNotEmpty) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: sub.optionList!.map<Widget>((opt) {
-            final isSelected = sub.myAnswer == opt.optKey;
-            final isCorrect = opt.correct;
-            return Padding(
-              padding: const EdgeInsets.only(left: 16, bottom: 6),
-              child: Row(
-                children: [
-                  Container(
-                    width: 20,
-                    height: 20,
-                    decoration: BoxDecoration(
-                      color: isCorrect
-                          ? theme.colorScheme.primary
-                          : (isSelected
-                              ? Colors.orange
-                              : Colors.transparent),
-                      border: Border.all(
-                        color: theme.colorScheme.outlineVariant,
-                      ),
-                      shape: BoxShape.circle,
-                    ),
-                    child: isCorrect || isSelected
-                        ? Icon(
-                            isCorrect ? Icons.check : Icons.close,
-                            size: 12,
-                            color: Colors.white,
-                          )
-                        : null,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      '${opt.optKey}. ${opt.optVal}',
-                      style: theme.textTheme.bodySmall,
-                      softWrap: true,
-                    ),
-                  ),
-                  if (isCorrect)
-                    Icon(
-                      Icons.check_circle,
-                      size: 16,
-                      color: Colors.green.shade700,
-                    ),
-                ],
-              ),
-            );
-          }).toList(),
-        );
-      }
-      return const SizedBox.shrink();
     case 3: // 多選
-      if (sub.optionList is List && sub.optionList!.isNotEmpty) {
-        final myAnswers = sub.myAnswer?.split('_') ?? <String>[];
+      if (sub.optionList != null && sub.optionList!.isNotEmpty) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: sub.optionList!.map<Widget>((opt) {
-            final key = opt.optKey;
-            final isSelected = myAnswers.contains(key);
-            final isCorrect = opt.correct;
-            return Padding(
-              padding: const EdgeInsets.only(left: 16, bottom: 6),
-              child: Row(
-                children: [
-                  Container(
-                    width: 20,
-                    height: 20,
-                    decoration: BoxDecoration(
-                      color: isCorrect
-                          ? theme.colorScheme.primary
-                          : (isSelected
-                              ? Colors.orange
-                              : Colors.transparent),
-                      border: Border.all(
-                        color: theme.colorScheme.outlineVariant,
-                      ),
-                      shape: BoxShape.circle,
-                    ),
-                    child: isCorrect || isSelected
-                        ? Icon(
-                            isCorrect ? Icons.check : Icons.close,
-                            size: 12,
-                            color: Colors.white,
-                          )
-                        : null,
+          children: [
+            if (isHidden)
+              Padding(
+                padding: const EdgeInsets.only(left: 16, bottom: 8),
+                child: Text(
+                  '尚未公佈標準答案',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      '$key. ${opt.optVal}',
-                      style: theme.textTheme.bodySmall,
-                      softWrap: true,
-                    ),
-                  ),
-                  if (isCorrect)
-                    Icon(
-                      Icons.check_circle,
-                      size: 16,
-                      color: Colors.green.shade700,
-                    ),
-                ],
+                ),
               ),
-            );
-          }).toList(),
+            ...sub.optionList!.map<Widget>((opt) {
+              final key = opt.optKey.trim();
+              final isSelected =
+                  myTokens.contains(key) || sub.myAnswer?.trim() == key;
+              final rawCorrect = opt.correct || stdTokens.contains(key);
+
+              final bool showCorrect;
+              final bool showWrong;
+              final bool showNeutralSelected;
+              if (isHidden) {
+                showCorrect = false;
+                showWrong = false;
+                showNeutralSelected = isSelected;
+              } else if (hasPublishedAnswer) {
+                showCorrect = rawCorrect || (isSelected && sub.correct);
+                showWrong = isSelected && !showCorrect;
+                showNeutralSelected = false;
+              } else {
+                showCorrect = isSelected && sub.correct;
+                showWrong = false;
+                showNeutralSelected = isSelected && !sub.correct;
+              }
+
+              final Color circleColor;
+              IconData? icon;
+              if (showCorrect) {
+                circleColor = colorScheme.tertiary;
+                icon = Icons.check_rounded;
+              } else if (showWrong) {
+                circleColor = colorScheme.error;
+                icon = Icons.close_rounded;
+              } else if (showNeutralSelected) {
+                circleColor = colorScheme.primary;
+                icon = Icons.check_rounded;
+              } else {
+                circleColor = Colors.transparent;
+                icon = null;
+              }
+
+              return Padding(
+                padding: const EdgeInsets.only(left: 16, bottom: 6),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 20,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        color: circleColor,
+                        border: Border.all(
+                          color: icon != null
+                              ? circleColor
+                              : colorScheme.outlineVariant,
+                        ),
+                        shape: sub.questionType == 3
+                            ? BoxShape.rectangle
+                            : BoxShape.circle,
+                        borderRadius: sub.questionType == 3
+                            ? BorderRadius.circular(4)
+                            : null,
+                      ),
+                      child: icon != null
+                          ? Icon(icon, size: 12, color: colorScheme.onPrimary)
+                          : null,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        '${opt.optKey}. ${opt.optVal}',
+                        style: theme.textTheme.bodySmall,
+                        softWrap: true,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ],
         );
       }
       return const SizedBox.shrink();
@@ -1136,4 +1282,73 @@ Widget _buildSubQuestionDetail(ThemeData theme, IrsSubQuestion sub) {
     default:
       return const SizedBox.shrink();
   }
+}
+
+/// 顯示 IRS 歷史記錄題目／子題圖片預覽對話框
+Future<void> _showHistoryImageDialog(
+  BuildContext context,
+  String imagePath,
+) async {
+  const irsImageBaseUrl = 'https://mbms.kmu.edu.tw:443/KmuIrs/file.serv?fileID=';
+  final imageUrl =
+      imagePath.startsWith('http') ? imagePath : '$irsImageBaseUrl$imagePath';
+
+  showDialog<void>(
+    context: context,
+    builder: (ctx) => Dialog(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '圖片預覽',
+              style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+            const SizedBox(height: 12),
+            FutureBuilder<Response<List<int>>>(
+              future: Dio().get<List<int>>(
+                imageUrl,
+                options: Options(responseType: ResponseType.bytes),
+              ),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const SizedBox(
+                    height: 160,
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
+                final bytes = snapshot.data?.data;
+                if (snapshot.hasError || bytes == null || bytes.isEmpty) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Text(
+                      '無法載入圖片',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  );
+                }
+                return ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 420),
+                  child: InteractiveViewer(
+                    maxScale: 3.5,
+                    child: Image.memory(Uint8List.fromList(bytes)),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 12),
+            FilledButton.tonal(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('關閉'),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

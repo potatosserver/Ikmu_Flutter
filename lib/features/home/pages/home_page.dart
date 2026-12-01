@@ -10,6 +10,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core.dart';
+import '../../../core/l10n/app_localizations.dart';
+import '../../../core/ui/responsive.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -18,30 +20,52 @@ class HomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authControllerProvider);
     final userProfile = authState.userProfile;
-    final userId = authState.userId ?? 'guest';
+    final userId = authState.userId ?? '';
+
+    final isWide = context.isWideAspect;
 
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+        child: RefreshIndicator(
+          onRefresh: () => ref.read(weatherProvider.notifier).fetchWeather(),
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 歡迎區塊
-              _WelcomeSection(
-                userName: userProfile?.userName ?? '測試用戶',
-                userId: userId,
-              ),
-              const SizedBox(height: 24),
+              // 寬螢幕 (長寬比 >= 1.05)：歡迎卡與天氣卡並排顯示；直向則上下堆疊
+              if (isWide)
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _WelcomeSection(
+                          userName: userProfile?.userName ?? '測試用戶',
+                          userId: userId,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      const Expanded(child: _WeatherCard()),
+                    ],
+                  ),
+                )
+              else ...[
+                _WelcomeSection(
+                  userName: userProfile?.userName ?? '測試用戶',
+                  userId: userId,
+                ),
+                const SizedBox(height: 16),
+                const _WeatherCard(),
+              ],
+              const SizedBox(height: 20),
 
-              // 天氣卡片 (預留)
-              const _WeatherCard(),
-              const SizedBox(height: 24),
-
-              // 快速功能入口
+              // 快速功能入口（寬螢幕 6 個一字排開，直向 3x2）
               _QuickActions(),
             ],
           ),
+        ),
         ),
       ),
     );
@@ -61,22 +85,23 @@ class _WelcomeSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isGuest = userId == 'guest';
+    final l10n = AppLocalizations.of(context);
 
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 CircleAvatar(
-                  radius: 32,
+                  radius: 28,
                   backgroundColor: theme.colorScheme.primaryContainer,
                   child: Icon(
-                    isGuest ? Icons.science_outlined : Icons.person_outline,
-                    size: 32,
+                    Icons.person_outline,
+                    size: 28,
                     color: theme.colorScheme.onPrimaryContainer,
                   ),
                 ),
@@ -86,16 +111,14 @@ class _WelcomeSection extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isGuest ? '歡迎使用測試模式' : '歡迎回來，$userName',
-                        style: theme.textTheme.headlineSmall?.copyWith(
+                        l10n.homeWelcomeBack(userName),
+                        style: theme.textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        isGuest
-                            ? '目前為測試模式，部分功能需真實登入'
-                            : '學號：$userId',
+                        l10n.homeStudentId(userId),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -105,27 +128,27 @@ class _WelcomeSection extends StatelessWidget {
                 ),
               ],
             ),
-            if (!isGuest) ...[
-              const SizedBox(height: 16),
-              Divider(color: theme.colorScheme.outlineVariant),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Icon(
-                    Icons.school_outlined,
-                    size: 20,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    '高雄醫學大學行動查詢系統',
-                    style: theme.textTheme.bodyMedium?.copyWith(
+            const SizedBox(height: 16),
+            Divider(color: theme.colorScheme.outlineVariant),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Icon(
+                  Icons.school_outlined,
+                  size: 18,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.appSubtitle,
+                    style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ],
         ),
       ),
@@ -143,22 +166,17 @@ class _WeatherCard extends ConsumerWidget {
     final weatherState = ref.watch(weatherProvider);
     final notifier = ref.read(weatherProvider.notifier);
 
-    // 初始載入 - 使用 useEffect 模式
-    return Consumer(
-      builder: (context, ref, _) {
-        // 觸發初始載入
-        if (weatherState.data == null && !weatherState.isLoading && weatherState.error == null) {
-          // 使用 Future.microtask 避免 build 期間修改狀態
-          Future.microtask(() => notifier.fetchWeather());
-        }
-        return _buildWeatherCard(context, ref, theme, weatherState, notifier);
-      },
-    );
+    return _buildWeatherCard(context, ref, theme, weatherState, notifier);
   }
 
   Widget _buildWeatherCard(BuildContext context, WidgetRef ref, ThemeData theme,
       WeatherState weatherState, WeatherNotifier notifier) {
+    final isInitialLoading = weatherState.isLoading && weatherState.data == null;
+    final isBackgroundRefreshing =
+        weatherState.isLoading && weatherState.data != null;
+
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -172,13 +190,13 @@ class _WeatherCard extends ConsumerWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '高雄天氣',
+                  AppLocalizations.of(context).homeWeatherTitle,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 const Spacer(),
-                if (weatherState.isLoading)
+                if (isBackgroundRefreshing)
                   SizedBox(
                     width: 16,
                     height: 16,
@@ -186,27 +204,16 @@ class _WeatherCard extends ConsumerWidget {
                       strokeWidth: 2,
                       color: theme.colorScheme.primary,
                     ),
-                  )
-                else if (weatherState.error != null)
-                  TextButton.icon(
-                    onPressed: () => notifier.fetchWeather(),
-                    icon: Icon(Icons.refresh, size: 16, color: theme.colorScheme.primary),
-                    label: Text(
-                      '重試',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.primary,
-                      ),
-                    ),
                   ),
               ],
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
 
-            // 載入中
-            if (weatherState.isLoading)
+            // 初次載入中（只顯示這一個圓圈）
+            if (isInitialLoading)
               Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(32),
+                  padding: const EdgeInsets.all(24),
                   child: CircularProgressIndicator(color: theme.colorScheme.primary),
                 ),
               )
@@ -264,77 +271,121 @@ class _WeatherContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = theme.colorScheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 主要天氣 + 詳細資訊
+        // 上半部：天氣圖示 + 溫度與天氣狀態
         Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // 主要天氣
+            Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                color: colorScheme.primaryContainer,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Icon(
+                data.iconData,
+                size: 34,
+                color: colorScheme.onPrimaryContainer,
+              ),
+            ),
+            const SizedBox(width: 16),
             Expanded(
-              flex: 2,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
                     children: [
                       Text(
-                        data.icon,
-                        style: const TextStyle(fontSize: 56),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
                         data.temperatureDisplay,
-                        style: theme.textTheme.displayLarge?.copyWith(
-                          fontWeight: FontWeight.w300,
-                          color: theme.colorScheme.onSurface,
+                        style: theme.textTheme.displaySmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: colorScheme.onSurface,
+                          height: 1.05,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Flexible(
+                        child: Text(
+                          data.localizedDescription(Localizations.localeOf(context)),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    data.description,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                    AppLocalizations.of(context).homeWeatherLocation,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
                     ),
-                  ),
-                ],
-              ),
-            ),
-            // 詳細資訊 (3欄)
-            Expanded(
-              flex: 3,
-              child: Column(
-                children: [
-                  _WeatherDetailRow(
-                    icon: Icons.water_drop_outlined,
-                    label: '濕度',
-                    value: data.humidityDisplay,
-                  ),
-                  _WeatherDetailRow(
-                    icon: Icons.air_outlined,
-                    label: '風速',
-                    value: data.windSpeedDisplay,
-                  ),
-                  _WeatherDetailRow(
-                    icon: Icons.thermostat_outlined,
-                    label: '體感',
-                    value: data.apparentTemperatureDisplay,
                   ),
                 ],
               ),
             ),
           ],
         ),
+        const SizedBox(height: 16),
+        // 下半部：濕度 / 風速 / 體感三格 M3 資訊條
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+          decoration: BoxDecoration(
+            color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: _WeatherMetricTile(
+                  icon: Icons.water_drop_outlined,
+                  label: AppLocalizations.of(context).homeWeatherHumidity,
+                  value: data.humidityDisplay,
+                ),
+              ),
+              Container(
+                width: 1,
+                height: 32,
+                color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+              ),
+              Expanded(
+                child: _WeatherMetricTile(
+                  icon: Icons.air_outlined,
+                  label: AppLocalizations.of(context).homeWeatherWind,
+                  value: data.windSpeedDisplay,
+                ),
+              ),
+              Container(
+                width: 1,
+                height: 32,
+                color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+              ),
+              Expanded(
+                child: _WeatherMetricTile(
+                  icon: Icons.thermostat_outlined,
+                  label: AppLocalizations.of(context).homeWeatherFeelsLike,
+                  value: data.apparentTemperatureDisplay,
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
 }
 
-class _WeatherDetailRow extends StatelessWidget {
-  const _WeatherDetailRow({
+class _WeatherMetricTile extends StatelessWidget {
+  const _WeatherMetricTile({
     required this.icon,
     required this.label,
     required this.value,
@@ -347,27 +398,33 @@ class _WeatherDetailRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          Icon(icon, size: 20, color: theme.colorScheme.onSurfaceVariant),
-          const SizedBox(width: 8),
-          Text(
-            label,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+    final colorScheme = theme.colorScheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 15, color: colorScheme.primary),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: colorScheme.onSurface,
           ),
-          const Spacer(),
-          Text(
-            value,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -377,42 +434,43 @@ class _QuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     final actions = [
-      const _QuickActionItem(
+      _QuickActionItem(
         icon: Icons.calendar_today_outlined,
-        label: '行事曆',
-        color: Colors.blue,
+        label: l10n.homeActionCalendar,
+        color: const Color(0xFF1A73E8),
         route: RoutePaths.calendar,
       ),
-      const _QuickActionItem(
+      _QuickActionItem(
         icon: Icons.meeting_room_outlined,
-        label: '場地查詢',
-        color: Colors.green,
+        label: l10n.homeActionClassroom,
+        color: const Color(0xFF1E8E3E),
         route: RoutePaths.classroom,
       ),
-      const _QuickActionItem(
+      _QuickActionItem(
         icon: Icons.schedule_outlined,
-        label: '我的課表',
-        color: Colors.orange,
+        label: l10n.homeActionSchedule,
+        color: const Color(0xFFE37400),
         route: RoutePaths.schedule,
       ),
-      const _QuickActionItem(
+      _QuickActionItem(
         icon: Icons.quiz_outlined,
-        label: 'IRS 答題',
-        color: Colors.teal,
+        label: l10n.homeActionIrs,
+        color: const Color(0xFF00897B),
         route: RoutePaths.irs,
       ),
-      const _QuickActionItem(
+      _QuickActionItem(
         icon: Icons.article_outlined,
-        label: '校園新聞',
-        color: Colors.red,
+        label: l10n.homeActionNews,
+        color: const Color(0xFFD93025),
         route: RoutePaths.news,
       ),
-      const _QuickActionItem(
+      _QuickActionItem(
         icon: Icons.settings_outlined,
-        label: '設定',
-        color: Colors.grey,
+        label: l10n.homeActionSettings,
+        color: const Color(0xFF5C6BC0),
         route: RoutePaths.settings,
       ),
     ];
@@ -421,7 +479,7 @@ class _QuickActions extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '快速功能',
+          l10n.homeQuickActions,
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w600,
           ),
@@ -430,11 +488,11 @@ class _QuickActions extends StatelessWidget {
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: context.useSingleRowQuickActions ? 6 : 3,
             crossAxisSpacing: 12,
             mainAxisSpacing: 12,
-            childAspectRatio: 1,
+            childAspectRatio: context.useSingleRowQuickActions ? 0.92 : 1.0,
           ),
           itemCount: actions.length,
           itemBuilder: (context, index) {
@@ -469,35 +527,41 @@ class _QuickActionCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    return Material(
-      color: Colors.transparent,
+    final colorScheme = theme.colorScheme;
+    final tonalScheme = ColorScheme.fromSeed(
+      seedColor: action.color,
+      brightness: theme.brightness,
+    );
+
+    return Card(
+      margin: EdgeInsets.zero,
       child: InkWell(
         onTap: () => context.go(action.route),
         borderRadius: BorderRadius.circular(16),
-        child: Container(
-          decoration: BoxDecoration(
-            color: action.color.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: action.color.withValues(alpha: 0.3),
-              width: 1,
-            ),
-          ),
-          padding: const EdgeInsets.all(16),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                action.icon,
-                size: 32,
-                color: action.color,
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: tonalScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  action.icon,
+                  size: 24,
+                  color: tonalScheme.onPrimaryContainer,
+                ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               Text(
                 action.label,
                 style: theme.textTheme.labelLarge?.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: action.color,
+                  color: colorScheme.onSurface,
                 ),
                 textAlign: TextAlign.center,
                 maxLines: 2,
