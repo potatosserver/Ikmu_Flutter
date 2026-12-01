@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../core.dart';
+import '../../../core/auth/review_demo_account.dart';
 
 class IrsNotifier extends Notifier<IrsState> {
   late final Endpoints _endpoints;
@@ -28,6 +29,15 @@ class IrsNotifier extends Notifier<IrsState> {
 
   /// 載入問卷列表
   Future<void> loadQuestionnaires() async {
+    if (ReviewDemoAccount.isDemoUser(ref.read(authControllerProvider).userId)) {
+      state = state.copyWith(
+        questionnaires: const <IrsQuestionnaire>[],
+        isLoading: false,
+        error: null,
+      );
+      return;
+    }
+
     state = state.copyWith(isLoading: true, error: null);
 
     try {
@@ -151,6 +161,14 @@ class IrsNotifier extends Notifier<IrsState> {
         throw Exception('使用者 ID 為空，請先登入');
       }
 
+      if (ReviewDemoAccount.isDemoUser(userId)) {
+        state = state.copyWith(
+          studentClasses: ReviewDemoAccount.demoIrsClasses,
+          isLoadingHistory: false,
+        );
+        return;
+      }
+
       _endpoints.irs.userId = userId;
       final classes = await _endpoints.irs.getStudentClasses(userId: userId);
       debugPrint('[IRS_PROVIDER] 載入課程完成: ${classes.length} 筆');
@@ -182,6 +200,14 @@ class IrsNotifier extends Notifier<IrsState> {
       debugPrint('[IRS_PROVIDER] loadCurrentClasses userId=$userId, userType=$userType');
       if (userId == null || userId.isEmpty) {
         throw Exception('使用者 ID 為空，請先登入');
+      }
+
+      if (ReviewDemoAccount.isDemoUser(userId)) {
+        state = state.copyWith(
+          currentClasses: ReviewDemoAccount.demoIrsClasses,
+          isLoadingHistory: false,
+        );
+        return;
       }
 
       _endpoints.irs.userId = userId;

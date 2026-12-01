@@ -14,6 +14,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../../core/api/models/course_models.dart';
 import '../../../core/api/models/common_models.dart';
 import '../../../core/api/services/wac_course_catalog.dart';
+import '../../../core/auth/review_demo_account.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
@@ -479,6 +480,16 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
     );
 
     try {
+      final currentCredentials = ref.read(currentUserCredentialsProvider);
+      if (ReviewDemoAccount.isDemoUser(currentCredentials?['userId'])) {
+        _processScheduleData(
+          ReviewDemoAccount.demoScheduleData,
+          ReviewDemoAccount.demoSemesters,
+          fallbackSemester: '115-1',
+        );
+        return;
+      }
+
       if (!bypassCache) {
         final cached = await cache.getSimple<Map<dynamic, dynamic>>(
           CacheBoxes.courses,
@@ -796,8 +807,10 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
     final seq = parts.length >= 3 ? parts[2].trim() : '';
 
     late final Future<Map<String, dynamic>?> detailFuture;
-    if (seq.isNotEmpty) {
-      final credentials = ref.read(currentUserCredentialsProvider);
+    final credentials = ref.read(currentUserCredentialsProvider);
+    if (ReviewDemoAccount.isDemoUser(credentials?['userId'])) {
+      detailFuture = Future.value(ReviewDemoAccount.demoCourseDetail(course));
+    } else if (seq.isNotEmpty) {
       if (credentials != null) {
         detailFuture = endpoints.courses.getClassDetail(
           seq: seq,
