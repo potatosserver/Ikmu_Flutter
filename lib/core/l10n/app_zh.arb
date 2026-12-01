@@ -192,5 +192,22 @@
   "irsHistoryRecordTitle": "IRS 作答記錄",
   "irsHistoryCount": "共 {count} 筆記錄",
   "irsHistoryNoAnswers": "目前無作答記錄",
-  "irsHistoryNoAsks": "目前無提問記錄"
+  "irsHistoryNoAsks": "目前無提問記錄",
+  "irsPaperFillTitle": "多題連答（共 {count} 題）",
+  "irsPaperFillTitleMax": "多題連答（最多 {count} 題）",
+  "irsPaperFillAutoSubmitRemaining": "剩餘 {seconds} 秒自動送出",
+  "irsPaperFillInputHint": "輸入第 {index} 題答案",
+  "irsPaperFillInputLabel": "第 {index} 題答案",
+  "irsPaperFillAddQuestion": "新增題目",
+  "irsPaperFillRemoveQuestion": "減少一題",
+  "irsPaperFillSubmitting": "送出中...",
+  "irsPaperFillSubmitAuto": "送出連答（倒數結束自動送出）",
+  "irsPaperFillSubmit": "送出連答",
+  "irsPaperFillConfirmTitle": "確定送出多題連答？",
+  "irsPaperFillConfirmBody": "共 {total} 題（已填寫 {filled} 題），送出後將無法修改。",
+  "irsPaperFillConfirmSubmit": "確定送出",
+  "irsPaperFillTimeoutTitle": "多題連答時間到了",
+  "irsPaperFillTimeoutBody": "系統已自動送出您的連答答案。",
+  "irsPaperFillSubmitSuccess": "連答答案已送出",
+  "irsPaperFillSubmitFailed": "連答送出失敗，請重試"
 }

@@ -573,4 +573,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get irsHistoryNoAsks => 'No question records';
+
+  @override
+  String irsPaperFillTitle(int count) {
+    return 'Multi-Question Quiz ($count Qs)';
+  }
+
+  @override
+  String irsPaperFillTitleMax(int count) {
+    return 'Multi-Question Quiz (Max $count)';
+  }
+
+  @override
+  String irsPaperFillAutoSubmitRemaining(int seconds) {
+    return 'Auto-submit in ${seconds}s';
+  }
+
+  @override
+  String irsPaperFillInputHint(int index) {
+    return 'Enter answer for Q$index';
+  }
+
+  @override
+  String irsPaperFillInputLabel(int index) {
+    return 'Answer for Q$index';
+  }
+
+  @override
+  String get irsPaperFillAddQuestion => 'Add Question';
+
+  @override
+  String get irsPaperFillRemoveQuestion => 'Remove';
+
+  @override
+  String get irsPaperFillSubmitting => 'Submitting...';
+
+  @override
+  String get irsPaperFillSubmitAuto =>
+      'Submit Answers (Auto-submits on timeout)';
+
+  @override
+  String get irsPaperFillSubmit => 'Submit Answers';
+
+  @override
+  String get irsPaperFillConfirmTitle => 'Submit Multi-Question Answers?';
+
+  @override
+  String irsPaperFillConfirmBody(int total, int filled) {
+    return '$filled of $total question(s) answered. You cannot modify answers after submitting.';
+  }
+
+  @override
+  String get irsPaperFillConfirmSubmit => 'Submit';
+
+  @override
+  String get irsPaperFillTimeoutTitle => 'Time\'s Up';
+
+  @override
+  String get irsPaperFillTimeoutBody =>
+      'Your answers have been submitted automatically.';
+
+  @override
+  String get irsPaperFillSubmitSuccess => 'Answers submitted';
+
+  @override
+  String get irsPaperFillSubmitFailed =>
+      'Failed to submit answers. Please try again.';
 }
