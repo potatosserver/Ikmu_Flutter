@@ -248,5 +248,53 @@
     }
   },
   "irsHistoryNoAnswers": "No answer records",
-  "irsHistoryNoAsks": "No question records"
+  "irsHistoryNoAsks": "No question records",
+  "irsPaperFillTitle": "Multi-Question Quiz ({count} Qs)",
+  "@irsPaperFillTitle": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "irsPaperFillTitleMax": "Multi-Question Quiz (Max {count})",
+  "@irsPaperFillTitleMax": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "irsPaperFillAutoSubmitRemaining": "Auto-submit in {seconds}s",
+  "@irsPaperFillAutoSubmitRemaining": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "irsPaperFillInputHint": "Enter answer for Q{index}",
+  "@irsPaperFillInputHint": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "irsPaperFillInputLabel": "Answer for Q{index}",
+  "@irsPaperFillInputLabel": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "irsPaperFillAddQuestion": "Add Question",
+  "irsPaperFillRemoveQuestion": "Remove",
+  "irsPaperFillSubmitting": "Submitting...",
+  "irsPaperFillSubmitAuto": "Submit Answers (Auto-submits on timeout)",
+  "irsPaperFillSubmit": "Submit Answers",
+  "irsPaperFillConfirmTitle": "Submit Multi-Question Answers?",
+  "irsPaperFillConfirmBody": "{filled} of {total} question(s) answered. You cannot modify answers after submitting.",
+  "@irsPaperFillConfirmBody": {
+    "placeholders": {
+      "total": { "type": "int" },
+      "filled": { "type": "int" }
+    }
+  },
+  "irsPaperFillConfirmSubmit": "Submit",
+  "irsPaperFillTimeoutTitle": "Time's Up",
+  "irsPaperFillTimeoutBody": "Your answers have been submitted automatically.",
+  "irsPaperFillSubmitSuccess": "Answers submitted",
+  "irsPaperFillSubmitFailed": "Failed to submit answers. Please try again."
 }

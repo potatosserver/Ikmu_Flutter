@@ -1153,6 +1153,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No question records'**
   String get irsHistoryNoAsks;
+
+  /// No description provided for @irsPaperFillTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Multi-Question Quiz ({count} Qs)'**
+  String irsPaperFillTitle(int count);
+
+  /// No description provided for @irsPaperFillTitleMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Multi-Question Quiz (Max {count})'**
+  String irsPaperFillTitleMax(int count);
+
+  /// No description provided for @irsPaperFillAutoSubmitRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-submit in {seconds}s'**
+  String irsPaperFillAutoSubmitRemaining(int seconds);
+
+  /// No description provided for @irsPaperFillInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter answer for Q{index}'**
+  String irsPaperFillInputHint(int index);
+
+  /// No description provided for @irsPaperFillInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer for Q{index}'**
+  String irsPaperFillInputLabel(int index);
+
+  /// No description provided for @irsPaperFillAddQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Question'**
+  String get irsPaperFillAddQuestion;
+
+  /// No description provided for @irsPaperFillRemoveQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get irsPaperFillRemoveQuestion;
+
+  /// No description provided for @irsPaperFillSubmitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting...'**
+  String get irsPaperFillSubmitting;
+
+  /// No description provided for @irsPaperFillSubmitAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Answers (Auto-submits on timeout)'**
+  String get irsPaperFillSubmitAuto;
+
+  /// No description provided for @irsPaperFillSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Answers'**
+  String get irsPaperFillSubmit;
+
+  /// No description provided for @irsPaperFillConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Multi-Question Answers?'**
+  String get irsPaperFillConfirmTitle;
+
+  /// No description provided for @irsPaperFillConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{filled} of {total} question(s) answered. You cannot modify answers after submitting.'**
+  String irsPaperFillConfirmBody(int total, int filled);
+
+  /// No description provided for @irsPaperFillConfirmSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get irsPaperFillConfirmSubmit;
+
+  /// No description provided for @irsPaperFillTimeoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time\'s Up'**
+  String get irsPaperFillTimeoutTitle;
+
+  /// No description provided for @irsPaperFillTimeoutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answers have been submitted automatically.'**
+  String get irsPaperFillTimeoutBody;
+
+  /// No description provided for @irsPaperFillSubmitSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers submitted'**
+  String get irsPaperFillSubmitSuccess;
+
+  /// No description provided for @irsPaperFillSubmitFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to submit answers. Please try again.'**
+  String get irsPaperFillSubmitFailed;
 }
 
 class _AppLocalizationsDelegate

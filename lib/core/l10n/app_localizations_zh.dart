@@ -564,4 +564,67 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get irsHistoryNoAsks => '目前無提問記錄';
+
+  @override
+  String irsPaperFillTitle(int count) {
+    return '多題連答（共 $count 題）';
+  }
+
+  @override
+  String irsPaperFillTitleMax(int count) {
+    return '多題連答（最多 $count 題）';
+  }
+
+  @override
+  String irsPaperFillAutoSubmitRemaining(int seconds) {
+    return '剩餘 $seconds 秒自動送出';
+  }
+
+  @override
+  String irsPaperFillInputHint(int index) {
+    return '輸入第 $index 題答案';
+  }
+
+  @override
+  String irsPaperFillInputLabel(int index) {
+    return '第 $index 題答案';
+  }
+
+  @override
+  String get irsPaperFillAddQuestion => '新增題目';
+
+  @override
+  String get irsPaperFillRemoveQuestion => '減少一題';
+
+  @override
+  String get irsPaperFillSubmitting => '送出中...';
+
+  @override
+  String get irsPaperFillSubmitAuto => '送出連答（倒數結束自動送出）';
+
+  @override
+  String get irsPaperFillSubmit => '送出連答';
+
+  @override
+  String get irsPaperFillConfirmTitle => '確定送出多題連答？';
+
+  @override
+  String irsPaperFillConfirmBody(int total, int filled) {
+    return '共 $total 題（已填寫 $filled 題），送出後將無法修改。';
+  }
+
+  @override
+  String get irsPaperFillConfirmSubmit => '確定送出';
+
+  @override
+  String get irsPaperFillTimeoutTitle => '多題連答時間到了';
+
+  @override
+  String get irsPaperFillTimeoutBody => '系統已自動送出您的連答答案。';
+
+  @override
+  String get irsPaperFillSubmitSuccess => '連答答案已送出';
+
+  @override
+  String get irsPaperFillSubmitFailed => '連答送出失敗，請重試';
 }

@@ -1067,6 +1067,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
       return;
     }
 
+    final l10n = AppLocalizations.of(context);
     final answers =
         _paperFillControllers.map((c) => c.text.trim()).toList();
     final filledCount = answers.where((a) => a.isNotEmpty).length;
@@ -1075,18 +1076,18 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('確定送出多題連答？'),
+          title: Text(l10n.irsPaperFillConfirmTitle),
           content: Text(
-            '共 ${_paperFillControllers.length} 題（已填寫 $filledCount 題），送出後將無法修改。',
+            l10n.irsPaperFillConfirmBody(_paperFillControllers.length, filledCount),
           ),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('取消'),
+              child: Text(l10n.commonCancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('確定送出'),
+              child: Text(l10n.irsPaperFillConfirmSubmit),
             ),
           ],
         ),
@@ -1116,26 +1117,26 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
           await showDialog<void>(
             context: context,
             builder: (ctx) => AlertDialog(
-              title: const Text('多題連答時間到了'),
-              content: const Text('系統已自動送出您的連答答案。'),
+              title: Text(l10n.irsPaperFillTimeoutTitle),
+              content: Text(l10n.irsPaperFillTimeoutBody),
               actions: <Widget>[
                 FilledButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('確定'),
+                  child: Text(l10n.commonConfirm),
                 ),
               ],
             ),
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('連答答案已送出')),
+            SnackBar(content: Text(l10n.irsPaperFillSubmitSuccess)),
           );
         }
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              ref.read(irsProvider).historyError ?? '連答送出失敗，請重試',
+              ref.read(irsProvider).historyError ?? l10n.irsPaperFillSubmitFailed,
             ),
           ),
         );
@@ -2215,6 +2216,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
   }
 
   Widget _buildPaperFillSection(ThemeData theme) {
+    final l10n = AppLocalizations.of(context);
     final cs = theme.colorScheme;
     final canSubmit =
         (_canSubmitPaperFill || _ctPeriodCount > 0) && !_isSubmitting;
@@ -2241,7 +2243,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '多題連答（共 ${_paperFillControllers.length} 題）',
+                  l10n.irsPaperFillTitle(_paperFillControllers.length),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -2318,7 +2320,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
                       textInputAction:
                           isLast ? TextInputAction.done : TextInputAction.next,
                       decoration: InputDecoration(
-                        hintText: '輸入第 ${index + 1} 題答案',
+                        hintText: l10n.irsPaperFillInputHint(index + 1),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -2340,14 +2342,14 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
               OutlinedButton.icon(
                 onPressed: _isSubmitting ? null : _addPaperFillField,
                 icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('新增題目'),
+                label: Text(l10n.irsPaperFillAddQuestion),
               ),
               const SizedBox(width: 8),
               if (_paperFillControllers.length > 1)
                 TextButton.icon(
                   onPressed: _isSubmitting ? null : _removePaperFillField,
                   icon: const Icon(Icons.remove_rounded, size: 18),
-                  label: const Text('減少一題'),
+                  label: Text(l10n.irsPaperFillRemoveQuestion),
                 ),
             ],
           ),
@@ -2368,10 +2370,10 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
                   : const Icon(Icons.send_rounded),
               label: Text(
                 _isSubmitting
-                    ? '送出中...'
+                    ? l10n.irsPaperFillSubmitting
                     : (_ctPeriodCount > 0
-                        ? '送出連答（倒數結束自動送出）'
-                        : '送出連答'),
+                        ? l10n.irsPaperFillSubmitAuto
+                        : l10n.irsPaperFillSubmit),
               ),
             ),
           ),

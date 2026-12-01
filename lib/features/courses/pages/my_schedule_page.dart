@@ -916,7 +916,6 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
         semester: state.currentSemester,
         theme: theme,
         isEn: isEn,
-        title: l10n.scheduleTitle,
       );
       final sem = (state.currentSemester ?? 'schedule')
           .replaceAll(RegExp(r'[^0-9A-Za-z_-]'), '_');
@@ -965,7 +964,6 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
     required String? semester,
     required ThemeData theme,
     required bool isEn,
-    required String title,
   }) async {
     const double width = 1488.0;
     const double height = 2104.0; // 標準 A4 比例 (1 : 1.414)
@@ -988,26 +986,27 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
       Paint()..color = cs.surface,
     );
 
-    // 2. 頁首標題列
-    final semLabel = (semester != null && semester.isNotEmpty) ? ' · $semester' : '';
-    _paintText(
+    // 2. 頁首標題列（置中，不含 App 名稱與匯出時間）
+    final semPrefix = (semester != null && semester.isNotEmpty) ? '$semester ' : '';
+    final mainHeaderText = isEn ? '${semPrefix}My Schedule' : '$semPrefix我的課表';
+    final subHeaderText = isEn ? 'KMU Mobile Schedule' : '高雄醫學大學行動課表';
+
+    _paintCenteredText(
       canvas,
-      'Ikmu Plus · $title$semLabel',
-      const Offset(margin, margin + 10),
+      mainHeaderText,
+      Offset(width / 2, margin + 32),
       TextStyle(
         color: cs.primary,
-        fontSize: 40,
+        fontSize: 42,
         fontWeight: FontWeight.w700,
       ),
       maxWidth: width - margin * 2,
     );
 
-    final now = DateTime.now();
-    final dateStamp = '${now.year}/${now.month.toString().padLeft(2, '0')}/${now.day.toString().padLeft(2, '0')}';
-    _paintText(
+    _paintCenteredText(
       canvas,
-      isEn ? 'Kaohsiung Medical University · $dateStamp' : '高雄醫學大學行動課表 · $dateStamp',
-      const Offset(margin, margin + 64),
+      subHeaderText,
+      Offset(width / 2, margin + 84),
       TextStyle(
         color: cs.onSurfaceVariant,
         fontSize: 22,
@@ -1123,8 +1122,9 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
         final right = tableRect.left + timeColW + c.weekday * colW - 8;
         final top = bodyTop + startIdx * rowH + 6;
         final bottom = bodyTop + (endIdx + 1) * rowH - 6;
+        final blockRect = Rect.fromLTRB(left, top, right, bottom);
         final blockRRect = RRect.fromRectAndRadius(
-          Rect.fromLTRB(left, top, right, bottom),
+          blockRect,
           const Radius.circular(14),
         );
         canvas.drawRRect(blockRRect, Paint()..color = bg);
@@ -1136,40 +1136,136 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
             ..strokeWidth = 2,
         );
 
-        final innerW = (right - left) - 20;
-        final nameH = _paintText(
-          canvas,
-          c.name,
-          Offset(left + 10, top + 10),
-          TextStyle(
-            color: fg,
-            fontSize: 22,
-            fontWeight: FontWeight.w700,
-            height: 1.25,
-          ),
-          maxWidth: innerW,
-          maxLines: (endIdx - startIdx) >= 1 ? 3 : 2,
-        );
+        // 依 App 內課表格子排版：課程名稱、教師、教室膠囊標籤皆水平與垂直置中
+        canvas.save();
+        canvas.clipRRect(blockRRect);
 
-        final metaParts = <String>[
-          if (c.classroom != null && c.classroom!.trim().isNotEmpty) c.classroom!.trim(),
-          if (c.teacher != null && c.teacher!.trim().isNotEmpty) c.teacher!.trim(),
-        ];
-        if (metaParts.isNotEmpty && top + 16 + nameH + 22 < bottom) {
-          _paintText(
-            canvas,
-            metaParts.join(' · '),
-            Offset(left + 10, top + 16 + nameH),
-            TextStyle(
-              color: fg.withValues(alpha: 0.85),
-              fontSize: 17,
-              fontWeight: FontWeight.w500,
-              height: 1.2,
+        final innerW = (right - left) - 20;
+        final innerH = (bottom - top) - 14;
+        final centerX = (left + right) / 2;
+        final centerY = (top + bottom) / 2;
+        final spanCount = endIdx - startIdx + 1;
+
+        final nameTp = TextPainter(
+          text: TextSpan(
+            text: c.name,
+            style: TextStyle(
+              color: fg,
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              height: 1.22,
             ),
-            maxWidth: innerW,
-            maxLines: 2,
+          ),
+          textAlign: TextAlign.center,
+          textDirection: TextDirection.ltr,
+          maxLines: spanCount > 1 ? 3 : 2,
+          ellipsis: '…',
+        )..layout(maxWidth: innerW);
+
+        final teacherStr = c.teacher?.trim() ?? '';
+        TextPainter? teacherTp;
+        if (teacherStr.isNotEmpty) {
+          teacherTp = TextPainter(
+            text: TextSpan(
+              text: teacherStr,
+              style: TextStyle(
+                color: fg.withValues(alpha: 0.78),
+                fontSize: 17,
+                fontWeight: FontWeight.w500,
+                height: 1.15,
+              ),
+            ),
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.ltr,
+            maxLines: 1,
+            ellipsis: '…',
+          )..layout(maxWidth: innerW);
+        }
+
+        final roomStr = c.classroom?.trim() ?? '';
+        TextPainter? roomTp;
+        const double pillPadH = 10.0;
+        const double pillPadV = 3.0;
+        if (roomStr.isNotEmpty) {
+          roomTp = TextPainter(
+            text: TextSpan(
+              text: roomStr,
+              style: TextStyle(
+                color: fg,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                height: 1.15,
+              ),
+            ),
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.ltr,
+            maxLines: 1,
+            ellipsis: '…',
+          )..layout(maxWidth: (innerW - pillPadH * 2).clamp(24.0, innerW));
+        }
+
+        const double gapAfterName = 5.0;
+        const double gapAfterTeacher = 6.0;
+        final double roomPillH =
+            roomTp != null ? roomTp.height + pillPadV * 2 : 0.0;
+
+        // 依可用高度決定要繪製的元素（優先保留課程名稱與教室）
+        bool showTeacher = teacherTp != null;
+        bool showRoom = roomTp != null;
+
+        double computeTotalH() {
+          double h = nameTp.height;
+          if (showTeacher && teacherTp != null) {
+            h += gapAfterName + teacherTp.height;
+          }
+          if (showRoom && roomTp != null) {
+            h += (showTeacher ? gapAfterTeacher : gapAfterName) + roomPillH;
+          }
+          return h;
+        }
+
+        if (computeTotalH() > innerH && showTeacher) {
+          showTeacher = false;
+        }
+        if (computeTotalH() > innerH && showRoom) {
+          showRoom = false;
+        }
+
+        final totalH = computeTotalH();
+        double curY = centerY - totalH / 2;
+
+        nameTp.paint(canvas, Offset(centerX - nameTp.width / 2, curY));
+        curY += nameTp.height;
+
+        if (showTeacher && teacherTp != null) {
+          curY += gapAfterName;
+          teacherTp.paint(canvas, Offset(centerX - teacherTp.width / 2, curY));
+          curY += teacherTp.height;
+        }
+
+        if (showRoom && roomTp != null) {
+          curY += showTeacher ? gapAfterTeacher : gapAfterName;
+          final pillW = (roomTp.width + pillPadH * 2).clamp(0.0, innerW);
+          final pillRect = Rect.fromLTWH(
+            centerX - pillW / 2,
+            curY,
+            pillW,
+            roomPillH,
+          );
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(pillRect, const Radius.circular(9)),
+            Paint()..color = fg.withValues(alpha: 0.10),
+          );
+          roomTp.paint(
+            canvas,
+            Offset(
+              centerX - roomTp.width / 2,
+              curY + (roomPillH - roomTp.height) / 2,
+            ),
           );
         }
+
+        canvas.restore();
       }
     }
 
@@ -1185,35 +1281,20 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
     return byteData.buffer.asUint8List();
   }
 
-  double _paintText(
-    Canvas canvas,
-    String text,
-    Offset offset,
-    TextStyle style, {
-    required double maxWidth,
-    int maxLines = 1,
-  }) {
-    final tp = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: TextDirection.ltr,
-      maxLines: maxLines,
-      ellipsis: '…',
-    )..layout(maxWidth: maxWidth);
-    tp.paint(canvas, offset);
-    return tp.height;
-  }
-
   void _paintCenteredText(
     Canvas canvas,
     String text,
     Offset center,
-    TextStyle style,
-  ) {
+    TextStyle style, {
+    double? maxWidth,
+  }) {
     final tp = TextPainter(
       text: TextSpan(text: text, style: style),
       textAlign: TextAlign.center,
       textDirection: TextDirection.ltr,
-    )..layout();
+      maxLines: maxWidth != null ? 1 : null,
+      ellipsis: maxWidth != null ? '…' : null,
+    )..layout(maxWidth: maxWidth ?? double.infinity);
     tp.paint(canvas, Offset(center.dx - tp.width / 2, center.dy - tp.height / 2));
   }
 

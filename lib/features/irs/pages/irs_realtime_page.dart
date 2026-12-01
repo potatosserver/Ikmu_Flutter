@@ -18,6 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core.dart';
 import '../../../core/api/services/irs_mqtt_service.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../providers/irs_providers.dart';
 
 class IrsRealtimePage extends ConsumerStatefulWidget {
@@ -999,19 +1000,20 @@ class _IrsRealtimePageState extends ConsumerState<IrsRealtimePage> {
   Future<void> _submitPaperFillData({bool autoSubmit = false}) async {
     if (_selectedClassId == null || _selectedTeacherNo == null) return;
 
+    final l10n = AppLocalizations.of(context);
     if (!autoSubmit) {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('確定送出連答答案？'),
+          title: Text(l10n.irsPaperFillConfirmTitle),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('取消'),
+              child: Text(l10n.commonCancel),
             ),
             TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('確定'),
+              child: Text(l10n.commonConfirm),
             ),
           ],
         ),
@@ -1035,13 +1037,13 @@ class _IrsRealtimePageState extends ConsumerState<IrsRealtimePage> {
       _ctCountdownTimer?.cancel();
       setState(() => _canSubmitPaperFill = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('連答答案已送出')),
+        SnackBar(content: Text(l10n.irsPaperFillSubmitSuccess)),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            ref.read(irsProvider).historyError ?? '連答送出失敗',
+            ref.read(irsProvider).historyError ?? l10n.irsPaperFillSubmitFailed,
           ),
         ),
       );
@@ -1634,6 +1636,7 @@ class _IrsRealtimePageState extends ConsumerState<IrsRealtimePage> {
   }
 
   Widget _buildPaperFillSection(ThemeData theme) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -1652,14 +1655,14 @@ class _IrsRealtimePageState extends ConsumerState<IrsRealtimePage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Text(
-                '多題連答 (最多 5 題)',
+                l10n.irsPaperFillTitleMax(5),
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
               ),
               if (_ctPeriodCount > 0)
                 Text(
-                  '剩餘 $_ctPeriodCount 秒自動送出',
+                  l10n.irsPaperFillAutoSubmitRemaining(_ctPeriodCount),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.primary,
                     fontWeight: FontWeight.w500,
@@ -1674,7 +1677,7 @@ class _IrsRealtimePageState extends ConsumerState<IrsRealtimePage> {
               child: TextField(
                 controller: _paperFillControllers[index],
                 decoration: InputDecoration(
-                  labelText: '第 ${index + 1} 題答案',
+                  labelText: l10n.irsPaperFillInputLabel(index + 1),
                   border: const OutlineInputBorder(),
                   isDense: true,
                 ),
@@ -1699,10 +1702,10 @@ class _IrsRealtimePageState extends ConsumerState<IrsRealtimePage> {
                   : const Icon(Icons.send),
               label: Text(
                 _isSubmitting
-                    ? '送出中...'
+                    ? l10n.irsPaperFillSubmitting
                     : (_ctPeriodCount > 0
-                        ? '送出連答 (自動倒數中)'
-                        : '送出連答'),
+                        ? l10n.irsPaperFillSubmitAuto
+                        : l10n.irsPaperFillSubmit),
               ),
             ),
           ),
