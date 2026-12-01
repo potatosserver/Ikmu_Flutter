@@ -11,6 +11,7 @@ import '../api/endpoints/endpoints.dart';
 import '../api/models.dart';
 import '../providers.dart';
 import '../../features/irs/providers/irs_providers.dart';
+import 'review_demo_account.dart';
 
 /// 認證狀態
 class AuthState {
@@ -141,6 +142,29 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
   }) async {
     state = state.copyWith(isLoading: true, error: null);
 
+    // 商店審查專用測試帳號（不呼叫校方 API，使用本機示範資料）
+    if (ReviewDemoAccount.isDemoCredentials(userId, password)) {
+      await _saveAuthData(
+        token: ReviewDemoAccount.demoToken,
+        userProfile: ReviewDemoAccount.demoProfile,
+        rememberMe: rememberMe,
+        userId: rememberMe ? ReviewDemoAccount.userId : null,
+        password: rememberMe ? ReviewDemoAccount.password : null,
+      );
+      state = state.copyWith(
+        isLoading: false,
+        isLoggedIn: true,
+        token: ReviewDemoAccount.demoToken,
+        userProfile: ReviewDemoAccount.demoProfile,
+        rememberMe: rememberMe,
+        userId: ReviewDemoAccount.userId,
+        password: ReviewDemoAccount.password,
+        error: null,
+      );
+      ref.read(irsProvider.notifier).userId = ReviewDemoAccount.userId;
+      return true;
+    }
+
     try {
       final response = await _endpoints.auth.login(
         userId: userId,
@@ -205,7 +229,7 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
 
     try {
       final token = state.token;
-      if (token != null) {
+      if (token != null && !ReviewDemoAccount.isDemoUser(state.userId)) {
         await _endpoints.auth.logout(token);
       }
     } catch (e) {
