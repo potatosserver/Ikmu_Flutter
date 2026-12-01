@@ -442,7 +442,17 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
 
   @override
   ScheduleState build() {
-    debugPrint('[ScheduleNotifier] build() — 排程 _loadSchedule');
+    // 監聽登入帳號變化：未登入時不預先觸發請求避免快取「請先登入」錯誤；
+    // 首次登入完成或切換帳號時自動重新載入課表。
+    final userId = ref.watch(
+      currentUserCredentialsProvider.select((c) => c?['userId']),
+    );
+    _isFetching = false;
+    if (userId == null || userId.isEmpty) {
+      debugPrint('[ScheduleNotifier] build() — 尚未登入，待登入後自動載入課表');
+      return const ScheduleState(isLoading: false);
+    }
+    debugPrint('[ScheduleNotifier] build() — 已登入 ($userId)，排程 _loadSchedule');
     scheduleMicrotask(() async {
       try {
         await _loadSchedule();
@@ -967,14 +977,30 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
   }) async {
     const double width = 1488.0;
     const double height = 2104.0; // 標準 A4 比例 (1 : 1.414)
-    const double margin = 64.0;
-    const double headerH = 120.0;
-    const double dayHeaderH = 68.0;
-    const double timeColW = 128.0;
+    const double margin = 36.0;
+    const double headerH = 124.0;
+    const double dayHeaderH = 74.0;
+    const double timeColW = 118.0;
 
     final cs = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final periods = KmuPeriod.all;
+
+    // 至少保留日間 1~9 節；若有夜間課程 (A~D) 則延伸至最晚有課的節次，減少底部空白
+    final allPeriods = KmuPeriod.all;
+    final fullIndexMap = <String, int>{
+      for (int i = 0; i < allPeriods.length; i++) allPeriods[i].code: i,
+    };
+    int lastPeriodIdx = 8; // index 8 = 第 9 節
+    for (final c in courses) {
+      if (c.weekday < 1 || c.weekday > 5) continue;
+      for (final p in c.periods) {
+        final idx = fullIndexMap[p];
+        if (idx != null && idx > lastPeriodIdx) {
+          lastPeriodIdx = idx;
+        }
+      }
+    }
+    final periods = allPeriods.sublist(0, lastPeriodIdx + 1);
     final colorMap = allocateCourseMacaronColors(courses);
 
     final recorder = ui.PictureRecorder();
@@ -994,10 +1020,10 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
     _paintCenteredText(
       canvas,
       mainHeaderText,
-      Offset(width / 2, margin + 32),
+      const Offset(width / 2, margin + 36),
       TextStyle(
         color: cs.primary,
-        fontSize: 42,
+        fontSize: 48,
         fontWeight: FontWeight.w700,
       ),
       maxWidth: width - margin * 2,
@@ -1006,18 +1032,18 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
     _paintCenteredText(
       canvas,
       subHeaderText,
-      Offset(width / 2, margin + 84),
+      const Offset(width / 2, margin + 90),
       TextStyle(
         color: cs.onSurfaceVariant,
-        fontSize: 22,
+        fontSize: 24,
         fontWeight: FontWeight.w500,
       ),
       maxWidth: width - margin * 2,
     );
 
     // 3. 表格外框卡片
-    final tableTop = margin + headerH;
-    final tableRect = Rect.fromLTRB(margin, tableTop, width - margin, height - margin);
+    const tableTop = margin + headerH;
+    const tableRect = Rect.fromLTRB(margin, tableTop, width - margin, height - margin);
     final tableRRect = RRect.fromRectAndRadius(tableRect, const Radius.circular(24));
     canvas.drawRRect(tableRRect, Paint()..color = cs.surfaceContainerLowest);
     canvas.drawRRect(
@@ -1046,7 +1072,7 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
         Offset(cx, tableRect.top + dayHeaderH / 2),
         TextStyle(
           color: cs.onSurface,
-          fontSize: 26,
+          fontSize: 32,
           fontWeight: FontWeight.w700,
         ),
       );
@@ -1057,7 +1083,7 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
     final rowH = (tableRect.bottom - bodyTop) / periods.length;
     final gridPaint = Paint()
       ..color = cs.outlineVariant.withValues(alpha: 0.5)
-      ..strokeWidth = 1.2;
+      ..strokeWidth = 1.4;
 
     for (int i = 0; i < periods.length; i++) {
       final y = bodyTop + i * rowH;
@@ -1068,14 +1094,14 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
         canvas,
         p.code,
         Offset(tableRect.left + timeColW / 2, y + rowH * 0.30),
-        TextStyle(color: cs.onSurface, fontSize: 24, fontWeight: FontWeight.w700),
+        TextStyle(color: cs.onSurface, fontSize: 30, fontWeight: FontWeight.w700),
       );
       if (parts.length == 2) {
         _paintCenteredText(
           canvas,
           '${parts[0]}\n${parts[1]}',
           Offset(tableRect.left + timeColW / 2, y + rowH * 0.68),
-          TextStyle(color: cs.onSurfaceVariant, fontSize: 16, height: 1.2),
+          TextStyle(color: cs.onSurfaceVariant, fontSize: 19, fontWeight: FontWeight.w500, height: 1.2),
         );
       }
     }
@@ -1118,10 +1144,10 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
       final border = isDark ? pair.darkBorder : pair.lightBorder;
 
       for (final (startIdx, endIdx) in spans) {
-        final left = tableRect.left + timeColW + (c.weekday - 1) * colW + 8;
-        final right = tableRect.left + timeColW + c.weekday * colW - 8;
-        final top = bodyTop + startIdx * rowH + 6;
-        final bottom = bodyTop + (endIdx + 1) * rowH - 6;
+        final left = tableRect.left + timeColW + (c.weekday - 1) * colW + 5;
+        final right = tableRect.left + timeColW + c.weekday * colW - 5;
+        final top = bodyTop + startIdx * rowH + 4;
+        final bottom = bodyTop + (endIdx + 1) * rowH - 4;
         final blockRect = Rect.fromLTRB(left, top, right, bottom);
         final blockRRect = RRect.fromRectAndRadius(
           blockRect,
@@ -1140,25 +1166,34 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
         canvas.save();
         canvas.clipRRect(blockRRect);
 
-        final innerW = (right - left) - 20;
-        final innerH = (bottom - top) - 14;
+        final innerW = (right - left) - 16;
+        final innerH = (bottom - top) - 12;
         final centerX = (left + right) / 2;
         final centerY = (top + bottom) / 2;
         final spanCount = endIdx - startIdx + 1;
+        final isMulti = spanCount > 1;
+
+        final double nameFontSize = isMulti ? 30.0 : 26.0;
+        final double teacherFontSize = isMulti ? 22.0 : 19.0;
+        final double roomFontSize = isMulti ? 21.0 : 18.0;
+        final double pillPadH = isMulti ? 14.0 : 10.0;
+        final double pillPadV = isMulti ? 5.0 : 3.0;
+        final double gapAfterName = isMulti ? 10.0 : 5.0;
+        final double gapAfterTeacher = isMulti ? 10.0 : 5.0;
 
         final nameTp = TextPainter(
           text: TextSpan(
             text: c.name,
             style: TextStyle(
               color: fg,
-              fontSize: 22,
+              fontSize: nameFontSize,
               fontWeight: FontWeight.w700,
               height: 1.22,
             ),
           ),
           textAlign: TextAlign.center,
           textDirection: TextDirection.ltr,
-          maxLines: spanCount > 1 ? 3 : 2,
+          maxLines: isMulti ? 4 : 2,
           ellipsis: '…',
         )..layout(maxWidth: innerW);
 
@@ -1169,8 +1204,8 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
             text: TextSpan(
               text: teacherStr,
               style: TextStyle(
-                color: fg.withValues(alpha: 0.78),
-                fontSize: 17,
+                color: fg.withValues(alpha: 0.80),
+                fontSize: teacherFontSize,
                 fontWeight: FontWeight.w500,
                 height: 1.15,
               ),
@@ -1184,16 +1219,14 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
 
         final roomStr = c.classroom?.trim() ?? '';
         TextPainter? roomTp;
-        const double pillPadH = 10.0;
-        const double pillPadV = 3.0;
         if (roomStr.isNotEmpty) {
           roomTp = TextPainter(
             text: TextSpan(
               text: roomStr,
               style: TextStyle(
                 color: fg,
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
+                fontSize: roomFontSize,
+                fontWeight: FontWeight.w700,
                 height: 1.15,
               ),
             ),
@@ -1204,8 +1237,6 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
           )..layout(maxWidth: (innerW - pillPadH * 2).clamp(24.0, innerW));
         }
 
-        const double gapAfterName = 5.0;
-        const double gapAfterTeacher = 6.0;
         final double roomPillH =
             roomTp != null ? roomTp.height + pillPadV * 2 : 0.0;
 
@@ -1253,8 +1284,8 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
             roomPillH,
           );
           canvas.drawRRect(
-            RRect.fromRectAndRadius(pillRect, const Radius.circular(9)),
-            Paint()..color = fg.withValues(alpha: 0.10),
+            RRect.fromRectAndRadius(pillRect, Radius.circular(isMulti ? 12 : 9)),
+            Paint()..color = fg.withValues(alpha: 0.11),
           );
           roomTp.paint(
             canvas,
