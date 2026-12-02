@@ -65,10 +65,13 @@ class NotificationService {
       FlutterLocalNotificationsPlugin();
   final StreamController<IrsNotificationTarget> _tapController =
       StreamController<IrsNotificationTarget>.broadcast();
+  final StreamController<String> _routeController =
+      StreamController<String>.broadcast();
 
   bool _initialized = false;
   bool _tzInitialized = false;
   IrsNotificationTarget? _pendingTarget;
+  String? _pendingRoute;
 
   static const int _iosReminderIdBase = 71000;
   static const int _maxIosReminders = 48;
@@ -82,14 +85,24 @@ class NotificationService {
     } catch (_) {}
   }
 
-  /// 點擊通知事件串流
+  /// 點擊 IRS 題目通知事件串流
   Stream<IrsNotificationTarget> get onTap => _tapController.stream;
 
-  /// 取出並清除冷啟動或尚未消費的通知目標
+  /// 點擊上課提醒通知／常駐通知／桌面小工具路由事件串流
+  Stream<String> get onRouteTap => _routeController.stream;
+
+  /// 取出並清除冷啟動或尚未消費的 IRS 通知目標
   IrsNotificationTarget? consumePendingTarget() {
     final target = _pendingTarget;
     _pendingTarget = null;
     return target;
+  }
+
+  /// 取出並清除冷啟動或尚未消費的目標路由（如 `/schedule`、`/irs`）
+  String? consumePendingRoute() {
+    final route = _pendingRoute;
+    _pendingRoute = null;
+    return route;
   }
 
   /// 初始化本地通知（應於 main() 中呼叫一次）
@@ -134,7 +147,7 @@ class NotificationService {
         }
       }
 
-      // 接聽原生 Android IRS 前景服務通知點擊（包含滑掉 App 後冷啟動與背景喚醒）
+      // 接聽原生 Android IRS 前景服務、上課提醒通知與桌面小工具點擊
       if (!kIsWeb && Platform.isAndroid) {
         _nativeMonitorChannel.setMethodCallHandler((call) async {
           if (call.method == 'onNotificationTap') {
@@ -143,6 +156,12 @@ class NotificationService {
             if (target != null && target.isValid) {
               _pendingTarget = target;
               _tapController.add(target);
+            }
+          } else if (call.method == 'onTargetRoute') {
+            final route = call.arguments?.toString().trim();
+            if (route != null && route.startsWith('/')) {
+              _pendingRoute = route;
+              _routeController.add(route);
             }
           }
         });
@@ -155,6 +174,16 @@ class NotificationService {
           }
         } catch (e) {
           debugPrint('[NotificationService] 讀取原生通知 payload 失敗: $e');
+        }
+        try {
+          final nativeRoute = await _nativeMonitorChannel
+              .invokeMethod<String>('consumePendingTargetRoute');
+          final trimmed = nativeRoute?.trim();
+          if (trimmed != null && trimmed.startsWith('/')) {
+            _pendingRoute = trimmed;
+          }
+        } catch (e) {
+          debugPrint('[NotificationService] 讀取原生目標路由失敗: $e');
         }
       }
     } catch (e) {

@@ -15,34 +15,44 @@ import java.io.FileOutputStream
 class MainActivity : FlutterActivity() {
     companion object {
         private const val CHANNEL = "com.potatossever.ikmuplus/irs_monitor"
+        const val EXTRA_TARGET_ROUTE = "target_route"
     }
 
     private var methodChannel: MethodChannel? = null
     private var pendingNotificationPayload: String? = null
+    private var pendingTargetRoute: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        extractNotificationPayload(intent)
+        extractLaunchExtras(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        val payload = extractNotificationPayload(intent)
+        val (payload, route) = extractLaunchExtras(intent)
         if (!payload.isNullOrEmpty()) {
             methodChannel?.invokeMethod("onNotificationTap", payload)
             pendingNotificationPayload = null
+            pendingTargetRoute = null
+        } else if (!route.isNullOrEmpty()) {
+            methodChannel?.invokeMethod("onTargetRoute", route)
+            pendingTargetRoute = null
         }
     }
 
-    private fun extractNotificationPayload(intent: Intent?): String? {
+    private fun extractLaunchExtras(intent: Intent?): Pair<String?, String?> {
         val payload = intent?.getStringExtra(
             IrsMonitorForegroundService.EXTRA_IRS_NOTIFICATION_PAYLOAD,
         )
+        val route = intent?.getStringExtra(EXTRA_TARGET_ROUTE)
         if (!payload.isNullOrEmpty()) {
             pendingNotificationPayload = payload
         }
-        return payload
+        if (!route.isNullOrEmpty()) {
+            pendingTargetRoute = route
+        }
+        return payload to route
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -69,6 +79,25 @@ class MainActivity : FlutterActivity() {
                         result.error("SYNC_FAILED", e.message, null)
                     }
                 }
+                "syncClassReminders" -> {
+                    val showPreClassCountdown = call.argument<Boolean>("showPreClassCountdown") ?: false
+                    val enableTenMinAlert = call.argument<Boolean>("enableTenMinAlert") ?: false
+                    val showInClassStatus = call.argument<Boolean>("showInClassStatus") ?: false
+                    val classSlotsJson = call.argument<String>("classSlotsJson") ?: "[]"
+                    try {
+                        IrsMonitorConfigStore.saveClassReminders(
+                            applicationContext,
+                            showPreClassCountdown,
+                            enableTenMinAlert,
+                            showInClassStatus,
+                            classSlotsJson,
+                        )
+                        IrsAlarmScheduler.rescheduleAndEvaluate(applicationContext)
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.error("SYNC_CLASS_REMINDERS_FAILED", e.message, null)
+                    }
+                }
                 "getStatus" -> {
                     result.success(
                         mapOf(
@@ -82,6 +111,11 @@ class MainActivity : FlutterActivity() {
                     val payload = pendingNotificationPayload
                     pendingNotificationPayload = null
                     result.success(payload)
+                }
+                "consumePendingTargetRoute" -> {
+                    val route = pendingTargetRoute
+                    pendingTargetRoute = null
+                    result.success(route)
                 }
                 "startService" -> {
                     val title = call.argument<String>("title") ?: "i高醫 IRS 上課偵測中"

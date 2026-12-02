@@ -12,6 +12,7 @@ import 'package:timezone/data/latest.dart' as tz_data;
 
 import 'core.dart';
 import 'core/l10n/app_localizations.dart';
+import 'core/services/class_reminder_service.dart';
 import 'core/services/notification_service.dart';
 import 'features/irs/services/irs_background_monitor_service.dart';
 import 'routing/app_router.dart';
@@ -84,31 +85,82 @@ class IKmuApp extends ConsumerStatefulWidget {
 
 class _IKmuAppState extends ConsumerState<IKmuApp> {
   StreamSubscription<IrsNotificationTarget>? _notifSub;
+  StreamSubscription<String>? _routeSub;
+  IrsNotificationTarget? _deferredIrsTarget;
+  String? _deferredRoute;
 
   @override
   void initState() {
     super.initState();
     _notifSub = NotificationService.instance.onTap.listen(_openIrsFromNotification);
+    _routeSub = NotificationService.instance.onRouteTap.listen(_openTargetRoute);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final pending = NotificationService.instance.consumePendingTarget();
-      if (pending != null && pending.isValid) {
-        _openIrsFromNotification(pending);
+      final pendingTarget = NotificationService.instance.consumePendingTarget();
+      if (pendingTarget != null && pendingTarget.isValid) {
+        _openIrsFromNotification(pendingTarget);
+        return;
+      }
+      final pendingRoute = NotificationService.instance.consumePendingRoute();
+      if (pendingRoute != null && pendingRoute.isNotEmpty) {
+        _openTargetRoute(pendingRoute);
       }
     });
+  }
+
+  bool _canDeepLinkNow() {
+    final auth = ref.read(authControllerProvider);
+    final reminder = ref.read(classReminderProvider);
+    return auth.isLoggedIn &&
+        !auth.isCheckingAutoLogin &&
+        reminder.loaded &&
+        reminder.postLoginSetupDone;
   }
 
   void _openIrsFromNotification(IrsNotificationTarget target) {
     if (!mounted) return;
     ref.read(irsPendingNotificationTargetProvider.notifier).state = target;
-    final auth = ref.read(authControllerProvider);
-    if (auth.isLoggedIn) {
+    if (_canDeepLinkNow()) {
+      _deferredIrsTarget = null;
+      _deferredRoute = null;
       ref.read(routerProvider).go(RoutePaths.irs);
+    } else {
+      _deferredIrsTarget = target;
+    }
+  }
+
+  void _openTargetRoute(String route) {
+    if (!mounted || !route.startsWith('/')) return;
+    if (_canDeepLinkNow()) {
+      _deferredRoute = null;
+      ref.read(routerProvider).go(route);
+    } else {
+      _deferredRoute = route;
+    }
+  }
+
+  void _flushDeferredNavigation() {
+    if (!mounted || !_canDeepLinkNow()) return;
+    if (_deferredIrsTarget != null) {
+      final target = _deferredIrsTarget!;
+      _deferredIrsTarget = null;
+      _deferredRoute = null;
+      ref.read(irsPendingNotificationTargetProvider.notifier).state = target;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(routerProvider).go(RoutePaths.irs);
+      });
+    } else if (_deferredRoute != null) {
+      final route = _deferredRoute!;
+      _deferredRoute = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(routerProvider).go(route);
+      });
     }
   }
 
   @override
   void dispose() {
     _notifSub?.cancel();
+    _routeSub?.cancel();
     super.dispose();
   }
 
@@ -117,8 +169,17 @@ class _IKmuAppState extends ConsumerState<IKmuApp> {
     final router = ref.watch(routerProvider);
     final themeMode = ref.watch(themeModeProvider);
     final appLocale = ref.watch(localeProvider);
-    // 確保 IRS 背景自動偵測服務在 App 啟動後自動依設定恢復監聽
+    // 確保 IRS 背景自動偵測與上課提醒服務在 App 啟動後自動依設定恢復
     ref.watch(irsBackgroundMonitorProvider);
+    ref.watch(classReminderProvider);
+
+    // 冷啟動自動登入或初次設定完成後，自動跳轉至待處理的通知／桌面小工具目標頁
+    ref.listen<AuthState>(authControllerProvider, (_, __) {
+      _flushDeferredNavigation();
+    });
+    ref.listen<ClassReminderState>(classReminderProvider, (_, __) {
+      _flushDeferredNavigation();
+    });
     
     return MaterialApp.router(
       title: AppConstants.appName,

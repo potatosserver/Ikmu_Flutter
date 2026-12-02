@@ -42,11 +42,21 @@ class IrsMonitorForegroundService : Service() {
 
         const val SERVICE_CHANNEL_ID = "irs_bg_monitor_channel"
         const val ALERT_CHANNEL_ID = "irs_question_alerts"
+        const val CLASS_ALERT_CHANNEL_ID = "class_reminder_alerts"
         const val SERVICE_NOTIFICATION_ID = 94210
 
         const val EXTRA_TITLE = "title"
         const val EXTRA_CONTENT = "content"
+        const val EXTRA_PROGRESS_MAX = "progress_max"
+        const val EXTRA_PROGRESS_CURRENT = "progress_current"
         const val EXTRA_IRS_NOTIFICATION_PAYLOAD = "irs_notification_payload"
+
+        data class OngoingNotificationSpec(
+            val title: String,
+            val content: String,
+            val progressMax: Int = 0,
+            val progressCurrent: Int = 0,
+        )
 
         @Volatile
         var isRunning: Boolean = false
@@ -60,10 +70,225 @@ class IrsMonitorForegroundService : Service() {
         var lastDetectedLabel: String? = null
             private set
 
-        fun start(context: Context, title: String, content: String) {
+        fun isEnglishLocale(context: Context): Boolean {
+            val saved = context.getSharedPreferences("schedule_widget_prefs", Context.MODE_PRIVATE)
+                .getString("lang", "")
+                .orEmpty()
+                .trim()
+                .lowercase(Locale.US)
+            if (saved == "en") return true
+            if (saved == "zh") return false
+            return Locale.getDefault().language.lowercase(Locale.US) == "en"
+        }
+
+        fun formatMinutesAsTime(totalMinutes: Int): String {
+            val hh = (totalMinutes / 60).coerceIn(0, 23)
+            val mm = (totalMinutes % 60).coerceIn(0, 59)
+            return String.format(Locale.US, "%02d:%02d", hh, mm)
+        }
+
+        /**
+         * 統一產生極簡純文字兩行＋原生進度條常駐通知規格：
+         * - 第一行（粗體標題）：課程名稱（無 Emoji、無多餘 App 名稱前綴）
+         * - 第二行（副標一行）：狀態／倒數 · 教室（· IRS 狀態）
+         * - 進度條：課前 30 分鐘倒數進度 或 本堂課已上課進度
+         */
+        fun buildUnifiedNotificationSpec(
+            context: Context,
+            config: IrsNativeMonitorConfig,
+            nowMillis: Long,
+            isMqttConnected: Boolean,
+        ): OngoingNotificationSpec {
+            val isEn = isEnglishLocale(context)
+            val activeIrs = IrsMonitorConfigStore.getActiveWindows(config, nowMillis)
+            val inClassSlots = IrsMonitorConfigStore.getCurrentInClassSlots(config, nowMillis)
+            val upcomingSlots = IrsMonitorConfigStore.getUpcomingPreClassSlots(config, nowMillis)
+            val cal = java.util.Calendar.getInstance().apply { timeInMillis = nowMillis }
+            val nowMinutes = cal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + cal.get(java.util.Calendar.MINUTE)
+            val connLabel = if (isEn) {
+                if (isMqttConnected) "connected" else "connecting"
+            } else {
+                if (isMqttConnected) "已連線" else "連線中"
+            }
+
+            // 狀態 4 & 5：目前正在上課中
+            if (inClassSlots.isNotEmpty()) {
+                val cur = inClassSlots.first()
+                val roomPart = if (cur.classroom.isNotEmpty()) " · ${cur.classroom}" else ""
+                val totalMin = (cur.endMin - cur.startMin).coerceAtLeast(1)
+                val elapsedMin = (nowMinutes - cur.startMin).coerceIn(0, totalMin)
+                val remainMin = (cur.endMin - nowMinutes).coerceAtLeast(0)
+
+                val content = if (activeIrs.isNotEmpty()) {
+                    if (isEn) {
+                        "In class$roomPart · IRS $connLabel"
+                    } else {
+                        "上課中$roomPart · IRS $connLabel"
+                    }
+                } else {
+                    if (isEn) {
+                        if (remainMin > 0) "In class$roomPart · $remainMin min left" else "In class$roomPart"
+                    } else {
+                        if (remainMin > 0) "上課中$roomPart · 剩 $remainMin 分鐘" else "上課中$roomPart"
+                    }
+                }
+                return OngoingNotificationSpec(
+                    title = cur.className,
+                    content = content,
+                    progressMax = totalMin,
+                    progressCurrent = elapsedMin,
+                )
+            }
+
+            // 狀態 1 & 3：距離上課 1..30 分鐘（課前倒數）
+            if (upcomingSlots.isNotEmpty()) {
+                val next = upcomingSlots.first()
+                val minsLeft = (next.startMin - nowMinutes).coerceIn(1, IrsMonitorConfigStore.PRE_CLASS_COUNTDOWN_MINUTES)
+                val roomPart = if (next.classroom.isNotEmpty()) " · ${next.classroom}" else ""
+                val countdownMax = IrsMonitorConfigStore.PRE_CLASS_COUNTDOWN_MINUTES
+                val countdownProgress = (countdownMax - minsLeft).coerceIn(0, countdownMax)
+
+                val content = if (activeIrs.isNotEmpty()) {
+                    if (isEn) {
+                        "Starts in $minsLeft min$roomPart · IRS $connLabel"
+                    } else {
+                        "$minsLeft 分鐘後開始$roomPart · IRS $connLabel"
+                    }
+                } else {
+                    if (isEn) {
+                        "Starts in $minsLeft min$roomPart"
+                    } else {
+                        "$minsLeft 分鐘後開始$roomPart"
+                    }
+                }
+                return OngoingNotificationSpec(
+                    title = next.className,
+                    content = content,
+                    progressMax = countdownMax,
+                    progressCurrent = countdownProgress,
+                )
+            }
+
+            // 狀態 6：僅 IRS 背景監控（關閉上課中顯示時）
+            if (activeIrs.isNotEmpty()) {
+                val first = activeIrs.first()
+                val title = if (activeIrs.size > 1) {
+                    if (isEn) "${first.className} +${activeIrs.size - 1}" else "${first.className} 等 ${activeIrs.size} 門"
+                } else {
+                    first.className
+                }
+                val content = if (isEn) {
+                    "IRS monitoring · $connLabel"
+                } else {
+                    "IRS 監控中 · $connLabel"
+                }
+                val totalMin = (first.endMin - first.startMin).coerceAtLeast(1)
+                val inRange = nowMinutes in first.startMin..first.endMin
+                return OngoingNotificationSpec(
+                    title = title,
+                    content = content,
+                    progressMax = if (inRange) totalMin else 0,
+                    progressCurrent = if (inRange) (nowMinutes - first.startMin).coerceIn(0, totalMin) else 0,
+                )
+            }
+
+            return OngoingNotificationSpec(
+                title = "Ikmu Plus",
+                content = if (isEn) "Monitoring active" else "背景監控中",
+            )
+        }
+
+        /** 狀態 2：發送「課前 10 分鐘上課提醒」高優先級通知（每天每堂課自動去重僅提醒一次） */
+        fun showTenMinClassAlert(context: Context, slot: ScheduledClassSlot) {
+            val today = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
+            val dedupeKey = "${today}_${slot.slotKey}"
+            if (!IrsMonitorConfigStore.markTenMinAlertSentIfNew(context, dedupeKey)) {
+                return
+            }
+
+            val isEn = isEnglishLocale(context)
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                if (manager.getNotificationChannel(CLASS_ALERT_CHANNEL_ID) == null) {
+                    val channel = NotificationChannel(
+                        CLASS_ALERT_CHANNEL_ID,
+                        "上課提醒通知",
+                        NotificationManager.IMPORTANCE_HIGH,
+                    ).apply {
+                        description = "上課前 10 分鐘發送提醒通知"
+                        enableVibration(true)
+                        setSound(
+                            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+                            AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                .build(),
+                        )
+                    }
+                    manager.createNotificationChannel(channel)
+                }
+            }
+
+            val launchIntent = Intent(context, MainActivity::class.java).apply {
+                action = "com.potatossever.ikmuplus.OPEN_CLASS_REMINDER"
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra(MainActivity.EXTRA_TARGET_ROUTE, "/schedule")
+            }
+            val notifId = abs(dedupeKey.hashCode()) % 50000 + 200000
+            val pendingFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            } else {
+                PendingIntent.FLAG_UPDATE_CURRENT
+            }
+            val pendingIntent = PendingIntent.getActivity(context, notifId, launchIntent, pendingFlags)
+
+            val startStr = formatMinutesAsTime(slot.startMin)
+            val roomPart = if (slot.classroom.isNotEmpty()) " · ${slot.classroom}" else ""
+            val title = slot.className
+            val body = if (isEn) {
+                "Starts in 10 min$roomPart · $startStr"
+            } else {
+                "10 分鐘後上課$roomPart · $startStr"
+            }
+
+            val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Notification.Builder(context, CLASS_ALERT_CHANNEL_ID)
+            } else {
+                @Suppress("DEPRECATION")
+                Notification.Builder(context)
+                    .setPriority(Notification.PRIORITY_HIGH)
+                    .setDefaults(Notification.DEFAULT_ALL)
+            }
+
+            val notification = builder
+                .setContentTitle(title)
+                .setContentText(body)
+                .setSmallIcon(R.drawable.ic_launcher_monochrome)
+                .setShowWhen(true)
+                .setWhen(System.currentTimeMillis())
+                .setAutoCancel(true)
+                .setTicker(title)
+                .setContentIntent(pendingIntent)
+                .build()
+
+            manager.notify(notifId, notification)
+            Log.i(TAG, "Sent 10-min pre-class alert: $title ($body)")
+        }
+
+        fun start(
+            context: Context,
+            title: String,
+            content: String,
+            progressMax: Int = 0,
+            progressCurrent: Int = 0,
+        ) {
             val intent = Intent(context, IrsMonitorForegroundService::class.java).apply {
                 putExtra(EXTRA_TITLE, title)
                 putExtra(EXTRA_CONTENT, content)
+                putExtra(EXTRA_PROGRESS_MAX, progressMax)
+                putExtra(EXTRA_PROGRESS_CURRENT, progressCurrent)
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
@@ -122,12 +347,14 @@ class IrsMonitorForegroundService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         isStopping = false
-        val title = intent?.getStringExtra(EXTRA_TITLE) ?: "Ikmu Plus IRS 上課偵測中"
-        val content = intent?.getStringExtra(EXTRA_CONTENT) ?: "正在監聽已選擇課程的即時題目"
+        val title = intent?.getStringExtra(EXTRA_TITLE) ?: "Ikmu Plus"
+        val content = intent?.getStringExtra(EXTRA_CONTENT) ?: "背景監控中"
+        val progressMax = intent?.getIntExtra(EXTRA_PROGRESS_MAX, 0) ?: 0
+        val progressCurrent = intent?.getIntExtra(EXTRA_PROGRESS_CURRENT, 0) ?: 0
         lastOngoingText = "$title|$content"
 
         ensureNotificationChannels()
-        val notification = buildOngoingNotification(title, content)
+        val notification = buildOngoingNotification(title, content, progressMax, progressCurrent)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(
                 SERVICE_NOTIFICATION_ID,
@@ -149,7 +376,7 @@ class IrsMonitorForegroundService : Service() {
         // 使用者從多工清單滑掉 App 時不停止監控，並確保下次課表鬧鐘仍已排程
         super.onTaskRemoved(rootIntent)
         val config = IrsMonitorConfigStore.load(applicationContext)
-        if (config.enabled && config.windows.isNotEmpty()) {
+        if (IrsMonitorConfigStore.hasAnyScheduledWork(config)) {
             val nextBoundary = IrsMonitorConfigStore.computeNextBoundaryMillis(config)
             if (nextBoundary != null) {
                 IrsAlarmScheduler.rescheduleAndEvaluate(applicationContext)
@@ -169,15 +396,21 @@ class IrsMonitorForegroundService : Service() {
     }
 
     private fun evaluateAndSyncMqtt() {
+        val now = System.currentTimeMillis()
         val config = IrsMonitorConfigStore.load(applicationContext)
-        val nowActive = IrsMonitorConfigStore.getActiveWindows(config)
-        if (nowActive.isEmpty()) {
-            Log.i(TAG, "No active class windows right now; stopping service & scheduling next alarm.")
+
+        // 檢查是否到達「課前 10 分鐘上課提醒」時間點
+        val tenMinAlerts = IrsMonitorConfigStore.getTenMinAlertSlots(config, now)
+        for (slot in tenMinAlerts) {
+            showTenMinClassAlert(applicationContext, slot)
+        }
+
+        if (!IrsMonitorConfigStore.shouldRunForegroundService(config, now)) {
+            Log.i(TAG, "No active IRS or class reminder windows right now; stopping service & scheduling next alarm.")
             activeWindows = emptyList()
             currentSubscribedKeys = emptySet()
             disconnectMqttAsync()
-            // 重新排程下一堂課的鬧鐘後自行結束
-            val nextBoundary = IrsMonitorConfigStore.computeNextBoundaryMillis(config)
+            val nextBoundary = IrsMonitorConfigStore.computeNextBoundaryMillis(config, now)
             if (nextBoundary != null) {
                 IrsAlarmScheduler.rescheduleAndEvaluate(applicationContext)
             } else {
@@ -187,17 +420,26 @@ class IrsMonitorForegroundService : Service() {
             return
         }
 
-        val names = nowActive.take(2).joinToString("、") { it.className }
-        val suffix = if (nowActive.size > 2) " 等 ${nowActive.size} 門課程" else ""
-        val nowTime = SimpleDateFormat("HH:mm", Locale.US).format(Date())
-        val connLabel = if (isMqttConnected) "已連線" else "連線中"
-        val ongoingTitle = "Ikmu Plus IRS 上課偵測中"
-        val ongoingContent = "監控中：$names$suffix（$connLabel · $nowTime）"
-        lastOngoingText = "$ongoingTitle|$ongoingContent"
-        updateOngoingNotification(ongoingTitle, ongoingContent)
+        val spec = buildUnifiedNotificationSpec(
+            context = applicationContext,
+            config = config,
+            nowMillis = now,
+            isMqttConnected = isMqttConnected,
+        )
+        lastOngoingText = "${spec.title}|${spec.content}"
+        updateOngoingNotification(spec.title, spec.content, spec.progressMax, spec.progressCurrent)
 
+        val nowActive = IrsMonitorConfigStore.getActiveWindows(config, now)
         val newKeys = nowActive.map { it.key }.toSet()
         activeWindows = nowActive
+
+        if (nowActive.isEmpty()) {
+            // 僅處於課前倒數／上課中提醒且無需 IRS 監控時，不佔用 MQTT 連線
+            if (mqttClient != null || isMqttConnected) {
+                disconnectMqttAsync()
+            }
+            return
+        }
 
         val client = mqttClient
         if (client != null && client.isConnected && currentSubscribedKeys == newKeys) {
@@ -498,8 +740,9 @@ class IrsMonitorForegroundService : Service() {
         }
         val pendingIntent = PendingIntent.getActivity(this, notifId, launchIntent, pendingFlags)
 
+        val isEn = isEnglishLocale(applicationContext)
         val courseLabel = course.className.ifEmpty { course.classId }
-        val title = "IRS 新題目提醒 · $courseLabel"
+        val title = if (isEn) "New IRS Quiz · $courseLabel" else "IRS 新題目 · $courseLabel"
 
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, ALERT_CHANNEL_ID)
@@ -514,7 +757,9 @@ class IrsMonitorForegroundService : Service() {
             .setContentTitle(title)
             .setContentText(preview)
             .setStyle(Notification.BigTextStyle().bigText(preview))
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setShowWhen(true)
+            .setWhen(System.currentTimeMillis())
             .setAutoCancel(true)
             .setTicker(title)
             .setContentIntent(pendingIntent)
@@ -525,25 +770,34 @@ class IrsMonitorForegroundService : Service() {
     }
 
     private fun refreshOngoingNotificationQuietly() {
-        val current = activeWindows
-        if (isStopping || current.isEmpty()) return
-        val names = current.take(2).joinToString("、") { it.className }
-        val suffix = if (current.size > 2) " 等 ${current.size} 門課程" else ""
-        val nowTime = SimpleDateFormat("HH:mm", Locale.US).format(Date())
-        val connLabel = if (isMqttConnected) "已連線" else "連線中"
+        if (isStopping) return
+        val now = System.currentTimeMillis()
+        val config = IrsMonitorConfigStore.load(applicationContext)
+        if (!IrsMonitorConfigStore.shouldRunForegroundService(config, now)) return
+        val spec = buildUnifiedNotificationSpec(
+            context = applicationContext,
+            config = config,
+            nowMillis = now,
+            isMqttConnected = isMqttConnected,
+        )
         mainHandler.post {
             if (!isStopping && isRunning) {
-                updateOngoingNotification(
-                    "Ikmu Plus IRS 上課偵測中",
-                    "監控中：$names$suffix（$connLabel · $nowTime）",
-                )
+                updateOngoingNotification(spec.title, spec.content, spec.progressMax, spec.progressCurrent)
             }
         }
     }
 
-    private fun updateOngoingNotification(title: String, content: String) {
+    private fun updateOngoingNotification(
+        title: String,
+        content: String,
+        progressMax: Int = 0,
+        progressCurrent: Int = 0,
+    ) {
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        manager.notify(SERVICE_NOTIFICATION_ID, buildOngoingNotification(title, content))
+        manager.notify(
+            SERVICE_NOTIFICATION_ID,
+            buildOngoingNotification(title, content, progressMax, progressCurrent),
+        )
     }
 
     private fun ensureNotificationChannels() {
@@ -583,16 +837,26 @@ class IrsMonitorForegroundService : Service() {
         }
     }
 
-    private fun buildOngoingNotification(title: String, content: String): Notification {
+    private fun buildOngoingNotification(
+        title: String,
+        content: String,
+        progressMax: Int = 0,
+        progressCurrent: Int = 0,
+    ): Notification {
+        val targetRoute = if (activeWindows.isNotEmpty()) "/irs" else "/schedule"
         val launchIntent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            action = "com.potatossever.ikmuplus.OPEN_ONGOING_MONITOR"
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(MainActivity.EXTRA_TARGET_ROUTE, targetRoute)
         }
         val pendingFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         } else {
             PendingIntent.FLAG_UPDATE_CURRENT
         }
-        val pendingIntent = PendingIntent.getActivity(this, 0, launchIntent, pendingFlags)
+        val pendingIntent = PendingIntent.getActivity(this, SERVICE_NOTIFICATION_ID, launchIntent, pendingFlags)
 
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, SERVICE_CHANNEL_ID)
@@ -603,10 +867,15 @@ class IrsMonitorForegroundService : Service() {
         builder
             .setContentTitle(title)
             .setContentText(content)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setShowWhen(true)
+            .setWhen(System.currentTimeMillis())
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(pendingIntent)
+        if (progressMax > 0) {
+            builder.setProgress(progressMax, progressCurrent.coerceIn(0, progressMax), false)
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
         }

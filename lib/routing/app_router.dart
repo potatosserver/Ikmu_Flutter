@@ -6,7 +6,10 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../core.dart';
+import '../../core/services/class_reminder_service.dart';
+import '../../features/auth/pages/auto_login_welcome_page.dart';
 import '../../features/auth/pages/login_page.dart';
+import '../../features/auth/pages/welcome_page.dart';
 import '../../features/home/pages/home_page.dart';
 import '../../features/calendar/pages/calendar_page.dart';
 import '../../features/classroom/pages/classroom_detail_page.dart';
@@ -20,68 +23,122 @@ import '../../features/irs/pages/irs_auto_detect_settings_page.dart';
 import '../../features/irs/pages/irs_detail_page.dart';
 import '../../features/irs/pages/irs_history_page.dart';
 import '../../features/irs/pages/irs_list_page.dart' show IrsListPage;
+import '../../features/settings/pages/class_reminder_settings_page.dart';
 import '../../features/settings/pages/language_selection_page.dart';
 import '../../features/settings/pages/permission_handler_page.dart';
+import '../../features/settings/pages/post_login_setup_page.dart';
 import '../../features/settings/pages/settings_page.dart';
 import '../../features/settings/pages/theme_selection_page.dart';
 import '../../shared/widgets/app_scaffold.dart';
 
+class _RouterRefreshNotifier extends ChangeNotifier {
+  void trigger() => notifyListeners();
+}
+
 /// 路由 Provider
 final routerProvider = Provider<GoRouter>((ref) {
-  // 先讀取當前認證狀態初始化 ValueNotifier
-  final initialAuthState = ref.read(authControllerProvider);
-  final authStateNotifier = ValueNotifier<bool>(initialAuthState.isLoggedIn);
-  
-  // 監聽 authControllerProvider 變化並更新 notifier
+  final refreshNotifier = _RouterRefreshNotifier();
+  ref.onDispose(refreshNotifier.dispose);
+
+  // 初始化並監聽登入狀態與登入後初次設定狀態
   ref.listen<AuthState>(authControllerProvider, (previous, next) {
-    if (authStateNotifier.value != next.isLoggedIn) {
-      authStateNotifier.value = next.isLoggedIn;
+    if (previous?.isLoggedIn != next.isLoggedIn ||
+        previous?.isCheckingAutoLogin != next.isCheckingAutoLogin) {
+      refreshNotifier.trigger();
     }
   });
 
+  ref.listen<ClassReminderState>(classReminderProvider, (previous, next) {
+    if (previous?.loaded != next.loaded ||
+        previous?.hasSeenWelcome != next.hasSeenWelcome ||
+        previous?.postLoginSetupDone != next.postLoginSetupDone) {
+      refreshNotifier.trigger();
+    }
+  });
+
+  // 確保啟動時即開始讀取設定旗標
+  ref.read(classReminderProvider);
+
   return GoRouter(
       initialLocation: RoutePaths.splash,
-      refreshListenable: authStateNotifier,
+      refreshListenable: refreshNotifier,
       redirect: (context, state) {
-        final isLoggedIn = authStateNotifier.value;
-        final isAuthRoute = state.matchedLocation == RoutePaths.login;
-        final isSplashRoute = state.matchedLocation == RoutePaths.splash;
-        final isHomeRoute = state.matchedLocation == RoutePaths.home;
+        final auth = ref.read(authControllerProvider);
+        final reminder = ref.read(classReminderProvider);
+        final loc = state.matchedLocation;
 
-        debugPrint('[router] redirect: location=${state.matchedLocation}, isLoggedIn=$isLoggedIn, isAuthRoute=$isAuthRoute, isSplashRoute=$isSplashRoute, isHomeRoute=$isHomeRoute');
+        final isLoggedIn = auth.isLoggedIn;
+        final isCheckingAutoLogin = auth.isCheckingAutoLogin;
+        final isAuthRoute = loc == RoutePaths.login;
+        final isSplashRoute = loc == RoutePaths.splash;
+        final isWelcomeRoute = loc == RoutePaths.welcome;
+        final isSetupRoute = loc == RoutePaths.postLoginSetup;
 
-        // 已登入 -> 導向主畫面 (包含從 splash 來的情況)
+        // 1. 正在檢查或執行記住帳密自動登入 -> 留在動畫歡迎頁，不閃過登入表單
+        if (isCheckingAutoLogin) {
+          return isSplashRoute ? null : RoutePaths.splash;
+        }
+
+        // 2. 已登入
         if (isLoggedIn) {
-          if (isAuthRoute || isSplashRoute) {
-            debugPrint('[router] -> redirect to home');
+          if (!reminder.loaded) {
+            return isSplashRoute ? null : RoutePaths.splash;
+          }
+          // 允許從設定頁手動開啟查看歡迎頁
+          if (isWelcomeRoute) {
+            return null;
+          }
+          // 尚未完成或略過初次設定引導 -> 導向一站式設定引導頁
+          if (!reminder.postLoginSetupDone) {
+            if (isSetupRoute || loc == RoutePaths.permissions) {
+              return null;
+            }
+            return RoutePaths.postLoginSetup;
+          }
+          if (isAuthRoute || isSplashRoute || isSetupRoute) {
             return RoutePaths.home;
           }
-          return null; // 已登入且在其他頁面，不攔截
+          return null;
         }
 
-        // 未登入 -> 導向登入 (包含從 splash 來的情況)
-        if (!isLoggedIn) {
-          if (isAuthRoute) {
-            debugPrint('[router] -> already at login, no redirect');
-            return null; // 已在登入頁，不攔截
-          }
-          debugPrint('[router] -> redirect to login');
-          return RoutePaths.login; // 在 splash 或其他頁面，導向登入
+        // 3. 未登入：首次開啟先顯示歡迎頁，看過後再進登入頁
+        if (!reminder.loaded) {
+          return isSplashRoute ? null : RoutePaths.splash;
         }
-
-        return null;
+        if (!reminder.hasSeenWelcome) {
+          return isWelcomeRoute ? null : RoutePaths.welcome;
+        }
+        if (isAuthRoute || isWelcomeRoute) {
+          return null;
+        }
+        return RoutePaths.login;
       },
       routes: [
-        // 啟動頁
+        // 啟動頁 / 自動登入動畫歡迎頁
         GoRoute(
           path: RoutePaths.splash,
-          builder: (context, state) => const _SplashPage(),
+          builder: (context, state) => const AutoLoginWelcomePage(),
+        ),
+
+        // 歡迎頁（首次啟動或從設定頁手動查看）
+        GoRoute(
+          path: RoutePaths.welcome,
+          builder: (context, state) {
+            final fromSettings = state.uri.queryParameters['from'] == 'settings';
+            return WelcomePage(fromSettings: fromSettings);
+          },
         ),
 
         // 登入頁
         GoRoute(
           path: RoutePaths.login,
           builder: (context, state) => const LoginPage(),
+        ),
+
+        // 登入後初次設定引導頁（權限、上課提醒、IRS 監控與課程選擇）
+        GoRoute(
+          path: RoutePaths.postLoginSetup,
+          builder: (context, state) => const PostLoginSetupPage(),
         ),
 
         // 主要功能頁面 (需登入，包含底部導航)
@@ -199,6 +256,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RoutePaths.settingsLanguage,
         builder: (context, state) => const LanguageSelectionPage(),
+      ),
+      GoRoute(
+        path: RoutePaths.settingsClassReminders,
+        builder: (context, state) => const ClassReminderSettingsPage(),
       ),
     ],
     errorBuilder: (context, state) => _ErrorPage(error: state.error.toString()),

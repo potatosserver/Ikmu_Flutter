@@ -1,12 +1,15 @@
 // 設定頁面（搬移自 YouBike-Flutter 的 SettingGroupCard 簡約 Material 3 風格，並支援完整 i18n）
 
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/services/class_reminder_service.dart';
 import '../../../shared/widgets/setting_group_card.dart';
 import '../../courses/pages/my_schedule_page.dart';
 import '../../irs/services/irs_background_monitor_service.dart';
@@ -19,10 +22,12 @@ class SettingsPage extends ConsumerStatefulWidget {
 }
 
 class _SettingsPageState extends ConsumerState<SettingsPage> {
+  String _versionShort = 'v${AppConstants.version}';
   String _versionText =
       '${AppConstants.appName} v${AppConstants.version} (Build ${AppConstants.buildNumber})';
   int? _cachedEntriesCount;
   bool _isClearingCache = false;
+  bool _isResettingApp = false;
 
   @override
   void initState() {
@@ -36,6 +41,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       final info = await PackageInfo.fromPlatform();
       if (!mounted) return;
       setState(() {
+        _versionShort = 'v${info.version}';
         _versionText =
             '${AppConstants.appName} v${info.version} (Build ${info.buildNumber})';
       });
@@ -88,20 +94,32 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final authState = ref.watch(authControllerProvider);
     final irsSmartRecommend = ref.watch(irsSmartRecommendProvider);
     final bgState = ref.watch(irsBackgroundMonitorProvider);
+    final reminderState = ref.watch(classReminderProvider);
+    final enabledReminderCount = (reminderState.showPreClassCountdown ? 1 : 0) +
+        (reminderState.enableTenMinAlert ? 1 : 0) +
+        (reminderState.showInClassStatus ? 1 : 0);
+    final reminderShort = enabledReminderCount > 0
+        ? l10n.settingsClassRemindersSummary(enabledReminderCount)
+        : l10n.settingsClassRemindersOff;
     final profile = authState.userProfile;
     final hasUserId = authState.userId != null && authState.userId!.isNotEmpty;
+    final profileShort = hasUserId
+        ? (profile?.userName.isNotEmpty == true
+            ? profile!.userName
+            : authState.userId!)
+        : '-';
 
-    final bgSubtitle = bgState.enabled
+    final bgShort = bgState.enabled
         ? (bgState.watchedCourses.isEmpty
-            ? l10n.settingsIrsBgDetectEmpty
-            : l10n.settingsIrsBgDetectCount(bgState.watchedCourses.length))
-        : l10n.settingsIrsBgDetectOff;
+            ? l10n.settingsIrsBgEmptyShort
+            : l10n.settingsIrsBgCountShort(bgState.watchedCourses.length))
+        : l10n.settingsIrsBgOffShort;
 
-    final cacheSubtitle = _cachedEntriesCount == null
-        ? l10n.settingsClearCacheCalculating
+    final cacheShort = _cachedEntriesCount == null
+        ? '...'
         : (_cachedEntriesCount == 0
-            ? l10n.settingsClearCacheEmpty
-            : l10n.settingsClearCacheCount(_cachedEntriesCount!));
+            ? l10n.settingsClearCacheEmptyShort
+            : l10n.settingsClearCacheCountShort(_cachedEntriesCount!));
 
     return Scaffold(
       backgroundColor: cs.surface,
@@ -114,45 +132,27 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
           children: [
-            // ── 外觀與語言 ──
+            // ── 參數設定 ──
             SettingGroupCard(
-              title: l10n.settingsGroupAppearance,
+              title: l10n.settingsGroupGeneral,
               children: [
                 _buildItem(
                   icon: Icons.palette_outlined,
                   title: l10n.settingsTheme,
-                  subtitle: _themeLabel(themeMode, l10n),
-                  trailing: Icon(
-                    Icons.chevron_right_rounded,
-                    size: 22,
-                    color: cs.onSurfaceVariant,
-                  ),
+                  trailing: _buildValueChevron(_themeLabel(themeMode, l10n)),
                   onTap: () => context.push(RoutePaths.settingsTheme),
                 ),
                 _buildItem(
                   icon: Icons.language_outlined,
                   title: l10n.settingsLanguage,
-                  subtitle: _localeLabel(appLocale, l10n),
-                  trailing: Icon(
-                    Icons.chevron_right_rounded,
-                    size: 22,
-                    color: cs.onSurfaceVariant,
-                  ),
+                  trailing: _buildValueChevron(_localeLabel(appLocale, l10n)),
                   onTap: () => context.push(RoutePaths.settingsLanguage),
                 ),
-              ],
-            ),
-
-            // ── IRS 與通知 ──
-            SettingGroupCard(
-              title: l10n.settingsGroupIrs,
-              children: [
                 _buildItem(
                   icon: Icons.auto_awesome_outlined,
                   title: l10n.settingsIrsSmartRecommend,
-                  subtitle: l10n.settingsIrsSmartRecommendDesc,
                   trailing: Switch(
                     value: irsSmartRecommend,
                     onChanged: (value) {
@@ -164,26 +164,29 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     activeThumbColor: cs.onPrimary,
                   ),
                 ),
+              ],
+            ),
+
+            // ── 提醒與權限 ──
+            SettingGroupCard(
+              title: l10n.settingsGroupRemindersAndPerms,
+              children: [
+                _buildItem(
+                  icon: Icons.alarm_outlined,
+                  title: l10n.settingsClassReminders,
+                  trailing: _buildValueChevron(reminderShort),
+                  onTap: () => context.push(RoutePaths.settingsClassReminders),
+                ),
                 _buildItem(
                   icon: Icons.notifications_active_outlined,
                   title: l10n.settingsIrsBgDetect,
-                  subtitle: bgSubtitle,
-                  trailing: Icon(
-                    Icons.chevron_right_rounded,
-                    size: 22,
-                    color: cs.onSurfaceVariant,
-                  ),
+                  trailing: _buildValueChevron(bgShort),
                   onTap: () => context.push(RoutePaths.irsAutoDetect),
                 ),
                 _buildItem(
                   icon: Icons.shield_outlined,
                   title: l10n.settingsPermissions,
-                  subtitle: l10n.settingsPermissionsDesc,
-                  trailing: Icon(
-                    Icons.chevron_right_rounded,
-                    size: 22,
-                    color: cs.onSurfaceVariant,
-                  ),
+                  trailing: _buildValueChevron(null),
                   onTap: () => context.push(RoutePaths.permissions),
                 ),
               ],
@@ -196,26 +199,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 _buildItem(
                   icon: Icons.person_outline_rounded,
                   title: l10n.settingsProfile,
-                  subtitle: hasUserId
-                      ? '${profile?.userName.isNotEmpty == true ? profile!.userName : authState.userId}（${authState.userId}）'
-                      : '-',
-                  trailing: Icon(
-                    Icons.chevron_right_rounded,
-                    size: 22,
-                    color: cs.onSurfaceVariant,
-                  ),
+                  trailing: _buildValueChevron(profileShort),
                   onTap: () => _showProfileDialog(context, authState, l10n),
                 ),
                 _buildItem(
                   icon: Icons.lock_reset_rounded,
                   title: l10n.settingsResetPassword,
-                  subtitle: l10n.settingsResetPasswordDesc,
                   enabled: hasUserId,
-                  trailing: Icon(
-                    Icons.chevron_right_rounded,
-                    size: 22,
-                    color: cs.onSurfaceVariant,
-                  ),
+                  trailing: _buildValueChevron(null),
                   onTap: !hasUserId
                       ? null
                       : () => _showResetPasswordDialog(
@@ -234,49 +225,20 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               ],
             ),
 
-            // ── 資料與儲存 ──
-            SettingGroupCard(
-              title: l10n.settingsGroupStorage,
-              children: [
-                _buildItem(
-                  icon: Icons.cleaning_services_outlined,
-                  title: l10n.settingsClearCache,
-                  subtitle: cacheSubtitle,
-                  trailing: _isClearingCache
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Icon(
-                          Icons.chevron_right_rounded,
-                          size: 22,
-                          color: cs.onSurfaceVariant,
-                        ),
-                  onTap: _isClearingCache
-                      ? null
-                      : () => _showClearCacheDialog(context, l10n),
-                ),
-              ],
-            ),
-
             // ── 關於 ──
             SettingGroupCard(
               title: l10n.settingsGroupAbout,
               children: [
                 _buildItem(
                   icon: Icons.info_outline_rounded,
-                  title: l10n.settingsVersion,
-                  subtitle: _versionText,
+                  title: l10n.settingsAboutApp,
+                  trailing: _buildValueChevron(_versionShort),
+                  onTap: () => _showAboutDialog(context, l10n),
                 ),
                 _buildItem(
                   icon: Icons.privacy_tip_outlined,
                   title: l10n.settingsPrivacy,
-                  trailing: Icon(
-                    Icons.chevron_right_rounded,
-                    size: 22,
-                    color: cs.onSurfaceVariant,
-                  ),
+                  trailing: _buildValueChevron(null),
                   onTap: () => _showInfoDialog(
                     context,
                     l10n: l10n,
@@ -289,11 +251,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 _buildItem(
                   icon: Icons.description_outlined,
                   title: l10n.settingsTerms,
-                  trailing: Icon(
-                    Icons.chevron_right_rounded,
-                    size: 22,
-                    color: cs.onSurfaceVariant,
-                  ),
+                  trailing: _buildValueChevron(null),
                   onTap: () => _showInfoDialog(
                     context,
                     l10n: l10n,
@@ -305,9 +263,134 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 ),
               ],
             ),
+
+            // ── 重設 App ──
+            SettingGroupCard(
+              title: l10n.settingsGroupReset,
+              children: [
+                _buildItem(
+                  icon: Icons.cleaning_services_outlined,
+                  title: l10n.settingsClearCache,
+                  trailing: _isClearingCache
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : _buildValueChevron(cacheShort),
+                  onTap: _isClearingCache
+                      ? null
+                      : () => _showClearCacheDialog(context, l10n),
+                ),
+                _buildItem(
+                  icon: Icons.replay_rounded,
+                  title: l10n.settingsViewWelcome,
+                  onTap: () =>
+                      context.push('${RoutePaths.welcome}?from=settings'),
+                ),
+                _buildItem(
+                  icon: Icons.delete_forever_outlined,
+                  title: l10n.settingsClearAllData,
+                  subtitle: l10n.settingsClearAllDataDesc,
+                  iconColor: cs.error,
+                  titleColor: cs.error,
+                  subtitleColor: cs.error.withValues(alpha: 0.85),
+                  trailing: _isResettingApp
+                      ? SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: cs.error,
+                          ),
+                        )
+                      : null,
+                  onTap: _isResettingApp
+                      ? null
+                      : () => _showClearAllDataDialog(context, l10n),
+                ),
+              ],
+            ),
             const SizedBox(height: 16),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildValueChevron(String? value) {
+    final cs = Theme.of(context).colorScheme;
+    if (value == null || value.isEmpty) {
+      return Icon(
+        Icons.chevron_right_rounded,
+        size: 22,
+        color: cs.onSurfaceVariant,
+      );
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 132),
+          child: Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 13,
+              color: cs.onSurfaceVariant,
+            ),
+          ),
+        ),
+        const SizedBox(width: 4),
+        Icon(
+          Icons.chevron_right_rounded,
+          size: 22,
+          color: cs.onSurfaceVariant,
+        ),
+      ],
+    );
+  }
+
+  void _showAboutDialog(BuildContext context, AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.settingsAboutApp),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.appSubtitle,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: cs.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Icon(Icons.info_outline_rounded,
+                    size: 18, color: cs.onSurfaceVariant),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    _versionText,
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        actions: [
+          FilledButton.tonal(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.commonClose),
+          ),
+        ],
       ),
     );
   }
@@ -611,6 +694,74 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       );
     } finally {
       if (mounted) setState(() => _isClearingCache = false);
+    }
+  }
+
+  void _showClearAllDataDialog(BuildContext context, AppLocalizations l10n) {
+    final cs = Theme.of(context).colorScheme;
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        icon: Icon(Icons.delete_forever_outlined, color: cs.error, size: 32),
+        title: Text(l10n.settingsClearAllConfirmTitle),
+        content: Text(l10n.settingsClearAllConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: cs.error,
+              foregroundColor: cs.onError,
+            ),
+            onPressed: () async {
+              Navigator.pop(ctx);
+              await _performClearAllAppData();
+            },
+            child: Text(l10n.settingsClearAllConfirmAction),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _performClearAllAppData() async {
+    setState(() => _isResettingApp = true);
+    try {
+      // 1. 清除所有離線快取（課表、行事曆、場地、新聞等）
+      final cache = ref.read(cacheServiceProvider);
+      await Future.wait(_clearableBoxes.map(cache.clear));
+
+      // 2. 登出並停止/清除 IRS 監控課程與桌面小工具
+      await ref.read(authControllerProvider.notifier).logout();
+
+      // 3. 清除所有安全儲存（含記住的帳號密碼與 token）
+      try {
+        await const FlutterSecureStorage().deleteAll();
+      } catch (_) {}
+
+      // 4. 清除所有 SharedPreferences 偏好設定
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.clear();
+      } catch (_) {}
+
+      // 5. 還原各 Provider 狀態至初始預設值
+      await ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.system);
+      await ref.read(localeProvider.notifier).setLanguageCode(null);
+      await ref.read(irsSmartRecommendProvider.notifier).setEnabled(true);
+      await ref.read(classReminderProvider.notifier).resetToInitial();
+
+      if (!mounted) return;
+      context.go(RoutePaths.welcome);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _isResettingApp = false);
     }
   }
 

@@ -2,23 +2,30 @@
 // 不使用 @freezed 避免代碼生成衝突
 
 import 'dart:convert';
+import 'dart:io' show Platform;
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:flutter/foundation.dart';
 
 import '../api/endpoints/endpoints.dart';
 import '../api/models.dart';
+import '../constants/api_constants.dart';
 import '../providers.dart';
+import '../../features/courses/pages/my_schedule_page.dart';
 import '../../features/irs/providers/irs_providers.dart';
+import '../../features/irs/services/irs_background_monitor_service.dart';
 import 'review_demo_account.dart';
 
 /// 認證狀態
 class AuthState {
   const AuthState({
     this.isLoading = false,
+    this.isCheckingAutoLogin = false,
     this.isLoggedIn = false,
     this.userProfile,
+    this.cachedProfile,
     this.token,
     this.error,
     this.rememberMe = false,
@@ -26,10 +33,16 @@ class AuthState {
     this.password,
   });
 
-  factory AuthState.initial() => const AuthState();
+  factory AuthState.initial() => const AuthState(isCheckingAutoLogin: true);
   final bool isLoading;
+
+  /// App 剛啟動時是否正在檢查／執行記住帳密自動登入
+  final bool isCheckingAutoLogin;
   final bool isLoggedIn;
   final UserProfile? userProfile;
+
+  /// 上次登入儲存的使用者資訊（供自動登入動畫歡迎頁立即顯示）
+  final UserProfile? cachedProfile;
   final String? token;
   final String? error;
   final bool rememberMe;
@@ -40,8 +53,10 @@ class AuthState {
 
   AuthState copyWith({
     bool? isLoading,
+    bool? isCheckingAutoLogin,
     bool? isLoggedIn,
     UserProfile? userProfile,
+    Object? cachedProfile = _unset,
     String? token,
     Object? error = _unset,
     bool? rememberMe,
@@ -50,8 +65,12 @@ class AuthState {
   }) {
     return AuthState(
       isLoading: isLoading ?? this.isLoading,
+      isCheckingAutoLogin: isCheckingAutoLogin ?? this.isCheckingAutoLogin,
       isLoggedIn: isLoggedIn ?? this.isLoggedIn,
       userProfile: userProfile ?? this.userProfile,
+      cachedProfile: identical(cachedProfile, _unset)
+          ? this.cachedProfile
+          : cachedProfile as UserProfile?,
       token: token ?? this.token,
       error: identical(error, _unset) ? this.error : error as String?,
       rememberMe: rememberMe ?? this.rememberMe,
@@ -65,8 +84,10 @@ class AuthState {
     if (identical(this, other)) return true;
     return other is AuthState &&
         other.isLoading == isLoading &&
+        other.isCheckingAutoLogin == isCheckingAutoLogin &&
         other.isLoggedIn == isLoggedIn &&
         other.userProfile == userProfile &&
+        other.cachedProfile == cachedProfile &&
         other.token == token &&
         other.error == error &&
         other.rememberMe == rememberMe &&
@@ -77,8 +98,10 @@ class AuthState {
   @override
   int get hashCode => Object.hash(
         isLoading,
+        isCheckingAutoLogin,
         isLoggedIn,
         userProfile,
+        cachedProfile,
         token,
         error,
         rememberMe,
@@ -109,7 +132,7 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
     return AuthState.initial();
   }
 
-  /// 嘗試自動登入
+  /// 嘗試自動登入（讀取上次儲存的使用者資料以顯示美觀動畫歡迎頁，不閃過登入表單）
   Future<void> _tryAutoLogin() async {
     try {
       final token = await _safeRead(_tokenKey);
@@ -119,18 +142,44 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
       if (token != null && rememberMe) {
         final userId = await _safeRead(_savedUserIdKey);
         final password = await _safeRead(_savedPasswordKey);
+        final rawProfile = await _safeRead(_userProfileKey);
+
+        UserProfile? cachedProfile;
+        if (rawProfile != null && rawProfile.isNotEmpty) {
+          try {
+            cachedProfile = UserProfile.fromJson(
+              Map<String, dynamic>.from(jsonDecode(rawProfile) as Map),
+            );
+          } catch (_) {}
+        }
 
         if (userId != null && password != null) {
-          state = state.copyWith(isLoading: true);
-          await login(
+          state = state.copyWith(
+            isLoading: true,
+            isCheckingAutoLogin: true,
+            cachedProfile: cachedProfile,
             userId: userId,
-            password: password,
-            rememberMe: true,
           );
+          // 留出短暫時間讓使用者看到流暢的歡迎動畫，同時背景執行登入驗證
+          final results = await Future.wait<dynamic>([
+            login(
+              userId: userId,
+              password: password,
+              rememberMe: true,
+            ),
+            Future<void>.delayed(const Duration(milliseconds: 950)),
+          ]);
+          final ok = results.first == true;
+          if (!ok) {
+            state = state.copyWith(isCheckingAutoLogin: false, isLoading: false);
+          }
+          return;
         }
       }
+      state = state.copyWith(isCheckingAutoLogin: false, isLoading: false);
     } catch (e) {
       debugPrint('自動登入失敗: $e');
+      state = state.copyWith(isCheckingAutoLogin: false, isLoading: false);
     }
   }
 
@@ -153,9 +202,11 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
       );
       state = state.copyWith(
         isLoading: false,
+        isCheckingAutoLogin: false,
         isLoggedIn: true,
         token: ReviewDemoAccount.demoToken,
         userProfile: ReviewDemoAccount.demoProfile,
+        cachedProfile: ReviewDemoAccount.demoProfile,
         rememberMe: rememberMe,
         userId: ReviewDemoAccount.userId,
         password: ReviewDemoAccount.password,
@@ -187,9 +238,11 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
 
           state = state.copyWith(
             isLoading: false,
+            isCheckingAutoLogin: false,
             isLoggedIn: true,
             token: token,
             userProfile: userProfile,
+            cachedProfile: userProfile,
             rememberMe: rememberMe,
             userId: userId,
             password: password,
@@ -223,7 +276,7 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
     }
   }
 
-  /// 登出
+  /// 登出（同時清除課表快取、桌面小工具與 IRS 監控課程）
   Future<void> logout() async {
     state = state.copyWith(isLoading: true);
 
@@ -235,8 +288,42 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
     } catch (e) {
       debugPrint('登出 API 呼叫失敗: $e');
     } finally {
+      await _clearUserDataOnLogout();
       await _clearAuthData();
-      state = AuthState.initial();
+      state = const AuthState(isCheckingAutoLogin: false);
+    }
+  }
+
+  /// 登出時清除使用者相關快取與背景監控（課表快取、桌面小工具、IRS 監控課程）
+  Future<void> _clearUserDataOnLogout() async {
+    try {
+      final irsBg = ref.read(irsBackgroundMonitorProvider.notifier);
+      await irsBg.clearCourses();
+      await irsBg.setEnabled(enabled: false);
+    } catch (e) {
+      debugPrint('登出清除 IRS 監控課程失敗: $e');
+    }
+
+    try {
+      await ref.read(cacheServiceProvider).clear(CacheBoxes.courses);
+      ref.invalidate(scheduleProvider);
+    } catch (e) {
+      debugPrint('登出清除課表快取失敗: $e');
+    }
+
+    if (!kIsWeb && Platform.isAndroid) {
+      try {
+        await const MethodChannel('com.potatossever.ikmuplus/irs_monitor')
+            .invokeMethod<bool>(
+          'syncScheduleWidget',
+          <String, dynamic>{
+            'semester': '',
+            'coursesJson': '[]',
+          },
+        );
+      } catch (e) {
+        debugPrint('登出清除桌面課表小工具失敗: $e');
+      }
     }
   }
 

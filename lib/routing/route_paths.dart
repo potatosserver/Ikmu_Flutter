@@ -12,6 +12,9 @@ class RoutePaths {
   /// 啟動頁
   static const String splash = '/';
 
+  /// 歡迎頁
+  static const String welcome = '/welcome';
+
   /// 登入頁
   static const String login = '/login';
 
@@ -84,6 +87,12 @@ class RoutePaths {
 
   /// 語言選擇頁
   static const String settingsLanguage = '/settings/language';
+
+  /// 上課提醒設定頁
+  static const String settingsClassReminders = '/settings/class-reminders';
+
+  /// 登入後初次設定引導頁
+  static const String postLoginSetup = '/post-login-setup';
 
   /// 權限授權引導頁
   static const String permissions = '/permissions';
