@@ -1,14 +1,20 @@
 // 主要 Scaffold 佈局
 // 提供底部導航、抽屜、安全區域適配
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../core.dart';
+import '../../core/config/app_environment.dart';
 import '../../core/l10n/app_localizations.dart';
+import '../../core/services/update_checker_service.dart';
 import '../../core/ui/responsive.dart';
+import 'github_update_alert_dialog.dart';
 
 /// 應用主 Scaffold - 底部導航 + 頁面內容
 class AppScaffold extends ConsumerStatefulWidget {
@@ -65,8 +71,50 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _updateIndexFromRoute();
+      if (mounted) {
+        _updateIndexFromRoute();
+        unawaited(_checkStartupUpdate());
+      }
     });
+  }
+
+  /// 啟動自動檢查更新（每次 App 啟動只執行一次，依 UPDATE_CHANNEL 分流）
+  Future<void> _checkStartupUpdate() async {
+    if (UpdateCheckerService.hasRunStartupCheck) return;
+    UpdateCheckerService.markStartupCheckDone();
+
+    if (AppEnvironment.isWeb || AppEnvironment.isTest) return;
+
+    // 稍作延遲，避免干擾啟動動畫或登入轉場
+    await Future<void>.delayed(const Duration(milliseconds: 1200));
+    if (!mounted) return;
+
+    final service = UpdateCheckerService();
+    try {
+      if (AppEnvironment.isGooglePlay) {
+        final updateInfo = await service.checkForGooglePlayUpdate();
+        if (updateInfo != null && mounted) {
+          await service.startGooglePlayUpdate(updateInfo);
+        }
+        return;
+      }
+
+      if (AppEnvironment.isGithub) {
+        final info = await PackageInfo.fromPlatform();
+        final currentVersion = info.version.split('+').first;
+        final result = await service.checkForUpdate(
+          currentVersion: currentVersion,
+        );
+        if (!mounted || result.hasError || result.isLatest) return;
+        final release =
+            result.githubRelease ?? await service.getLatestGithubRelease();
+        if (release != null && mounted) {
+          await GithubUpdateAlertDialog.show(context, release);
+        }
+      }
+    } catch (e) {
+      debugPrint('[StartupUpdate] 自動檢查更新失敗: $e');
+    }
   }
 
   @override

@@ -100,6 +100,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeActionNews => 'Campus News';
 
   @override
+  String get homeActionMail => 'KMU Mail';
+
+  @override
   String get homeActionSettings => 'Settings';
 
   @override
@@ -828,4 +831,222 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsClearAllConfirmAction => 'Clear All';
+
+  @override
+  String get settingsCheckUpdates => 'Check for Updates';
+
+  @override
+  String get settingsOpenGooglePlay => 'Open Google Play Store';
+
+  @override
+  String get updateChecking => 'Checking for updates...';
+
+  @override
+  String get updateAlreadyLatest => 'You\'re already on the latest version';
+
+  @override
+  String get updateCheckFailed => 'Update check failed';
+
+  @override
+  String get updateAvailableTitle => 'Update Available';
+
+  @override
+  String get updateNewVersionLabel => 'Latest version';
+
+  @override
+  String get updateReleaseDetailsFallback =>
+      'A new version is available. Open GitHub to view release notes and download.';
+
+  @override
+  String get updateOpenGithub => 'Open GitHub';
+
+  @override
+  String get mailTitle => 'KMU Mail';
+
+  @override
+  String get mailFoldersTooltip => 'Folders';
+
+  @override
+  String mailSearchHint(String folder) {
+    return 'Search in $folder';
+  }
+
+  @override
+  String get mailFolderInbox => 'Inbox';
+
+  @override
+  String get mailFolderStarred => 'Starred';
+
+  @override
+  String get mailFolderSent => 'Sent';
+
+  @override
+  String get mailFolderDrafts => 'Drafts';
+
+  @override
+  String get mailFolderJunk => 'Spam';
+
+  @override
+  String get mailFolderTrash => 'Trash';
+
+  @override
+  String get mailFilterAll => 'All';
+
+  @override
+  String get mailFilterUnread => 'Unread';
+
+  @override
+  String get mailFilterStarred => 'Starred';
+
+  @override
+  String get mailFilterAttachments => 'Attachments';
+
+  @override
+  String get mailComposeAction => 'Compose';
+
+  @override
+  String get mailComposeTitle => 'Compose';
+
+  @override
+  String get mailSendAction => 'Send';
+
+  @override
+  String get mailAttachFile => 'Attach file';
+
+  @override
+  String get mailFromLabel => 'From';
+
+  @override
+  String get mailToLabel => 'To';
+
+  @override
+  String get mailCcLabel => 'Cc';
+
+  @override
+  String get mailBccLabel => 'Bcc';
+
+  @override
+  String get mailDateLabel => 'Date';
+
+  @override
+  String get mailSubjectHint => 'Subject';
+
+  @override
+  String get mailBodyHint => 'Compose email...';
+
+  @override
+  String get mailNoSubject => '(No subject)';
+
+  @override
+  String get mailYesterday => 'Yesterday';
+
+  @override
+  String get mailEmptyFolder => 'No emails in this folder';
+
+  @override
+  String get mailLoadMore => 'Load more emails';
+
+  @override
+  String get mailConnectFailedTitle => 'Unable to connect to KMU Mail';
+
+  @override
+  String get mailRecipientRequired => 'Please enter at least one recipient';
+
+  @override
+  String get mailSentSuccess => 'Email sent';
+
+  @override
+  String get mailSendFailed => 'Failed to send email';
+
+  @override
+  String get mailDeleted => 'Email deleted';
+
+  @override
+  String get mailMarkRead => 'Mark as read';
+
+  @override
+  String get mailMarkUnread => 'Mark as unread';
+
+  @override
+  String get mailDeleteAction => 'Delete';
+
+  @override
+  String get mailReplyAction => 'Reply';
+
+  @override
+  String get mailReplyAllAction => 'Reply all';
+
+  @override
+  String get mailForwardAction => 'Forward';
+
+  @override
+  String get mailViewHtml => 'View HTML';
+
+  @override
+  String get mailViewPlainText => 'View plain text';
+
+  @override
+  String get mailAttachmentsLabel => 'Attachments';
+
+  @override
+  String get mailDownloadAttachment => 'Download attachment';
+
+  @override
+  String get mailAttachmentSaved => 'Attachment saved';
+
+  @override
+  String get mailAttachmentUnavailable => 'Attachment unavailable';
+
+  @override
+  String get mailShowQuoted => 'Show quoted text';
+
+  @override
+  String get mailHideQuoted => 'Hide quoted text';
+
+  @override
+  String get mailDiscardDraftTitle => 'Save draft?';
+
+  @override
+  String get mailDiscardDraftBody =>
+      'Would you like to save this message as a draft before closing?';
+
+  @override
+  String get mailDiscardAction => 'Discard';
+
+  @override
+  String get mailSaveDraftAction => 'Save draft';
+
+  @override
+  String get mailDraftSaved => 'Saved to drafts';
+
+  @override
+  String get mailSettingsTitle => 'Mail Account Settings';
+
+  @override
+  String get mailSettingsHint =>
+      'Defaults to your KMU login (u<ID>@kmu.edu.tw) with imap.kmu.edu.tw (993) and smtp.kmu.edu.tw (465). Customize below if you use a staff address or separate password.';
+
+  @override
+  String get mailAddressLabel => 'Email address';
+
+  @override
+  String get mailServerAdvanced => 'Advanced Server Settings (IMAP / SMTP)';
+
+  @override
+  String get mailTestConnection => 'Test Connection';
+
+  @override
+  String get mailSaveAndConnect => 'Save & Connect';
+
+  @override
+  String get mailResetDefault => 'Reset Default';
+
+  @override
+  String get mailSettingsIncomplete => 'Please enter both email and password';
+
+  @override
+  String get mailTestSuccess => 'IMAP & SMTP connection succeeded';
+
+  @override
+  String get mailTestFailed => 'Connection test failed';
 }

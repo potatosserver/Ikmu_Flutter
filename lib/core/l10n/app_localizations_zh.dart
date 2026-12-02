@@ -100,6 +100,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeActionNews => '校園新聞';
 
   @override
+  String get homeActionMail => '校園信箱';
+
+  @override
   String get homeActionSettings => '系統設定';
 
   @override
@@ -808,4 +811,220 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsClearAllConfirmAction => '確定清除';
+
+  @override
+  String get settingsCheckUpdates => '檢查更新';
+
+  @override
+  String get settingsOpenGooglePlay => '前往 Google Play 商店';
+
+  @override
+  String get updateChecking => '正在檢查更新...';
+
+  @override
+  String get updateAlreadyLatest => '目前已是最新版本';
+
+  @override
+  String get updateCheckFailed => '檢查更新失敗';
+
+  @override
+  String get updateAvailableTitle => '發現新版本';
+
+  @override
+  String get updateNewVersionLabel => '最新版本';
+
+  @override
+  String get updateReleaseDetailsFallback => '已有新版本可供下載，請前往 GitHub 查看更新內容。';
+
+  @override
+  String get updateOpenGithub => '前往 GitHub';
+
+  @override
+  String get mailTitle => '高醫校園信箱';
+
+  @override
+  String get mailFoldersTooltip => '資料夾';
+
+  @override
+  String mailSearchHint(String folder) {
+    return '在「$folder」中搜尋郵件';
+  }
+
+  @override
+  String get mailFolderInbox => '收件匣';
+
+  @override
+  String get mailFolderStarred => '已加星號';
+
+  @override
+  String get mailFolderSent => '寄件備份';
+
+  @override
+  String get mailFolderDrafts => '草稿';
+
+  @override
+  String get mailFolderJunk => '垃圾郵件';
+
+  @override
+  String get mailFolderTrash => '垃圾桶';
+
+  @override
+  String get mailFilterAll => '全部';
+
+  @override
+  String get mailFilterUnread => '未讀';
+
+  @override
+  String get mailFilterStarred => '星號';
+
+  @override
+  String get mailFilterAttachments => '有附件';
+
+  @override
+  String get mailComposeAction => '撰寫';
+
+  @override
+  String get mailComposeTitle => '撰寫郵件';
+
+  @override
+  String get mailSendAction => '傳送';
+
+  @override
+  String get mailAttachFile => '附加檔案';
+
+  @override
+  String get mailFromLabel => '寄件者';
+
+  @override
+  String get mailToLabel => '收件者';
+
+  @override
+  String get mailCcLabel => '副本';
+
+  @override
+  String get mailBccLabel => '密件副本';
+
+  @override
+  String get mailDateLabel => '日期';
+
+  @override
+  String get mailSubjectHint => '主旨';
+
+  @override
+  String get mailBodyHint => '撰寫郵件內容...';
+
+  @override
+  String get mailNoSubject => '(無主旨)';
+
+  @override
+  String get mailYesterday => '昨天';
+
+  @override
+  String get mailEmptyFolder => '這個資料夾目前沒有郵件';
+
+  @override
+  String get mailLoadMore => '載入更多郵件';
+
+  @override
+  String get mailConnectFailedTitle => '無法連線至高醫信箱';
+
+  @override
+  String get mailRecipientRequired => '請至少輸入一位收件者';
+
+  @override
+  String get mailSentSuccess => '郵件已寄出';
+
+  @override
+  String get mailSendFailed => '郵件寄送失敗';
+
+  @override
+  String get mailDeleted => '已刪除郵件';
+
+  @override
+  String get mailMarkRead => '標記為已讀';
+
+  @override
+  String get mailMarkUnread => '標記為未讀';
+
+  @override
+  String get mailDeleteAction => '刪除';
+
+  @override
+  String get mailReplyAction => '回覆';
+
+  @override
+  String get mailReplyAllAction => '全部回覆';
+
+  @override
+  String get mailForwardAction => '轉寄';
+
+  @override
+  String get mailViewHtml => '檢視 HTML 格式';
+
+  @override
+  String get mailViewPlainText => '檢視純文字';
+
+  @override
+  String get mailAttachmentsLabel => '附件';
+
+  @override
+  String get mailDownloadAttachment => '下載附件';
+
+  @override
+  String get mailAttachmentSaved => '附件已儲存';
+
+  @override
+  String get mailAttachmentUnavailable => '此附件暫時無法下載';
+
+  @override
+  String get mailShowQuoted => '顯示引用內容';
+
+  @override
+  String get mailHideQuoted => '隱藏引用內容';
+
+  @override
+  String get mailDiscardDraftTitle => '尚未寄出郵件';
+
+  @override
+  String get mailDiscardDraftBody => '是否要將目前編輯中的郵件儲存為草稿？';
+
+  @override
+  String get mailDiscardAction => '捨棄';
+
+  @override
+  String get mailSaveDraftAction => '儲存草稿';
+
+  @override
+  String get mailDraftSaved => '已儲存至草稿';
+
+  @override
+  String get mailSettingsTitle => '信箱帳號設定';
+
+  @override
+  String get mailSettingsHint =>
+      '預設使用高醫登入帳密（學生為 u學號@kmu.edu.tw），伺服器為 imap.kmu.edu.tw (993) 與 smtp.kmu.edu.tw (465)。若您為教職員或另設信箱密碼，可在此手動修改。';
+
+  @override
+  String get mailAddressLabel => '電子郵件地址';
+
+  @override
+  String get mailServerAdvanced => '進階伺服器設定（IMAP / SMTP）';
+
+  @override
+  String get mailTestConnection => '測試連線';
+
+  @override
+  String get mailSaveAndConnect => '儲存並連線';
+
+  @override
+  String get mailResetDefault => '還原預設';
+
+  @override
+  String get mailSettingsIncomplete => '請完整填寫電子郵件與密碼';
+
+  @override
+  String get mailTestSuccess => 'IMAP 與 SMTP 伺服器連線測試成功';
+
+  @override
+  String get mailTestFailed => '連線測試失敗';
 }

@@ -8,8 +8,11 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core.dart';
+import '../../../core/config/app_environment.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/services/class_reminder_service.dart';
+import '../../../core/services/update_checker_service.dart';
+import '../../../shared/widgets/github_update_alert_dialog.dart';
 import '../../../shared/widgets/setting_group_card.dart';
 import '../../courses/pages/my_schedule_page.dart';
 import '../../irs/services/irs_background_monitor_service.dart';
@@ -22,12 +25,14 @@ class SettingsPage extends ConsumerStatefulWidget {
 }
 
 class _SettingsPageState extends ConsumerState<SettingsPage> {
+  String _versionOnly = AppConstants.version;
   String _versionShort = 'v${AppConstants.version}';
   String _versionText =
       '${AppConstants.appName} v${AppConstants.version} (Build ${AppConstants.buildNumber})';
   int? _cachedEntriesCount;
   bool _isClearingCache = false;
   bool _isResettingApp = false;
+  bool _isCheckingUpdate = false;
 
   @override
   void initState() {
@@ -41,6 +46,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       final info = await PackageInfo.fromPlatform();
       if (!mounted) return;
       setState(() {
+        _versionOnly = info.version.split('+').first;
         _versionShort = 'v${info.version}';
         _versionText =
             '${AppConstants.appName} v${info.version} (Build ${info.buildNumber})';
@@ -235,6 +241,32 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   trailing: _buildValueChevron(_versionShort),
                   onTap: () => _showAboutDialog(context, l10n),
                 ),
+                if (!AppEnvironment.isWeb)
+                  _buildItem(
+                    icon: Icons.system_update_outlined,
+                    title: l10n.settingsCheckUpdates,
+                    trailing: _isCheckingUpdate
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : _buildValueChevron(null),
+                    onTap: _isCheckingUpdate
+                        ? null
+                        : () => _checkForUpdates(l10n),
+                  ),
+                if (AppEnvironment.isGooglePlay || AppEnvironment.isWeb)
+                  _buildItem(
+                    icon: Icons.shop_outlined,
+                    title: l10n.settingsOpenGooglePlay,
+                    trailing: Icon(
+                      Icons.open_in_new_rounded,
+                      size: 20,
+                      color: cs.onSurfaceVariant,
+                    ),
+                    onTap: () => UpdateCheckerService().openGooglePlayStore(),
+                  ),
                 _buildItem(
                   icon: Icons.privacy_tip_outlined,
                   title: l10n.settingsPrivacy,
@@ -383,6 +415,20 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 ),
               ],
             ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Icon(Icons.storefront_outlined,
+                    size: 18, color: cs.onSurfaceVariant),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Channel: ${AppEnvironment.displayChannel}',
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
         actions: [
@@ -393,6 +439,80 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         ],
       ),
     );
+  }
+
+  Future<void> _checkForUpdates(AppLocalizations l10n) async {
+    setState(() => _isCheckingUpdate = true);
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.updateChecking),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+
+    final service = UpdateCheckerService();
+    try {
+      final result = await service.checkForUpdate(
+        currentVersion: _versionOnly,
+      );
+      if (!mounted) return;
+      messenger.hideCurrentSnackBar();
+
+      if (result.hasError) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              '${l10n.updateCheckFailed}: ${result.errorMessage ?? ''}',
+            ),
+          ),
+        );
+        return;
+      }
+
+      if (result.hasGooglePlayUpdate && result.playUpdateInfo != null) {
+        await service.startGooglePlayUpdate(result.playUpdateInfo!);
+        return;
+      }
+
+      if (AppEnvironment.isGooglePlay || AppEnvironment.isWeb) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.updateAlreadyLatest)),
+        );
+        return;
+      }
+
+      if (result.isLatest) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.updateAlreadyLatest)),
+        );
+        return;
+      }
+
+      final release =
+          result.githubRelease ?? await service.getLatestGithubRelease();
+      if (!mounted) return;
+      if (release != null) {
+        await GithubUpdateAlertDialog.show(context, release);
+      } else {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              '${l10n.updateAvailableTitle}: v${result.latestVersion}',
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
+        SnackBar(content: Text('${l10n.updateCheckFailed}: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _isCheckingUpdate = false);
+    }
   }
 
   /// YouBike-Flutter 風格設定列表項

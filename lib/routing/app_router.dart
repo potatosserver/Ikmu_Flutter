@@ -23,6 +23,7 @@ import '../../features/irs/pages/irs_auto_detect_settings_page.dart';
 import '../../features/irs/pages/irs_detail_page.dart';
 import '../../features/irs/pages/irs_history_page.dart';
 import '../../features/irs/pages/irs_list_page.dart' show IrsListPage;
+import '../../features/mail/pages/mail_inbox_page.dart';
 import '../../features/settings/pages/class_reminder_settings_page.dart';
 import '../../features/settings/pages/language_selection_page.dart';
 import '../../features/settings/pages/permission_handler_page.dart';
@@ -155,6 +156,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: RoutePaths.calendar,
               builder: (context, state) => const CalendarPage(),
+            ),
+
+            // 校園信箱
+            GoRoute(
+              path: RoutePaths.mail,
+              builder: (context, state) => const MailInboxPage(),
             ),
 
           // 場地查詢

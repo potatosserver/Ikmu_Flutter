@@ -272,6 +272,12 @@ abstract class AppLocalizations {
   /// **'Campus News'**
   String get homeActionNews;
 
+  /// No description provided for @homeActionMail.
+  ///
+  /// In en, this message translates to:
+  /// **'KMU Mail'**
+  String get homeActionMail;
+
   /// No description provided for @homeActionSettings.
   ///
   /// In en, this message translates to:
@@ -1591,6 +1597,432 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear All'**
   String get settingsClearAllConfirmAction;
+
+  /// No description provided for @settingsCheckUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for Updates'**
+  String get settingsCheckUpdates;
+
+  /// No description provided for @settingsOpenGooglePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Google Play Store'**
+  String get settingsOpenGooglePlay;
+
+  /// No description provided for @updateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates...'**
+  String get updateChecking;
+
+  /// No description provided for @updateAlreadyLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re already on the latest version'**
+  String get updateAlreadyLatest;
+
+  /// No description provided for @updateCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Update check failed'**
+  String get updateCheckFailed;
+
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Available'**
+  String get updateAvailableTitle;
+
+  /// No description provided for @updateNewVersionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest version'**
+  String get updateNewVersionLabel;
+
+  /// No description provided for @updateReleaseDetailsFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version is available. Open GitHub to view release notes and download.'**
+  String get updateReleaseDetailsFallback;
+
+  /// No description provided for @updateOpenGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'Open GitHub'**
+  String get updateOpenGithub;
+
+  /// No description provided for @mailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'KMU Mail'**
+  String get mailTitle;
+
+  /// No description provided for @mailFoldersTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get mailFoldersTooltip;
+
+  /// No description provided for @mailSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in {folder}'**
+  String mailSearchHint(String folder);
+
+  /// No description provided for @mailFolderInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get mailFolderInbox;
+
+  /// No description provided for @mailFolderStarred.
+  ///
+  /// In en, this message translates to:
+  /// **'Starred'**
+  String get mailFolderStarred;
+
+  /// No description provided for @mailFolderSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get mailFolderSent;
+
+  /// No description provided for @mailFolderDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts'**
+  String get mailFolderDrafts;
+
+  /// No description provided for @mailFolderJunk.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam'**
+  String get mailFolderJunk;
+
+  /// No description provided for @mailFolderTrash.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash'**
+  String get mailFolderTrash;
+
+  /// No description provided for @mailFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get mailFilterAll;
+
+  /// No description provided for @mailFilterUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get mailFilterUnread;
+
+  /// No description provided for @mailFilterStarred.
+  ///
+  /// In en, this message translates to:
+  /// **'Starred'**
+  String get mailFilterStarred;
+
+  /// No description provided for @mailFilterAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get mailFilterAttachments;
+
+  /// No description provided for @mailComposeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Compose'**
+  String get mailComposeAction;
+
+  /// No description provided for @mailComposeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compose'**
+  String get mailComposeTitle;
+
+  /// No description provided for @mailSendAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get mailSendAction;
+
+  /// No description provided for @mailAttachFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach file'**
+  String get mailAttachFile;
+
+  /// No description provided for @mailFromLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get mailFromLabel;
+
+  /// No description provided for @mailToLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get mailToLabel;
+
+  /// No description provided for @mailCcLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cc'**
+  String get mailCcLabel;
+
+  /// No description provided for @mailBccLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bcc'**
+  String get mailBccLabel;
+
+  /// No description provided for @mailDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get mailDateLabel;
+
+  /// No description provided for @mailSubjectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get mailSubjectHint;
+
+  /// No description provided for @mailBodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Compose email...'**
+  String get mailBodyHint;
+
+  /// No description provided for @mailNoSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'(No subject)'**
+  String get mailNoSubject;
+
+  /// No description provided for @mailYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get mailYesterday;
+
+  /// No description provided for @mailEmptyFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'No emails in this folder'**
+  String get mailEmptyFolder;
+
+  /// No description provided for @mailLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more emails'**
+  String get mailLoadMore;
+
+  /// No description provided for @mailConnectFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to connect to KMU Mail'**
+  String get mailConnectFailedTitle;
+
+  /// No description provided for @mailRecipientRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter at least one recipient'**
+  String get mailRecipientRequired;
+
+  /// No description provided for @mailSentSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Email sent'**
+  String get mailSentSuccess;
+
+  /// No description provided for @mailSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send email'**
+  String get mailSendFailed;
+
+  /// No description provided for @mailDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Email deleted'**
+  String get mailDeleted;
+
+  /// No description provided for @mailMarkRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get mailMarkRead;
+
+  /// No description provided for @mailMarkUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as unread'**
+  String get mailMarkUnread;
+
+  /// No description provided for @mailDeleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get mailDeleteAction;
+
+  /// No description provided for @mailReplyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get mailReplyAction;
+
+  /// No description provided for @mailReplyAllAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply all'**
+  String get mailReplyAllAction;
+
+  /// No description provided for @mailForwardAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward'**
+  String get mailForwardAction;
+
+  /// No description provided for @mailViewHtml.
+  ///
+  /// In en, this message translates to:
+  /// **'View HTML'**
+  String get mailViewHtml;
+
+  /// No description provided for @mailViewPlainText.
+  ///
+  /// In en, this message translates to:
+  /// **'View plain text'**
+  String get mailViewPlainText;
+
+  /// No description provided for @mailAttachmentsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get mailAttachmentsLabel;
+
+  /// No description provided for @mailDownloadAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Download attachment'**
+  String get mailDownloadAttachment;
+
+  /// No description provided for @mailAttachmentSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment saved'**
+  String get mailAttachmentSaved;
+
+  /// No description provided for @mailAttachmentUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment unavailable'**
+  String get mailAttachmentUnavailable;
+
+  /// No description provided for @mailShowQuoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Show quoted text'**
+  String get mailShowQuoted;
+
+  /// No description provided for @mailHideQuoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide quoted text'**
+  String get mailHideQuoted;
+
+  /// No description provided for @mailDiscardDraftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft?'**
+  String get mailDiscardDraftTitle;
+
+  /// No description provided for @mailDiscardDraftBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Would you like to save this message as a draft before closing?'**
+  String get mailDiscardDraftBody;
+
+  /// No description provided for @mailDiscardAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get mailDiscardAction;
+
+  /// No description provided for @mailSaveDraftAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get mailSaveDraftAction;
+
+  /// No description provided for @mailDraftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to drafts'**
+  String get mailDraftSaved;
+
+  /// No description provided for @mailSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mail Account Settings'**
+  String get mailSettingsTitle;
+
+  /// No description provided for @mailSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Defaults to your KMU login (u<ID>@kmu.edu.tw) with imap.kmu.edu.tw (993) and smtp.kmu.edu.tw (465). Customize below if you use a staff address or separate password.'**
+  String get mailSettingsHint;
+
+  /// No description provided for @mailAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get mailAddressLabel;
+
+  /// No description provided for @mailServerAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced Server Settings (IMAP / SMTP)'**
+  String get mailServerAdvanced;
+
+  /// No description provided for @mailTestConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Connection'**
+  String get mailTestConnection;
+
+  /// No description provided for @mailSaveAndConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & Connect'**
+  String get mailSaveAndConnect;
+
+  /// No description provided for @mailResetDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Default'**
+  String get mailResetDefault;
+
+  /// No description provided for @mailSettingsIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter both email and password'**
+  String get mailSettingsIncomplete;
+
+  /// No description provided for @mailTestSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'IMAP & SMTP connection succeeded'**
+  String get mailTestSuccess;
+
+  /// No description provided for @mailTestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection test failed'**
+  String get mailTestFailed;
 }
 
 class _AppLocalizationsDelegate
