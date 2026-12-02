@@ -2,7 +2,7 @@ name: ikmu_flutter
 description: "i高醫 - 高雄醫學大學行動查詢系統 Flutter 跨平台應用"
 publish_to: 'none'
 
-version: 1.0.2+4
+version: 1.1.0+5
 
 environment:
   sdk: '>=3.5.0 <4.0.0'
