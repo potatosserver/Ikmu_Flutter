@@ -2,6 +2,7 @@
 // 提供底部導航、抽屜、安全區域適配
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -24,6 +25,7 @@ class AppScaffold extends ConsumerStatefulWidget {
 class _AppScaffoldState extends ConsumerState<AppScaffold> {
   // 當前選中的標籤索引
   int _currentIndex = 0;
+  DateTime? _lastBackPressedAt;
 
   // 主要功能頁面路由對應
   final List<_NavItem> _navItems = const [
@@ -110,6 +112,39 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
     }
   }
 
+  void _handleSystemBack(BuildContext context, AppLocalizations l10n) {
+    final router = GoRouter.of(context);
+    if (router.canPop()) {
+      router.pop();
+      return;
+    }
+
+    final location = GoRouterState.of(context).matchedLocation;
+    if (location != RoutePaths.home) {
+      // 非首頁分頁（或從通知／桌面小工具直接跳入的分頁）：返回鍵優先回到首頁
+      context.go(RoutePaths.home);
+      return;
+    }
+
+    // 已在首頁根節點：2 秒內連按兩次返回鍵才退出 App，避免誤觸關閉
+    final now = DateTime.now();
+    if (_lastBackPressedAt == null ||
+        now.difference(_lastBackPressedAt!) > const Duration(seconds: 2)) {
+      _lastBackPressedAt = now;
+      final messenger = ScaffoldMessenger.of(context);
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.pressBackAgainToExit),
+          duration: const Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+    SystemNavigator.pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -117,8 +152,9 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
     final useRail = context.useNavigationRail;
     final extendedRail = context.useExtendedNavigationRail;
 
+    final Widget scaffold;
     if (useRail) {
-      return Scaffold(
+      scaffold = Scaffold(
         body: SafeArea(
           child: Row(
             children: [
@@ -166,25 +202,39 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
           ),
         ),
       );
+    } else {
+      scaffold = Scaffold(
+        body: SafeArea(
+          top: true,
+          bottom: false, // NavigationBar 會處理底部安全區
+          child: widget.child,
+        ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _currentIndex,
+          onDestinationSelected: _onTap,
+          destinations: _navItems
+              .map(
+                (item) => NavigationDestination(
+                  icon: Icon(item.icon),
+                  selectedIcon: Icon(item.activeIcon),
+                  label: _localizedLabel(item.path, l10n),
+                ),
+              )
+              .toList(),
+          height: 72,
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        ),
+      );
     }
 
-    return Scaffold(
-      body: SafeArea(
-        top: true,
-        bottom: false, // NavigationBar 會處理底部安全區
-        child: widget.child,
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
-        onDestinationSelected: _onTap,
-        destinations: _navItems.map((item) => NavigationDestination(
-          icon: Icon(item.icon),
-          selectedIcon: Icon(item.activeIcon),
-          label: _localizedLabel(item.path, l10n),
-        )).toList(),
-        height: 72,
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-      ),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          _handleSystemBack(context, l10n);
+        }
+      },
+      child: scaffold,
     );
   }
 }

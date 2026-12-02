@@ -46,6 +46,24 @@
 
   "settingsTitle": "Settings",
   "settingsGroupAppearance": "Appearance & Language",
+  "settingsGroupGeneral": "Preferences",
+  "settingsGroupRemindersAndPerms": "Reminders & Permissions",
+  "settingsAboutApp": "About Ikmu Plus",
+  "settingsIrsBgOffShort": "Off",
+  "settingsIrsBgEmptyShort": "No courses",
+  "settingsIrsBgCountShort": "{count} active",
+  "@settingsIrsBgCountShort": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "settingsClearCacheCountShort": "{count} items",
+  "@settingsClearCacheCountShort": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "settingsClearCacheEmptyShort": "Empty",
   "settingsTheme": "Theme",
   "settingsThemeSystem": "System default",
   "settingsThemeLight": "Light",
@@ -76,7 +94,7 @@
   "settingsResetPasswordDesc": "Send password reset email to your backup email",
   "settingsLogout": "Sign Out",
   "settingsLogoutConfirmTitle": "Sign Out",
-  "settingsLogoutConfirmBody": "Are you sure you want to sign out of your account?",
+  "settingsLogoutConfirmBody": "Are you sure you want to sign out? This will also clear your local schedule cache, home screen schedule widgets, and IRS monitored courses.",
 
   "settingsGroupStorage": "Data & Storage",
   "settingsClearCache": "Clear Cache",
@@ -296,5 +314,69 @@
   "irsPaperFillTimeoutTitle": "Time's Up",
   "irsPaperFillTimeoutBody": "Your answers have been submitted automatically.",
   "irsPaperFillSubmitSuccess": "Answers submitted",
-  "irsPaperFillSubmitFailed": "Failed to submit answers. Please try again."
+  "irsPaperFillSubmitFailed": "Failed to submit answers. Please try again.",
+
+  "autoLoginSigningIn": "Signing you in automatically...",
+  "autoLoginChecking": "Checking sign-in status...",
+
+  "classReminderTitle": "Class Reminders",
+  "classReminderGroupTitle": "Pre-Class & In-Class Alerts",
+  "classReminderUnifiedHint": "In-class status automatically merges with IRS background monitoring into a single ongoing notification so your notification shade stays clean.",
+  "classReminderCountdownTitle": "Pre-Class Countdown",
+  "classReminderCountdownDesc": "Show minutes remaining until your next class starting 30 minutes beforehand",
+  "classReminderTenMinTitle": "10-Minute Pre-Class Alert",
+  "classReminderTenMinDesc": "Send a high-priority notification 10 minutes before each class starts",
+  "classReminderInClassTitle": "In-Class Status Banner",
+  "classReminderInClassDesc": "Show current class & room during class hours (unified with IRS monitor when active)",
+  "settingsClassReminders": "Class Reminders",
+  "settingsClassRemindersSummary": "{count} reminder(s) enabled",
+  "@settingsClassRemindersSummary": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "settingsClassRemindersOff": "Disabled",
+
+  "setupWizardTitle": "Quick Setup",
+  "setupWizardSkip": "Skip",
+  "setupWizardBack": "Back",
+  "setupWizardNext": "Next",
+  "setupWizardFinish": "Finish & Start",
+  "setupWizardStepOf": "Step {current} of {total}",
+  "@setupWizardStepOf": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "setupStepPermTitle": "Enable Permissions",
+  "setupStepPermSubtitle": "Allow notifications and background access so class reminders and IRS alerts arrive on time.",
+  "setupPermGranted": "Granted",
+  "setupPermAllow": "Allow",
+  "setupPermOptionalNote": "You can skip for now and adjust permissions anytime in Settings.",
+  "setupStepReminderTitle": "Class Reminder Preferences",
+  "setupStepReminderSubtitle": "Automatically scheduled from your timetable. You can change these anytime in Settings.",
+  "setupStepIrsTitle": "IRS Background Monitor",
+  "setupStepIrsSubtitle": "Automatically listens for live IRS quizzes only during selected class hours and stops after class.",
+  "setupStepIrsToggleDesc": "Auto-detect new IRS questions during class hours",
+  "setupStepIrsSelectCourses": "Courses to Monitor",
+  "setupStepIrsNoCourses": "No IRS courses loaded yet. You can finish setup now and choose courses later in Settings → Background Auto-Detection.",
+  "setupSelectAll": "Select All",
+  "irsBgSearchHint": "Search course or instructor...",
+  "pressBackAgainToExit": "Press back again to exit Ikmu Plus",
+
+  "welcomeTitle": "Welcome to Ikmu Plus",
+  "welcomeMessage": "Your Kaohsiung Medical University companion with timetable, smart class reminders, and live IRS quiz monitoring.",
+  "welcomeFeatureSchedule": "Timetable",
+  "welcomeFeatureReminder": "Class Reminders",
+  "welcomeFeatureIrs": "IRS Monitor",
+  "welcomeGetStarted": "Get Started",
+
+  "settingsGroupReset": "Reset App",
+  "settingsViewWelcome": "View Welcome Page",
+  "settingsClearAllData": "Clear All App Data",
+  "settingsClearAllDataDesc": "This will erase all app data and settings, restoring the app to its initial state.",
+  "settingsClearAllConfirmTitle": "Clear All App Data?",
+  "settingsClearAllConfirmBody": "This will sign you out and permanently remove saved credentials, cached schedules, IRS monitored courses, class reminders, and all preferences. This action cannot be undone.",
+  "settingsClearAllConfirmAction": "Clear All"
 }

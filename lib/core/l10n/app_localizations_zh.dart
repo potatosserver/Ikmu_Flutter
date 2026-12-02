@@ -109,6 +109,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsGroupAppearance => '外觀與語言';
 
   @override
+  String get settingsGroupGeneral => '參數設定';
+
+  @override
+  String get settingsGroupRemindersAndPerms => '提醒與權限';
+
+  @override
+  String get settingsAboutApp => '關於 Ikmu Plus';
+
+  @override
+  String get settingsIrsBgOffShort => '未啟用';
+
+  @override
+  String get settingsIrsBgEmptyShort => '尚未選課';
+
+  @override
+  String settingsIrsBgCountShort(int count) {
+    return '監聽 $count 門';
+  }
+
+  @override
+  String settingsClearCacheCountShort(int count) {
+    return '$count 筆';
+  }
+
+  @override
+  String get settingsClearCacheEmptyShort => '無快取';
+
+  @override
   String get settingsTheme => '主題模式';
 
   @override
@@ -180,7 +208,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsLogoutConfirmTitle => '確認登出';
 
   @override
-  String get settingsLogoutConfirmBody => '確定要登出目前帳號嗎？';
+  String get settingsLogoutConfirmBody =>
+      '確定要登出目前帳號嗎？此操作也會一併清除本機課表快取、桌面課表小工具與 IRS 背景監控課程。';
 
   @override
   String get settingsGroupStorage => '資料與儲存';
@@ -627,4 +656,156 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get irsPaperFillSubmitFailed => '連答送出失敗，請重試';
+
+  @override
+  String get autoLoginSigningIn => '正在使用已記住的帳號自動登入...';
+
+  @override
+  String get autoLoginChecking => '正在檢查登入狀態...';
+
+  @override
+  String get classReminderTitle => '上課提醒設定';
+
+  @override
+  String get classReminderGroupTitle => '課前與上課中提醒';
+
+  @override
+  String get classReminderUnifiedHint =>
+      '上課中狀態會與 IRS 背景監控自動整合於同一則常駐通知，不會在通知列重複跳出多則常駐通知。';
+
+  @override
+  String get classReminderCountdownTitle => '課前倒數提示（幾分鐘後上課）';
+
+  @override
+  String get classReminderCountdownDesc => '上課前 30 分鐘起在通知列顯示距離上課還有幾分鐘與教室資訊';
+
+  @override
+  String get classReminderTenMinTitle => '課前 10 分鐘上課提醒';
+
+  @override
+  String get classReminderTenMinDesc => '上課前 10 分鐘發送高優先級提醒通知，避免忘記上課';
+
+  @override
+  String get classReminderInClassTitle => '上課中狀態顯示';
+
+  @override
+  String get classReminderInClassDesc => '上課期間在通知列顯示目前課程與教室，若已開啟 IRS 監控將自動整合';
+
+  @override
+  String get settingsClassReminders => '上課提醒';
+
+  @override
+  String settingsClassRemindersSummary(int count) {
+    return '已啟用 $count 項提醒';
+  }
+
+  @override
+  String get settingsClassRemindersOff => '未啟用';
+
+  @override
+  String get setupWizardTitle => '初始設定引導';
+
+  @override
+  String get setupWizardSkip => '略過';
+
+  @override
+  String get setupWizardBack => '上一步';
+
+  @override
+  String get setupWizardNext => '下一步';
+
+  @override
+  String get setupWizardFinish => '完成並開始使用';
+
+  @override
+  String setupWizardStepOf(int current, int total) {
+    return '步驟 $current / $total';
+  }
+
+  @override
+  String get setupStepPermTitle => '授權通知與背景權限';
+
+  @override
+  String get setupStepPermSubtitle => '為確保上課提醒與 IRS 即時題目通知能準時送達，建議先開啟以下權限。';
+
+  @override
+  String get setupPermGranted => '已授權';
+
+  @override
+  String get setupPermAllow => '前往授權';
+
+  @override
+  String get setupPermOptionalNote => '你也可以先略過，日後隨時都能在「設定 → 系統權限」中調整。';
+
+  @override
+  String get setupStepReminderTitle => '選擇上課提醒方式';
+
+  @override
+  String get setupStepReminderSubtitle =>
+      '依照你的課表自動排程提醒，所有項目之後皆可在「設定 → 上課提醒」修改。';
+
+  @override
+  String get setupStepIrsTitle => 'IRS 背景自動監控';
+
+  @override
+  String get setupStepIrsSubtitle => '僅於所選課程的上課時段自動監聽老師發題並通知你，下課後自動停止。';
+
+  @override
+  String get setupStepIrsToggleDesc => '上課時段自動背景連線監聽 IRS 新題目';
+
+  @override
+  String get setupStepIrsSelectCourses => '選擇要監控的課程';
+
+  @override
+  String get setupStepIrsNoCourses =>
+      '目前尚未取得 IRS 課程清單，你仍可先完成設定，之後隨時在「設定 → 背景自動偵測」中新增課程。';
+
+  @override
+  String get setupSelectAll => '全選';
+
+  @override
+  String get irsBgSearchHint => '搜尋課程名稱或授課老師...';
+
+  @override
+  String get pressBackAgainToExit => '再按一次返回鍵離開 Ikmu Plus';
+
+  @override
+  String get welcomeTitle => '歡迎使用 Ikmu Plus';
+
+  @override
+  String get welcomeMessage => '專為高雄醫學大學師生打造的行動校園助手，整合個人課表、上課提醒與 IRS 即時答題監控。';
+
+  @override
+  String get welcomeFeatureSchedule => '個人課表';
+
+  @override
+  String get welcomeFeatureReminder => '上課提醒';
+
+  @override
+  String get welcomeFeatureIrs => 'IRS 即時監控';
+
+  @override
+  String get welcomeGetStarted => '開始使用';
+
+  @override
+  String get settingsGroupReset => '重設 App';
+
+  @override
+  String get settingsViewWelcome => '查看歡迎頁面';
+
+  @override
+  String get settingsClearAllData => '清除所有應用程式資料';
+
+  @override
+  String get settingsClearAllDataDesc => '此操作將清除所有應用程式資料和設定，將應用程式還原至初始狀態。';
+
+  @override
+  String get settingsClearAllConfirmTitle => '清除所有應用程式資料？';
+
+  @override
+  String get settingsClearAllConfirmBody =>
+      '這將會登出帳號並清除已儲存的帳密、課表快取、IRS 監控課程、上課提醒與所有偏好設定，將 App 還原至初始狀態。此操作無法復原。';
+
+  @override
+  String get settingsClearAllConfirmAction => '確定清除';
 }

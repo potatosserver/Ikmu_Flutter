@@ -290,6 +290,54 @@ abstract class AppLocalizations {
   /// **'Appearance & Language'**
   String get settingsGroupAppearance;
 
+  /// No description provided for @settingsGroupGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get settingsGroupGeneral;
+
+  /// No description provided for @settingsGroupRemindersAndPerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders & Permissions'**
+  String get settingsGroupRemindersAndPerms;
+
+  /// No description provided for @settingsAboutApp.
+  ///
+  /// In en, this message translates to:
+  /// **'About Ikmu Plus'**
+  String get settingsAboutApp;
+
+  /// No description provided for @settingsIrsBgOffShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsIrsBgOffShort;
+
+  /// No description provided for @settingsIrsBgEmptyShort.
+  ///
+  /// In en, this message translates to:
+  /// **'No courses'**
+  String get settingsIrsBgEmptyShort;
+
+  /// No description provided for @settingsIrsBgCountShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active'**
+  String settingsIrsBgCountShort(int count);
+
+  /// No description provided for @settingsClearCacheCountShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String settingsClearCacheCountShort(int count);
+
+  /// No description provided for @settingsClearCacheEmptyShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get settingsClearCacheEmptyShort;
+
   /// No description provided for @settingsTheme.
   ///
   /// In en, this message translates to:
@@ -431,7 +479,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLogoutConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to sign out of your account?'**
+  /// **'Are you sure you want to sign out? This will also clear your local schedule cache, home screen schedule widgets, and IRS monitored courses.'**
   String get settingsLogoutConfirmBody;
 
   /// No description provided for @settingsGroupStorage.
@@ -1255,6 +1303,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to submit answers. Please try again.'**
   String get irsPaperFillSubmitFailed;
+
+  /// No description provided for @autoLoginSigningIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing you in automatically...'**
+  String get autoLoginSigningIn;
+
+  /// No description provided for @autoLoginChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking sign-in status...'**
+  String get autoLoginChecking;
+
+  /// No description provided for @classReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Class Reminders'**
+  String get classReminderTitle;
+
+  /// No description provided for @classReminderGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-Class & In-Class Alerts'**
+  String get classReminderGroupTitle;
+
+  /// No description provided for @classReminderUnifiedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In-class status automatically merges with IRS background monitoring into a single ongoing notification so your notification shade stays clean.'**
+  String get classReminderUnifiedHint;
+
+  /// No description provided for @classReminderCountdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-Class Countdown'**
+  String get classReminderCountdownTitle;
+
+  /// No description provided for @classReminderCountdownDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Show minutes remaining until your next class starting 30 minutes beforehand'**
+  String get classReminderCountdownDesc;
+
+  /// No description provided for @classReminderTenMinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'10-Minute Pre-Class Alert'**
+  String get classReminderTenMinTitle;
+
+  /// No description provided for @classReminderTenMinDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a high-priority notification 10 minutes before each class starts'**
+  String get classReminderTenMinDesc;
+
+  /// No description provided for @classReminderInClassTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'In-Class Status Banner'**
+  String get classReminderInClassTitle;
+
+  /// No description provided for @classReminderInClassDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Show current class & room during class hours (unified with IRS monitor when active)'**
+  String get classReminderInClassDesc;
+
+  /// No description provided for @settingsClassReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Class Reminders'**
+  String get settingsClassReminders;
+
+  /// No description provided for @settingsClassRemindersSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} reminder(s) enabled'**
+  String settingsClassRemindersSummary(int count);
+
+  /// No description provided for @settingsClassRemindersOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get settingsClassRemindersOff;
+
+  /// No description provided for @setupWizardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Setup'**
+  String get setupWizardTitle;
+
+  /// No description provided for @setupWizardSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get setupWizardSkip;
+
+  /// No description provided for @setupWizardBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get setupWizardBack;
+
+  /// No description provided for @setupWizardNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get setupWizardNext;
+
+  /// No description provided for @setupWizardFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish & Start'**
+  String get setupWizardFinish;
+
+  /// No description provided for @setupWizardStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String setupWizardStepOf(int current, int total);
+
+  /// No description provided for @setupStepPermTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Permissions'**
+  String get setupStepPermTitle;
+
+  /// No description provided for @setupStepPermSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications and background access so class reminders and IRS alerts arrive on time.'**
+  String get setupStepPermSubtitle;
+
+  /// No description provided for @setupPermGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Granted'**
+  String get setupPermGranted;
+
+  /// No description provided for @setupPermAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get setupPermAllow;
+
+  /// No description provided for @setupPermOptionalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You can skip for now and adjust permissions anytime in Settings.'**
+  String get setupPermOptionalNote;
+
+  /// No description provided for @setupStepReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Class Reminder Preferences'**
+  String get setupStepReminderTitle;
+
+  /// No description provided for @setupStepReminderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically scheduled from your timetable. You can change these anytime in Settings.'**
+  String get setupStepReminderSubtitle;
+
+  /// No description provided for @setupStepIrsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'IRS Background Monitor'**
+  String get setupStepIrsTitle;
+
+  /// No description provided for @setupStepIrsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically listens for live IRS quizzes only during selected class hours and stops after class.'**
+  String get setupStepIrsSubtitle;
+
+  /// No description provided for @setupStepIrsToggleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-detect new IRS questions during class hours'**
+  String get setupStepIrsToggleDesc;
+
+  /// No description provided for @setupStepIrsSelectCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Courses to Monitor'**
+  String get setupStepIrsSelectCourses;
+
+  /// No description provided for @setupStepIrsNoCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'No IRS courses loaded yet. You can finish setup now and choose courses later in Settings → Background Auto-Detection.'**
+  String get setupStepIrsNoCourses;
+
+  /// No description provided for @setupSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select All'**
+  String get setupSelectAll;
+
+  /// No description provided for @irsBgSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search course or instructor...'**
+  String get irsBgSearchHint;
+
+  /// No description provided for @pressBackAgainToExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Press back again to exit Ikmu Plus'**
+  String get pressBackAgainToExit;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Ikmu Plus'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Kaohsiung Medical University companion with timetable, smart class reminders, and live IRS quiz monitoring.'**
+  String get welcomeMessage;
+
+  /// No description provided for @welcomeFeatureSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Timetable'**
+  String get welcomeFeatureSchedule;
+
+  /// No description provided for @welcomeFeatureReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Class Reminders'**
+  String get welcomeFeatureReminder;
+
+  /// No description provided for @welcomeFeatureIrs.
+  ///
+  /// In en, this message translates to:
+  /// **'IRS Monitor'**
+  String get welcomeFeatureIrs;
+
+  /// No description provided for @welcomeGetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get welcomeGetStarted;
+
+  /// No description provided for @settingsGroupReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset App'**
+  String get settingsGroupReset;
+
+  /// No description provided for @settingsViewWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'View Welcome Page'**
+  String get settingsViewWelcome;
+
+  /// No description provided for @settingsClearAllData.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear All App Data'**
+  String get settingsClearAllData;
+
+  /// No description provided for @settingsClearAllDataDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'This will erase all app data and settings, restoring the app to its initial state.'**
+  String get settingsClearAllDataDesc;
+
+  /// No description provided for @settingsClearAllConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear All App Data?'**
+  String get settingsClearAllConfirmTitle;
+
+  /// No description provided for @settingsClearAllConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will sign you out and permanently remove saved credentials, cached schedules, IRS monitored courses, class reminders, and all preferences. This action cannot be undone.'**
+  String get settingsClearAllConfirmBody;
+
+  /// No description provided for @settingsClearAllConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear All'**
+  String get settingsClearAllConfirmAction;
 }
 
 class _AppLocalizationsDelegate

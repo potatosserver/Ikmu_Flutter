@@ -109,6 +109,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsGroupAppearance => 'Appearance & Language';
 
   @override
+  String get settingsGroupGeneral => 'Preferences';
+
+  @override
+  String get settingsGroupRemindersAndPerms => 'Reminders & Permissions';
+
+  @override
+  String get settingsAboutApp => 'About Ikmu Plus';
+
+  @override
+  String get settingsIrsBgOffShort => 'Off';
+
+  @override
+  String get settingsIrsBgEmptyShort => 'No courses';
+
+  @override
+  String settingsIrsBgCountShort(int count) {
+    return '$count active';
+  }
+
+  @override
+  String settingsClearCacheCountShort(int count) {
+    return '$count items';
+  }
+
+  @override
+  String get settingsClearCacheEmptyShort => 'Empty';
+
+  @override
   String get settingsTheme => 'Theme';
 
   @override
@@ -185,7 +213,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLogoutConfirmBody =>
-      'Are you sure you want to sign out of your account?';
+      'Are you sure you want to sign out? This will also clear your local schedule cache, home screen schedule widgets, and IRS monitored courses.';
 
   @override
   String get settingsGroupStorage => 'Data & Storage';
@@ -639,4 +667,165 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get irsPaperFillSubmitFailed =>
       'Failed to submit answers. Please try again.';
+
+  @override
+  String get autoLoginSigningIn => 'Signing you in automatically...';
+
+  @override
+  String get autoLoginChecking => 'Checking sign-in status...';
+
+  @override
+  String get classReminderTitle => 'Class Reminders';
+
+  @override
+  String get classReminderGroupTitle => 'Pre-Class & In-Class Alerts';
+
+  @override
+  String get classReminderUnifiedHint =>
+      'In-class status automatically merges with IRS background monitoring into a single ongoing notification so your notification shade stays clean.';
+
+  @override
+  String get classReminderCountdownTitle => 'Pre-Class Countdown';
+
+  @override
+  String get classReminderCountdownDesc =>
+      'Show minutes remaining until your next class starting 30 minutes beforehand';
+
+  @override
+  String get classReminderTenMinTitle => '10-Minute Pre-Class Alert';
+
+  @override
+  String get classReminderTenMinDesc =>
+      'Send a high-priority notification 10 minutes before each class starts';
+
+  @override
+  String get classReminderInClassTitle => 'In-Class Status Banner';
+
+  @override
+  String get classReminderInClassDesc =>
+      'Show current class & room during class hours (unified with IRS monitor when active)';
+
+  @override
+  String get settingsClassReminders => 'Class Reminders';
+
+  @override
+  String settingsClassRemindersSummary(int count) {
+    return '$count reminder(s) enabled';
+  }
+
+  @override
+  String get settingsClassRemindersOff => 'Disabled';
+
+  @override
+  String get setupWizardTitle => 'Quick Setup';
+
+  @override
+  String get setupWizardSkip => 'Skip';
+
+  @override
+  String get setupWizardBack => 'Back';
+
+  @override
+  String get setupWizardNext => 'Next';
+
+  @override
+  String get setupWizardFinish => 'Finish & Start';
+
+  @override
+  String setupWizardStepOf(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get setupStepPermTitle => 'Enable Permissions';
+
+  @override
+  String get setupStepPermSubtitle =>
+      'Allow notifications and background access so class reminders and IRS alerts arrive on time.';
+
+  @override
+  String get setupPermGranted => 'Granted';
+
+  @override
+  String get setupPermAllow => 'Allow';
+
+  @override
+  String get setupPermOptionalNote =>
+      'You can skip for now and adjust permissions anytime in Settings.';
+
+  @override
+  String get setupStepReminderTitle => 'Class Reminder Preferences';
+
+  @override
+  String get setupStepReminderSubtitle =>
+      'Automatically scheduled from your timetable. You can change these anytime in Settings.';
+
+  @override
+  String get setupStepIrsTitle => 'IRS Background Monitor';
+
+  @override
+  String get setupStepIrsSubtitle =>
+      'Automatically listens for live IRS quizzes only during selected class hours and stops after class.';
+
+  @override
+  String get setupStepIrsToggleDesc =>
+      'Auto-detect new IRS questions during class hours';
+
+  @override
+  String get setupStepIrsSelectCourses => 'Courses to Monitor';
+
+  @override
+  String get setupStepIrsNoCourses =>
+      'No IRS courses loaded yet. You can finish setup now and choose courses later in Settings → Background Auto-Detection.';
+
+  @override
+  String get setupSelectAll => 'Select All';
+
+  @override
+  String get irsBgSearchHint => 'Search course or instructor...';
+
+  @override
+  String get pressBackAgainToExit => 'Press back again to exit Ikmu Plus';
+
+  @override
+  String get welcomeTitle => 'Welcome to Ikmu Plus';
+
+  @override
+  String get welcomeMessage =>
+      'Your Kaohsiung Medical University companion with timetable, smart class reminders, and live IRS quiz monitoring.';
+
+  @override
+  String get welcomeFeatureSchedule => 'Timetable';
+
+  @override
+  String get welcomeFeatureReminder => 'Class Reminders';
+
+  @override
+  String get welcomeFeatureIrs => 'IRS Monitor';
+
+  @override
+  String get welcomeGetStarted => 'Get Started';
+
+  @override
+  String get settingsGroupReset => 'Reset App';
+
+  @override
+  String get settingsViewWelcome => 'View Welcome Page';
+
+  @override
+  String get settingsClearAllData => 'Clear All App Data';
+
+  @override
+  String get settingsClearAllDataDesc =>
+      'This will erase all app data and settings, restoring the app to its initial state.';
+
+  @override
+  String get settingsClearAllConfirmTitle => 'Clear All App Data?';
+
+  @override
+  String get settingsClearAllConfirmBody =>
+      'This will sign you out and permanently remove saved credentials, cached schedules, IRS monitored courses, class reminders, and all preferences. This action cannot be undone.';
+
+  @override
+  String get settingsClearAllConfirmAction => 'Clear All';
 }

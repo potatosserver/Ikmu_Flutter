@@ -21,23 +21,35 @@ object IrsAlarmScheduler {
         val appContext = context.applicationContext
         val config = IrsMonitorConfigStore.load(appContext)
 
-        if (!config.enabled || config.userId.isEmpty() || config.windows.isEmpty()) {
+        if (!IrsMonitorConfigStore.hasAnyScheduledWork(config)) {
             cancelAlarm(appContext)
             IrsMonitorForegroundService.stop(appContext)
-            Log.i(TAG, "Background IRS monitor disabled or empty; stopped service & alarm.")
+            Log.i(TAG, "Background IRS monitor & class reminders disabled or empty; stopped service & alarm.")
             return
         }
 
         val now = System.currentTimeMillis()
-        val active = IrsMonitorConfigStore.getActiveWindows(config, now)
-        if (active.isNotEmpty()) {
-            val names = active.take(2).joinToString("、") { it.className }
-            val suffix = if (active.size > 2) " 等 ${active.size} 門課程" else ""
+
+        // 若正好觸發「課前 10 分鐘上課提醒」，立即發送高優先級提醒通知（即使未開課前倒數也能獨立運作）
+        val tenMinAlerts = IrsMonitorConfigStore.getTenMinAlertSlots(config, now)
+        for (slot in tenMinAlerts) {
+            IrsMonitorForegroundService.showTenMinClassAlert(appContext, slot)
+        }
+
+        if (IrsMonitorConfigStore.shouldRunForegroundService(config, now)) {
+            val spec = IrsMonitorForegroundService.buildUnifiedNotificationSpec(
+                context = appContext,
+                config = config,
+                nowMillis = now,
+                isMqttConnected = IrsMonitorForegroundService.isMqttConnected,
+            )
             try {
                 IrsMonitorForegroundService.start(
                     appContext,
-                    "Ikmu Plus IRS 上課偵測中",
-                    "監控中：$names$suffix",
+                    spec.title,
+                    spec.content,
+                    spec.progressMax,
+                    spec.progressCurrent,
                 )
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to start foreground service: ${e.message}", e)
