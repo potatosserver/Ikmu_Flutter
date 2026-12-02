@@ -28,6 +28,9 @@ class RoutePaths {
   /// 行事曆
   static const String calendar = '/calendar';
 
+  /// 校園信箱（高醫 IMAP / SMTP 電子郵件）
+  static const String mail = '/mail';
+
   /// 場地查詢列表
   static const String classroom = '/classroom';
 

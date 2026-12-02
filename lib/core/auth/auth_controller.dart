@@ -16,6 +16,7 @@ import '../providers.dart';
 import '../../features/courses/pages/my_schedule_page.dart';
 import '../../features/irs/providers/irs_providers.dart';
 import '../../features/irs/services/irs_background_monitor_service.dart';
+import '../../features/mail/providers/mail_providers.dart';
 import 'review_demo_account.dart';
 
 /// 認證狀態
@@ -309,6 +310,12 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
       ref.invalidate(scheduleProvider);
     } catch (e) {
       debugPrint('登出清除課表快取失敗: $e');
+    }
+
+    try {
+      await ref.read(mailProvider.notifier).clearSavedConfig();
+    } catch (e) {
+      debugPrint('登出清除信箱設定失敗: $e');
     }
 
     if (!kIsWeb && Platform.isAndroid) {

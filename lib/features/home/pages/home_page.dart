@@ -468,10 +468,10 @@ class _QuickActions extends StatelessWidget {
         route: RoutePaths.news,
       ),
       _QuickActionItem(
-        icon: Icons.settings_outlined,
-        label: l10n.homeActionSettings,
+        icon: Icons.mail_outline_rounded,
+        label: l10n.homeActionMail,
         color: const Color(0xFF5C6BC0),
-        route: RoutePaths.settings,
+        route: RoutePaths.mail,
       ),
     ];
 
