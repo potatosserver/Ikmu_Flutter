@@ -189,6 +189,7 @@ object ScheduleWidgetRenderer {
         val semester = prefs.getString(KEY_SEMESTER, "").orEmpty()
         val raw = prefs.getString(KEY_COURSES_JSON, "[]").orEmpty()
         val list = mutableListOf<WidgetCourseItem>()
+        val isEn = resolveIsEnglish(context)
         try {
             val arr = JSONArray(raw)
             for (i in 0 until arr.length()) {
@@ -201,12 +202,16 @@ object ScheduleWidgetRenderer {
                         if (p.isNotEmpty()) periods.add(p)
                     }
                 }
+                val zhName = obj.optString("name", "")
+                val enName = obj.optString("englishName", "").trim()
+                val zhTeacher = obj.optString("teacher", "")
+                val enTeacher = obj.optString("englishTeacher", "").trim()
                 list.add(
                     WidgetCourseItem(
                         id = obj.optString("id", "$i"),
-                        name = obj.optString("name", ""),
+                        name = if (isEn && enName.isNotEmpty()) enName else zhName,
                         classroom = obj.optString("classroom", ""),
-                        teacher = obj.optString("teacher", ""),
+                        teacher = if (isEn && enTeacher.isNotEmpty()) enTeacher else zhTeacher,
                         weekday = obj.optInt("weekday", 0),
                         startTime = obj.optString("startTime", ""),
                         endTime = obj.optString("endTime", ""),

@@ -8,6 +8,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
+import 'dart:ui' show Locale, PlatformDispatcher;
 
 import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter/services.dart';
@@ -90,6 +91,15 @@ class ClassReminderNotifier extends Notifier<ClassReminderState> {
       if (!next.isLoggedIn) {
         unawaited(_clearPlatformReminders());
       } else if (state.loaded) {
+        final courses = ref.read(scheduleProvider).courses;
+        if (courses.isNotEmpty) {
+          unawaited(_syncToPlatform(courses));
+        }
+      }
+    });
+
+    ref.listen<Locale?>(localeProvider, (previous, next) {
+      if (state.loaded && ref.read(authControllerProvider).isLoggedIn) {
         final courses = ref.read(scheduleProvider).courses;
         if (courses.isNotEmpty) {
           unawaited(_syncToPlatform(courses));
@@ -210,7 +220,9 @@ class ClassReminderNotifier extends Notifier<ClassReminderState> {
     final auth = ref.read(authControllerProvider);
     if (!auth.isLoggedIn) return;
 
-    final slots = buildMergedClassSlots(courses);
+    final effectiveLocale =
+        ref.read(localeProvider) ?? PlatformDispatcher.instance.locale;
+    final slots = buildMergedClassSlots(courses, locale: effectiveLocale);
 
     if (Platform.isAndroid) {
       try {
@@ -259,8 +271,10 @@ class ClassReminderNotifier extends Notifier<ClassReminderState> {
 
   /// 將同一課程在同星期的連續節次合併為單一時段，避免連堂課重複提醒
   static List<Map<String, dynamic>> buildMergedClassSlots(
-    List<Course> courses,
-  ) {
+    List<Course> courses, {
+    Locale? locale,
+  }) {
+    final effectiveLocale = locale ?? PlatformDispatcher.instance.locale;
     final periods = KmuPeriod.all;
     final periodIdx = <String, int>{
       for (int i = 0; i < periods.length; i++) periods[i].code: i,
@@ -271,6 +285,7 @@ class ClassReminderNotifier extends Notifier<ClassReminderState> {
 
     for (final c in courses) {
       if (c.weekday < 1 || c.weekday > 7) continue;
+      final localizedTitle = c.localizedName(effectiveLocale);
 
       if (c.periods.isNotEmpty) {
         final idxs = c.periods
@@ -295,7 +310,7 @@ class ClassReminderNotifier extends Notifier<ClassReminderState> {
                 final key = '${c.name}_${c.weekday}_${startMin}_$endMin';
                 if (seen.add(key)) {
                   slots.add(<String, dynamic>{
-                    'className': c.name,
+                    'className': localizedTitle,
                     'classroom': c.classroom?.trim() ?? '',
                     'weekday': c.weekday,
                     'startMin': startMin,
@@ -321,7 +336,7 @@ class ClassReminderNotifier extends Notifier<ClassReminderState> {
       final key = '${c.name}_${c.weekday}_${startMin}_$endMin';
       if (seen.add(key)) {
         slots.add(<String, dynamic>{
-          'className': c.name,
+          'className': localizedTitle,
           'classroom': c.classroom?.trim() ?? '',
           'weekday': c.weekday,
           'startMin': startMin,

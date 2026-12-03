@@ -5,7 +5,10 @@
 
 import 'dart:convert';
 
+import 'dart:ui' show Locale;
 import 'package:freezed_annotation/freezed_annotation.dart';
+import '../../../core/api/models/course_models.dart'
+    show formatLocalizedPersonName;
 
 part 'irs_models.freezed.dart';
 part 'irs_models.g.dart';
@@ -385,6 +388,15 @@ abstract class IrsStudentClass with _$IrsStudentClass {
     return id;
   }
 
+  /// 依目前語系回傳課程名稱（英文語系優先使用 englishco，若為空則回退中文）
+  String localizedName(Locale locale) {
+    if (locale.languageCode == 'en') {
+      final en = englishName?.trim();
+      if (en != null && en.isNotEmpty) return en;
+    }
+    return displayName;
+  }
+
   // 相容舊欄位名
   String? get courseId => id;
   String? get courseName => name;
@@ -437,6 +449,15 @@ abstract class IrsAnswerRecord with _$IrsAnswerRecord {
   String? get answerTime => ansTime;
   String? get courseId => cono;
   List<Map<String, dynamic>>? get options => optionList?.map((e) => e.toJson()).toList();
+
+  /// 依目前語系回傳授課教師姓名
+  String localizedTeacherName(Locale locale) {
+    return formatLocalizedPersonName(
+      locale: locale,
+      zhName: teafNam,
+      enName: teafEnam,
+    );
+  }
 }
 
 /// 考試詳情 (對齊 irs/stu/examDetail 回應與 IRSRecordActivity.show99View)
@@ -480,6 +501,15 @@ abstract class IrsExamDetail with _$IrsExamDetail {
   String? get teacherEnglishName => teafEnam;
   String get question => description;
   List<IrsSubQuestion> get subQuestions => subquList;
+
+  /// 依目前語系回傳授課教師姓名
+  String localizedTeacherName(Locale locale) {
+    return formatLocalizedPersonName(
+      locale: locale,
+      zhName: teafNam,
+      enName: teafEnam,
+    );
+  }
 }
 
 /// 子題目詳情 (對齊 IRSRecordActivity.show99View subquList 元素)
@@ -701,6 +731,16 @@ abstract class IrsRealtimeTeacher with _$IrsRealtimeTeacher {
   // 相容舊欄位名
   String get teacherNo => id;
   String get teacherName => name;
+
+  /// 依目前語系回傳教師姓名（自動拆分中英合併字串，英文只顯示英文、中文只顯示中文）
+  String localizedName(Locale locale) {
+    final formatted = formatLocalizedPersonName(
+      locale: locale,
+      zhName: name,
+      enName: englishName,
+    );
+    return formatted.isNotEmpty ? formatted : id;
+  }
 }
 
 /// IRS 即時答題提交請求

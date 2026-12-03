@@ -13,6 +13,16 @@
 -keep class org.eclipse.paho.** { *; }
 -dontwarn org.eclipse.paho.**
 
+# Mobile Scanner, CameraX & MLKit Barcode Scanning (prevent R8 stripping in release builds)
+-keep class dev.steenbakker.mobile_scanner.** { *; }
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_barcode.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_common.** { *; }
+-keep class com.google.android.libraries.barhopper.** { *; }
+-keep class androidx.camera.** { *; }
+-dontwarn com.google.mlkit.**
+-dontwarn androidx.camera.**
+
 # Google Play Core (for deferred components) - ignore missing classes
 -dontwarn com.google.android.play.core.**
 

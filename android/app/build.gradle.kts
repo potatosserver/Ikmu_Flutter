@@ -56,6 +56,13 @@ android {
             )
         }
     }
+
+    packaging {
+        jniLibs {
+            // Compress native .so libraries inside the APK to substantially reduce download size
+            useLegacyPackaging = true
+        }
+    }
 }
 
 kotlin {

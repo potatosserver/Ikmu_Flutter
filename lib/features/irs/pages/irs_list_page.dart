@@ -67,6 +67,9 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
   String _textAnswer = '';
 
   bool _isSubmitting = false;
+  bool _isLoadingClasses = false;
+  bool _isLoadingTeachers = false;
+  int _classesLoadSeq = 0;
   int _periodCount = 0;
   int _totalPeriod = 0;
   Timer? _countdownTimer;
@@ -91,8 +94,18 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
   @override
   void initState() {
     super.initState();
+    // 優先帶入記憶體中既有的課程清單，避免切換分頁回來時白等轉圈
+    final cachedClasses = _dedupeClasses(ref.read(irsProvider).currentClasses);
+    if (cachedClasses.isNotEmpty) {
+      _classes = cachedClasses;
+    }
     unawaited(_initDeviceMetadata());
-    unawaited(_loadClasses());
+    // 延後至首幀繪製完成後再觸發 provider 更新，避免在 initState 內同步修改 Riverpod state 造成異常卡住
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(_loadClasses());
+      }
+    });
     _startAutoSelectCheck();
   }
 
@@ -228,17 +241,109 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
     }
   }
 
-  Future<void> _loadClasses() async {
+  List<IrsStudentClass> _dedupeClasses(List<IrsStudentClass> raw) {
+    final seen = <String>{};
+    final result = <IrsStudentClass>[];
+    for (final c in raw) {
+      if (c.id.isNotEmpty && seen.add(c.id)) {
+        result.add(c);
+      }
+    }
+    return result;
+  }
+
+  List<IrsRealtimeTeacher> _dedupeTeachers(List<IrsRealtimeTeacher> raw) {
+    final seen = <String>{};
+    final result = <IrsRealtimeTeacher>[];
+    for (final t in raw) {
+      if (t.teacherNo.isNotEmpty && seen.add(t.teacherNo)) {
+        result.add(t);
+      }
+    }
+    return result;
+  }
+
+  /// 確保 irsProvider.notifier.userId 已同步自目前登入帳號（避免自動登入競態導致空清單）
+  void _ensureIrsUserIdSynced() {
+    final authUserId = ref.read(authControllerProvider).userId;
+    if (authUserId != null && authUserId.isNotEmpty) {
+      ref.read(irsProvider.notifier).userId = authUserId;
+    }
+  }
+
+  Future<void> _handleRefresh() async {
+    _ensureIrsUserIdSynced();
     final notifier = ref.read(irsProvider.notifier);
-    await notifier.loadCurrentClasses();
+    await Future.wait<void>(<Future<void>>[
+      notifier.refresh().timeout(
+            const Duration(seconds: 12),
+            onTimeout: () {},
+          ),
+      _loadClasses(),
+    ]);
     if (!mounted) return;
-    setState(() {
-      _classes = ref.read(irsProvider).currentClasses;
-    });
-    // 若使用者由 IRS 通知點擊進入，立即自動選取該課程與老師並載入題目
-    final pendingTarget = ref.read(irsPendingNotificationTargetProvider);
-    if (pendingTarget != null && pendingTarget.isValid) {
-      unawaited(_applyNotificationTarget(pendingTarget));
+    final selectedId = _selectedClassId;
+    if (selectedId != null && selectedId.isNotEmpty) {
+      await _reloadTeachersForSelectedClass(selectedId);
+    }
+  }
+
+  Future<void> _reloadTeachersForSelectedClass(String classId) async {
+    if (!mounted) return;
+    setState(() => _isLoadingTeachers = true);
+    try {
+      _ensureIrsUserIdSynced();
+      final notifier = ref.read(irsProvider.notifier);
+      await notifier.loadTeacherClasses(classId);
+      if (!mounted) return;
+      final teachers = _dedupeTeachers(ref.read(irsProvider).availableTeachers);
+      setState(() {
+        _teachers = teachers;
+        if (_selectedTeacherNo != null &&
+            !teachers.any((t) => t.teacherNo == _selectedTeacherNo)) {
+          _selectedTeacherNo = null;
+        }
+      });
+    } catch (e) {
+      debugPrint('[IRS] 重新載入老師清單失敗: $e');
+    } finally {
+      if (mounted) {
+        setState(() => _isLoadingTeachers = false);
+      }
+    }
+  }
+
+  Future<void> _loadClasses() async {
+    final seq = ++_classesLoadSeq;
+    if (mounted) {
+      setState(() => _isLoadingClasses = true);
+    }
+    try {
+      _ensureIrsUserIdSynced();
+      final notifier = ref.read(irsProvider.notifier);
+      await notifier.loadCurrentClasses().timeout(const Duration(seconds: 12));
+      if (!mounted || seq != _classesLoadSeq) return;
+      final classes = _dedupeClasses(ref.read(irsProvider).currentClasses);
+      setState(() {
+        _classes = classes;
+        if (_selectedClassId != null &&
+            !classes.any((c) => c.id == _selectedClassId)) {
+          _selectedClassId = null;
+          _selectedTeacherNo = null;
+          _teachers = <IrsRealtimeTeacher>[];
+        }
+      });
+      // 若使用者由 IRS 通知點擊進入，立即自動選取該課程與老師並載入題目
+      final pendingTarget = ref.read(irsPendingNotificationTargetProvider);
+      if (pendingTarget != null && pendingTarget.isValid) {
+        unawaited(_applyNotificationTarget(pendingTarget));
+      }
+    } catch (e) {
+      debugPrint('[IRS] 載入課程清單失敗或逾時: $e');
+    } finally {
+      if (mounted && seq == _classesLoadSeq) {
+        setState(() => _isLoadingClasses = false);
+      }
     }
   }
 
@@ -292,7 +397,12 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
   Future<void> _onClassChanged(String? classId) async {
     debugPrint('[IRS] _onClassChanged: classId=$classId');
     if (_selectedClassId != null && _selectedClassId != classId) {
-      await _unsubscribe();
+      try {
+        await _unsubscribe().timeout(
+          const Duration(seconds: 2),
+          onTimeout: () {},
+        );
+      } catch (_) {}
     }
 
     String? seqno;
@@ -308,34 +418,50 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
       _currentSeqno = seqno;
       _selectedTeacherNo = null;
       _teachers = <IrsRealtimeTeacher>[];
+      _isLoadingTeachers = classId != null && classId.isNotEmpty;
       _clearQuestion();
     });
 
     if (classId != null && classId.isNotEmpty) {
-      final notifier = ref.read(irsProvider.notifier);
-      debugPrint('[IRS] 正在載入老師列表...');
-      await notifier.loadTeacherClasses(classId);
-      if (!mounted) return;
-      final teachers = ref.read(irsProvider).availableTeachers;
-      debugPrint('[IRS] 載入老師完成: ${teachers.length} 位');
-      for (final t in teachers) {
-        debugPrint('[IRS]   老師: id=${t.id}, name=${t.name}');
-      }
-      setState(() {
-        _teachers = teachers;
-      });
+      try {
+        _ensureIrsUserIdSynced();
+        final notifier = ref.read(irsProvider.notifier);
+        debugPrint('[IRS] 正在載入老師列表...');
+        await notifier.loadTeacherClasses(classId);
+        if (!mounted) return;
+        final teachers =
+            _dedupeTeachers(ref.read(irsProvider).availableTeachers);
+        debugPrint('[IRS] 載入老師完成: ${teachers.length} 位');
+        for (final t in teachers) {
+          debugPrint('[IRS]   老師: id=${t.id}, name=${t.name}');
+        }
+        setState(() {
+          _teachers = teachers;
+          _isLoadingTeachers = false;
+        });
 
-      // 自動選擇第一個老師並連線（如果只有一個老師）
-      if (_teachers.length == 1) {
-        debugPrint('[IRS] 單一老師自動選擇: ${_teachers.first.id}');
-        await _onTeacherChanged(_teachers.first.id);
+        // 自動選擇第一個老師並連線（如果只有一個老師）
+        if (_teachers.length == 1) {
+          debugPrint('[IRS] 單一老師自動選擇: ${_teachers.first.id}');
+          await _onTeacherChanged(_teachers.first.id);
+        }
+      } catch (e) {
+        debugPrint('[IRS] 載入老師失敗: $e');
+        if (mounted) {
+          setState(() => _isLoadingTeachers = false);
+        }
       }
     }
   }
 
   Future<void> _onTeacherChanged(String? teacherNo) async {
     if (_selectedTeacherNo != null && _selectedTeacherNo != teacherNo) {
-      await _unsubscribe();
+      try {
+        await _unsubscribe().timeout(
+          const Duration(seconds: 2),
+          onTimeout: () {},
+        );
+      } catch (_) {}
     }
     // 對齊官方 MyKMUActivity.java:679：seqno 優先取選中教師項目的 seqno
     String? teacherSeqno;
@@ -1283,7 +1409,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: notifier.refresh,
+        onRefresh: _handleRefresh,
         child: context.isWideAspect
             ? Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1482,7 +1608,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
                                         : colorScheme.onSecondaryContainer),
                               ),
                               label: Text(
-                                '${rec.irsClass.displayName}・${subtitleParts.join(' ')}',
+                                '${rec.irsClass.localizedName(Localizations.localeOf(context))}・${subtitleParts.join(' ')}',
                                 style: textTheme.labelMedium?.copyWith(
                                   color: isSelected
                                       ? colorScheme.onPrimary
@@ -1512,20 +1638,74 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
             ),
           ],
           const SizedBox(height: 12),
-          // 課程選擇
-          DropdownButtonFormField<String>(
-            value: _selectedClassId?.isNotEmpty == true ? _selectedClassId : null,
-            items: _classes.map((c) {
-              return DropdownMenuItem<String>(
-                value: c.id,
-                child: Text(c.displayName),
+          // 課程選擇（防重複 ID、防 value 脫鉤，空清單時提供一鍵重新載入）
+          Builder(
+            builder: (context) {
+              final locale = Localizations.localeOf(context);
+              final isEn = locale.languageCode == 'en';
+              final uniqueClasses = _dedupeClasses(_classes);
+              final validClassId =
+                  uniqueClasses.any((c) => c.id == _selectedClassId)
+                      ? _selectedClassId
+                      : null;
+
+              if (uniqueClasses.isEmpty) {
+                return OutlinedButton.icon(
+                  onPressed: _isLoadingClasses ? null : _loadClasses,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 52),
+                    alignment: Alignment.centerLeft,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                  ),
+                  icon: _isLoadingClasses
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.refresh_rounded, size: 20),
+                  label: Text(
+                    _isLoadingClasses
+                        ? (isEn ? 'Loading courses...' : '正在載入課程清單...')
+                        : (isEn
+                            ? 'No courses loaded · Tap to reload'
+                            : '尚未載入課程清單，點擊重新載入'),
+                  ),
+                );
+              }
+
+              return DropdownButtonFormField<String>(
+                key: ValueKey<String>(
+                  'irs_class_${uniqueClasses.length}_${validClassId ?? ''}',
+                ),
+                value: validClassId,
+                isExpanded: true,
+                items: uniqueClasses.map((c) {
+                  return DropdownMenuItem<String>(
+                    value: c.id,
+                    child: Text(
+                      c.localizedName(locale),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  );
+                }).toList(),
+                onChanged: _onClassChanged,
+                decoration: InputDecoration(
+                  labelText: l10n.irsSelectCourse,
+                  prefixIcon: const Icon(Icons.school_outlined, size: 20),
+                  suffixIcon: _isLoadingClasses
+                      ? const Padding(
+                          padding: EdgeInsets.all(14),
+                          child: SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        )
+                      : null,
+                ),
               );
-            }).toList(),
-            onChanged: _onClassChanged,
-            decoration: InputDecoration(
-              labelText: l10n.irsSelectCourse,
-              prefixIcon: const Icon(Icons.school_outlined, size: 20),
-            ),
+            },
           ),
           if (currentClass != null &&
               ((currentClass.startTime?.isNotEmpty == true) ||
@@ -1534,7 +1714,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
             Padding(
               padding: const EdgeInsets.only(left: 12),
               child: Text(
-                '時間：${_formatTimeRange(currentClass.startTime ?? '', currentClass.endTime ?? '')}',
+                '${Localizations.localeOf(context).languageCode == 'en' ? 'Time: ' : '時間：'}${_formatTimeRange(currentClass.startTime ?? '', currentClass.endTime ?? '')}',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -1544,20 +1724,71 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
 
           const SizedBox(height: 12),
 
-          // 老師選擇
-          DropdownButtonFormField<String>(
-            value: _selectedTeacherNo,
-            items: _teachers.map((t) {
-              return DropdownMenuItem<String>(
-                value: t.teacherNo,
-                child: Text(t.teacherName),
+          // 老師選擇（防重複 ID、防 value 脫鉤，載入中顯示進度，失敗時可點擊重試）
+          Builder(
+            builder: (context) {
+              final locale = Localizations.localeOf(context);
+              final isEn = locale.languageCode == 'en';
+              final uniqueTeachers = _dedupeTeachers(_teachers);
+              final validTeacherNo = uniqueTeachers
+                      .any((t) => t.teacherNo == _selectedTeacherNo)
+                  ? _selectedTeacherNo
+                  : null;
+
+              if (_selectedClassId != null &&
+                  _selectedClassId!.isNotEmpty &&
+                  uniqueTeachers.isEmpty &&
+                  !_isLoadingTeachers) {
+                return OutlinedButton.icon(
+                  onPressed: () =>
+                      _reloadTeachersForSelectedClass(_selectedClassId!),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 52),
+                    alignment: Alignment.centerLeft,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                  ),
+                  icon: const Icon(Icons.refresh_rounded, size: 20),
+                  label: Text(
+                    isEn
+                        ? 'No instructors loaded · Tap to retry'
+                        : '尚未載入老師清單，點擊重試',
+                  ),
+                );
+              }
+
+              return DropdownButtonFormField<String>(
+                key: ValueKey<String>(
+                  'irs_teacher_${_selectedClassId ?? ''}_${uniqueTeachers.length}_${validTeacherNo ?? ''}',
+                ),
+                value: validTeacherNo,
+                isExpanded: true,
+                items: uniqueTeachers.map((t) {
+                  return DropdownMenuItem<String>(
+                    value: t.teacherNo,
+                    child: Text(
+                      t.localizedName(locale),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  );
+                }).toList(),
+                onChanged:
+                    uniqueTeachers.isEmpty ? null : _onTeacherChanged,
+                decoration: InputDecoration(
+                  labelText: l10n.irsSelectTeacher,
+                  prefixIcon: const Icon(Icons.person_outline, size: 20),
+                  suffixIcon: _isLoadingTeachers
+                      ? const Padding(
+                          padding: EdgeInsets.all(14),
+                          child: SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        )
+                      : null,
+                ),
               );
-            }).toList(),
-            onChanged: _teachers.isEmpty ? null : _onTeacherChanged,
-            decoration: InputDecoration(
-              labelText: l10n.irsSelectTeacher,
-              prefixIcon: const Icon(Icons.person_outline, size: 20),
-            ),
+            },
           ),
         ],
       ),

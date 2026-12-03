@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 
 import 'core.dart';
@@ -30,19 +29,10 @@ void _setupErrorHandling() {
   };
 }
 
-/// 初始化 sqflite (Linux 需要 ffi)
-void _initSqflite() {
-  sqfliteFfiInit();
-  databaseFactory = databaseFactoryFfi;
-}
-
 /// 主函式
 Future<void> main() async {
   // 確保 Flutter binding 初始化
   WidgetsFlutterBinding.ensureInitialized();
-  
-  // 初始化 sqflite (Linux)
-  _initSqflite();
   
   // 設定錯誤處理
   _setupErrorHandling();

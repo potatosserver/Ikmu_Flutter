@@ -12,6 +12,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/ui/responsive.dart';
+import '../../courses/pages/my_schedule_page.dart';
+import '../../mail/providers/mail_providers.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -72,8 +74,8 @@ class HomePage extends ConsumerWidget {
   }
 }
 
-/// 歡迎區塊
-class _WelcomeSection extends StatelessWidget {
+/// 歡迎區塊（整合今日「上課中／下一堂課」即時狀態）
+class _WelcomeSection extends ConsumerWidget {
   const _WelcomeSection({
     required this.userName,
     required this.userId,
@@ -82,10 +84,50 @@ class _WelcomeSection extends StatelessWidget {
   final String userName;
   final String userId;
 
+  int? _toMinutes(String raw) {
+    final m = RegExp(r'(\d{1,2}):(\d{2})').firstMatch(raw.trim());
+    if (m == null) return null;
+    final h = int.tryParse(m.group(1)!);
+    final min = int.tryParse(m.group(2)!);
+    if (h == null || min == null) return null;
+    return h * 60 + min;
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context);
+    final isEn = locale.languageCode == 'en';
+
+    // 計算今日上課中／下一堂課
+    final courses = ref.watch(scheduleProvider).courses;
+    final now = DateTime.now();
+    final nowMin = now.hour * 60 + now.minute;
+    Course? active;
+    int activeEnd = 0;
+    Course? next;
+    int nextStart = 99999;
+
+    for (final c in courses) {
+      if (c.weekday != now.weekday) continue;
+      final s = _toMinutes(c.startTime);
+      final e = _toMinutes(c.endTime);
+      if (s == null || e == null) continue;
+      if (nowMin >= s && nowMin < e) {
+        active = c;
+        activeEnd = e;
+        break;
+      }
+      if (s > nowMin && s < nextStart) {
+        next = c;
+        nextStart = s;
+      }
+    }
+
+    final target = active ?? next;
+    final isInClass = active != null;
 
     return Card(
       margin: EdgeInsets.zero,
@@ -98,11 +140,11 @@ class _WelcomeSection extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 28,
-                  backgroundColor: theme.colorScheme.primaryContainer,
+                  backgroundColor: cs.primaryContainer,
                   child: Icon(
                     Icons.person_outline,
                     size: 28,
-                    color: theme.colorScheme.onPrimaryContainer,
+                    color: cs.onPrimaryContainer,
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -120,36 +162,178 @@ class _WelcomeSection extends StatelessWidget {
                       Text(
                         l10n.homeStudentId(userId),
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                          color: cs.onSurfaceVariant,
                         ),
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(width: 8),
+                IconButton.filledTonal(
+                  tooltip: isEn ? 'Scan Attendance QR Code' : '掃描點名 QR Code',
+                  onPressed: () => context.push(RoutePaths.qrScanner),
+                  icon: const Icon(Icons.qr_code_scanner_rounded),
+                ),
               ],
             ),
             const SizedBox(height: 16),
-            Divider(color: theme.colorScheme.outlineVariant),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Icon(
-                  Icons.school_outlined,
-                  size: 18,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    l10n.appSubtitle,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+            if (target != null) ...[
+              _buildIntegratedClassBanner(
+                context: context,
+                target: target,
+                isInClass: isInClass,
+                diffMin: isInClass ? (activeEnd - nowMin) : (nextStart - nowMin),
+                locale: locale,
+                isEn: isEn,
+              ),
+            ] else ...[
+              Divider(color: cs.outlineVariant),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Icon(
+                    Icons.school_outlined,
+                    size: 18,
+                    color: cs.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.appSubtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+            ],
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildIntegratedClassBanner({
+    required BuildContext context,
+    required Course target,
+    required bool isInClass,
+    required int diffMin,
+    required Locale locale,
+    required bool isEn,
+  }) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final badgeText = isInClass
+        ? (isEn ? 'In Class · $diffMin min left' : '上課中 · 剩餘 $diffMin 分鐘')
+        : (diffMin <= 90
+            ? (isEn ? 'Next Class · in $diffMin min' : '下一堂課 · $diffMin 分鐘後')
+            : (isEn ? 'Next Class Today' : '今日下一堂課'));
+    final courseTitle = target.localizedName(locale);
+    final rawRoom = target.classroom?.trim() ?? '';
+    final room = (rawRoom.isEmpty || rawRoom == '00') ? '' : rawRoom;
+    final timeStr = '${target.startTime}–${target.endTime}';
+
+    return Material(
+      color: isInClass
+          ? cs.primaryContainer.withValues(alpha: 0.65)
+          : cs.surfaceContainerHighest.withValues(alpha: 0.5),
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.go(RoutePaths.schedule),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: isInClass ? cs.primary : cs.secondaryContainer,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(
+                  isInClass
+                      ? Icons.menu_book_rounded
+                      : Icons.schedule_rounded,
+                  color: isInClass ? cs.onPrimary : cs.onSecondaryContainer,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        if (isInClass) ...[
+                          Container(
+                            width: 6.5,
+                            height: 6.5,
+                            decoration: BoxDecoration(
+                              color: cs.primary,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                        ],
+                        Expanded(
+                          child: Text(
+                            badgeText,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: isInClass
+                                  ? cs.primary
+                                  : cs.onSurfaceVariant,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      courseTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: cs.onSurface,
+                      ),
+                    ),
+                    Text(
+                      room.isNotEmpty ? '$timeStr · $room' : timeStr,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                        fontSize: 11.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (isInClass)
+                FilledButton.tonal(
+                  onPressed: () => context.go(RoutePaths.irs),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  child: const Text('IRS'),
+                )
+              else
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: cs.onSurfaceVariant,
+                  size: 20,
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -430,9 +614,9 @@ class _WeatherMetricTile extends StatelessWidget {
 }
 
 /// 快速功能入口
-class _QuickActions extends StatelessWidget {
+class _QuickActions extends ConsumerWidget {
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
 
@@ -444,10 +628,10 @@ class _QuickActions extends StatelessWidget {
         route: RoutePaths.calendar,
       ),
       _QuickActionItem(
-        icon: Icons.meeting_room_outlined,
-        label: l10n.homeActionClassroom,
+        icon: Icons.public_rounded,
+        label: l10n.homeActionLinks,
         color: const Color(0xFF1E8E3E),
-        route: RoutePaths.classroom,
+        route: RoutePaths.campusLinks,
       ),
       _QuickActionItem(
         icon: Icons.schedule_outlined,
@@ -472,6 +656,7 @@ class _QuickActions extends StatelessWidget {
         label: l10n.homeActionMail,
         color: const Color(0xFF5C6BC0),
         route: RoutePaths.mail,
+        badgeCount: ref.watch(mailProvider).inboxUnreadCount,
       ),
     ];
 
@@ -511,12 +696,14 @@ class _QuickActionItem {
     required this.label,
     required this.color,
     required this.route,
+    this.badgeCount = 0,
   });
 
   final IconData icon;
   final String label;
   final Color color;
   final String route;
+  final int badgeCount;
 }
 
 class _QuickActionCard extends ConsumerWidget {
@@ -533,6 +720,20 @@ class _QuickActionCard extends ConsumerWidget {
       brightness: theme.brightness,
     );
 
+    final iconBox = Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        color: tonalScheme.primaryContainer,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Icon(
+        action.icon,
+        size: 24,
+        color: tonalScheme.onPrimaryContainer,
+      ),
+    );
+
     return Card(
       margin: EdgeInsets.zero,
       child: InkWell(
@@ -543,19 +744,13 @@ class _QuickActionCard extends ConsumerWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: tonalScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(
-                  action.icon,
-                  size: 24,
-                  color: tonalScheme.onPrimaryContainer,
-                ),
-              ),
+              action.badgeCount > 0
+                  ? Badge.count(
+                      count: action.badgeCount,
+                      maxCount: 99,
+                      child: iconBox,
+                    )
+                  : iconBox,
               const SizedBox(height: 10),
               Text(
                 action.label,

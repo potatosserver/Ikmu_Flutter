@@ -91,13 +91,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeActionClassroom => '場地查詢';
 
   @override
+  String get homeActionLinks => '常用網站';
+
+  @override
   String get homeActionSchedule => '我的課表';
 
   @override
   String get homeActionIrs => 'IRS 答題';
 
   @override
-  String get homeActionNews => '校園新聞';
+  String get homeActionNews => '最新消息';
 
   @override
   String get homeActionMail => '校園信箱';

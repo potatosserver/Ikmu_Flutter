@@ -9,6 +9,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../core/auth/review_demo_account.dart';
+import '../../../core/constants/api_constants.dart';
 import '../../../core/providers.dart';
 import '../models/mail_models.dart';
 import '../services/kmu_mail_service.dart';
@@ -158,6 +159,7 @@ class MailNotifier extends StateNotifier<MailState> {
   static const String _keyImapPort = 'kmu_mail_imap_port';
   static const String _keySmtpHost = 'kmu_mail_smtp_host';
   static const String _keySmtpPort = 'kmu_mail_smtp_port';
+  static const String _inboxCacheKey = 'kmu_mail_inbox_cache_v1';
 
   // 示範帳號用的本機信件庫
   List<MailMessage> _demoStore = <MailMessage>[];
@@ -196,6 +198,11 @@ class MailNotifier extends StateNotifier<MailState> {
       return;
     }
 
+    // 先讀取本機收件匣快取秒開畫面，再於背景同步最新郵件
+    if (state.messages.isEmpty) {
+      await _hydrateInboxCache(config.email);
+    }
+
     try {
       final folders = await _service.listFolders(config);
       final inbox = folders.firstWhere(
@@ -215,6 +222,7 @@ class MailNotifier extends StateNotifier<MailState> {
         isLoading: false,
         error: null,
       );
+      await _saveInboxCache(config.email, page.messages);
     } catch (e) {
       debugPrint('[MailNotifier] 初始化失敗: $e');
       state = state.copyWith(
@@ -626,8 +634,82 @@ class MailNotifier extends StateNotifier<MailState> {
         await _storage.delete(key: k);
       } catch (_) {}
     }
+    try {
+      await _ref
+          .read(cacheServiceProvider)
+          .delete(CacheBoxes.generic, _inboxCacheKey);
+    } catch (_) {}
     await _service.disconnect();
     state = const MailState();
+  }
+
+  Future<void> _hydrateInboxCache(String email) async {
+    try {
+      final cached = await _ref
+          .read(cacheServiceProvider)
+          .getAsync<Map<String, dynamic>>(
+            CacheBoxes.generic,
+            _inboxCacheKey,
+            fromJson: (v) => v is Map
+                ? Map<String, dynamic>.from(v)
+                : <String, dynamic>{},
+          );
+      if (cached == null || cached['email'] != email) return;
+      final rawList = cached['messages'];
+      if (rawList is! List || rawList.isEmpty) return;
+      final list = rawList.whereType<Map>().map((m) {
+        return MailMessage(
+          uid: (m['uid'] as num?)?.toInt() ?? 0,
+          sequenceId: (m['sequenceId'] as num?)?.toInt() ?? 0,
+          mailboxPath: m['mailboxPath']?.toString() ?? 'INBOX',
+          subject: m['subject']?.toString() ?? '',
+          fromName: m['fromName']?.toString() ?? '',
+          fromAddress: m['fromAddress']?.toString() ?? '',
+          toAddresses: (m['toAddresses'] as List?)
+                  ?.map((e) => e.toString())
+                  .toList() ??
+              const <String>[],
+          date: DateTime.tryParse(m['date']?.toString() ?? '') ?? DateTime.now(),
+          snippet: m['snippet']?.toString() ?? '',
+          isRead: m['isRead'] == true,
+          isStarred: m['isStarred'] == true,
+          hasAttachments: m['hasAttachments'] == true,
+        );
+      }).toList();
+      if (list.isNotEmpty) {
+        state = state.copyWith(messages: list, totalCount: list.length);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _saveInboxCache(String email, List<MailMessage> messages) async {
+    try {
+      final slice = messages.take(30).map((m) {
+        return <String, dynamic>{
+          'uid': m.uid,
+          'sequenceId': m.sequenceId,
+          'mailboxPath': m.mailboxPath,
+          'subject': m.subject,
+          'fromName': m.fromName,
+          'fromAddress': m.fromAddress,
+          'toAddresses': m.toAddresses,
+          'date': m.date.toIso8601String(),
+          'snippet': m.snippet,
+          'isRead': m.isRead,
+          'isStarred': m.isStarred,
+          'hasAttachments': m.hasAttachments,
+        };
+      }).toList();
+      await _ref.read(cacheServiceProvider).set<Map<String, dynamic>>(
+            CacheBoxes.generic,
+            _inboxCacheKey,
+            <String, dynamic>{'email': email, 'messages': slice},
+            fromJson: (v) => v is Map
+                ? Map<String, dynamic>.from(v)
+                : <String, dynamic>{},
+            ttl: CacheTTL.generic,
+          );
+    } catch (_) {}
   }
 
   // ── 搜尋、篩選、多選 ──────────────────────────────────────────

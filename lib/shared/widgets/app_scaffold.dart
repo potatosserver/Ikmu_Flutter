@@ -32,6 +32,9 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
   // 當前選中的標籤索引
   int _currentIndex = 0;
   DateTime? _lastBackPressedAt;
+  final List<String> _routeHistory = <String>[];
+  String? _lastLocation;
+  bool _isNavigatingBack = false;
 
   // 主要功能頁面路由對應
   final List<_NavItem> _navItems = const [
@@ -125,6 +128,24 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
 
   void _updateIndexFromRoute() {
     final location = GoRouterState.of(context).matchedLocation;
+
+    // 記錄分頁／頁面切換歷史，讓系統返回鍵能依序退回，最後回到首頁才允許退出 App
+    if (_lastLocation != null && _lastLocation != location) {
+      if (_isNavigatingBack) {
+        _isNavigatingBack = false;
+      } else if (location == RoutePaths.home) {
+        _routeHistory.clear();
+      } else {
+        if (_routeHistory.isEmpty || _routeHistory.last != _lastLocation) {
+          _routeHistory.add(_lastLocation!);
+          if (_routeHistory.length > 20) {
+            _routeHistory.removeAt(0);
+          }
+        }
+      }
+    }
+    _lastLocation = location;
+
     for (int i = 0; i < _navItems.length; i++) {
       if (location.startsWith(_navItems[i].path)) {
         if (_currentIndex != i) {
@@ -168,13 +189,25 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
     }
 
     final location = GoRouterState.of(context).matchedLocation;
+
+    // 1. 優先依序退回先前瀏覽過的分頁／功能頁
+    while (_routeHistory.isNotEmpty) {
+      final previous = _routeHistory.removeLast();
+      if (previous != location) {
+        _isNavigatingBack = true;
+        context.go(previous);
+        return;
+      }
+    }
+
+    // 2. 若歷史堆疊已空但目前不在首頁，先回到首頁，不可直接關閉 App
     if (location != RoutePaths.home) {
-      // 非首頁分頁（或從通知／桌面小工具直接跳入的分頁）：返回鍵優先回到首頁
+      _isNavigatingBack = true;
       context.go(RoutePaths.home);
       return;
     }
 
-    // 已在首頁根節點：2 秒內連按兩次返回鍵才退出 App，避免誤觸關閉
+    // 3. 已在首頁根節點：2 秒內連按兩次返回鍵才退出 App，避免誤觸關閉
     final now = DateTime.now();
     if (_lastBackPressedAt == null ||
         now.difference(_lastBackPressedAt!) > const Duration(seconds: 2)) {
@@ -275,14 +308,29 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
       );
     }
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) {
-          _handleSystemBack(context, l10n);
+    return BackButtonListener(
+      onBackButtonPressed: () async {
+        // 若有彈窗、BottomSheet 或透過 rootNavigator push 的頁面（如內建瀏覽器／掃描頁），交由原路由處理
+        if (Navigator.of(context, rootNavigator: true).canPop()) {
+          return false;
         }
+        // 若 GoRouter 堆疊中有子頁面（如設定子頁、公告內文），交由 GoRouter pop
+        if (GoRouter.of(context).canPop()) {
+          return false;
+        }
+        // 其餘皆處於 ShellRoute 分頁層級：由 _handleSystemBack 逐步退回至首頁，阻止直接關閉 App
+        _handleSystemBack(context, l10n);
+        return true;
       },
-      child: scaffold,
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) {
+            _handleSystemBack(context, l10n);
+          }
+        },
+        child: scaffold,
+      ),
     );
   }
 }
