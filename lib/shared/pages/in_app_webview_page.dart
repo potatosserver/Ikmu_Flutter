@@ -101,7 +101,6 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
   final FocusNode _urlFocusNode = FocusNode();
 
   double _progress = 0;
-  String _pageTitle = '';
   String _currentUrl = '';
   bool _canGoBack = false;
   bool _canGoForward = false;
@@ -113,9 +112,9 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
   @override
   void initState() {
     super.initState();
-    _pageTitle = widget.title;
     _currentUrl = widget.url;
     _urlController = TextEditingController(text: widget.url);
+    _urlFocusNode.addListener(_onUrlFocusChanged);
 
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
@@ -124,6 +123,19 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
           onProgress: (progress) {
             if (!mounted) return;
             setState(() => _progress = progress / 100.0);
+          },
+          onUrlChange: (change) async {
+            final nextUrl = change.url;
+            if (nextUrl == null || nextUrl.isEmpty || !mounted) return;
+            final canBack = await _controller.canGoBack();
+            final canForward = await _controller.canGoForward();
+            if (!mounted) return;
+            setState(() {
+              _currentUrl = nextUrl;
+              if (!_isEditingUrl) _urlController.text = nextUrl;
+              _canGoBack = canBack;
+              _canGoForward = canForward;
+            });
           },
           onPageStarted: (url) {
             if (!mounted) return;
@@ -134,7 +146,6 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
             });
           },
           onPageFinished: (url) async {
-            final title = await _controller.getTitle();
             final canBack = await _controller.canGoBack();
             final canForward = await _controller.canGoForward();
             if (!mounted) return;
@@ -142,9 +153,6 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
               _currentUrl = url;
               if (!_isEditingUrl) _urlController.text = url;
               _progress = 1.0;
-              if (title != null && title.trim().isNotEmpty) {
-                _pageTitle = title.trim();
-              }
               _canGoBack = canBack;
               _canGoForward = canForward;
               if (_isAutoLoggingIn &&
@@ -179,9 +187,19 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
 
   @override
   void dispose() {
+    _urlFocusNode.removeListener(_onUrlFocusChanged);
     _urlController.dispose();
     _urlFocusNode.dispose();
     super.dispose();
+  }
+
+  void _onUrlFocusChanged() {
+    if (!_urlFocusNode.hasFocus && _isEditingUrl && mounted) {
+      setState(() {
+        _isEditingUrl = false;
+        _urlController.text = _currentUrl;
+      });
+    }
   }
 
   Future<void> _tryAutoLoginIfMatched(String url) async {
@@ -382,12 +400,21 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
 
   bool get _isHttps => _currentUrl.toLowerCase().startsWith('https://');
 
-  String get _displayHost {
+  ({String host, String rest}) get _formattedOmnibarParts {
     final uri = Uri.tryParse(_currentUrl);
-    if (uri != null && uri.host.isNotEmpty) {
-      return uri.host;
+    if (uri == null || uri.host.isEmpty) {
+      return (host: _currentUrl, rest: '');
     }
-    return _currentUrl;
+    final portPart = uri.hasPort ? ':${uri.port}' : '';
+    final pathPart = (uri.path == '/' && !uri.hasQuery && !uri.hasFragment)
+        ? ''
+        : uri.path;
+    final queryPart = uri.hasQuery ? '?${uri.query}' : '';
+    final fragmentPart = uri.hasFragment ? '#${uri.fragment}' : '';
+    return (
+      host: '${uri.host}$portPart',
+      rest: '$pathPart$queryPart$fragmentPart',
+    );
   }
 
   void _startEditingUrl() {
@@ -414,13 +441,76 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
 
   Future<void> _submitUrl(String raw) async {
     final trimmed = raw.trim();
-    _stopEditingUrl();
-    if (trimmed.isEmpty) return;
+    _urlFocusNode.unfocus();
+    if (trimmed.isEmpty) {
+      setState(() {
+        _isEditingUrl = false;
+        _urlController.text = _currentUrl;
+      });
+      return;
+    }
 
-    final normalized = trimmed.contains('://') ? trimmed : 'https://$trimmed';
-    final uri = Uri.tryParse(normalized);
-    if (uri == null || uri.host.isEmpty) return;
-    await _controller.loadRequest(uri);
+    // 支援完整網址、省略協定的網域（如 google.com），以及關鍵字直接以 Google 搜尋
+    Uri? targetUri;
+    final hasWhitespace = RegExp(r'\s').hasMatch(trimmed);
+    if (!hasWhitespace &&
+        (trimmed.contains('://') ||
+            trimmed.contains('.') ||
+            trimmed.startsWith('localhost'))) {
+      final normalized =
+          trimmed.contains('://') ? trimmed : 'https://$trimmed';
+      final parsed = Uri.tryParse(normalized);
+      if (parsed != null &&
+          parsed.host.isNotEmpty &&
+          (parsed.scheme == 'http' || parsed.scheme == 'https')) {
+        targetUri = parsed;
+      }
+    }
+
+    targetUri ??= Uri.https(
+      'www.google.com',
+      '/search',
+      <String, String>{'q': trimmed},
+    );
+
+    setState(() {
+      _isEditingUrl = false;
+      _currentUrl = targetUri.toString();
+      _urlController.text = _currentUrl;
+      _progress = 0.08;
+    });
+
+    try {
+      await _controller.loadRequest(targetUri);
+    } catch (_) {}
+  }
+
+  Future<void> _goBack() async {
+    if (await _controller.canGoBack()) {
+      await _controller.goBack();
+      final canBack = await _controller.canGoBack();
+      final canForward = await _controller.canGoForward();
+      if (mounted) {
+        setState(() {
+          _canGoBack = canBack;
+          _canGoForward = canForward;
+        });
+      }
+    }
+  }
+
+  Future<void> _goForward() async {
+    if (await _controller.canGoForward()) {
+      await _controller.goForward();
+      final canBack = await _controller.canGoBack();
+      final canForward = await _controller.canGoForward();
+      if (mounted) {
+        setState(() {
+          _canGoBack = canBack;
+          _canGoForward = canForward;
+        });
+      }
+    }
   }
 
   Future<void> _toggleDesktopMode() async {
@@ -537,6 +627,8 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final isLoading = _progress < 1.0;
+    final isWide = MediaQuery.sizeOf(context).width >= 600;
+    final omnibar = _formattedOmnibarParts;
 
     return PopScope(
       canPop: false,
@@ -575,71 +667,150 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     SizedBox(
-                      height: 56,
+                      height: 52,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 6),
                         child: Row(
                           children: [
-                            // 關閉瀏覽器按鈕
+                            // 編輯網址時左側改為「取消編輯返回鍵」，一般瀏覽時為「關閉瀏覽器」，避免同時出現兩個 X
                             IconButton(
-                              icon: const Icon(Icons.close_rounded, size: 22),
-                              tooltip: isEn ? 'Close' : '關閉',
-                              onPressed: () => Navigator.of(context).pop(),
+                              icon: Icon(
+                                _isEditingUrl
+                                    ? Icons.arrow_back_rounded
+                                    : Icons.close_rounded,
+                                size: 21,
+                              ),
+                              tooltip: _isEditingUrl
+                                  ? (isEn ? 'Cancel' : '取消編輯')
+                                  : (isEn ? 'Close' : '關閉'),
+                              visualDensity: VisualDensity.compact,
+                              onPressed: _isEditingUrl
+                                  ? _stopEditingUrl
+                                  : () => Navigator.of(context).pop(),
                             ),
-                            // Chrome 圓角膠囊網址列（Omnibar）
+                            // 寬螢幕（平板／橫向）仿 Chrome 完整左側導覽列：上一頁、下一頁、重新整理
+                            if (isWide && !_isEditingUrl) ...[
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.arrow_back_rounded,
+                                  size: 20,
+                                ),
+                                tooltip: isEn ? 'Back' : '上一頁',
+                                visualDensity: VisualDensity.compact,
+                                onPressed: _canGoBack ? _goBack : null,
+                              ),
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.arrow_forward_rounded,
+                                  size: 20,
+                                ),
+                                tooltip: isEn ? 'Forward' : '下一頁',
+                                visualDensity: VisualDensity.compact,
+                                onPressed: _canGoForward ? _goForward : null,
+                              ),
+                              IconButton(
+                                icon: Icon(
+                                  isLoading
+                                      ? Icons.close_rounded
+                                      : Icons.refresh_rounded,
+                                  size: 20,
+                                ),
+                                tooltip: isLoading
+                                    ? (isEn ? 'Stop' : '停止')
+                                    : (isEn ? 'Reload' : '重新整理'),
+                                visualDensity: VisualDensity.compact,
+                                onPressed: () {
+                                  if (isLoading) {
+                                    _controller.runJavaScript('window.stop();');
+                                    setState(() => _progress = 1.0);
+                                  } else {
+                                    _controller.reload();
+                                  }
+                                },
+                              ),
+                              const SizedBox(width: 4),
+                            ],
+                            // Chrome 單行圓角膠囊網址列（Omnibar，無雙重框線）
                             Expanded(
                               child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 160),
-                                height: 40,
+                                duration: const Duration(milliseconds: 140),
+                                height: 38,
                                 decoration: BoxDecoration(
-                                  color: cs.surfaceContainerHighest
-                                      .withValues(alpha: 0.72),
-                                  borderRadius: BorderRadius.circular(22),
-                                  border: _isEditingUrl
-                                      ? Border.all(color: cs.primary, width: 1.5)
-                                      : null,
+                                  color: _isEditingUrl
+                                      ? cs.surface
+                                      : cs.surfaceContainerHighest
+                                          .withValues(alpha: 0.72),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: _isEditingUrl
+                                        ? cs.primary
+                                        : Colors.transparent,
+                                    width: 1.5,
+                                  ),
                                 ),
                                 child: _isEditingUrl
                                     ? Row(
                                         children: [
-                                          const SizedBox(width: 14),
+                                          const SizedBox(width: 12),
                                           Expanded(
                                             child: TextField(
                                               controller: _urlController,
                                               focusNode: _urlFocusNode,
                                               keyboardType: TextInputType.url,
-                                              textInputAction: TextInputAction.go,
-                                              style: theme.textTheme.bodyMedium,
-                                              decoration: const InputDecoration(
+                                              textInputAction:
+                                                  TextInputAction.go,
+                                              maxLines: 1,
+                                              style: theme.textTheme.bodyMedium
+                                                  ?.copyWith(fontSize: 14),
+                                              decoration: InputDecoration(
+                                                hintText: isEn
+                                                    ? 'Search or type URL'
+                                                    : '搜尋或輸入網址',
                                                 border: InputBorder.none,
+                                                enabledBorder: InputBorder.none,
+                                                focusedBorder: InputBorder.none,
+                                                errorBorder: InputBorder.none,
+                                                disabledBorder:
+                                                    InputBorder.none,
+                                                filled: false,
                                                 isDense: true,
-                                                contentPadding: EdgeInsets.zero,
+                                                contentPadding:
+                                                    const EdgeInsets.symmetric(
+                                                  vertical: 8,
+                                                ),
                                               ),
                                               onSubmitted: _submitUrl,
                                             ),
                                           ),
-                                          IconButton(
-                                            icon: const Icon(
-                                              Icons.cancel_rounded,
-                                              size: 18,
-                                            ),
-                                            padding: EdgeInsets.zero,
-                                            constraints: const BoxConstraints(
-                                              minWidth: 36,
-                                              minHeight: 36,
-                                            ),
-                                            onPressed: () {
-                                              if (_urlController.text.isEmpty) {
-                                                _stopEditingUrl();
-                                              } else {
-                                                _urlController.clear();
+                                          ValueListenableBuilder<
+                                              TextEditingValue>(
+                                            valueListenable: _urlController,
+                                            builder: (_, value, __) {
+                                              if (value.text.isEmpty) {
+                                                return const SizedBox(width: 8);
                                               }
+                                              return IconButton(
+                                                icon: Icon(
+                                                  Icons.cancel_rounded,
+                                                  size: 18,
+                                                  color: cs.onSurfaceVariant,
+                                                ),
+                                                tooltip: isEn ? 'Clear' : '清除',
+                                                padding: EdgeInsets.zero,
+                                                constraints:
+                                                    const BoxConstraints(
+                                                  minWidth: 34,
+                                                  minHeight: 34,
+                                                ),
+                                                onPressed: _urlController.clear,
+                                              );
                                             },
                                           ),
+                                          const SizedBox(width: 2),
                                         ],
                                       )
                                     : InkWell(
-                                        borderRadius: BorderRadius.circular(22),
+                                        borderRadius: BorderRadius.circular(20),
                                         onTap: _startEditingUrl,
                                         child: Padding(
                                           padding: const EdgeInsets.symmetric(
@@ -650,7 +821,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
                                               Icon(
                                                 _isHttps
                                                     ? Icons.lock_outline_rounded
-                                                    : Icons.public_rounded,
+                                                    : Icons.info_outline_rounded,
                                                 size: 15,
                                                 color: _isHttps
                                                     ? cs.onSurfaceVariant
@@ -658,42 +829,37 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
                                               ),
                                               const SizedBox(width: 8),
                                               Expanded(
-                                                child: Column(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text(
-                                                      _pageTitle.isNotEmpty
-                                                          ? _pageTitle
-                                                          : _displayHost,
-                                                      maxLines: 1,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      style: theme
-                                                          .textTheme.labelLarge
-                                                          ?.copyWith(
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                        height: 1.15,
+                                                child: Text.rich(
+                                                  TextSpan(
+                                                    children: [
+                                                      TextSpan(
+                                                        text: omnibar.host,
+                                                        style: theme.textTheme
+                                                            .bodyMedium
+                                                            ?.copyWith(
+                                                          fontSize: 13.5,
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                          color: cs.onSurface,
+                                                        ),
                                                       ),
-                                                    ),
-                                                    Text(
-                                                      _displayHost,
-                                                      maxLines: 1,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      style: theme
-                                                          .textTheme.labelSmall
-                                                          ?.copyWith(
-                                                        color:
-                                                            cs.onSurfaceVariant,
-                                                        fontSize: 10.5,
-                                                        height: 1.15,
-                                                      ),
-                                                    ),
-                                                  ],
+                                                      if (omnibar
+                                                          .rest.isNotEmpty)
+                                                        TextSpan(
+                                                          text: omnibar.rest,
+                                                          style: theme.textTheme
+                                                              .bodyMedium
+                                                              ?.copyWith(
+                                                            fontSize: 13.5,
+                                                            color: cs
+                                                                .onSurfaceVariant,
+                                                          ),
+                                                        ),
+                                                    ],
+                                                  ),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
                                                 ),
                                               ),
                                             ],
@@ -703,35 +869,46 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
                               ),
                             ),
                             const SizedBox(width: 2),
-                            // 快速重整／停止載入
-                            IconButton(
-                              icon: Icon(
-                                isLoading
-                                    ? Icons.close_rounded
-                                    : Icons.refresh_rounded,
-                                size: 21,
+                            // 編輯網址時隱藏右側工具鈕，讓輸入框完整展開（仿 Chrome）
+                            if (!_isEditingUrl) ...[
+                              // 手機版右側保留快速重整／停止按鈕（平板版已放在左側）
+                              if (!isWide)
+                                IconButton(
+                                  icon: Icon(
+                                    isLoading
+                                        ? Icons.close_rounded
+                                        : Icons.refresh_rounded,
+                                    size: 20,
+                                  ),
+                                  tooltip: isLoading
+                                      ? (isEn ? 'Stop' : '停止')
+                                      : (isEn ? 'Reload' : '重新整理'),
+                                  visualDensity: VisualDensity.compact,
+                                  onPressed: () {
+                                    if (isLoading) {
+                                      _controller
+                                          .runJavaScript('window.stop();');
+                                      setState(() => _progress = 1.0);
+                                    } else {
+                                      _controller.reload();
+                                    }
+                                  },
+                                ),
+                              // Chrome 經典三點功能選單
+                              Builder(
+                                builder: (menuCtx) => IconButton(
+                                  icon: const Icon(
+                                    Icons.more_vert_rounded,
+                                    size: 21,
+                                  ),
+                                  tooltip: isEn ? 'More options' : '更多選項',
+                                  visualDensity: VisualDensity.compact,
+                                  onPressed: () =>
+                                      _showChromeMenu(menuCtx, isEn),
+                                ),
                               ),
-                              tooltip: isLoading
-                                  ? (isEn ? 'Stop' : '停止')
-                                  : (isEn ? 'Reload' : '重新整理'),
-                              onPressed: () {
-                                if (isLoading) {
-                                  _controller.runJavaScript('window.stop();');
-                                  setState(() => _progress = 1.0);
-                                } else {
-                                  _controller.reload();
-                                }
-                              },
-                            ),
-                            // Chrome 經典三點功能選單
-                            Builder(
-                              builder: (menuCtx) => IconButton(
-                                icon: const Icon(Icons.more_vert_rounded,
-                                    size: 22),
-                                tooltip: isEn ? 'More options' : '更多選項',
-                                onPressed: () => _showChromeMenu(menuCtx, isEn),
-                              ),
-                            ),
+                            ] else
+                              const SizedBox(width: 6),
                           ],
                         ),
                       ),
@@ -833,12 +1010,6 @@ class _ChromeActionStripMenuEntryState
             tooltip: widget.isEn ? 'Forward' : '下一頁',
             enabled: widget.canGoForward,
             onTap: () => widget.onSelect('forward'),
-          ),
-          _ChromeStripButton(
-            icon: Icons.refresh_rounded,
-            tooltip: widget.isEn ? 'Reload' : '重新整理',
-            enabled: true,
-            onTap: () => widget.onSelect('reload'),
           ),
           _ChromeStripButton(
             icon: Icons.link_rounded,

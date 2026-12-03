@@ -1,5 +1,6 @@
 // QR Code 掃描點名頁面（掃描高醫 WAC 點名 QR Code 後自動開啟內建瀏覽器並自動登入完成點名）
 
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -25,11 +26,65 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
 
   bool _hasHandledScan = false;
   bool _torchOn = false;
+  bool _isAnalyzingImage = false;
 
   @override
   void dispose() {
     _scannerController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickAndAnalyzeImage() async {
+    if (_isAnalyzingImage || _hasHandledScan) return;
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    setState(() => _isAnalyzingImage = true);
+
+    try {
+      const typeGroup = XTypeGroup(
+        label: 'images',
+        extensions: <String>['png', 'jpg', 'jpeg', 'webp', 'bmp'],
+      );
+      final file = await openFile(
+        acceptedTypeGroups: const <XTypeGroup>[typeGroup],
+      );
+      if (file == null || !mounted) return;
+
+      final capture = await _scannerController.analyzeImage(file.path);
+      if (!mounted) return;
+
+      final raw = capture?.barcodes
+              .map((b) => b.rawValue?.trim() ?? '')
+              .firstWhere((v) => v.isNotEmpty, orElse: () => '') ??
+          '';
+
+      if (raw.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isEn ? 'No QR code found in the selected image' : '圖片中未偵測到 QR Code',
+            ),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        return;
+      }
+
+      await _handleScannedRaw(raw);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isEn ? 'Unable to read the selected image' : '無法辨識所選圖片',
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isAnalyzingImage = false);
+      }
+    }
   }
 
   Future<void> _onDetect(BarcodeCapture capture) async {
@@ -39,6 +94,11 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
         .firstWhere((v) => v.isNotEmpty, orElse: () => '');
     if (raw.isEmpty) return;
 
+    await _handleScannedRaw(raw);
+  }
+
+  Future<void> _handleScannedRaw(String raw) async {
+    if (_hasHandledScan) return;
     _hasHandledScan = true;
     await HapticFeedback.mediumImpact();
     await _scannerController.stop();
@@ -150,6 +210,20 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
           ),
         ),
         actions: [
+          IconButton(
+            icon: _isAnalyzingImage
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Icon(Icons.photo_library_outlined),
+            tooltip: isEn ? 'Scan from gallery' : '從相簿選圖掃描',
+            onPressed: _isAnalyzingImage ? null : _pickAndAnalyzeImage,
+          ),
           IconButton(
             icon: Icon(
               _torchOn ? Icons.flash_on_rounded : Icons.flash_off_rounded,
@@ -272,6 +346,42 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
                     ),
                   ),
                 ],
+              ),
+            ),
+          ),
+          // 底部從相簿選圖快捷按鈕
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 36,
+            child: SafeArea(
+              top: false,
+              child: Center(
+                child: FilledButton.tonalIcon(
+                  onPressed: _isAnalyzingImage ? null : _pickAndAnalyzeImage,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.black.withValues(alpha: 0.65),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 12,
+                    ),
+                  ),
+                  icon: _isAnalyzingImage
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(Icons.photo_library_outlined, size: 20),
+                  label: Text(
+                    isEn ? 'Scan from Gallery' : '從相簿選取 QR Code 圖片',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
               ),
             ),
           ),

@@ -245,84 +245,93 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
                 ),
               ),
 
-            // 目前資料夾標題與快速篩選 Chips
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
-              child: Row(
-                children: [
-                  Text(
-                    _localizedFolderName(state.currentFolder, l10n),
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: cs.primary,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.4,
-                    ),
-                  ),
-                  if (state.totalCount > 0) ...[
-                    const SizedBox(width: 6),
+            // 多選模式下顯示 Gmail 風格「☐ 全選」列
+            if (state.isSelectionMode)
+              _buildSelectAllBar(context, state, messages, notifier),
+
+            // 目前資料夾標題與快速篩選 Chips（多選模式下收合以維持介面清爽）
+            if (!state.isSelectionMode) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+                child: Row(
+                  children: [
                     Text(
-                      '(${state.totalCount})',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: cs.onSurfaceVariant,
+                      _localizedFolderName(state.currentFolder, l10n),
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: cs.primary,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.4,
                       ),
                     ),
-                  ],
-                  const Spacer(),
-                  if (state.isDemoMode)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: cs.tertiaryContainer,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        'Demo',
+                    if (state.totalCount > 0) ...[
+                      const SizedBox(width: 6),
+                      Text(
+                        '(${state.totalCount})',
                         style: theme.textTheme.labelSmall?.copyWith(
-                          color: cs.onTertiaryContainer,
-                          fontWeight: FontWeight.w700,
+                          color: cs.onSurfaceVariant,
                         ),
                       ),
+                    ],
+                    const Spacer(),
+                    if (state.isDemoMode)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: cs.tertiaryContainer,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          'Demo',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: cs.onTertiaryContainer,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                height: 40,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  children: <Widget>[
+                    _buildFilterChip(
+                      label: l10n.mailFilterAll,
+                      selected: state.filter == MailFilter.all,
+                      onTap: () => notifier.setFilter(MailFilter.all),
                     ),
-                ],
+                    const SizedBox(width: 8),
+                    _buildFilterChip(
+                      label: l10n.mailFilterUnread,
+                      selected: state.filter == MailFilter.unread,
+                      onTap: () => notifier.setFilter(MailFilter.unread),
+                    ),
+                    const SizedBox(width: 8),
+                    _buildFilterChip(
+                      label: l10n.mailFilterStarred,
+                      selected: state.filter == MailFilter.starred,
+                      onTap: () => notifier.setFilter(MailFilter.starred),
+                    ),
+                    const SizedBox(width: 8),
+                    _buildFilterChip(
+                      label: l10n.mailFilterAttachments,
+                      selected: state.filter == MailFilter.hasAttachment,
+                      onTap: () => notifier.setFilter(MailFilter.hasAttachment),
+                    ),
+                  ],
+                ),
               ),
-            ),
+              const SizedBox(height: 4),
+            ],
 
-            SizedBox(
-              height: 40,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                children: <Widget>[
-                  _buildFilterChip(
-                    label: l10n.mailFilterAll,
-                    selected: state.filter == MailFilter.all,
-                    onTap: () => notifier.setFilter(MailFilter.all),
-                  ),
-                  const SizedBox(width: 8),
-                  _buildFilterChip(
-                    label: l10n.mailFilterUnread,
-                    selected: state.filter == MailFilter.unread,
-                    onTap: () => notifier.setFilter(MailFilter.unread),
-                  ),
-                  const SizedBox(width: 8),
-                  _buildFilterChip(
-                    label: l10n.mailFilterStarred,
-                    selected: state.filter == MailFilter.starred,
-                    onTap: () => notifier.setFilter(MailFilter.starred),
-                  ),
-                  const SizedBox(width: 8),
-                  _buildFilterChip(
-                    label: l10n.mailFilterAttachments,
-                    selected: state.filter == MailFilter.hasAttachment,
-                    onTap: () => notifier.setFilter(MailFilter.hasAttachment),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 4),
+            // 垃圾桶專屬提示橫幅（含「立即清空垃圾桶」按鈕）
+            if (state.isInTrash && state.messages.isNotEmpty)
+              _buildTrashBanner(context, notifier),
 
             // 主清單區域
             Expanded(
@@ -372,18 +381,64 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
   ) {
     final cs = Theme.of(context).colorScheme;
     final selectedList = state.selectedUids.toList();
-    final anyUnread = state.messages
-        .where((m) => state.selectedUids.contains(m.uid))
-        .any((m) => !m.isRead);
+    final selectedMsgs =
+        state.messages.where((m) => state.selectedUids.contains(m.uid));
+    final anyUnread = selectedMsgs.any((m) => !m.isRead);
+    final anyUnstarred = selectedMsgs.any((m) => !m.isStarred);
+    final isInTrash = state.isInTrash;
 
     return AppBar(
-      backgroundColor: cs.surfaceContainerHigh,
+      backgroundColor: cs.surfaceContainerLow,
+      elevation: 0,
+      scrolledUnderElevation: 0,
       leading: IconButton(
-        icon: const Icon(Icons.close_rounded),
+        icon: const Icon(Icons.arrow_back_rounded),
+        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
         onPressed: notifier.clearSelection,
       ),
-      title: Text('${selectedList.length}'),
+      title: Text(
+        '${selectedList.length}',
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
       actions: [
+        if (isInTrash)
+          IconButton(
+            icon: const Icon(Icons.move_to_inbox_outlined),
+            tooltip: '還原至收件匣',
+            onPressed: () async {
+              await notifier.restoreFromTrash(selectedList);
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('已將 ${selectedList.length} 封信件還原至收件匣'),
+                ),
+              );
+            },
+          ),
+        IconButton(
+          icon: Icon(
+            isInTrash
+                ? Icons.delete_forever_outlined
+                : Icons.delete_outline_rounded,
+          ),
+          tooltip: isInTrash ? '永久刪除' : l10n.mailDeleteAction,
+          onPressed: () async {
+            if (isInTrash) {
+              final confirmed = await _confirmPermanentDelete(
+                context,
+                count: selectedList.length,
+              );
+              if (!confirmed) return;
+            }
+            await notifier.deleteMessages(selectedList);
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(isInTrash ? '已永久刪除信件' : l10n.mailDeleted),
+              ),
+            );
+          },
+        ),
         IconButton(
           icon: Icon(
             anyUnread
@@ -396,27 +451,240 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
             notifier.clearSelection();
           },
         ),
-        IconButton(
-          icon: const Icon(Icons.star_outline_rounded),
-          tooltip: l10n.mailFolderStarred,
-          onPressed: () async {
-            await notifier.setStarredStatus(selectedList, isStarred: true);
-            notifier.clearSelection();
+        PopupMenuButton<String>(
+          icon: const Icon(Icons.more_vert_rounded),
+          onSelected: (value) async {
+            if (value == 'star') {
+              await notifier.setStarredStatus(
+                selectedList,
+                isStarred: anyUnstarred,
+              );
+              notifier.clearSelection();
+            } else if (value == 'move_inbox') {
+              await notifier.restoreFromTrash(selectedList);
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('已將 ${selectedList.length} 封信件移至收件匣'),
+                ),
+              );
+            } else if (value == 'swipe_settings') {
+              await _showSwipeSettingsSheet(context);
+            }
           },
-        ),
-        IconButton(
-          icon: const Icon(Icons.delete_outline_rounded),
-          tooltip: l10n.mailDeleteAction,
-          onPressed: () async {
-            await notifier.deleteMessages(selectedList);
-            if (!context.mounted) return;
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l10n.mailDeleted)),
-            );
-          },
+          itemBuilder: (ctx) => <PopupMenuEntry<String>>[
+            PopupMenuItem<String>(
+              value: 'star',
+              child: Row(
+                children: [
+                  Icon(
+                    anyUnstarred
+                        ? Icons.star_outline_rounded
+                        : Icons.star_border_rounded,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 12),
+                  Text(anyUnstarred ? '加上星號' : '取消星號'),
+                ],
+              ),
+            ),
+            if (!isInTrash && state.currentFolder.type != MailFolderType.inbox)
+              const PopupMenuItem<String>(
+                value: 'move_inbox',
+                child: Row(
+                  children: [
+                    Icon(Icons.move_to_inbox_outlined, size: 20),
+                    SizedBox(width: 12),
+                    Text('移至收件匣'),
+                  ],
+                ),
+              ),
+            const PopupMenuItem<String>(
+              value: 'swipe_settings',
+              child: Row(
+                children: [
+                  Icon(Icons.swipe_rounded, size: 20),
+                  SizedBox(width: 12),
+                  Text('滑動手勢設定'),
+                ],
+              ),
+            ),
+          ],
         ),
       ],
     );
+  }
+
+  Widget _buildSelectAllBar(
+    BuildContext context,
+    MailState state,
+    List<MailMessage> messages,
+    MailNotifier notifier,
+  ) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final visibleUids = messages.map((m) => m.uid).toList();
+    final allSelected = visibleUids.isNotEmpty &&
+        visibleUids.every((uid) => state.selectedUids.contains(uid));
+
+    return Material(
+      color: cs.surfaceContainerHigh.withValues(alpha: 0.45),
+      child: InkWell(
+        onTap: () {
+          if (allSelected) {
+            notifier.clearSelection();
+          } else {
+            notifier.selectAll(visibleUids);
+          }
+        },
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: cs.outlineVariant.withValues(alpha: 0.35),
+              ),
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                allSelected
+                    ? Icons.check_box_rounded
+                    : Icons.check_box_outline_blank_rounded,
+                size: 22,
+                color: allSelected ? cs.primary : cs.onSurfaceVariant,
+              ),
+              const SizedBox(width: 16),
+              Text(
+                allSelected ? '取消全選' : '全選',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: cs.onSurface,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTrashBanner(BuildContext context, MailNotifier notifier) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(
+              Icons.delete_outline_rounded,
+              size: 22,
+              color: cs.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '垃圾桶中的信件可開啟或選取後還原至收件匣。',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: cs.onSurfaceVariant,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                TextButton(
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 6,
+                    ),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  onPressed: () async {
+                    final confirmed = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('立即清空垃圾桶'),
+                        content: const Text(
+                          '確定要永久刪除垃圾桶中的所有信件嗎？此動作無法復原。',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: const Text('取消'),
+                          ),
+                          FilledButton(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: cs.error,
+                              foregroundColor: cs.onError,
+                            ),
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: const Text('永久清空'),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirmed != true) return;
+                    await notifier.emptyTrash();
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('已清空垃圾桶')),
+                    );
+                  },
+                  child: Text(
+                    '立即清空垃圾桶',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: cs.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<bool> _confirmPermanentDelete(
+    BuildContext context, {
+    required int count,
+  }) async {
+    final cs = Theme.of(context).colorScheme;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('永久刪除信件'),
+        content: Text('確定要永久刪除這 $count 封信件嗎？刪除後將無法復原。'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: cs.error,
+              foregroundColor: cs.onError,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('永久刪除'),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true;
   }
 
   Widget _buildBodyContent(
@@ -532,6 +800,101 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
     );
   }
 
+  String _swipeActionLabel(MailSwipeAction action) {
+    switch (action) {
+      case MailSwipeAction.toggleRead:
+        return '切換已讀／未讀';
+      case MailSwipeAction.delete:
+        return '刪除';
+      case MailSwipeAction.toggleStar:
+        return '切換星號';
+      case MailSwipeAction.moveToInbox:
+        return '移至收件匣';
+      case MailSwipeAction.none:
+        return '無動作';
+    }
+  }
+
+  IconData _swipeActionIcon(
+    MailSwipeAction action, {
+    MailMessage? msg,
+    bool isInTrash = false,
+  }) {
+    switch (action) {
+      case MailSwipeAction.toggleRead:
+        if (msg != null && msg.isRead) {
+          return Icons.mark_email_unread_outlined;
+        }
+        return Icons.mark_email_read_outlined;
+      case MailSwipeAction.delete:
+        return isInTrash
+            ? Icons.delete_forever_outlined
+            : Icons.delete_outline_rounded;
+      case MailSwipeAction.toggleStar:
+        if (msg != null && msg.isStarred) {
+          return Icons.star_border_rounded;
+        }
+        return Icons.star_rounded;
+      case MailSwipeAction.moveToInbox:
+        return Icons.move_to_inbox_outlined;
+      case MailSwipeAction.none:
+        return Icons.block_rounded;
+    }
+  }
+
+  Color _swipeActionBgColor(MailSwipeAction action, ColorScheme cs) {
+    switch (action) {
+      case MailSwipeAction.toggleRead:
+        return cs.primary;
+      case MailSwipeAction.delete:
+        return cs.error;
+      case MailSwipeAction.toggleStar:
+        return const Color(0xFFD97706);
+      case MailSwipeAction.moveToInbox:
+        return const Color(0xFF0F766E);
+      case MailSwipeAction.none:
+        return cs.surfaceContainerHighest;
+    }
+  }
+
+  Color _swipeActionFgColor(MailSwipeAction action, ColorScheme cs) {
+    switch (action) {
+      case MailSwipeAction.toggleRead:
+        return cs.onPrimary;
+      case MailSwipeAction.delete:
+        return cs.onError;
+      case MailSwipeAction.toggleStar:
+      case MailSwipeAction.moveToInbox:
+        return Colors.white;
+      case MailSwipeAction.none:
+        return cs.onSurfaceVariant;
+    }
+  }
+
+  Widget _buildSwipeBackground({
+    required MailSwipeAction action,
+    required Alignment alignment,
+    required MailMessage msg,
+    required bool isInTrash,
+    required ColorScheme cs,
+  }) {
+    final bg = _swipeActionBgColor(action, cs);
+    final fg = _swipeActionFgColor(action, cs);
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      alignment: alignment,
+      padding: const EdgeInsets.symmetric(horizontal: 22),
+      child: Icon(
+        _swipeActionIcon(action, msg: msg, isInTrash: isInTrash),
+        color: fg,
+      ),
+    );
+  }
+
   Widget _buildMailTile(
     BuildContext context,
     MailMessage msg,
@@ -542,47 +905,101 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
   ) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final rightAction = state.swipeRightAction;
+    final leftAction = state.swipeLeftAction;
+    final isInTrash = state.isInTrash;
+
+    DismissDirection swipeDirection;
+    if (state.isSelectionMode) {
+      swipeDirection = DismissDirection.none;
+    } else if (rightAction != MailSwipeAction.none &&
+        leftAction != MailSwipeAction.none) {
+      swipeDirection = DismissDirection.horizontal;
+    } else if (rightAction != MailSwipeAction.none) {
+      swipeDirection = DismissDirection.startToEnd;
+    } else if (leftAction != MailSwipeAction.none) {
+      swipeDirection = DismissDirection.endToStart;
+    } else {
+      swipeDirection = DismissDirection.none;
+    }
 
     return Dismissible(
       key: ValueKey<String>('${msg.mailboxPath}_${msg.uid}'),
-      background: Container(
-        color: cs.primary,
+      direction: swipeDirection,
+      background: _buildSwipeBackground(
+        action: rightAction,
         alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.symmetric(horizontal: 22),
-        child: Icon(
-          msg.isRead
-              ? Icons.mark_email_unread_outlined
-              : Icons.mark_email_read_outlined,
-          color: cs.onPrimary,
-        ),
+        msg: msg,
+        isInTrash: isInTrash,
+        cs: cs,
       ),
-      secondaryBackground: Container(
-        color: cs.error,
+      secondaryBackground: _buildSwipeBackground(
+        action: leftAction,
         alignment: Alignment.centerRight,
-        padding: const EdgeInsets.symmetric(horizontal: 22),
-        child: Icon(Icons.delete_outline_rounded, color: cs.onError),
+        msg: msg,
+        isInTrash: isInTrash,
+        cs: cs,
       ),
       confirmDismiss: (direction) async {
-        if (direction == DismissDirection.startToEnd) {
-          await notifier.setReadStatus(<int>[msg.uid], isRead: !msg.isRead);
-          return false;
+        final action = direction == DismissDirection.startToEnd
+            ? rightAction
+            : leftAction;
+        switch (action) {
+          case MailSwipeAction.toggleRead:
+            await notifier.setReadStatus(<int>[msg.uid], isRead: !msg.isRead);
+            return false;
+          case MailSwipeAction.toggleStar:
+            await notifier.setStarredStatus(
+              <int>[msg.uid],
+              isStarred: !msg.isStarred,
+            );
+            return false;
+          case MailSwipeAction.moveToInbox:
+            if (state.currentFolder.type == MailFolderType.inbox) {
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('此信件已在收件匣')),
+                );
+              }
+              return false;
+            }
+            return true;
+          case MailSwipeAction.delete:
+            if (isInTrash) {
+              return _confirmPermanentDelete(context, count: 1);
+            }
+            return true;
+          case MailSwipeAction.none:
+            return false;
         }
-        return true;
       },
-      onDismissed: (_) async {
-        await notifier.deleteMessages(<int>[msg.uid]);
-        if (!context.mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.mailDeleted)),
-        );
+      onDismissed: (direction) async {
+        final action = direction == DismissDirection.startToEnd
+            ? rightAction
+            : leftAction;
+        if (action == MailSwipeAction.moveToInbox) {
+          await notifier.restoreFromTrash(<int>[msg.uid]);
+          if (!context.mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('已移至收件匣')),
+          );
+        } else if (action == MailSwipeAction.delete) {
+          await notifier.deleteMessages(<int>[msg.uid]);
+          if (!context.mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(isInTrash ? '已永久刪除信件' : l10n.mailDeleted),
+            ),
+          );
+        }
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
         child: Material(
           color: isSelected
-              ? cs.primaryContainer.withValues(alpha: 0.55)
+              ? cs.primaryContainer.withValues(alpha: 0.72)
               : cs.surface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () {
@@ -824,7 +1241,26 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
         ),
         const Divider(indent: 16, endIndent: 16),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+          child: ListTile(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(28),
+            ),
+            leading: const Icon(Icons.swipe_rounded),
+            title: const Text('滑動手勢設定'),
+            subtitle: Text(
+              '右滑：${_swipeActionLabel(state.swipeRightAction)} · 左滑：${_swipeActionLabel(state.swipeLeftAction)}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            onTap: () {
+              Navigator.pop(context);
+              _showSwipeSettingsSheet(context);
+            },
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
           child: ListTile(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(28),
@@ -838,6 +1274,111 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
           ),
         ),
       ],
+    );
+  }
+
+  Future<void> _showSwipeSettingsSheet(BuildContext context) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) {
+        return Consumer(
+          builder: (context, ref, _) {
+            final theme = Theme.of(context);
+            final cs = theme.colorScheme;
+            final state = ref.watch(mailProvider);
+            final notifier = ref.read(mailProvider.notifier);
+
+            Widget buildActionSection({
+              required IconData icon,
+              required String title,
+              required MailSwipeAction selected,
+              required ValueChanged<MailSwipeAction> onSelected,
+            }) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(icon, size: 20, color: cs.primary),
+                      const SizedBox(width: 8),
+                      Text(
+                        title,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: MailSwipeAction.values.map((action) {
+                      final isChosen = selected == action;
+                      return ChoiceChip(
+                        avatar: Icon(
+                          _swipeActionIcon(action),
+                          size: 18,
+                          color: isChosen
+                              ? cs.onSecondaryContainer
+                              : cs.onSurfaceVariant,
+                        ),
+                        label: Text(_swipeActionLabel(action)),
+                        selected: isChosen,
+                        showCheckmark: false,
+                        onSelected: (_) => onSelected(action),
+                      );
+                    }).toList(),
+                  ),
+                ],
+              );
+            }
+
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '自訂信件滑動手勢',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '在信件清單中左右滑動信件時要執行的動作。',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    buildActionSection(
+                      icon: Icons.swipe_right_rounded,
+                      title: '向右滑動',
+                      selected: state.swipeRightAction,
+                      onSelected: (action) =>
+                          notifier.setSwipeActions(rightAction: action),
+                    ),
+                    const SizedBox(height: 20),
+                    buildActionSection(
+                      icon: Icons.swipe_left_rounded,
+                      title: '向左滑動',
+                      selected: state.swipeLeftAction,
+                      onSelected: (action) =>
+                          notifier.setSwipeActions(leftAction: action),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

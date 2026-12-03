@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/auth/review_demo_account.dart';
 import '../../../core/constants/api_constants.dart';
@@ -21,6 +22,22 @@ final kmuMailServiceProvider = Provider<KmuMailService>((ref) {
   });
   return service;
 });
+
+/// 郵件列表左右滑動自訂動作
+enum MailSwipeAction {
+  toggleRead,
+  delete,
+  toggleStar,
+  moveToInbox,
+  none;
+
+  static MailSwipeAction fromKey(String? raw, MailSwipeAction fallback) {
+    for (final v in MailSwipeAction.values) {
+      if (v.name == raw) return v;
+    }
+    return fallback;
+  }
+}
 
 class MailState {
   const MailState({
@@ -41,6 +58,8 @@ class MailState {
     this.filter = MailFilter.all,
     this.selectedUids = const <int>{},
     this.isDemoMode = false,
+    this.swipeRightAction = MailSwipeAction.toggleRead,
+    this.swipeLeftAction = MailSwipeAction.delete,
   });
 
   final MailAccountConfig? config;
@@ -56,8 +75,19 @@ class MailState {
   final MailFilter filter;
   final Set<int> selectedUids;
   final bool isDemoMode;
+  final MailSwipeAction swipeRightAction;
+  final MailSwipeAction swipeLeftAction;
 
   bool get isSelectionMode => selectedUids.isNotEmpty;
+
+  bool get isInTrash =>
+      currentFolder.type == MailFolderType.trash ||
+      (trashMailboxPath != null && currentFolder.path == trashMailboxPath);
+
+  String get inboxMailboxPath {
+    final inbox = folders.where((f) => f.type == MailFolderType.inbox);
+    return inbox.isNotEmpty ? inbox.first.path : 'INBOX';
+  }
 
   int get inboxUnreadCount {
     final inbox = folders.where((f) => f.type == MailFolderType.inbox);
@@ -123,6 +153,8 @@ class MailState {
     MailFilter? filter,
     Set<int>? selectedUids,
     bool? isDemoMode,
+    MailSwipeAction? swipeRightAction,
+    MailSwipeAction? swipeLeftAction,
   }) {
     return MailState(
       config: identical(config, _unset)
@@ -140,6 +172,8 @@ class MailState {
       filter: filter ?? this.filter,
       selectedUids: selectedUids ?? this.selectedUids,
       isDemoMode: isDemoMode ?? this.isDemoMode,
+      swipeRightAction: swipeRightAction ?? this.swipeRightAction,
+      swipeLeftAction: swipeLeftAction ?? this.swipeLeftAction,
     );
   }
 }
@@ -164,14 +198,56 @@ class MailNotifier extends StateNotifier<MailState> {
   static const String _keySmtpHost = 'kmu_mail_smtp_host';
   static const String _keySmtpPort = 'kmu_mail_smtp_port';
   static const String _inboxCacheKey = 'kmu_mail_inbox_cache_v1';
+  static const String _prefSwipeRight = 'kmu_mail_swipe_right_v1';
+  static const String _prefSwipeLeft = 'kmu_mail_swipe_left_v1';
 
   // 示範帳號用的本機信件庫
   List<MailMessage> _demoStore = <MailMessage>[];
 
   KmuMailService get _service => _ref.read(kmuMailServiceProvider);
 
+  Future<void> _loadSwipePreferences() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final right = MailSwipeAction.fromKey(
+        prefs.getString(_prefSwipeRight),
+        MailSwipeAction.toggleRead,
+      );
+      final left = MailSwipeAction.fromKey(
+        prefs.getString(_prefSwipeLeft),
+        MailSwipeAction.delete,
+      );
+      state = state.copyWith(
+        swipeRightAction: right,
+        swipeLeftAction: left,
+      );
+    } catch (_) {}
+  }
+
+  Future<void> setSwipeActions({
+    MailSwipeAction? rightAction,
+    MailSwipeAction? leftAction,
+  }) async {
+    final nextRight = rightAction ?? state.swipeRightAction;
+    final nextLeft = leftAction ?? state.swipeLeftAction;
+    state = state.copyWith(
+      swipeRightAction: nextRight,
+      swipeLeftAction: nextLeft,
+    );
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_prefSwipeRight, nextRight.name);
+      await prefs.setString(_prefSwipeLeft, nextLeft.name);
+    } catch (_) {}
+  }
+
+  void selectAll(List<int> uids) {
+    state = state.copyWith(selectedUids: uids.toSet());
+  }
+
   /// 初始化信箱（自動帶入高醫帳密或讀取自訂設定，並載入資料夾與收件匣）
   Future<void> initialize({bool forceReload = false}) async {
+    await _loadSwipePreferences();
     if (!forceReload && state.folders.isNotEmpty && state.error == null) {
       return;
     }
@@ -483,6 +559,58 @@ class MailNotifier extends StateNotifier<MailState> {
       debugPrint('[MailNotifier] 刪除郵件失敗: $e');
       await refresh();
     }
+  }
+
+  /// 將郵件移動至指定資料夾（例如從垃圾桶還原回 INBOX）
+  Future<void> moveMessages(List<int> uids, String targetMailboxPath) async {
+    if (uids.isEmpty || targetMailboxPath.isEmpty) return;
+    final uidSet = uids.toSet();
+    final sourcePath = _mailboxPathForUids(uids);
+    if (sourcePath == targetMailboxPath) {
+      state = state.copyWith(selectedUids: const <int>{});
+      return;
+    }
+
+    final remaining =
+        state.messages.where((m) => !uidSet.contains(m.uid)).toList();
+    state = state.copyWith(
+      messages: remaining,
+      selectedUids: const <int>{},
+    );
+    _recomputeInboxUnread(remaining);
+
+    if (state.isDemoMode) {
+      _demoStore = _demoStore.map((m) {
+        if (!uidSet.contains(m.uid)) return m;
+        return m.copyWith(mailboxPath: targetMailboxPath);
+      }).toList();
+      return;
+    }
+
+    final config = state.config;
+    if (config == null) return;
+    try {
+      await _service.moveMessages(
+        config: config,
+        sourceMailboxPath: sourcePath,
+        uids: uids,
+        targetMailboxPath: targetMailboxPath,
+      );
+    } catch (e) {
+      debugPrint('[MailNotifier] 移動郵件失敗: $e');
+      await refresh();
+    }
+  }
+
+  /// 從垃圾桶還原信件至收件匣
+  Future<void> restoreFromTrash(List<int> uids) =>
+      moveMessages(uids, state.inboxMailboxPath);
+
+  /// 立即清空目前垃圾桶內所有顯示中的信件
+  Future<void> emptyTrash() async {
+    if (!state.isInTrash || state.messages.isEmpty) return;
+    final allUids = state.messages.map((m) => m.uid).toList();
+    await deleteMessages(allUids);
   }
 
   /// 寄出郵件

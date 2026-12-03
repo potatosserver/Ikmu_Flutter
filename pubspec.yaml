@@ -48,11 +48,12 @@ dependencies:
   webview_flutter: ^4.10.0
   mobile_scanner: ^6.0.10
 
-  # Firebase (可選，啟用後取消註解)
-  # firebase_core: ^3.6.0
-  # firebase_messaging: ^15.1.0
-  # firebase_analytics: ^11.3.0
-  # firebase_crashlytics: ^4.1.0
+  # Firebase (FCM 推播、Cloud Firestore 裝置活躍統計與 App Check)
+  firebase_core: ^4.11.0
+  cloud_firestore: ^6.6.0
+  firebase_messaging: ^16.4.1
+  firebase_app_check: ^0.4.7
+  android_id: ^0.5.2+1
 
 dev_dependencies:
   flutter_test:

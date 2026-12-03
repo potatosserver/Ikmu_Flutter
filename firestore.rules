@@ -1,0 +1,145 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Application: Ikmu Plus (Firebase project: ikmu-plus)
+// Authentication Model:
+//   - The app authenticates users against KMU's university API and does NOT
+//     use Firebase Authentication (request.auth is null on mobile clients).
+//   - Client access to Cloud Firestore MUST be protected at the platform layer
+//     by enforcing Firebase App Check (Play Integrity / App Attest) in the
+//     Firebase Console.
+//   - All client reads (get/list) are strictly denied so FCM tokens and
+//     device records can never be read or enumerated by clients.
+//
+// Collection: device_stats
+// Document ID: {deviceId}
+//   - Pattern: 64-char lowercase hex SHA-256 hash of ANDROID_ID /
+//     identifierForVendor, OR 'fallback_<epochMs>' (10-16 digits) when
+//     hardware ID is unavailable.
+// Fields:
+//   - last_active  : timestamp (required, must equal request.time / serverTimestamp)
+//   - fcm_token    : string    (required, 0..512 chars; empty string allowed if unavailable)
+//   - platform     : string    (required on full reportAppActive create; optional on
+//                               early _onTokenRefresh create, 1..64 chars, e.g. 'Android (GitHub)')
+//   - device_model : string    (required on full reportAppActive create; optional on
+//                               early _onTokenRefresh create, 0..128 chars)
+//   - app_version  : string    (required on full reportAppActive create; optional on
+//                               early _onTokenRefresh create, 1..64 chars, e.g. '1.2.3+45')
+//
+// Operations:
+//   - read   : DENIED (clients never read device_stats)
+//   - create : Allowed with valid deviceId and either full 5-field payload
+//              (reportAppActive) or minimal 2-field payload (_onTokenRefresh)
+//   - update : Allowed with valid deviceId, strict schema validation on the
+//              merged document, serverTimestamp check, and no removed fields
+//   - delete : Allowed with valid deviceId (deleteDeviceStats)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Validate that the document contains all required fields
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only allowed fields (no schema pollution)
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate an optional string field (if present, must be string within length bounds)
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+             (data[field] is string &&
+              data[field].size() >= minLen &&
+              data[field].size() <= maxLen);
+    }
+
+    // Validate deviceId format:
+    // - 64-char lowercase hex SHA-256 hash, OR
+    // - fallback_<epochMs> (10 to 16 digits)
+    function isValidDeviceId(deviceId) {
+      return deviceId is string &&
+             deviceId.matches('^([0-9a-f]{64}|fallback_[0-9]{10,16})$');
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidDeviceStats(data) {
+      return hasOnlyAllowedFields([
+               'last_active',
+               'platform',
+               'device_model',
+               'fcm_token',
+               'app_version'
+             ]) &&
+             hasRequiredFields(['last_active', 'fcm_token']) &&
+             data.last_active is timestamp &&
+             data.last_active == request.time &&
+             data.fcm_token is string &&
+             data.fcm_token.size() <= 512 &&
+             isValidOptionalString(data, 'platform', 1, 64) &&
+             isValidOptionalString(data, 'device_model', 0, 128) &&
+             isValidOptionalString(data, 'app_version', 1, 64);
+    }
+
+    // Create must be either a complete reportAppActive() payload (all 5 fields)
+    // or an early _onTokenRefresh() payload (only last_active + fcm_token)
+    function isValidDeviceStatsCreate() {
+      return isValidDeviceStats(request.resource.data) &&
+             (
+               hasRequiredFields([
+                 'last_active',
+                 'platform',
+                 'device_model',
+                 'fcm_token',
+                 'app_version'
+               ]) ||
+               hasOnlyAllowedFields(['last_active', 'fcm_token'])
+             );
+    }
+
+    // Update must keep the merged document valid and never strip existing fields
+    function isValidDeviceStatsUpdate() {
+      return isValidDeviceStats(request.resource.data) &&
+             request.resource.data.diff(resource.data).removedKeys().size() == 0;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /device_stats/{deviceId} {
+      // Strictly deny all client reads (get & list) to prevent scraping FCM tokens or device IDs
+      allow read: if false;
+
+      // Allow create from app telemetry / early token refresh with strict schema & ID validation
+      allow create: if isValidDeviceId(deviceId) && isValidDeviceStatsCreate();
+
+      // Allow merge updates from reportAppActive() and _onTokenRefresh()
+      allow update: if isValidDeviceId(deviceId) && isValidDeviceStatsUpdate();
+
+      // Allow client to delete its own device record via deleteDeviceStats()
+      allow delete: if isValidDeviceId(deviceId);
+    }
+
+    // ===============================================================
+    // Default Deny (All other collections and subcollections)
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

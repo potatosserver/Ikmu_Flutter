@@ -174,6 +174,25 @@ class MainActivity : FlutterActivity() {
                         }
                     }
                 }
+                "decodeCharset" -> {
+                    val bytes = call.argument<ByteArray>("bytes")
+                    val charsetName = call.argument<String>("charset") ?: "MS950"
+                    if (bytes == null || bytes.isEmpty()) {
+                        result.success("")
+                    } else {
+                        try {
+                            val cs = java.nio.charset.Charset.forName(charsetName)
+                            result.success(String(bytes, cs))
+                        } catch (e: Exception) {
+                            try {
+                                val fallbackCs = java.nio.charset.Charset.forName("Big5")
+                                result.success(String(bytes, fallbackCs))
+                            } catch (e2: Exception) {
+                                result.error("CHARSET_FAILED", e.message, null)
+                            }
+                        }
+                    }
+                }
                 else -> result.notImplemented()
             }
         }

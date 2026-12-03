@@ -4,10 +4,11 @@
 // - SMTP：smtp.kmu.edu.tw:465 (SSL/TLS)
 
 import 'dart:async';
-import 'dart:typed_data';
+import 'dart:io' show Platform;
 
 import 'package:enough_mail/enough_mail.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
+import 'package:flutter/services.dart';
 
 import '../models/mail_models.dart';
 
@@ -24,6 +25,9 @@ class MailFetchPageResult {
 }
 
 class KmuMailService {
+  static const MethodChannel _nativeChannel =
+      MethodChannel('com.potatossever.ikmuplus/irs_monitor');
+
   ImapClient? _imapClient;
   MailAccountConfig? _connectedConfig;
   Mailbox? _selectedMailbox;
@@ -315,8 +319,9 @@ class KmuMailService {
         return summary.copyWith(isBodyLoaded: true);
       }
       final mime = fetchResult.messages.first;
-      final plainText = mime.decodeTextPlainPart()?.trim() ?? '';
-      final htmlText = mime.decodeTextHtmlPart()?.trim();
+      final plainText =
+          (await _decodeTextPartSmart(mime, isHtml: false))?.trim() ?? '';
+      final htmlText = (await _decodeTextPartSmart(mime, isHtml: true))?.trim();
 
       final attachments = <MailAttachment>[];
       final contentInfos = mime.findContentInfo(
@@ -351,6 +356,171 @@ class KmuMailService {
         messageId: mime.getHeaderValue('message-id') ?? summary.messageId,
       );
     });
+  }
+
+  /// 智慧解碼郵件本文：支援 Big5 / CP950 / GBK / Shift_JIS 等 Dart 內建未包含的編碼，
+  /// 並在偵測到 UTF-8 解碼亂碼（`\uFFFD`）時自動透過原生系統字集解碼修正。
+  Future<String?> _decodeTextPartSmart(
+    MimeMessage mime, {
+    required bool isHtml,
+  }) async {
+    final fallback =
+        isHtml ? mime.decodeTextHtmlPart() : mime.decodeTextPlainPart();
+    if (kIsWeb || !Platform.isAndroid) return fallback;
+
+    final targetSub = isHtml ? MediaSubtype.textHtml : MediaSubtype.textPlain;
+    final MimePart? part = mime.getAlternativePart(targetSub) ??
+        (mime.mediaType.sub == targetSub ? mime : null);
+    if (part == null) return fallback;
+
+    var declaredCharset =
+        part.getHeaderContentType()?.charset?.trim().toLowerCase() ?? '';
+    if (declaredCharset.isEmpty && isHtml && fallback != null) {
+      final metaMatch = RegExp(
+        r'''charset\s*=\s*["']?([a-zA-Z0-9._-]+)''',
+        caseSensitive: false,
+      ).firstMatch(fallback);
+      if (metaMatch != null) {
+        declaredCharset = metaMatch.group(1)!.toLowerCase();
+      }
+    }
+
+    final hasReplacementChar = fallback != null && fallback.contains('\uFFFD');
+    final isNonUtf8 = declaredCharset.isNotEmpty &&
+        declaredCharset != 'utf-8' &&
+        declaredCharset != 'utf8' &&
+        declaredCharset != 'us-ascii' &&
+        declaredCharset != 'ascii';
+
+    if (!isNonUtf8 && !hasReplacementChar) {
+      return fallback;
+    }
+
+    try {
+      var bytes = part.decodeContentBinary();
+      if (bytes == null || bytes.isEmpty) return fallback;
+
+      // enough_mail 的 decodeContentBinary() 不會自動解碼 quoted-printable，需先還原原始位元組再做字集解碼
+      final transferEncoding =
+          part.getHeaderValue('content-transfer-encoding')?.trim().toLowerCase() ??
+              '';
+      if (transferEncoding == 'quoted-printable' ||
+          _looksLikeQuotedPrintable(bytes)) {
+        bytes = _decodeQuotedPrintableToBytes(bytes);
+      }
+
+      final javaCharset = _normalizeJavaCharset(
+        isNonUtf8 ? declaredCharset : 'big5',
+      );
+      final decoded = await _nativeChannel.invokeMethod<String>(
+        'decodeCharset',
+        <String, dynamic>{
+          'bytes': bytes,
+          'charset': javaCharset,
+        },
+      );
+      if (decoded == null || decoded.isEmpty) return fallback;
+
+      final oldBad = _countReplacementChars(fallback ?? '');
+      final newBad = _countReplacementChars(decoded);
+      if (isNonUtf8 || newBad < oldBad) {
+        return decoded;
+      }
+    } catch (e) {
+      debugPrint('[KMU_MAIL] 原生字集解碼失敗 ($declaredCharset): $e');
+    }
+    return fallback;
+  }
+
+  String _normalizeJavaCharset(String raw) {
+    switch (raw.toLowerCase()) {
+      case 'big5':
+      case 'big-5':
+      case 'big5-hkscs':
+      case 'cp950':
+      case 'ms950':
+      case 'x-windows-950':
+      case 'csbig5':
+        return 'MS950';
+      case 'gb2312':
+      case 'gbk':
+      case 'gb18030':
+      case 'cp936':
+        return 'GB18030';
+      case 'shift_jis':
+      case 'shift-jis':
+      case 'sjis':
+      case 'ms932':
+        return 'Shift_JIS';
+      case 'euc-kr':
+      case 'ks_c_5601-1987':
+        return 'EUC-KR';
+      default:
+        return raw;
+    }
+  }
+
+  int _countReplacementChars(String s) {
+    int count = 0;
+    for (int i = 0; i < s.length; i++) {
+      if (s.codeUnitAt(i) == 0xFFFD) count++;
+    }
+    return count;
+  }
+
+  bool _looksLikeQuotedPrintable(Uint8List bytes) {
+    final sampleLen = bytes.length < 512 ? bytes.length : 512;
+    int hexHits = 0;
+    for (int i = 0; i < sampleLen - 2; i++) {
+      if (bytes[i] == 0x3D && // '='
+          _hexDigit(bytes[i + 1]) >= 0 &&
+          _hexDigit(bytes[i + 2]) >= 0) {
+        hexHits++;
+        if (hexHits >= 3) return true;
+      }
+    }
+    return false;
+  }
+
+  /// RFC 2045 Quoted-Printable 位元組還原（保留原始字集位元組供 Big5/MS950/GBK 正確解碼）
+  Uint8List _decodeQuotedPrintableToBytes(Uint8List input) {
+    final out = <int>[];
+    int i = 0;
+    final len = input.length;
+    while (i < len) {
+      final b = input[i];
+      if (b == 0x3D) {
+        // 軟換行 =\r\n 或 =\n
+        if (i + 1 < len && input[i + 1] == 0x0A) {
+          i += 2;
+          continue;
+        }
+        if (i + 2 < len && input[i + 1] == 0x0D && input[i + 2] == 0x0A) {
+          i += 3;
+          continue;
+        }
+        // =XX 十六進位位元組
+        if (i + 2 < len) {
+          final hi = _hexDigit(input[i + 1]);
+          final lo = _hexDigit(input[i + 2]);
+          if (hi >= 0 && lo >= 0) {
+            out.add((hi << 4) | lo);
+            i += 3;
+            continue;
+          }
+        }
+      }
+      out.add(b);
+      i++;
+    }
+    return Uint8List.fromList(out);
+  }
+
+  int _hexDigit(int codeUnit) {
+    if (codeUnit >= 0x30 && codeUnit <= 0x39) return codeUnit - 0x30; // 0-9
+    if (codeUnit >= 0x41 && codeUnit <= 0x46) return codeUnit - 0x41 + 10; // A-F
+    if (codeUnit >= 0x61 && codeUnit <= 0x66) return codeUnit - 0x61 + 10; // a-f
+    return -1;
   }
 
   /// 設定已讀／未讀狀態
@@ -426,6 +596,39 @@ class KmuMailService {
         action: StoreAction.add,
       );
       await client.expunge();
+    });
+  }
+
+  /// 將郵件移動至指定資料夾（例如從垃圾桶還原至 INBOX）
+  Future<void> moveMessages({
+    required MailAccountConfig config,
+    required String sourceMailboxPath,
+    required List<int> uids,
+    required String targetMailboxPath,
+  }) {
+    return _serialized(() async {
+      if (uids.isEmpty ||
+          targetMailboxPath.isEmpty ||
+          sourceMailboxPath == targetMailboxPath) {
+        return;
+      }
+      final client = await _ensureImapConnected(config);
+      await _selectMailboxByPath(client, sourceMailboxPath);
+      final seq = _uidSequence(uids);
+
+      try {
+        await client.uidMove(seq, targetMailboxPath: targetMailboxPath);
+        return;
+      } catch (e) {
+        debugPrint('[Mail] uidMove 失敗，改用 COPY+DELETE: $e');
+        await client.uidCopy(seq, targetMailboxPath: targetMailboxPath);
+        await client.uidStore(
+          seq,
+          const <String>[MessageFlags.deleted],
+          action: StoreAction.add,
+        );
+        await client.expunge();
+      }
     });
   }
 

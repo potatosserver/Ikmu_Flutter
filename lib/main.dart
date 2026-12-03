@@ -3,6 +3,8 @@
 
 import 'dart:async';
 import 'dart:ui';
+import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -12,6 +14,7 @@ import 'package:timezone/data/latest.dart' as tz_data;
 import 'core.dart';
 import 'core/l10n/app_localizations.dart';
 import 'core/services/class_reminder_service.dart';
+import 'core/services/firebase/firebase_service.dart';
 import 'core/services/notification_service.dart';
 import 'features/irs/services/irs_background_monitor_service.dart';
 import 'routing/app_router.dart';
@@ -57,12 +60,42 @@ Future<void> main() async {
   // 初始化本地通知服務（IRS 新題目提醒與點擊跳轉）
   await NotificationService.instance.initialize();
 
+  // 初始化 Firebase Core、App Check、FCM 推播與雲端裝置活躍回報（非阻塞、缺設定檔時安全略過）
+  unawaited(_initFirebaseServices());
+
   // 執行 App
   runApp(
     const ProviderScope(
       child: IKmuApp(),
     ),
   );
+}
+
+Future<void> _initFirebaseServices() async {
+  try {
+    final ready = await FirebaseCoreService.instance.ensureInitialized();
+    if (!ready) return;
+
+    try {
+      await FirebaseAppCheck.instance.activate(
+        providerAndroid: kDebugMode
+            ? const AndroidDebugProvider()
+            : const AndroidPlayIntegrityProvider(),
+        providerApple: const AppleAppAttestProvider(),
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('[Firebase] App Check 啟用失敗（略過）: $e');
+      }
+    }
+
+    await FcmMessageHandler.instance.registerListeners();
+    await FirestoreDeviceStatsService.instance.reportAppActive();
+  } catch (e) {
+    if (kDebugMode) {
+      debugPrint('[Firebase] 啟動初始化失敗: $e');
+    }
+  }
 }
 
 /// 主應用程式 Widget

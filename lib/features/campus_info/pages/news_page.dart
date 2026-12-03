@@ -171,7 +171,8 @@ class _CategoryNewsList extends ConsumerWidget {
             .where((e) => e.title.toLowerCase().contains(query))
             .toList();
 
-    if (catState.isLoading && catState.items.isEmpty) {
+    if ((catState.isLoading || (catState.page == 0 && catState.error == null)) &&
+        catState.items.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
 
