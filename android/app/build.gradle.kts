@@ -45,6 +45,8 @@ android {
         release {
             signingConfig = if (keystorePropertiesFile.exists()) {
                 signingConfigs.getByName("release")
+            } else if (System.getenv("CI") == "true") {
+                throw GradleException("Release build in CI requires android/key.properties; refusing to fall back to debug keystore.")
             } else {
                 signingConfigs.getByName("debug")
             }

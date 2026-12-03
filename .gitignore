@@ -2,6 +2,9 @@
 *.class
 *.lock
 *.log
+flutter_log.txt
+flutter_*.log
+SECURITY_AUDIT.md
 *.pyc
 *.swp
 .buildlog/

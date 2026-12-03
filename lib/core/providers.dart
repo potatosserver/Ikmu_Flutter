@@ -30,9 +30,13 @@ final dioProvider = Provider<Dio>((ref) {
   return dio;
 }, name: 'dioProvider');
 
-/// 安全儲存 Provider
+/// 安全儲存 Provider（限定本機裝置 Keychain，避免隨 iCloud 備份遷移）
 final secureStorageProvider = Provider<FlutterSecureStorage>((ref) {
-  return const FlutterSecureStorage();
+  return const FlutterSecureStorage(
+    iOptions: IOSOptions(
+      accessibility: KeychainAccessibility.first_unlock_this_device,
+    ),
+  );
 }, name: 'secureStorageProvider');
 
 /// KMU Client Provider

@@ -125,7 +125,7 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
   @override
   AuthState build() {
     _endpoints = ref.read(endpointsProvider);
-    _secureStorage = const FlutterSecureStorage();
+    _secureStorage = ref.read(secureStorageProvider);
 
     // 嘗試自動登入
     _tryAutoLogin();
@@ -289,6 +289,7 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
     } catch (e) {
       debugPrint('登出 API 呼叫失敗: $e');
     } finally {
+      ref.read(kmuClientProvider).clearCredentials();
       await _clearUserDataOnLogout();
       await _clearAuthData();
       state = const AuthState(isCheckingAutoLogin: false);
@@ -465,9 +466,9 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
       _safeDelete(key: _tokenKey),
       _safeDelete(key: _userProfileKey),
       _safeDelete(key: _rememberMeKey),
-      // 保留 rememberMe 為 true 時的帳密
-      if (!state.rememberMe) _safeDelete(key: _savedUserIdKey),
-      if (!state.rememberMe) _safeDelete(key: _savedPasswordKey),
+      // 登出時一律清除已儲存之帳號密碼，符合隱私權政策承諾
+      _safeDelete(key: _savedUserIdKey),
+      _safeDelete(key: _savedPasswordKey),
     ]);
   }
 
@@ -496,14 +497,25 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
   }
 }
 
-/// Logger 簡易實作
+/// Logger 簡易實作（僅於 Debug 模式輸出，避免 Release 外洩機敏資訊）
 class Logger {
-  void d(String msg) => debugPrint('[DEBUG] $msg');
-  void i(String msg) => debugPrint('[INFO] $msg');
-  void w(String msg) => debugPrint('[WARN] $msg');
+  void d(String msg) {
+    if (kDebugMode) debugPrint('[DEBUG] $msg');
+  }
+
+  void i(String msg) {
+    if (kDebugMode) debugPrint('[INFO] $msg');
+  }
+
+  void w(String msg) {
+    if (kDebugMode) debugPrint('[WARN] $msg');
+  }
+
   void e(String msg, {StackTrace? stackTrace}) {
-    debugPrint('[ERROR] $msg');
-    if (stackTrace != null) debugPrint(stackTrace.toString());
+    if (kDebugMode) {
+      debugPrint('[ERROR] $msg');
+      if (stackTrace != null) debugPrint(stackTrace.toString());
+    }
   }
 }
 

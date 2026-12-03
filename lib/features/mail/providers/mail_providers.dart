@@ -152,7 +152,11 @@ class MailNotifier extends StateNotifier<MailState> {
   MailNotifier(this._ref) : super(const MailState());
 
   final Ref _ref;
-  static const FlutterSecureStorage _storage = FlutterSecureStorage();
+  static const FlutterSecureStorage _storage = FlutterSecureStorage(
+    iOptions: IOSOptions(
+      accessibility: KeychainAccessibility.first_unlock_this_device,
+    ),
+  );
   static const String _keyEmail = 'kmu_mail_custom_email';
   static const String _keyPassword = 'kmu_mail_custom_password';
   static const String _keyImapHost = 'kmu_mail_imap_host';

@@ -159,7 +159,7 @@ class NotificationService {
             }
           } else if (call.method == 'onTargetRoute') {
             final route = call.arguments?.toString().trim();
-            if (route != null && route.startsWith('/')) {
+            if (route != null && _isAllowedTargetRoute(route)) {
               _pendingRoute = route;
               _routeController.add(route);
             }
@@ -179,7 +179,7 @@ class NotificationService {
           final nativeRoute = await _nativeMonitorChannel
               .invokeMethod<String>('consumePendingTargetRoute');
           final trimmed = nativeRoute?.trim();
-          if (trimmed != null && trimmed.startsWith('/')) {
+          if (trimmed != null && _isAllowedTargetRoute(trimmed)) {
             _pendingRoute = trimmed;
           }
         } catch (e) {
@@ -189,6 +189,29 @@ class NotificationService {
     } catch (e) {
       debugPrint('[NotificationService] 初始化失敗: $e');
     }
+  }
+
+  /// 驗證原生 Intent 傳入的目標路由是否屬於合法白名單（防止外部惡意 Intent 導航）
+  bool _isAllowedTargetRoute(String route) {
+    const allowedPrefixes = <String>[
+      '/home',
+      '/schedule',
+      '/scores',
+      '/irs',
+      '/mail',
+      '/calendar',
+      '/classroom',
+      '/news',
+      '/campus-links',
+      '/traffic',
+      '/settings',
+    ];
+    if (!route.startsWith('/') || route.contains('://') || route.contains('..')) {
+      return false;
+    }
+    return allowedPrefixes.any(
+      (prefix) => route == prefix || route.startsWith('$prefix/'),
+    );
   }
 
   void _handleNotificationResponse(NotificationResponse response) {

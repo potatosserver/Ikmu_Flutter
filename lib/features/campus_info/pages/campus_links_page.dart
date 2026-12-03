@@ -218,9 +218,12 @@ class _CampusLinksPageState extends ConsumerState<CampusLinksPage> {
           !ReviewDemoAccount.isDemoUser(userId)) {
         final strategy = link.autoLoginStrategy!;
         autoLogin = WebAutoLoginConfig(
-          urlContains: strategy == WebAutoLoginStrategy.wac
-              ? 'wac.kmu.edu.tw/loginnew.php'
-              : 'wm.kmu.edu.tw/moocs',
+          allowedHost: strategy == WebAutoLoginStrategy.wac
+              ? 'wac.kmu.edu.tw'
+              : 'wm.kmu.edu.tw',
+          requiredPathPrefix: strategy == WebAutoLoginStrategy.wac
+              ? '/loginnew.php'
+              : '/moocs',
           userId: userId,
           password: password,
           strategy: strategy,

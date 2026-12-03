@@ -60,21 +60,25 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
 
       WebAutoLoginConfig? autoLogin;
       String pageTitle = uri.host;
-      if (raw.contains('wac.kmu.edu.tw')) {
+      final isHttps = uri.scheme.toLowerCase() == 'https';
+      final host = uri.host.toLowerCase();
+      if (isHttps && host == 'wac.kmu.edu.tw') {
         pageTitle = isEn ? 'KMU Attendance' : '高醫課堂點名';
         if (canAutoLogin) {
           autoLogin = WebAutoLoginConfig(
-            urlContains: 'wac.kmu.edu.tw/loginnew.php',
+            allowedHost: 'wac.kmu.edu.tw',
+            requiredPathPrefix: '/loginnew.php',
             userId: userId,
             password: password,
             strategy: WebAutoLoginStrategy.wac,
           );
         }
-      } else if (raw.contains('wm.kmu.edu.tw')) {
+      } else if (isHttps && host == 'wm.kmu.edu.tw') {
         pageTitle = isEn ? 'KMU E-Learning' : '高醫數位學習平台';
         if (canAutoLogin) {
           autoLogin = WebAutoLoginConfig(
-            urlContains: 'wm.kmu.edu.tw/moocs',
+            allowedHost: 'wm.kmu.edu.tw',
+            requiredPathPrefix: '/moocs',
             userId: userId,
             password: password,
             strategy: WebAutoLoginStrategy.elearning,

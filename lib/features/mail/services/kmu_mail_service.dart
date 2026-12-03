@@ -57,11 +57,15 @@ class KmuMailService {
     await _disconnectImapInternal();
 
     final client = ImapClient(isLogEnabled: false);
+    final useImplicitTls = config.imapPort == 993;
     await client.connectToServer(
       config.imapHost,
       config.imapPort,
-      isSecure: config.imapPort == 993,
+      isSecure: useImplicitTls,
     );
+    if (!useImplicitTls) {
+      await client.startTls();
+    }
     await client.login(config.email, config.password);
     _imapClient = client;
     _connectedConfig = config;
@@ -93,11 +97,15 @@ class KmuMailService {
     await _serialized(() async {
       final imap = ImapClient(isLogEnabled: false);
       try {
+        final useImplicitImapTls = config.imapPort == 993;
         await imap.connectToServer(
           config.imapHost,
           config.imapPort,
-          isSecure: config.imapPort == 993,
+          isSecure: useImplicitImapTls,
         );
+        if (!useImplicitImapTls) {
+          await imap.startTls();
+        }
         await imap.login(config.email, config.password);
         await imap.logout();
       } finally {
@@ -108,13 +116,17 @@ class KmuMailService {
 
       final smtp = SmtpClient('kmu.edu.tw', isLogEnabled: false);
       try {
+        final useImplicitSmtpTls = config.smtpPort == 465;
         await smtp.connectToServer(
           config.smtpHost,
           config.smtpPort,
-          isSecure: config.smtpPort == 465,
+          isSecure: useImplicitSmtpTls,
         );
         await smtp.ehlo();
-        if (config.smtpPort != 465 && smtp.serverInfo.supportsStartTls) {
+        if (!useImplicitSmtpTls) {
+          if (!smtp.serverInfo.supportsStartTls) {
+            throw Exception('SMTP 伺服器不支援 STARTTLS 加密，已中止連線以保護帳號密碼');
+          }
           await smtp.startTls();
         }
         await smtp.authenticate(
@@ -464,13 +476,17 @@ class KmuMailService {
 
     final smtp = SmtpClient('kmu.edu.tw', isLogEnabled: false);
     try {
+      final useImplicitSmtpTls = config.smtpPort == 465;
       await smtp.connectToServer(
         config.smtpHost,
         config.smtpPort,
-        isSecure: config.smtpPort == 465,
+        isSecure: useImplicitSmtpTls,
       );
       await smtp.ehlo();
-      if (config.smtpPort != 465 && smtp.serverInfo.supportsStartTls) {
+      if (!useImplicitSmtpTls) {
+        if (!smtp.serverInfo.supportsStartTls) {
+          throw Exception('SMTP 伺服器不支援 STARTTLS 加密，已中止寄信以保護帳號密碼');
+        }
         await smtp.startTls();
       }
       await smtp.authenticate(

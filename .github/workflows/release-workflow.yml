@@ -25,19 +25,29 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-      - name: Smart Update CHANGELOG.md
+      - name: Validate Version Input
+        env:
+          RAW_VERSION: ${{ github.event.inputs.version }}
         run: |
-          RAW_VERSION="${{ github.event.inputs.version }}"
-          VERSION_NAME=$(echo "$RAW_VERSION" | sed 's/^[vV]//')
+          if [[ ! "$RAW_VERSION" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "Invalid version format: $RAW_VERSION" >&2
+            exit 1
+          fi
+
+      - name: Smart Update CHANGELOG.md
+        env:
+          RAW_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          VERSION_NAME="${RAW_VERSION#[vV]}"
           if [ ! -f CHANGELOG.md ]; then
             echo "# Changelog" > CHANGELOG.md
           fi
-          if grep -q "## $VERSION_NAME" CHANGELOG.md; then
+          if grep -Fq "## $VERSION_NAME" CHANGELOG.md; then
             echo "Changelog entry for $VERSION_NAME already exists. Skipping."
           else
             echo "Creating default changelog entry for $VERSION_NAME."
             TODAY=$(date +'%Y-%m-%d')
-            echo -e "\n## $VERSION_NAME - $TODAY\n\n- 更新功能並修復了一些錯誤\n" > new_entry.txt
+            printf '\n## %s - %s\n\n- 更新功能並修復了一些錯誤\n' "$VERSION_NAME" "$TODAY" > new_entry.txt
             head -n 1 CHANGELOG.md > header.txt || true
             tail -n +2 CHANGELOG.md > old_body.txt || true
             cat header.txt new_entry.txt old_body.txt > CHANGELOG.md
@@ -45,9 +55,10 @@ jobs:
           fi
 
       - name: Bump Version in pubspec.yaml
+        env:
+          RAW_VERSION: ${{ github.event.inputs.version }}
         run: |
-          RAW_VERSION="${{ github.event.inputs.version }}"
-          VERSION_NAME=$(echo "$RAW_VERSION" | sed 's/^[vV]//')
+          VERSION_NAME="${RAW_VERSION#[vV]}"
           CURRENT_BUILD=$(grep '^version:' pubspec.yaml | sed 's/.*+//')
           NEW_BUILD=$((CURRENT_BUILD + 1))
           NEW_VERSION="$VERSION_NAME+$NEW_BUILD"
@@ -55,10 +66,12 @@ jobs:
           sed -i "s/^version: .*/version: $NEW_VERSION/" pubspec.yaml
 
       - name: Commit and Push Changes
+        env:
+          RAW_VERSION: ${{ github.event.inputs.version }}
         run: |
           git add pubspec.yaml CHANGELOG.md
           if ! git diff --staged --quiet; then
-            git commit -m "chore(release): Release ${{ github.event.inputs.version }}"
+            git commit -m "chore(release): Release ${RAW_VERSION}"
             git push
           else
             echo "No changes to commit."
@@ -121,9 +134,10 @@ jobs:
           retention-days: 7
 
       - name: Extract Release Notes from CHANGELOG
+        env:
+          RAW_VERSION: ${{ github.event.inputs.version }}
         run: |
-          RAW_VERSION="${{ github.event.inputs.version }}"
-          VERSION_NAME=$(echo "$RAW_VERSION" | sed 's/^[vV]//')
+          VERSION_NAME="${RAW_VERSION#[vV]}"
           awk -v ver="$VERSION_NAME" '/^## / { if (p) { exit }; if ($2 == ver) { p=1; next } } p && !/^## / && !/^$/' CHANGELOG.md > current_release_notes.txt
 
       - name: Create GitHub Release and Upload APKs

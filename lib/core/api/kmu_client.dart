@@ -121,7 +121,6 @@ class KmuClient {
     if (kDebugMode) {
       debugPrint('[KmuClient] Login POST $kKmuApiBaseUrl${ApiEndpoints.login}');
     }
-    debugPrint('[KmuClient] Headers: uevw=$uevw, uevw2=$uevw2, akfw=$kAkfw');
 
     try {
       // 依照 Python 格式: id, pw 加密後送 form-urlencoded
@@ -132,21 +131,20 @@ class KmuClient {
         'id': encryptedId,
         'pw': encryptedPw,
         'os': 'android',
-        't': fcmToken ?? 'clYnahsdT5s:APA91bEqL49atesEi9rXDtrD_8a0zVkVM18p-nYnfhECBGqgx1VcscbF3NJt6mlpF-qptS2rcK9TByn8FMXYQYWnLKLoLQ3UDRJAJer4b_IolxOEZWASKCE',
+        't': fcmToken ?? '',
         'lang': '0',
         'device': 'AOSP on IA Emulator',
         'deviceid': 'flutter_${DateTime.now().millisecondsSinceEpoch}',
       };
-
-      debugPrint('[KmuClient] Request body: $formData');
 
       final response = await _dio.post(
         ApiEndpoints.login,
         data: formData,
       );
 
-      debugPrint('[KmuClient] Response status: ${response.statusCode}');
-      debugPrint('[KmuClient] Response data: ${response.data}');
+      if (kDebugMode) {
+        debugPrint('[KmuClient] Login response status: ${response.statusCode}');
+      }
 
       if (response.statusCode == 200) {
         final data = _parseResponseData(response.data);
@@ -173,19 +171,20 @@ class KmuClient {
         'message': 'HTTP ${response.statusCode}: ${response.statusMessage}',
       };
     } on DioException catch (e) {
-      debugPrint('[KmuClient] DioException: ${e.message}');
-      debugPrint('[KmuClient] DioException response: ${e.response?.data}');
-      debugPrint('[KmuClient] DioException status: ${e.response?.statusCode}');
+      if (kDebugMode) {
+        debugPrint('[KmuClient] DioException (${e.response?.statusCode}): ${e.message}');
+      }
       return {
         'success': false,
         'message': _extractDioError(e),
       };
-    } catch (e, stack) {
-      debugPrint('[KmuClient] Exception: $e');
-      debugPrint('[KmuClient] Stack: $stack');
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('[KmuClient] Login exception: ${e.runtimeType}');
+      }
       return {
         'success': false,
-        'message': '登入異常: $e',
+        'message': '登入異常，請稍後再試',
       };
     }
   }
@@ -202,9 +201,13 @@ class KmuClient {
   /// GET 請求 - 對應 Python GET 方式 (query parameters)
   Future<Map<String, dynamic>> get(String path, {Map<String, dynamic>? queryParameters}) async {
     try {
-      debugPrint('[KmuClient] GET $path query: $queryParameters');
+      if (kDebugMode) {
+        debugPrint('[KmuClient] GET $path');
+      }
       final response = await _dio.get(path, queryParameters: queryParameters);
-      debugPrint('[KmuClient] GET response: ${response.data}');
+      if (kDebugMode) {
+        debugPrint('[KmuClient] GET $path status: ${response.statusCode}');
+      }
       return _handleResponse(response);
     } catch (e) {
       throw ApiException.fromError(e);
@@ -214,9 +217,13 @@ class KmuClient {
   /// POST 請求 - 對應 Python POST 方式 (form data)
   Future<Map<String, dynamic>> post(String path, {Map<String, dynamic>? data}) async {
     try {
-      debugPrint('[KmuClient] POST $path data: $data');
+      if (kDebugMode) {
+        debugPrint('[KmuClient] POST $path');
+      }
       final response = await _dio.post(path, data: data);
-      debugPrint('[KmuClient] POST response: ${response.data}');
+      if (kDebugMode) {
+        debugPrint('[KmuClient] POST $path status: ${response.statusCode}');
+      }
       return _handleResponse(response);
     } catch (e) {
       throw ApiException.fromError(e);
@@ -230,9 +237,13 @@ class KmuClient {
     Options? options,
   }) async {
     try {
-      debugPrint('[KmuClient] POST $path data: $data options: ${options?.headers}');
+      if (kDebugMode) {
+        debugPrint('[KmuClient] POST $path (custom options)');
+      }
       final response = await _dio.post(path, data: data, options: options);
-      debugPrint('[KmuClient] POST response: ${response.data}');
+      if (kDebugMode) {
+        debugPrint('[KmuClient] POST $path status: ${response.statusCode}');
+      }
       return _handleResponse(response);
     } catch (e) {
       throw ApiException.fromError(e);

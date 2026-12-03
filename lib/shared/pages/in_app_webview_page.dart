@@ -19,18 +19,36 @@ enum WebAutoLoginStrategy {
 /// 內建瀏覽器自動登入設定（僅供無驗證碼的校務系統登入頁使用）
 class WebAutoLoginConfig {
   const WebAutoLoginConfig({
-    required this.urlContains,
+    required this.allowedHost,
+    required this.requiredPathPrefix,
     required this.userId,
     required this.password,
     this.strategy = WebAutoLoginStrategy.wac,
   });
 
-  final String urlContains;
+  final String allowedHost;
+  final String requiredPathPrefix;
   final String userId;
   final String password;
   final WebAutoLoginStrategy strategy;
 
-  bool get isValid => userId.trim().isNotEmpty && password.isNotEmpty;
+  bool get isValid =>
+      allowedHost.trim().isNotEmpty &&
+      userId.trim().isNotEmpty &&
+      password.isNotEmpty;
+
+  /// 嚴格驗證目標 URL 必須為 HTTPS、完全相符的 Host 與合法路徑前綴（防範釣魚網址與子字串繞過）
+  bool matchesUrl(String rawUrl) {
+    final uri = Uri.tryParse(rawUrl);
+    if (uri == null) return false;
+    if (uri.scheme.toLowerCase() != 'https') return false;
+    if (uri.host.toLowerCase() != allowedHost.toLowerCase()) return false;
+    if (requiredPathPrefix.isNotEmpty &&
+        !uri.path.toLowerCase().startsWith(requiredPathPrefix.toLowerCase())) {
+      return false;
+    }
+    return true;
+  }
 }
 
 class InAppWebViewPage extends StatefulWidget {
@@ -131,7 +149,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
               _canGoForward = canForward;
               if (_isAutoLoggingIn &&
                   !(widget.autoLogin != null &&
-                      url.contains(widget.autoLogin!.urlContains))) {
+                      widget.autoLogin!.matchesUrl(url))) {
                 _isAutoLoggingIn = false;
               }
             });
@@ -140,16 +158,19 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
           },
           onNavigationRequest: (request) async {
             final uri = Uri.tryParse(request.url);
-            if (uri != null &&
-                uri.scheme != 'http' &&
-                uri.scheme != 'https' &&
-                uri.scheme != 'about') {
+            if (uri == null) return NavigationDecision.prevent;
+            final scheme = uri.scheme.toLowerCase();
+            if (scheme == 'http' || scheme == 'https' || scheme == 'about') {
+              return NavigationDecision.navigate;
+            }
+            // 僅允許安全外部通訊 Scheme，阻擋 file:/javascript:/intent: 等高風險 Scheme
+            const allowedExternalSchemes = <String>{'mailto', 'tel', 'sms'};
+            if (allowedExternalSchemes.contains(scheme)) {
               try {
                 await launchUrl(uri, mode: LaunchMode.externalApplication);
               } catch (_) {}
-              return NavigationDecision.prevent;
             }
-            return NavigationDecision.navigate;
+            return NavigationDecision.prevent;
           },
         ),
       )
@@ -166,7 +187,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
   Future<void> _tryAutoLoginIfMatched(String url) async {
     final cfg = widget.autoLogin;
     if (cfg == null || !cfg.isValid || _didAttemptAutoLogin) return;
-    if (!url.contains(cfg.urlContains)) return;
+    if (!cfg.matchesUrl(url)) return;
 
     _didAttemptAutoLogin = true;
 
