@@ -132,10 +132,14 @@ class IrsHistoryPage extends ConsumerWidget {
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: state.selectedCourseId?.isNotEmpty == true ? state.selectedCourseId : null,
+                isExpanded: true,
                 items: state.studentClasses.map((course) {
                   return DropdownMenuItem<String>(
                     value: course.id,
-                    child: Text(course.displayName),
+                    child: Text(
+                      course.localizedName(Localizations.localeOf(context)),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   );
                 }).toList(),
                 onChanged: (courseId) {

@@ -288,6 +288,19 @@ class WeekScheduleGrid extends StatelessWidget {
     final fgColor = pair.foregroundFor(brightness);
     final borderColor = pair.borderFor(brightness);
 
+    final now = DateTime.now();
+    bool isNowActive = false;
+    if (block.course.weekday == now.weekday) {
+      final s = block.course.parsedStartTime;
+      final e = block.course.parsedEndTime;
+      if (s != null && e != null) {
+        final nowMin = now.hour * 60 + now.minute;
+        final sMin = s.hour * 60 + s.minute;
+        final eMin = e.hour * 60 + e.minute;
+        isNowActive = nowMin >= sMin && nowMin < eMin;
+      }
+    }
+
     final topPosition = startIndex * rowHeight;
 
     return Positioned(
@@ -298,11 +311,14 @@ class WeekScheduleGrid extends StatelessWidget {
         height: (block.spanPeriods * rowHeight - 4.0).clamp(24.0, double.infinity),
         child: Material(
           color: bgColor,
+          elevation: isNowActive ? 2 : 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(_cardRadius),
             side: BorderSide(
-              color: borderColor.withValues(alpha: 0.75),
-              width: 1,
+              color: isNowActive
+                  ? theme.colorScheme.primary
+                  : borderColor.withValues(alpha: 0.75),
+              width: isNowActive ? 2.2 : 1,
             ),
           ),
           clipBehavior: Clip.antiAlias,
@@ -316,9 +332,9 @@ class WeekScheduleGrid extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // 課程名稱：置中，labelMedium w600，最多 2 行
+                  // 課程名稱：置中，依語系自動顯示中／英文
                   Text(
-                    block.course.name,
+                    block.course.localizedName(Localizations.localeOf(context)),
                     maxLines: block.spanPeriods > 1 ? 3 : 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
@@ -329,10 +345,14 @@ class WeekScheduleGrid extends StatelessWidget {
                       height: 1.2,
                     ),
                   ),
-                  if (block.course.teacher?.isNotEmpty == true) ...[
+                  if (block.course
+                          .localizedTeacher(Localizations.localeOf(context))
+                          ?.isNotEmpty ==
+                      true) ...[
                     const SizedBox(height: 2),
                     Text(
-                      block.course.teacher!,
+                      block.course
+                          .localizedTeacher(Localizations.localeOf(context))!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
@@ -753,8 +773,10 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
         return <String, dynamic>{
           'id': c.id,
           'name': c.name,
+          'englishName': c.englishco ?? '',
           'classroom': c.classroom ?? '',
-          'teacher': c.teacher ?? '',
+          'teacher': c.localizedTeacher(const Locale('zh')) ?? '',
+          'englishTeacher': c.localizedTeacher(const Locale('en')) ?? '',
           'weekday': c.weekday,
           'startTime': c.startTime,
           'endTime': c.endTime,
@@ -824,10 +846,12 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
       detailFuture = Future.value(null);
     }
 
+    final dialogLocale = Localizations.localeOf(context);
+    final isEn = dialogLocale.languageCode == 'en';
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(course.name),
+        title: Text(course.localizedName(dialogLocale)),
         content: FutureBuilder<Map<String, dynamic>?>(
           future: detailFuture,
           builder: (context, snapshot) {
@@ -838,28 +862,47 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
               );
             }
             if (!snapshot.hasData || snapshot.data == null) {
-              return const Text('無詳細資料');
+              return Text(isEn ? 'No details available' : '無詳細資料');
             }
             final detail = snapshot.data as Map<String, dynamic>;
+            final smText = isEn
+                ? ((detail['esm']?.toString().trim().isNotEmpty == true)
+                    ? detail['esm'].toString()
+                    : (detail['sm']?.toString() ?? ''))
+                : (detail['sm']?.toString() ?? '');
+            final deptText = isEn
+                ? ((detail['edeptnam']?.toString().trim().isNotEmpty == true)
+                    ? detail['edeptnam'].toString()
+                    : (detail['deptnam']?.toString() ?? ''))
+                : (detail['deptnam']?.toString() ?? '');
+            final teacherText = formatLocalizedPersonName(
+              locale: dialogLocale,
+              zhName: detail['teafnam']?.toString() ?? course.teafnam ?? course.teacher,
+              enName: detail['teafenam']?.toString() ?? course.teafenam,
+            );
+            final detailRoom = detail['roomNo']?.toString().trim() ?? '';
+            final roomText = detailRoom.isNotEmpty
+                ? detailRoom
+                : (course.classroom?.trim() ?? '');
             return SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _DetailRow('課程代碼', detail['cono']?.toString() ?? ''),
-                  _DetailRow('學分', detail['credit']?.toString() ?? ''),
-                  _DetailRow('必選修', detail['sm']?.toString() ?? ''),
-                  _DetailRow('開課系所', detail['deptnam']?.toString() ?? ''),
-                  _DetailRow('授課教師', detail['teafenam']?.toString() ?? ''),
-                  _DetailRow('教室', detail['roomNo']?.toString() ?? ''),
+                  _DetailRow(isEn ? 'Course Code' : '課程代碼', detail['cono']?.toString() ?? ''),
+                  _DetailRow(isEn ? 'Credits' : '學分', detail['credit']?.toString() ?? ''),
+                  _DetailRow(isEn ? 'Type' : '必選修', smText),
+                  _DetailRow(isEn ? 'Department' : '開課系所', deptText),
+                  _DetailRow(isEn ? 'Instructor' : '授課教師', teacherText),
+                  _DetailRow(isEn ? 'Room' : '教室', roomText),
                   if (detail['outline'] != null && detail['outline'] is List) ...[
                     const SizedBox(height: 12),
-                    const Text('大綱', style: TextStyle(fontWeight: FontWeight.bold)),
+                    Text(isEn ? 'Syllabus' : '大綱', style: const TextStyle(fontWeight: FontWeight.bold)),
                     ..._buildOutlineList(detail['outline'] as List),
                   ],
                   if (detail['textbook'] != null && detail['textbook'] is List) ...[
                     const SizedBox(height: 12),
-                    const Text('教科書', style: TextStyle(fontWeight: FontWeight.bold)),
+                    Text(isEn ? 'Textbooks' : '教科書', style: const TextStyle(fontWeight: FontWeight.bold)),
                     ..._buildTextbookList(detail['textbook'] as List),
                   ],
                 ],
@@ -868,7 +911,10 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
           },
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('關閉')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(isEn ? 'Close' : '關閉'),
+          ),
         ],
       ),
     );
@@ -1194,9 +1240,10 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
         final double gapAfterName = isMulti ? 10.0 : 5.0;
         final double gapAfterTeacher = isMulti ? 10.0 : 5.0;
 
+        final exportLocale = Locale(isEn ? 'en' : 'zh');
         final nameTp = TextPainter(
           text: TextSpan(
-            text: c.name,
+            text: c.localizedName(exportLocale),
             style: TextStyle(
               color: fg,
               fontSize: nameFontSize,
@@ -1210,7 +1257,7 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
           ellipsis: '…',
         )..layout(maxWidth: innerW);
 
-        final teacherStr = c.teacher?.trim() ?? '';
+        final teacherStr = c.localizedTeacher(exportLocale)?.trim() ?? '';
         TextPainter? teacherTp;
         if (teacherStr.isNotEmpty) {
           teacherTp = TextPainter(

@@ -56,6 +56,15 @@ class RoutePaths {
   /// 新聞詳情
   static const String newsDetail = '/news/:newsId';
 
+  static String newsDetailPath(String newsId) =>
+      '/news/${Uri.encodeComponent(newsId)}';
+
+  /// 常用網站（內建瀏覽器）
+  static const String campusLinks = '/links';
+
+  /// QR Code 掃描點名
+  static const String qrScanner = '/qr-scanner';
+
   /// 交通資訊
   static const String traffic = '/traffic';
 

@@ -39,9 +39,10 @@
   "homeQuickActions": "Quick Actions",
   "homeActionCalendar": "Calendar",
   "homeActionClassroom": "Classrooms",
+  "homeActionLinks": "Quick Links",
   "homeActionSchedule": "Schedule",
   "homeActionIrs": "IRS Quiz",
-  "homeActionNews": "Campus News",
+  "homeActionNews": "Latest News",
   "homeActionMail": "KMU Mail",
   "homeActionSettings": "Settings",
 

@@ -254,6 +254,12 @@ abstract class AppLocalizations {
   /// **'Classrooms'**
   String get homeActionClassroom;
 
+  /// No description provided for @homeActionLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Links'**
+  String get homeActionLinks;
+
   /// No description provided for @homeActionSchedule.
   ///
   /// In en, this message translates to:
@@ -269,7 +275,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeActionNews.
   ///
   /// In en, this message translates to:
-  /// **'Campus News'**
+  /// **'Latest News'**
   String get homeActionNews;
 
   /// No description provided for @homeActionMail.

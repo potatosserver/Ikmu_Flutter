@@ -16,6 +16,8 @@ import '../../features/classroom/pages/classroom_detail_page.dart';
 import '../../features/classroom/pages/classroom_list_page.dart';
 import '../../features/courses/pages/my_scores_page.dart';
 import '../../features/courses/pages/my_schedule_page.dart';
+import '../../features/campus_info/pages/campus_links_page.dart';
+import '../../features/campus_info/pages/qr_scanner_page.dart';
 import '../../features/campus_info/pages/news_detail_page.dart';
 import '../../features/campus_info/pages/news_page.dart';
 import '../../features/campus_info/pages/traffic_page.dart';
@@ -218,8 +220,15 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: RoutePaths.newsDetail,
             builder: (context, state) {
               final newsId = state.pathParameters['newsId'] ?? '';
-              return NewsDetailPage(newsId: newsId);
+              final initialItem =
+                  state.extra is NewsItem ? state.extra as NewsItem : null;
+              return NewsDetailPage(newsId: newsId, initialItem: initialItem);
             },
+          ),
+          // 常用網站（內建瀏覽器）
+          GoRoute(
+            path: RoutePaths.campusLinks,
+            builder: (context, state) => const CampusLinksPage(),
           ),
           GoRoute(
             path: RoutePaths.traffic,
@@ -232,6 +241,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const SettingsPage(),
           ),
         ],
+      ),
+
+      // 全螢幕 QR Code 掃描點名頁
+      GoRoute(
+        path: RoutePaths.qrScanner,
+        builder: (context, state) => const QrScannerPage(),
       ),
 
       // 全螢幕權限授權引導頁（搬移自 YouBike-Flutter 設計）

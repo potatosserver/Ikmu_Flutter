@@ -271,27 +271,39 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   icon: Icons.privacy_tip_outlined,
                   title: l10n.settingsPrivacy,
                   trailing: _buildValueChevron(null),
-                  onTap: () => _showInfoDialog(
-                    context,
-                    l10n: l10n,
-                    title: l10n.settingsPrivacy,
-                    content:
-                        '本應用程式（i高醫）僅於裝置端儲存您的登入工作階段、課表與公開校園資訊快取，用於提升載入速度與離線瀏覽體驗。\n\n'
-                        '所有帳密驗證與校務資料均直接與高雄醫學大學官方伺服器加密通訊，不會將您的個人資料傳送至任何第三方伺服器。您隨時可透過「清除快取」或「登出」移除本機資料。',
-                  ),
+                  onTap: () {
+                    final isEn =
+                        Localizations.localeOf(context).languageCode == 'en';
+                    _showInfoDialog(
+                      context,
+                      l10n: l10n,
+                      title: l10n.settingsPrivacy,
+                      content: isEn
+                          ? 'Ikmu Plus stores your session token, schedule, and public campus info caches locally on your device to speed up loading and enable offline viewing.\n\n'
+                              'All authentication and academic data are communicated directly with official Kaohsiung Medical University servers over encrypted connections and are never sent to third-party servers. You can remove local data anytime via "Clear Cache", "Sign Out", or "Clear All App Data".'
+                          : '本應用程式（Ikmu Plus）僅於裝置端儲存您的登入工作階段、課表與公開校園資訊快取，用於提升載入速度與離線瀏覽體驗。\n\n'
+                              '所有帳密驗證與校務資料均直接與高雄醫學大學官方伺服器加密通訊，不會將您的個人資料傳送至任何第三方伺服器。您隨時可透過「清除快取」、「登出」或「清除所有應用程式資料」移除本機資料。',
+                    );
+                  },
                 ),
                 _buildItem(
                   icon: Icons.description_outlined,
                   title: l10n.settingsTerms,
                   trailing: _buildValueChevron(null),
-                  onTap: () => _showInfoDialog(
-                    context,
-                    l10n: l10n,
-                    title: l10n.settingsTerms,
-                    content:
-                        '本應用程式提供高雄醫學大學師生查詢課表、行事曆、場地、校園資訊與參與 IRS 即時答題使用。\n\n'
-                        '課表、行事曆與 IRS 題目資料皆以校方伺服器最新公告為準；使用本系統時請妥善保管個人帳號與密碼，並遵守校方資訊安全規範。',
-                  ),
+                  onTap: () {
+                    final isEn =
+                        Localizations.localeOf(context).languageCode == 'en';
+                    _showInfoDialog(
+                      context,
+                      l10n: l10n,
+                      title: l10n.settingsTerms,
+                      content: isEn
+                          ? 'Ikmu Plus helps Kaohsiung Medical University students and faculty view timetables, calendars, classrooms, announcements, KMU Mail, and participate in live IRS quizzes.\n\n'
+                              'All official academic schedules, announcements, and IRS records follow the latest data from KMU servers. Please safeguard your account credentials and follow university IT security policies.'
+                          : '本應用程式提供高雄醫學大學師生查詢課表、行事曆、場地、最新消息、校園信箱與參與 IRS 即時答題使用。\n\n'
+                              '課表、行事曆與 IRS 題目資料皆以校方伺服器最新公告為準；使用本系統時請妥善保管個人帳號與密碼，並遵守校方資訊安全規範。',
+                    );
+                  },
                 ),
               ],
             ),

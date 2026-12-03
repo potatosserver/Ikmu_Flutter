@@ -105,7 +105,13 @@ class _MailDetailPageState extends ConsumerState<MailDetailPage> {
       return;
     }
     try {
-      final dir = await getApplicationDocumentsDirectory();
+      Directory dir;
+      if (Platform.isAndroid) {
+        final ext = await getExternalStorageDirectory();
+        dir = ext ?? await getApplicationDocumentsDirectory();
+      } else {
+        dir = await getApplicationDocumentsDirectory();
+      }
       final safeName = attachment.fileName.replaceAll(RegExp(r'[/\\]'), '_');
       final file = File('${dir.path}/$safeName');
       await file.writeAsBytes(bytes, flush: true);
@@ -119,6 +125,61 @@ class _MailDetailPageState extends ConsumerState<MailDetailPage> {
         SnackBar(content: Text('Error: $e')),
       );
     }
+  }
+
+  Future<void> _previewOrSaveAttachment(MailAttachment attachment) async {
+    final bytes = attachment.bytes;
+    if (bytes == null || bytes.isEmpty) {
+      await _saveAttachment(attachment);
+      return;
+    }
+    final lower = attachment.fileName.toLowerCase();
+    final isImage = lower.endsWith('.png') ||
+        lower.endsWith('.jpg') ||
+        lower.endsWith('.jpeg') ||
+        lower.endsWith('.webp') ||
+        lower.endsWith('.gif') ||
+        attachment.mimeType.startsWith('image/');
+    if (isImage) {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => Dialog(
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppBar(
+                title: Text(
+                  attachment.fileName,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                automaticallyImplyLeading: false,
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.download_rounded),
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      _saveAttachment(attachment);
+                    },
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded),
+                    onPressed: () => Navigator.pop(ctx),
+                  ),
+                ],
+              ),
+              Flexible(
+                child: InteractiveViewer(
+                  child: Image.memory(bytes, fit: BoxFit.contain),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      return;
+    }
+    await _saveAttachment(attachment);
   }
 
   Color _avatarColor(String seed, ColorScheme cs) {
@@ -463,7 +524,7 @@ class _MailDetailPageState extends ConsumerState<MailDetailPage> {
                           tooltip: l10n.mailDownloadAttachment,
                           onPressed: () => _saveAttachment(att),
                         ),
-                        onTap: () => _saveAttachment(att),
+                        onTap: () => _previewOrSaveAttachment(att),
                       ),
                     ),
                   ),

@@ -615,8 +615,109 @@ class Course {
   }
 }
 
+/// 將高醫 API 常見的中英合併姓名（如 "陳朝政 Chen Chao-Cheng"、"陳朝政(Chen Chao-Cheng)"）
+/// 依目前語系拆分為純英文或純中文顯示；若僅有單一語言則原樣回傳。
+String formatLocalizedPersonName({
+  required Locale locale,
+  String? zhName,
+  String? enName,
+}) {
+  final zhRaw = zhName?.trim() ?? '';
+  final enRaw = enName?.trim() ?? '';
+  final cjkReg = RegExp(r'[\u4E00-\u9FFF\u3400-\u4DBF\uF900-\uFAFF]');
+  final latinReg = RegExp(r'[A-Za-z]');
+
+  String extractEnglish(String raw) {
+    if (!latinReg.hasMatch(raw)) return '';
+    // 移除中文字元與常見括號／分隔符，僅保留英文姓名
+    var cleaned = raw
+        .replaceAll(RegExp(r'[\u4E00-\u9FFF\u3400-\u4DBF\uF900-\uFAFF]+'), ' ')
+        .replaceAll(RegExp(r'[()（）\[\]【】/|｜]+'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    cleaned = cleaned.replaceAll(RegExp(r'^[-,.:;·・\s]+|[-,.:;·・\s]+$'), '').trim();
+    return cleaned;
+  }
+
+  String extractChinese(String raw) {
+    if (!cjkReg.hasMatch(raw)) return '';
+    // 若同時含中英文，移除英文字母與括號後的中文部分
+    if (latinReg.hasMatch(raw)) {
+      var cleaned = raw
+          .replaceAll(RegExp(r'[A-Za-z][A-Za-z0-9\s\-\.,()（）]*'), ' ')
+          .replaceAll(RegExp(r'[()（）\[\]【】/|｜]+'), ' ')
+          .replaceAll(RegExp(r'\s+'), ' ')
+          .trim();
+      if (cleaned.isNotEmpty) return cleaned;
+    }
+    return raw;
+  }
+
+  if (locale.languageCode == 'en') {
+    for (final candidate in <String>[enRaw, zhRaw]) {
+      if (candidate.isEmpty) continue;
+      final enOnly = extractEnglish(candidate);
+      if (enOnly.isNotEmpty) return enOnly;
+    }
+    return enRaw.isNotEmpty ? enRaw : zhRaw;
+  }
+
+  for (final candidate in <String>[zhRaw, enRaw]) {
+    if (candidate.isEmpty) continue;
+    final zhOnly = extractChinese(candidate);
+    if (zhOnly.isNotEmpty) return zhOnly;
+  }
+  return zhRaw.isNotEmpty ? zhRaw : enRaw;
+}
+
 /// Course 擴展方法
 extension CourseExtension on Course {
+  /// 依目前語系回傳課程名稱（英文語系優先使用 englishco，若為空則回退中文）
+  String localizedName(Locale locale) {
+    if (locale.languageCode == 'en') {
+      final en = englishco?.trim();
+      if (en != null && en.isNotEmpty) return en;
+    }
+    return name;
+  }
+
+  /// 依目前語系回傳授課教師姓名（自動拆分高醫 API 中英合併字串，英文只顯示英文、中文只顯示中文）
+  String? localizedTeacher(Locale locale) {
+    final formatted = formatLocalizedPersonName(
+      locale: locale,
+      zhName: teafnam ?? teacher,
+      enName: teafenam,
+    );
+    return formatted.isNotEmpty ? formatted : null;
+  }
+
+  /// 依目前語系回傳開課系所名稱
+  String? localizedDepartment(Locale locale) {
+    if (locale.languageCode == 'en') {
+      final en = edeptnam?.trim();
+      if (en != null && en.isNotEmpty) return en;
+    }
+    return deptnam ?? department;
+  }
+
+  /// 依目前語系回傳必選修別
+  String? localizedRequirement(Locale locale) {
+    if (locale.languageCode == 'en') {
+      final en = esm?.trim();
+      if (en != null && en.isNotEmpty) return en;
+    }
+    return sm;
+  }
+
+  /// 依目前語系回傳課程類別
+  String? localizedCategory(Locale locale) {
+    if (locale.languageCode == 'en') {
+      final en = ecsk?.trim();
+      if (en != null && en.isNotEmpty) return en;
+    }
+    return department;
+  }
+
   /// 解析開始時間
   DateTime? get parsedStartTime {
     try {

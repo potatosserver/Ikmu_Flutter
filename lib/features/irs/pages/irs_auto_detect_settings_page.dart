@@ -222,15 +222,17 @@ class _IrsAutoDetectSettingsPageState
       classNames.putIfAbsent(item.classId, () => item.className);
     }
 
+    final locale = Localizations.localeOf(context);
     for (final c in classes) {
+      final courseLabel = c.localizedName(locale);
       if (c.teacherList.isNotEmpty) {
         for (final t in c.teacherList) {
           addEntry(
             WatchedIrsCourse(
               classId: c.id,
-              className: c.name,
+              className: courseLabel,
               teacherNo: t.id,
-              teacherName: t.name,
+              teacherName: t.localizedName(locale),
               seqno: (t.seqno?.isNotEmpty == true) ? t.seqno : c.seqno,
             ),
           );
@@ -239,7 +241,7 @@ class _IrsAutoDetectSettingsPageState
         addEntry(
           WatchedIrsCourse(
             classId: c.id,
-            className: c.name,
+            className: courseLabel,
             teacherNo: c.teacherNo!,
             teacherName: c.teacherName ?? '',
             seqno: c.seqno,

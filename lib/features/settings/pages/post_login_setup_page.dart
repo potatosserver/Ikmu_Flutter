@@ -278,15 +278,17 @@ class _PostLoginSetupPageState extends ConsumerState<PostLoginSetupPage>
       );
     }
 
+    final locale = Localizations.localeOf(context);
     for (final c in classes) {
+      final courseLabel = c.localizedName(locale);
       if (c.teacherList.isNotEmpty) {
         for (final t in c.teacherList) {
           addEntry(
             WatchedIrsCourse(
               classId: c.id,
-              className: c.displayName,
+              className: courseLabel,
               teacherNo: t.teacherNo,
-              teacherName: t.teacherName,
+              teacherName: t.localizedName(locale),
               seqno: (t.seqno != null && t.seqno!.isNotEmpty) ? t.seqno : c.seqno,
             ),
           );
@@ -295,7 +297,7 @@ class _PostLoginSetupPageState extends ConsumerState<PostLoginSetupPage>
         addEntry(
           WatchedIrsCourse(
             classId: c.id,
-            className: c.displayName,
+            className: courseLabel,
             teacherNo: c.teacherNo!,
             teacherName: c.teacherName ?? '',
             seqno: c.seqno,

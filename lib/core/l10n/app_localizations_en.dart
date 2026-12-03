@@ -91,13 +91,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeActionClassroom => 'Classrooms';
 
   @override
+  String get homeActionLinks => 'Quick Links';
+
+  @override
   String get homeActionSchedule => 'Schedule';
 
   @override
   String get homeActionIrs => 'IRS Quiz';
 
   @override
-  String get homeActionNews => 'Campus News';
+  String get homeActionNews => 'Latest News';
 
   @override
   String get homeActionMail => 'KMU Mail';
