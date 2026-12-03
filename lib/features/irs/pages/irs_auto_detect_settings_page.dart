@@ -465,10 +465,11 @@ class _IrsAutoDetectSettingsPageState
             ],
           ),
 
-          const SizedBox(height: 12),
+          if (monitorState.enabled) ...[
+            const SizedBox(height: 12),
 
-          // 3. 課程選擇標題列 + 全選/取消 + 搜尋欄
-          Row(
+            // 3. 課程選擇標題列 + 全選/取消 + 搜尋欄
+            Row(
             children: [
               Padding(
                 padding: const EdgeInsets.only(left: 4),
@@ -756,6 +757,7 @@ class _IrsAutoDetectSettingsPageState
                 ),
               );
             }),
+          ],
 
           const SizedBox(height: 12),
           Padding(

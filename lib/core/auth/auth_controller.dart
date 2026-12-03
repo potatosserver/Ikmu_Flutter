@@ -16,6 +16,7 @@ import '../providers.dart';
 import '../../features/courses/pages/my_schedule_page.dart';
 import '../../features/irs/providers/irs_providers.dart';
 import '../../features/irs/services/irs_background_monitor_service.dart';
+import '../../features/irs/services/irs_live_session_manager.dart';
 import '../../features/mail/providers/mail_providers.dart';
 import 'review_demo_account.dart';
 
@@ -298,6 +299,12 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
 
   /// 登出時清除使用者相關快取與背景監控（課表快取、桌面小工具、IRS 監控課程）
   Future<void> _clearUserDataOnLogout() async {
+    try {
+      await IrsLiveSessionManager.instance.disconnectAndClear();
+    } catch (e) {
+      debugPrint('登出斷開 IRS 連線失敗: $e');
+    }
+
     try {
       final irsBg = ref.read(irsBackgroundMonitorProvider.notifier);
       await irsBg.clearCourses();

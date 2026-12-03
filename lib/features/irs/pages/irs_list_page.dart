@@ -26,6 +26,7 @@ import '../../../core/services/notification_service.dart';
 import '../../courses/pages/my_schedule_page.dart';
 import '../providers/irs_providers.dart';
 import '../services/irs_background_monitor_service.dart';
+import '../services/irs_live_session_manager.dart';
 import '../utils/irs_course_recommender.dart';
 import '../../../core/api/services/irs_mqtt_service.dart';
 
@@ -94,17 +95,64 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
   @override
   void initState() {
     super.initState();
-    // 優先帶入記憶體中既有的課程清單，避免切換分頁回來時白等轉圈
-    final cachedClasses = _dedupeClasses(ref.read(irsProvider).currentClasses);
-    if (cachedClasses.isNotEmpty) {
-      _classes = cachedClasses;
-    }
-    unawaited(_initDeviceMetadata());
-    // 延後至首幀繪製完成後再觸發 provider 更新，避免在 initState 內同步修改 Riverpod state 造成異常卡住
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        unawaited(_loadClasses());
+    final session = IrsLiveSessionManager.instance;
+    session.attachUi(
+      onMessage: _onMqttMessage,
+      onConnectionChanged: _onMqttConnectionChanged,
+      onError: _onMqttError,
+      httpSender: ({
+        required String topic,
+        required String msg,
+        required String quid,
+        String? msgType,
+      }) =>
+          ref.read(irsProvider.notifier).sendMqttMessage(
+                topic: topic,
+                msg: msg,
+                quid: quid,
+                msgType: msgType,
+              ),
+    );
+
+    // 優先還原跨分頁保留中的 IRS 連線工作階段，切換分頁回來不中斷、不丟題目
+    if (session.hasActiveSession || session.selectedClassId != null) {
+      if (session.classes.isNotEmpty) {
+        _classes = _dedupeClasses(session.classes);
       }
+      if (session.teachers.isNotEmpty) {
+        _teachers = _dedupeTeachers(session.teachers);
+      }
+      _selectedClassId = session.selectedClassId;
+      _selectedTeacherNo = session.selectedTeacherNo;
+      _isConnected = session.isConnected;
+      _isSubscribed = session.isSubscribed;
+      _phoneTimeDiffSeconds = session.phoneTimeDiffSeconds;
+      _secno = session.secno;
+      _currentSeqno = session.currentSeqno;
+      _canAskTeacher = session.canAskTeacher;
+      _currentQuestion = session.currentQuestion;
+      _activeQuid = session.activeQuid;
+      _totalPeriod = session.totalPeriod;
+      _hasAnswered = session.hasAnswered;
+    } else {
+      // 優先帶入記憶體中既有的課程清單，避免切換分頁回來時白等轉圈
+      final cachedClasses = _dedupeClasses(ref.read(irsProvider).currentClasses);
+      if (cachedClasses.isNotEmpty) {
+        _classes = cachedClasses;
+      }
+    }
+
+    unawaited(_initDeviceMetadata());
+    // 延後至首幀繪製完成後再觸發 provider 更新與接續倒數，避免在 initState 內同步修改 Riverpod state
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_currentQuestion != null && !_hasAnswered) {
+        final left = session.remainingQuestionSeconds;
+        if (left > 0) {
+          _startCountdown(left);
+        }
+      }
+      unawaited(_loadClasses());
     });
     _startAutoSelectCheck();
   }
@@ -146,10 +194,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
   }
 
   IrsMqttService _getMqttService() {
-    _mqttService ??= IrsMqttService(
-      onMessageReceived: _onMqttMessage,
-      onConnectionChanged: _onMqttConnectionChanged,
-      onError: _onMqttError,
+    _mqttService = IrsLiveSessionManager.instance.ensureMqttService(
       httpSender: ({
         required String topic,
         required String msg,
@@ -497,6 +542,36 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
     _periodCount = 0;
     _totalPeriod = 0;
     _countdownTimer?.cancel();
+    IrsLiveSessionManager.instance.clearActiveQuestion();
+  }
+
+  /// 解析目前選中課程的下課時間（優先取 IRS 課程 endTime，否則比對今日課表）
+  String? _resolveSelectedClassEndTime() {
+    IrsStudentClass? cls;
+    for (final c in _classes) {
+      if (c.id == _selectedClassId) {
+        cls = c;
+        break;
+      }
+    }
+    if (cls?.endTime != null && cls!.endTime!.trim().isNotEmpty) {
+      return cls.endTime!.trim();
+    }
+    final courses = ref.read(scheduleProvider).courses;
+    final todayWeekday = DateTime.now().weekday;
+    for (final course in courses) {
+      if (course.weekday != todayWeekday) continue;
+      final idMatch =
+          _selectedClassId != null && course.id == _selectedClassId;
+      final nameMatch = cls != null &&
+          cls.displayName.isNotEmpty &&
+          (course.name.contains(cls.displayName) ||
+              cls.displayName.contains(course.name));
+      if ((idMatch || nameMatch) && course.endTime.trim().isNotEmpty) {
+        return course.endTime.trim();
+      }
+    }
+    return null;
   }
 
   Future<void> _autoConnectAndSubscribe() async {
@@ -534,6 +609,41 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
         classId: _selectedClassId!,
         teacherNo: _selectedTeacherNo!,
       );
+      // 同步連線資訊至持久化工作階段（跨分頁保持連線 + 下課後 5 分鐘自動斷線 + 收到題目即通知）
+      String selectedClassName = _selectedClassId!;
+      for (final c in _classes) {
+        if (c.id == _selectedClassId) {
+          selectedClassName = c.displayName;
+          break;
+        }
+      }
+      String selectedTeacherName = _selectedTeacherNo!;
+      for (final t in _teachers) {
+        if (t.id == _selectedTeacherNo) {
+          selectedTeacherName = t.teacherName;
+          break;
+        }
+      }
+      final session = IrsLiveSessionManager.instance;
+      session.classes = List<IrsStudentClass>.from(_classes);
+      session.teachers = List<IrsRealtimeTeacher>.from(_teachers);
+      session.phoneTimeDiffSeconds = _phoneTimeDiffSeconds;
+      session.secno = _secno;
+      session.currentSeqno = _currentSeqno;
+      session.canAskTeacher = _canAskTeacher;
+      session.isConnected = true;
+      session.isSubscribed = true;
+      session.updateConnectionContext(
+        classId: _selectedClassId,
+        teacherNo: _selectedTeacherNo,
+        className: selectedClassName,
+        teacherName: selectedTeacherName,
+        endTime: _resolveSelectedClassEndTime(),
+        ansUserId: _getAnsUserId(),
+        isStudentRole: _isStudentRole(),
+        seqno: _currentSeqno,
+      );
+
       if (!mounted) return;
       setState(() {
         _isConnected = true;
@@ -719,7 +829,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
   }
 
   Future<void> _unsubscribe() async {
-    await _mqttService?.unsubscribe();
+    await IrsLiveSessionManager.instance.unsubscribeOnly();
     _countdownTimer?.cancel();
     _ctCountdownTimer?.cancel();
     if (mounted) setState(() => _isSubscribed = false);
@@ -849,6 +959,15 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
     });
 
     _startCountdown(periodSeconds);
+
+    // 同步題目狀態至持久化工作階段並觸發新題目通知（同題目會自動去重，不在監控清單內也會跳通知）
+    IrsLiveSessionManager.instance.recordActiveQuestion(
+      question: question,
+      remainingSeconds: periodSeconds,
+      totalSeconds: question.period > 0 ? question.period : periodSeconds,
+      answered: false,
+    );
+    unawaited(IrsLiveSessionManager.instance.notifyQuestionIfNew(question));
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -1350,13 +1469,12 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
   @override
   void deactivate() {
     super.deactivate();
-    _reportAbnormalLeaveIfNeeded();
   }
 
   @override
   void dispose() {
-    _reportAbnormalLeaveIfNeeded();
-    _mqttService?.dispose();
+    // 切換分頁離開 IRS 頁面時僅卸載前景 UI 回呼，保留 IrsLiveSessionManager 的 MQTT 連線不中斷
+    IrsLiveSessionManager.instance.detachUi();
     _countdownTimer?.cancel();
     _ctCountdownTimer?.cancel();
     _autoSelectTimer?.cancel();
@@ -1841,12 +1959,29 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
                   ),
                 )
               else
-                _ConnectionBadge(
-                  isConnected: _isConnected,
-                  label: _isSubscribed ? l10n.irsConnected : l10n.irsConnecting,
-                  color: _isConnected
-                      ? theme.colorScheme.tertiary
-                      : theme.colorScheme.secondary,
+                Builder(
+                  builder: (context) {
+                    final disconnectAt =
+                        IrsLiveSessionManager.instance.scheduledDisconnectAt;
+                    final isEn =
+                        Localizations.localeOf(context).languageCode == 'en';
+                    String badgeLabel =
+                        _isSubscribed ? l10n.irsConnected : l10n.irsConnecting;
+                    if (_isConnected && _isSubscribed && disconnectAt != null) {
+                      final hh = disconnectAt.hour.toString().padLeft(2, '0');
+                      final mm = disconnectAt.minute.toString().padLeft(2, '0');
+                      badgeLabel = isEn
+                          ? '${l10n.irsConnected} · until $hh:$mm'
+                          : '${l10n.irsConnected} · $hh:$mm 自動斷線';
+                    }
+                    return _ConnectionBadge(
+                      isConnected: _isConnected,
+                      label: badgeLabel,
+                      color: _isConnected
+                          ? theme.colorScheme.tertiary
+                          : theme.colorScheme.secondary,
+                    );
+                  },
                 ),
             ],
           ),

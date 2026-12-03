@@ -71,7 +71,6 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
-    - assets/maps/
 
   # fonts:
   #   - family: NotoSansTC
@@ -85,7 +84,6 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: true
-  web: true
   image_path: "assets/icons/app_icon.png"
   adaptive_icon_background: "#1A73E8"
   adaptive_icon_foreground: "assets/icons/app_icon_foreground.png"
