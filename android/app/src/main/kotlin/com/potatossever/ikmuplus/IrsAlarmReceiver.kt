@@ -13,13 +13,17 @@ class IrsAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         val action = intent?.action ?: return
         Log.i("IrsAlarmReceiver", "Received action: $action")
-        when (action) {
-            IrsAlarmScheduler.ACTION_ALARM_TRIGGER,
-            Intent.ACTION_BOOT_COMPLETED,
-            Intent.ACTION_MY_PACKAGE_REPLACED,
-            -> {
-                IrsAlarmScheduler.rescheduleAndEvaluate(context)
+        try {
+            when (action) {
+                IrsAlarmScheduler.ACTION_ALARM_TRIGGER,
+                Intent.ACTION_BOOT_COMPLETED,
+                Intent.ACTION_MY_PACKAGE_REPLACED,
+                -> {
+                    IrsAlarmScheduler.rescheduleAndEvaluate(context)
+                }
             }
+        } catch (t: Throwable) {
+            Log.e("IrsAlarmReceiver", "Unhandled error handling $action: ${t.message}", t)
         }
     }
 }

@@ -33,7 +33,11 @@ object IrsAlarmScheduler {
         // 若正好觸發「課前 10 分鐘上課提醒」，立即發送高優先級提醒通知（即使未開課前倒數也能獨立運作）
         val tenMinAlerts = IrsMonitorConfigStore.getTenMinAlertSlots(config, now)
         for (slot in tenMinAlerts) {
-            IrsMonitorForegroundService.showTenMinClassAlert(appContext, slot)
+            try {
+                IrsMonitorForegroundService.showTenMinClassAlert(appContext, slot)
+            } catch (t: Throwable) {
+                Log.e(TAG, "Failed to show 10-min class alert: ${t.message}", t)
+            }
         }
 
         if (IrsMonitorConfigStore.shouldRunForegroundService(config, now)) {
@@ -51,8 +55,9 @@ object IrsAlarmScheduler {
                     spec.progressMax,
                     spec.progressCurrent,
                 )
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to start foreground service: ${e.message}", e)
+            } catch (t: Throwable) {
+                // Android 12–15 / Samsung One UI 背景省電限制可能拒絕啟動前景服務，優雅略過不閃退
+                Log.e(TAG, "Failed to start foreground service: ${t.message}", t)
             }
         } else {
             IrsMonitorForegroundService.stop(appContext)
@@ -63,6 +68,26 @@ object IrsAlarmScheduler {
             scheduleExactAlarm(appContext, nextBoundary)
         } else {
             cancelAlarm(appContext)
+        }
+    }
+
+    /** 僅重新排程下一次課表鬧鐘，不嘗試啟動前景服務（供 onTaskRemoved / onTimeout 安全呼叫） */
+    fun scheduleNextAlarmOnly(context: Context) {
+        try {
+            val appContext = context.applicationContext
+            val config = IrsMonitorConfigStore.load(appContext)
+            if (!IrsMonitorConfigStore.hasAnyScheduledWork(config)) {
+                cancelAlarm(appContext)
+                return
+            }
+            val nextBoundary = IrsMonitorConfigStore.computeNextBoundaryMillis(config)
+            if (nextBoundary != null) {
+                scheduleExactAlarm(appContext, nextBoundary)
+            } else {
+                cancelAlarm(appContext)
+            }
+        } catch (t: Throwable) {
+            Log.e(TAG, "Failed to schedule next alarm only: ${t.message}", t)
         }
     }
 
@@ -114,13 +139,19 @@ object IrsAlarmScheduler {
             Log.i(TAG, "Scheduled next IRS alarm at $triggerAtMillis (exact=$canExact)")
         } catch (e: SecurityException) {
             Log.w(TAG, "Exact alarm denied, falling back to setAndAllowWhileIdle: ${e.message}")
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                alarmManager.setAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    triggerAtMillis,
-                    pendingIntent,
-                )
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    alarmManager.setAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        triggerAtMillis,
+                        pendingIntent,
+                    )
+                }
+            } catch (t: Throwable) {
+                Log.e(TAG, "Fallback alarm failed: ${t.message}", t)
             }
+        } catch (t: Throwable) {
+            Log.e(TAG, "Failed to schedule alarm: ${t.message}", t)
         }
     }
 

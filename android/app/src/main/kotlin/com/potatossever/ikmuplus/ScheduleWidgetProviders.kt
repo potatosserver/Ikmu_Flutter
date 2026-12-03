@@ -14,13 +14,16 @@ abstract class BaseScheduleWidgetProvider(
         appWidgetIds: IntArray,
     ) {
         for (id in appWidgetIds) {
-            ScheduleWidgetRenderer.updateSingleWidget(
-                context,
-                appWidgetManager,
-                id,
-                mode,
-                appWidgetManager.getAppWidgetOptions(id),
-            )
+            try {
+                ScheduleWidgetRenderer.updateSingleWidget(
+                    context,
+                    appWidgetManager,
+                    id,
+                    mode,
+                    appWidgetManager.getAppWidgetOptions(id),
+                )
+            } catch (_: Throwable) {
+            }
         }
     }
 
@@ -30,13 +33,16 @@ abstract class BaseScheduleWidgetProvider(
         appWidgetId: Int,
         newOptions: Bundle,
     ) {
-        ScheduleWidgetRenderer.updateSingleWidget(
-            context,
-            appWidgetManager,
-            appWidgetId,
-            mode,
-            newOptions,
-        )
+        try {
+            ScheduleWidgetRenderer.updateSingleWidget(
+                context,
+                appWidgetManager,
+                appWidgetId,
+                mode,
+                newOptions,
+            )
+        } catch (_: Throwable) {
+        }
     }
 }
 

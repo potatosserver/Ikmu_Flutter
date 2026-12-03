@@ -273,8 +273,12 @@ class IrsMonitorForegroundService : Service() {
                 .setContentIntent(pendingIntent)
                 .build()
 
-            manager.notify(notifId, notification)
-            Log.i(TAG, "Sent 10-min pre-class alert: $title ($body)")
+            try {
+                manager.notify(notifId, notification)
+                Log.i(TAG, "Sent 10-min pre-class alert: $title ($body)")
+            } catch (t: Throwable) {
+                Log.w(TAG, "Unable to post 10-min class alert (notification permission denied?): ${t.message}")
+            }
         }
 
         fun start(
@@ -346,42 +350,64 @@ class IrsMonitorForegroundService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // 若由系統異常重啟且無 intent（例如省電模式殺掉後重啟），直接安全結束，改由 AlarmScheduler 於下次上課視窗喚醒
+        if (intent == null) {
+            Log.w(TAG, "onStartCommand called with null intent; stopping cleanly.")
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+
         isStopping = false
-        val title = intent?.getStringExtra(EXTRA_TITLE) ?: "Ikmu Plus"
-        val content = intent?.getStringExtra(EXTRA_CONTENT) ?: "背景監控中"
-        val progressMax = intent?.getIntExtra(EXTRA_PROGRESS_MAX, 0) ?: 0
-        val progressCurrent = intent?.getIntExtra(EXTRA_PROGRESS_CURRENT, 0) ?: 0
+        val title = intent.getStringExtra(EXTRA_TITLE) ?: "Ikmu Plus"
+        val content = intent.getStringExtra(EXTRA_CONTENT) ?: "背景監控中"
+        val progressMax = intent.getIntExtra(EXTRA_PROGRESS_MAX, 0)
+        val progressCurrent = intent.getIntExtra(EXTRA_PROGRESS_CURRENT, 0)
         lastOngoingText = "$title|$content"
 
-        ensureNotificationChannels()
-        val notification = buildOngoingNotification(title, content, progressMax, progressCurrent)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(
-                SERVICE_NOTIFICATION_ID,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
-            )
-        } else {
-            startForeground(SERVICE_NOTIFICATION_ID, notification)
+        try {
+            ensureNotificationChannels()
+            val notification = buildOngoingNotification(title, content, progressMax, progressCurrent)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(
+                    SERVICE_NOTIFICATION_ID,
+                    notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
+                )
+            } else {
+                startForeground(SERVICE_NOTIFICATION_ID, notification)
+            }
+        } catch (t: Throwable) {
+            // Android 12–15 / Samsung One UI 可能會在背景限制下拋出 ForegroundServiceStartNotAllowedException
+            Log.e(TAG, "startForeground rejected by OS; stopping service safely: ${t.message}", t)
+            isRunning = false
+            isMqttConnected = false
+            stopSelf(startId)
+            return START_NOT_STICKY
         }
         isRunning = true
 
         mainHandler.removeCallbacks(windowWatchdog)
         mainHandler.post(windowWatchdog)
 
-        return START_STICKY
+        // 使用 START_NOT_STICKY：避免三星 One UI 省電機制殺掉服務後由系統背景重啟觸發 ForegroundServiceStartNotAllowedException
+        return START_NOT_STICKY
+    }
+
+    /** Android 15 (API 35+) dataSync 前景服務達到時間上限時由系統回呼，必須主動呼叫 stopSelf() 否則系統會強制閃退 */
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        Log.w(TAG, "Foreground service timeout reached (fgsType=$fgsType); stopping gracefully.")
+        isStopping = true
+        isRunning = false
+        isMqttConnected = false
+        disconnectMqttAsync()
+        IrsAlarmScheduler.scheduleNextAlarmOnly(applicationContext)
+        stopSelf(startId)
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        // 使用者從多工清單滑掉 App 時不停止監控，並確保下次課表鬧鐘仍已排程
+        // 使用者從多工清單滑掉 App 時僅確保下次課表鬧鐘已排程，不在此處呼叫 startForegroundService 避免背景啟動異常
         super.onTaskRemoved(rootIntent)
-        val config = IrsMonitorConfigStore.load(applicationContext)
-        if (IrsMonitorConfigStore.hasAnyScheduledWork(config)) {
-            val nextBoundary = IrsMonitorConfigStore.computeNextBoundaryMillis(config)
-            if (nextBoundary != null) {
-                IrsAlarmScheduler.rescheduleAndEvaluate(applicationContext)
-            }
-        }
+        IrsAlarmScheduler.scheduleNextAlarmOnly(applicationContext)
     }
 
     override fun onDestroy() {
@@ -765,8 +791,12 @@ class IrsMonitorForegroundService : Service() {
             .setContentIntent(pendingIntent)
             .build()
 
-        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        manager.notify(notifId, notification)
+        try {
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.notify(notifId, notification)
+        } catch (t: Throwable) {
+            Log.w(TAG, "Unable to post IRS question alert: ${t.message}")
+        }
     }
 
     private fun refreshOngoingNotificationQuietly() {
@@ -793,11 +823,15 @@ class IrsMonitorForegroundService : Service() {
         progressMax: Int = 0,
         progressCurrent: Int = 0,
     ) {
-        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        manager.notify(
-            SERVICE_NOTIFICATION_ID,
-            buildOngoingNotification(title, content, progressMax, progressCurrent),
-        )
+        try {
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.notify(
+                SERVICE_NOTIFICATION_ID,
+                buildOngoingNotification(title, content, progressMax, progressCurrent),
+            )
+        } catch (t: Throwable) {
+            Log.w(TAG, "Unable to update ongoing notification: ${t.message}")
+        }
     }
 
     private fun ensureNotificationChannels() {
