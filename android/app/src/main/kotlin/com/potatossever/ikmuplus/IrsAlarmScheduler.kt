@@ -41,23 +41,26 @@ object IrsAlarmScheduler {
         }
 
         if (IrsMonitorConfigStore.shouldRunForegroundService(config, now)) {
-            val spec = IrsMonitorForegroundService.buildUnifiedNotificationSpec(
-                context = appContext,
-                config = config,
-                nowMillis = now,
-                isMqttConnected = IrsMonitorForegroundService.isMqttConnected,
-            )
-            try {
-                IrsMonitorForegroundService.start(
-                    appContext,
-                    spec.title,
-                    spec.content,
-                    spec.progressMax,
-                    spec.progressCurrent,
+            // 若剛發出 10 分鐘提醒且前景服務已在執行，避免同一毫秒連發兩則通知觸發穿戴裝置防抖；交由整分排程自然更新
+            if (tenMinAlerts.isEmpty() || !IrsMonitorForegroundService.isRunning) {
+                val spec = IrsMonitorForegroundService.buildUnifiedNotificationSpec(
+                    context = appContext,
+                    config = config,
+                    nowMillis = now,
+                    isMqttConnected = IrsMonitorForegroundService.isMqttConnected,
                 )
-            } catch (t: Throwable) {
-                // Android 12–15 / Samsung One UI 背景省電限制可能拒絕啟動前景服務，優雅略過不閃退
-                Log.e(TAG, "Failed to start foreground service: ${t.message}", t)
+                try {
+                    IrsMonitorForegroundService.start(
+                        appContext,
+                        spec.title,
+                        spec.content,
+                        spec.progressMax,
+                        spec.progressCurrent,
+                    )
+                } catch (t: Throwable) {
+                    // Android 12–15 / Samsung One UI 背景省電限制可能拒絕啟動前景服務，優雅略過不閃退
+                    Log.e(TAG, "Failed to start foreground service: ${t.message}", t)
+                }
             }
         } else {
             IrsMonitorForegroundService.stop(appContext)

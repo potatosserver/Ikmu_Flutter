@@ -119,13 +119,18 @@ object IrsMonitorConfigStore {
         showInClassStatus: Boolean,
         classSlotsJson: String,
     ) {
-        context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-            .edit()
+        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        val wasTenMinEnabled = prefs.getBoolean(KEY_TEN_MIN_ALERT, false)
+        val editor = prefs.edit()
             .putBoolean(KEY_PRE_CLASS_COUNTDOWN, showPreClassCountdown)
             .putBoolean(KEY_TEN_MIN_ALERT, enableTenMinAlert)
             .putBoolean(KEY_IN_CLASS_STATUS, showInClassStatus)
             .putString(KEY_CLASS_SLOTS_JSON, classSlotsJson)
-            .apply()
+        // 若使用者關閉或重新開啟「課前 10 分鐘提醒」，清除當日去重紀錄以便立即生效／測試
+        if (!enableTenMinAlert || !wasTenMinEnabled) {
+            editor.remove(KEY_SENT_TEN_MIN_ALERTS)
+        }
+        editor.apply()
     }
 
     fun load(context: Context): IrsNativeMonitorConfig {
@@ -243,7 +248,7 @@ object IrsMonitorConfigStore {
             .sortedBy { it.startMin }
     }
 
-    /** 找出正處於「上課前 9~10 分鐘」需要彈出提醒通知的課程 */
+    /** 找出正處於「上課前 5~10 分鐘」需要彈出提醒通知的課程（容許系統省電延遲，並依賴每日去重只彈一次） */
     fun getTenMinAlertSlots(
         config: IrsNativeMonitorConfig,
         nowMillis: Long = System.currentTimeMillis(),
@@ -257,7 +262,7 @@ object IrsMonitorConfigStore {
 
         return config.classSlots.filter { slot ->
             slot.weekday == todayWeekday &&
-                (slot.startMin - nowMinutes) in (TEN_MIN_ALERT_MINUTES - 1)..TEN_MIN_ALERT_MINUTES
+                (slot.startMin - nowMinutes) in 5..TEN_MIN_ALERT_MINUTES
         }
     }
 

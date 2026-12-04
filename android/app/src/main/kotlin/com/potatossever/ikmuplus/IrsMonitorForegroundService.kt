@@ -5,8 +5,10 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.RingtoneManager
@@ -265,11 +267,15 @@ class IrsMonitorForegroundService : Service() {
             val notification = builder
                 .setContentTitle(title)
                 .setContentText(body)
+                .setStyle(Notification.BigTextStyle().bigText(body))
                 .setSmallIcon(R.drawable.ic_launcher_monochrome)
                 .setShowWhen(true)
                 .setWhen(System.currentTimeMillis())
                 .setAutoCancel(true)
-                .setTicker(title)
+                .setLocalOnly(false)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setCategory(Notification.CATEGORY_REMINDER)
+                .setTicker("$title：$body")
                 .setContentIntent(pendingIntent)
                 .build()
 
@@ -329,12 +335,45 @@ class IrsMonitorForegroundService : Service() {
     private var lastSubscribedAtMillis: Long = 0L
 
     private var lastOngoingText: String? = null
+    private var timeTickRegistered: Boolean = false
+
+    private fun millisUntilNextMinuteBoundary(): Long {
+        val now = System.currentTimeMillis()
+        val remainder = now % 60_000L
+        // 對齊至下一個整分 :00.050 秒，確保倒數與系統時鐘同步跳分不偏移
+        return ((60_000L - remainder) + 50L).coerceIn(250L, 60_100L)
+    }
+
+    private val timeTickReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == Intent.ACTION_TIME_TICK && !isStopping) {
+                mainHandler.removeCallbacks(windowWatchdog)
+                evaluateAndSyncMqtt()
+                mainHandler.postDelayed(windowWatchdog, millisUntilNextMinuteBoundary())
+            }
+        }
+    }
 
     private val windowWatchdog = object : Runnable {
         override fun run() {
             if (isStopping) return
             evaluateAndSyncMqtt()
-            mainHandler.postDelayed(this, 60_000L)
+            mainHandler.postDelayed(this, millisUntilNextMinuteBoundary())
+        }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        try {
+            val filter = IntentFilter(Intent.ACTION_TIME_TICK)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(timeTickReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                registerReceiver(timeTickReceiver, filter)
+            }
+            timeTickRegistered = true
+        } catch (t: Throwable) {
+            Log.w(TAG, "Unable to register ACTION_TIME_TICK receiver: ${t.message}")
         }
     }
 
@@ -414,6 +453,13 @@ class IrsMonitorForegroundService : Service() {
         isStopping = true
         isRunning = false
         isMqttConnected = false
+        if (timeTickRegistered) {
+            try {
+                unregisterReceiver(timeTickReceiver)
+            } catch (_: Throwable) {
+            }
+            timeTickRegistered = false
+        }
         mainHandler.removeCallbacks(windowWatchdog)
         mainHandler.removeCallbacks(reconnectRunnable)
         disconnectMqttAsync()
@@ -787,7 +833,10 @@ class IrsMonitorForegroundService : Service() {
             .setShowWhen(true)
             .setWhen(System.currentTimeMillis())
             .setAutoCancel(true)
-            .setTicker(title)
+            .setLocalOnly(false)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setCategory(Notification.CATEGORY_MESSAGE)
+            .setTicker("$title：$preview")
             .setContentIntent(pendingIntent)
             .build()
 
@@ -906,6 +955,9 @@ class IrsMonitorForegroundService : Service() {
             .setWhen(System.currentTimeMillis())
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            .setLocalOnly(true)
+            .setCategory(Notification.CATEGORY_STATUS)
+            .setGroup("ikmu_ongoing_service")
             .setContentIntent(pendingIntent)
         if (progressMax > 0) {
             builder.setProgress(progressMax, progressCurrent.coerceIn(0, progressMax), false)
