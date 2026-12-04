@@ -298,9 +298,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       l10n: l10n,
                       title: l10n.settingsTerms,
                       content: isEn
-                          ? 'Ikmu Plus helps Kaohsiung Medical University students and faculty view timetables, calendars, classrooms, announcements, KMU Mail, and participate in live IRS quizzes.\n\n'
+                          ? 'Ikmu Plus helps Kaohsiung Medical University students and faculty view timetables, calendars, announcements, campus links, KMU Mail, and participate in live IRS quizzes.\n\n'
                               'All official academic schedules, announcements, and IRS records follow the latest data from KMU servers. Please safeguard your account credentials and follow university IT security policies.'
-                          : '本應用程式提供高雄醫學大學師生查詢課表、行事曆、場地、最新消息、校園信箱與參與 IRS 即時答題使用。\n\n'
+                          : '本應用程式提供高雄醫學大學師生查詢課表、行事曆、最新消息、常用網站、校園信箱與參與 IRS 即時答題使用。\n\n'
                               '課表、行事曆與 IRS 題目資料皆以校方伺服器最新公告為準；使用本系統時請妥善保管個人帳號與密碼，並遵守校方資訊安全規範。',
                     );
                   },

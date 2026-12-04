@@ -29,6 +29,11 @@ android {
         isCoreLibraryDesugaringEnabled = true
     }
 
+    androidResources {
+        // 僅保留繁體中文與英文資源，過濾 Play Services / AndroidX 內建的 70+ 種無用語系
+        localeFilters += listOf("zh", "zh-rTW", "en")
+    }
+
     defaultConfig {
         applicationId = "com.potatossever.ikmuplus"
         minSdk = flutter.minSdkVersion
@@ -69,6 +74,14 @@ android {
             // Compress native .so libraries inside the APK to substantially reduce download size
             useLegacyPackaging = true
         }
+        resources {
+            excludes += setOf(
+                "google/**/*.proto",
+                "META-INF/*.kotlin_module",
+                "**/*.kotlin_builtins",
+                "DebugProbesKt.bin",
+            )
+        }
     }
 }
 
@@ -84,7 +97,6 @@ flutter {
 
 dependencies {
     implementation(platform("com.google.firebase:firebase-bom:34.16.0"))
-    implementation("com.google.firebase:firebase-analytics")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     implementation("org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5")
 }

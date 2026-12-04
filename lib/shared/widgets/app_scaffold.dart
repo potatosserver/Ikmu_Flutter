@@ -247,10 +247,10 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
                     ? NavigationRailLabelType.none
                     : NavigationRailLabelType.all,
                 backgroundColor: theme.colorScheme.surfaceContainer,
-                indicatorColor: theme.colorScheme.primaryContainer,
+                indicatorColor: theme.colorScheme.secondaryContainer,
                 indicatorShape: const StadiumBorder(),
                 selectedIconTheme: IconThemeData(
-                  color: theme.colorScheme.onPrimaryContainer,
+                  color: theme.colorScheme.onSecondaryContainer,
                 ),
                 unselectedIconTheme: IconThemeData(
                   color: theme.colorScheme.onSurfaceVariant,

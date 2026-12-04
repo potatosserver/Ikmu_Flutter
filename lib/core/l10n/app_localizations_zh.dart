@@ -239,7 +239,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsClearCacheConfirmBody =>
-      '確定要清除所有離線快取（課表、行事曆、場地、新聞等）嗎？這不會影響您的登入狀態與偏好設定。';
+      '確定要清除所有離線快取（課表、行事曆、最新消息、校園信箱等）嗎？這不會影響您的登入狀態與偏好設定。';
 
   @override
   String get settingsClearCacheDone => '已清除所有快取資料';

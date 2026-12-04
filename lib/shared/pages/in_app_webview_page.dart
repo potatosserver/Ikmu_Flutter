@@ -109,6 +109,13 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
   bool _isEditingUrl = false;
   bool _desktopMode = false;
 
+  // 防 WAC 中繼轉址返回死循環追蹤（模擬 Chrome 的 History Manipulation Intervention）
+  String? _lastBackOriginUrl;
+  DateTime? _lastBackAt;
+  bool _sawIntermediateUrlAfterBack = false;
+  bool _allowPopOnBackTrap = false;
+  int _backBounceCount = 0;
+
   @override
   void initState() {
     super.initState();
@@ -136,6 +143,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
               _canGoBack = canBack;
               _canGoForward = canForward;
             });
+            await _checkBackRedirectTrap(nextUrl);
           },
           onPageStarted: (url) {
             if (!mounted) return;
@@ -144,6 +152,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
               if (!_isEditingUrl) _urlController.text = url;
               _progress = 0.08;
             });
+            _checkBackRedirectTrap(url);
           },
           onPageFinished: (url) async {
             final canBack = await _controller.canGoBack();
@@ -162,6 +171,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
               }
             });
 
+            await _checkBackRedirectTrap(url);
             await _tryAutoLoginIfMatched(url);
           },
           onNavigationRequest: (request) async {
@@ -485,8 +495,101 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
     } catch (_) {}
   }
 
-  Future<void> _goBack() async {
+  bool _urlsEquivalent(String a, String b) {
+    if (a == b) return true;
+    final ua = Uri.tryParse(a);
+    final ub = Uri.tryParse(b);
+    if (ua == null || ub == null) return false;
+    return ua.scheme == ub.scheme &&
+        ua.host.toLowerCase() == ub.host.toLowerCase() &&
+        ua.path == ub.path &&
+        ua.query == ub.query;
+  }
+
+  void _clearBackTracking() {
+    _lastBackOriginUrl = null;
+    _lastBackAt = null;
+    _sawIntermediateUrlAfterBack = false;
+    _allowPopOnBackTrap = false;
+    _backBounceCount = 0;
+  }
+
+  Future<void> _checkBackRedirectTrap(String url) async {
+    final origin = _lastBackOriginUrl;
+    final backAt = _lastBackAt;
+    if (origin == null || backAt == null) return;
+
+    // 超過 2.8 秒視為使用者已恢復正常瀏覽
+    if (DateTime.now().difference(backAt) > const Duration(milliseconds: 2800)) {
+      _clearBackTracking();
+      return;
+    }
+
+    if (!_urlsEquivalent(url, origin)) {
+      _sawIntermediateUrlAfterBack = true;
+
+      // 若已自動登入 WAC 後按返回落回 loginnew.php，自動跳過登入頁或直接退出瀏覽器
+      final cfg = widget.autoLogin;
+      if (_didAttemptAutoLogin &&
+          cfg != null &&
+          cfg.strategy == WebAutoLoginStrategy.wac &&
+          cfg.matchesUrl(url)) {
+        if (_backBounceCount >= 3) {
+          _clearBackTracking();
+          return;
+        }
+        _backBounceCount++;
+        _lastBackAt = DateTime.now();
+        if (await _controller.canGoBack()) {
+          await _controller.goBack();
+        } else if (_allowPopOnBackTrap && mounted) {
+          _clearBackTracking();
+          Navigator.of(context).pop();
+        } else {
+          _clearBackTracking();
+        }
+      }
+      return;
+    }
+
+    // 剛按下返回經過中繼頁後，極短時間內又被自動導回原本頁面 → 偵測到 Redirect Trap！
+    if (_sawIntermediateUrlAfterBack) {
+      if (_backBounceCount >= 3) {
+        _clearBackTracking();
+        return;
+      }
+      _backBounceCount++;
+      _sawIntermediateUrlAfterBack = false;
+      _lastBackAt = DateTime.now();
+
+      try {
+        final rawLen = await _controller
+            .runJavaScriptReturningResult('window.history.length');
+        final historyLen = int.tryParse(rawLen.toString()) ?? 0;
+        if (historyLen > 2) {
+          // 一次跳過「目前頁 + 中繼轉址頁」，直接退回真正的前一頁（等同快速連滑兩次返回）
+          await _controller.runJavaScript('window.history.go(-2);');
+          return;
+        }
+      } catch (_) {}
+
+      if (_allowPopOnBackTrap && mounted) {
+        _clearBackTracking();
+        Navigator.of(context).pop();
+      } else {
+        _clearBackTracking();
+      }
+    }
+  }
+
+  Future<void> _goBack({bool allowPopPage = false}) async {
     if (await _controller.canGoBack()) {
+      _lastBackOriginUrl = _currentUrl;
+      _lastBackAt = DateTime.now();
+      _sawIntermediateUrlAfterBack = false;
+      _allowPopOnBackTrap = allowPopPage;
+      _backBounceCount = 0;
+
       await _controller.goBack();
       final canBack = await _controller.canGoBack();
       final canForward = await _controller.canGoForward();
@@ -496,6 +599,10 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
           _canGoForward = canForward;
         });
       }
+      return;
+    }
+    if (allowPopPage && mounted) {
+      Navigator.of(context).pop();
     }
   }
 
@@ -607,9 +714,9 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
     if (!mounted || action == null) return;
     switch (action) {
       case 'back':
-        if (await _controller.canGoBack()) await _controller.goBack();
+        await _goBack();
       case 'forward':
-        if (await _controller.canGoForward()) await _controller.goForward();
+        await _goForward();
       case 'reload':
         await _controller.reload();
       case 'copy':
@@ -638,21 +745,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
           _stopEditingUrl();
           return;
         }
-        if (await _controller.canGoBack()) {
-          await _controller.goBack();
-          final canBack = await _controller.canGoBack();
-          final canForward = await _controller.canGoForward();
-          if (mounted) {
-            setState(() {
-              _canGoBack = canBack;
-              _canGoForward = canForward;
-            });
-          }
-          return;
-        }
-        if (context.mounted) {
-          Navigator.of(context).pop();
-        }
+        await _goBack(allowPopPage: true);
       },
       child: Scaffold(
         backgroundColor: cs.surface,

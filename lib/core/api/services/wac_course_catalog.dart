@@ -20,6 +20,7 @@ class WacCatalogEntry {
     required this.bcl,
     required this.ecl,
     required this.room,
+    this.credit = 0.0,
   });
 
   factory WacCatalogEntry.fromCsv(Map<String, String> row) {
@@ -31,6 +32,8 @@ class WacCatalogEntry {
           .trim();
     }
 
+    final creditStr = strip(row['學分數'] ?? row['學分']);
+
     return WacCatalogEntry(
       seqno: strip(row['開課序號']),
       year: strip(row['學年']),
@@ -41,6 +44,7 @@ class WacCatalogEntry {
       bcl: strip(row['節次']).toUpperCase(),
       ecl: strip(row['節次迄']).toUpperCase(),
       room: strip(row['教室']),
+      credit: double.tryParse(creditStr) ?? 0.0,
     );
   }
 
@@ -54,6 +58,7 @@ class WacCatalogEntry {
         bcl: m['bcl'] as String? ?? '',
         ecl: m['ecl'] as String? ?? '',
         room: m['room'] as String? ?? '',
+        credit: (m['credit'] as num?)?.toDouble() ?? 0.0,
       );
 
   final String seqno; // 開課序號 (對應 Course.seqno)
@@ -65,6 +70,7 @@ class WacCatalogEntry {
   final String bcl; // 起始節次 ("1" ~ "9" / "A" ~ "D")
   final String ecl; // 結束節次
   final String room;
+  final double credit;
 
   /// 展開成節次清單 (對齊 Python get_period_range)
   List<String> get expandedPeriods => KmuPeriod.expandRange(bcl, ecl);
@@ -82,6 +88,7 @@ class WacCatalogEntry {
         'bcl': bcl,
         'ecl': ecl,
         'room': room,
+        'credit': credit,
       };
 }
 

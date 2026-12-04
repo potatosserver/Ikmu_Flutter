@@ -109,7 +109,7 @@
   },
   "settingsClearCacheEmpty": "No cached data",
   "settingsClearCacheConfirmTitle": "Clear Cache",
-  "settingsClearCacheConfirmBody": "This will clear cached schedules, calendar events, classrooms, and news. Your sign-in session and preferences will remain intact.",
+  "settingsClearCacheConfirmBody": "This will clear cached schedules, calendar events, announcements, and KMU Mail. Your sign-in session and preferences will remain intact.",
   "settingsClearCacheDone": "Cache cleared",
 
   "settingsGroupAbout": "About",

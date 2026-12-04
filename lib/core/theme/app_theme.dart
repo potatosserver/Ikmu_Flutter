@@ -261,20 +261,20 @@ class AppTheme {
       useMaterial3: useMaterial3,
       colorScheme: scheme,
       textTheme: tt,
-      scaffoldBackgroundColor: scheme.surface,
-      canvasColor: scheme.surface,
+      scaffoldBackgroundColor: scheme.surfaceContainerLow,
+      canvasColor: scheme.surfaceContainerLow,
 
-      // AppBar (M3 平面無色偏 + 捲動輕微層次)
+      // AppBar (M3 平面無色偏，與頁面 Tonal 背景自然融合)
       appBarTheme: AppBarTheme(
         elevation: 0,
-        scrolledUnderElevation: 2,
+        scrolledUnderElevation: 0,
         centerTitle: true,
-        backgroundColor: scheme.surface,
+        backgroundColor: scheme.surfaceContainerLow,
         foregroundColor: scheme.onSurface,
         surfaceTintColor: Colors.transparent,
         titleTextStyle: tt.titleLarge?.copyWith(
           color: scheme.onSurface,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
           letterSpacing: 0.1,
         ),
         systemOverlayStyle: const SystemUiOverlayStyle(
@@ -284,7 +284,7 @@ class AppTheme {
         ),
       ),
 
-      // Card (M3 Outlined/Tonal 卡片：16px 圓角、0 陰影)
+      // Card (M3 Expressive 無框 Tonal 卡片：20px 圓角、純色階對比)
       cardTheme: CardThemeData(
         elevation: 0,
         shadowColor: Colors.transparent,
@@ -292,11 +292,7 @@ class AppTheme {
         color: scheme.surfaceContainerLowest,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(
-            color: scheme.outlineVariant.withValues(alpha: 0.6),
-            width: 1,
-          ),
+          borderRadius: BorderRadius.circular(20),
         ),
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       ),
@@ -461,13 +457,13 @@ class AppTheme {
         clipBehavior: Clip.antiAlias,
       ),
 
-      // NavigationBar (M3 Tonal 容器 + Stadium 膠囊指示器)
+      // NavigationBar (M3 官方規範：secondaryContainer 膠囊指示器)
       navigationBarTheme: NavigationBarThemeData(
         elevation: 0,
         shadowColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         backgroundColor: scheme.surfaceContainer,
-        indicatorColor: scheme.primaryContainer,
+        indicatorColor: scheme.secondaryContainer,
         indicatorShape: const StadiumBorder(),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
@@ -483,7 +479,7 @@ class AppTheme {
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return IconThemeData(color: scheme.onPrimaryContainer, size: 24);
+            return IconThemeData(color: scheme.onSecondaryContainer, size: 24);
           }
           return IconThemeData(color: scheme.onSurfaceVariant, size: 24);
         }),
@@ -690,14 +686,14 @@ class AppTheme {
       // AppBar (M3 深色平面無色偏)
       appBarTheme: AppBarTheme(
         elevation: 0,
-        scrolledUnderElevation: 2,
+        scrolledUnderElevation: 0,
         centerTitle: true,
         backgroundColor: scheme.surface,
         foregroundColor: scheme.onSurface,
         surfaceTintColor: Colors.transparent,
         titleTextStyle: tt.titleLarge?.copyWith(
           color: scheme.onSurface,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
           letterSpacing: 0.1,
         ),
         systemOverlayStyle: const SystemUiOverlayStyle(
@@ -707,19 +703,15 @@ class AppTheme {
         ),
       ),
 
-      // Card (M3 深色 Outlined/Tonal 卡片：16px 圓角、0 陰影)
+      // Card (M3 Expressive 深色無框 Tonal 卡片：20px 圓角)
       cardTheme: CardThemeData(
         elevation: 0,
         shadowColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
-        color: scheme.surfaceContainerLow,
+        color: scheme.surfaceContainer,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(
-            color: scheme.outlineVariant.withValues(alpha: 0.6),
-            width: 1,
-          ),
+          borderRadius: BorderRadius.circular(20),
         ),
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       ),
@@ -884,13 +876,13 @@ class AppTheme {
         clipBehavior: Clip.antiAlias,
       ),
 
-      // NavigationBar (M3 深色 Tonal 容器 + Stadium 膠囊指示器)
+      // NavigationBar (M3 深色官方規範：secondaryContainer 膠囊指示器)
       navigationBarTheme: NavigationBarThemeData(
         elevation: 0,
         shadowColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         backgroundColor: scheme.surfaceContainer,
-        indicatorColor: scheme.primaryContainer,
+        indicatorColor: scheme.secondaryContainer,
         indicatorShape: const StadiumBorder(),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
@@ -906,7 +898,7 @@ class AppTheme {
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return IconThemeData(color: scheme.onPrimaryContainer, size: 24);
+            return IconThemeData(color: scheme.onSecondaryContainer, size: 24);
           }
           return IconThemeData(color: scheme.onSurfaceVariant, size: 24);
         }),

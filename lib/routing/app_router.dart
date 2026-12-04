@@ -12,15 +12,11 @@ import '../../features/auth/pages/login_page.dart';
 import '../../features/auth/pages/welcome_page.dart';
 import '../../features/home/pages/home_page.dart';
 import '../../features/calendar/pages/calendar_page.dart';
-import '../../features/classroom/pages/classroom_detail_page.dart';
-import '../../features/classroom/pages/classroom_list_page.dart';
-import '../../features/courses/pages/my_scores_page.dart';
 import '../../features/courses/pages/my_schedule_page.dart';
 import '../../features/campus_info/pages/campus_links_page.dart';
 import '../../features/campus_info/pages/qr_scanner_page.dart';
 import '../../features/campus_info/pages/news_detail_page.dart';
 import '../../features/campus_info/pages/news_page.dart';
-import '../../features/campus_info/pages/traffic_page.dart';
 import '../../features/irs/pages/irs_auto_detect_settings_page.dart';
 import '../../features/irs/pages/irs_detail_page.dart';
 import '../../features/irs/pages/irs_history_page.dart';
@@ -166,80 +162,51 @@ final routerProvider = Provider<GoRouter>((ref) {
               builder: (context, state) => const MailInboxPage(),
             ),
 
-          // 場地查詢
-          GoRoute(
-            path: RoutePaths.classroom,
-            builder: (context, state) => const ClassroomListPage(),
-          ),
-          GoRoute(
-            path: RoutePaths.classroomDetail,
-            builder: (context, state) {
-              final roomId = state.pathParameters['roomId'] ?? '';
-              final date = state.uri.queryParameters['date'];
-              return ClassroomDetailPage(roomId: roomId, initialDate: date);
-            },
-          ),
+            // 課務
+            GoRoute(
+              path: RoutePaths.schedule,
+              builder: (context, state) => const MySchedulePage(),
+            ),
 
-          // 課務
-          GoRoute(
-            path: RoutePaths.schedule,
-            builder: (context, state) => const MySchedulePage(),
-          ),
-          GoRoute(
-            path: RoutePaths.scores,
-            builder: (context, state) => const MyScoresPage(),
-          ),
-          GoRoute(
-            path: RoutePaths.scoreDetail,
-            builder: (context, state) {
-              final subjectId = state.pathParameters['subjectId'] ?? '';
-              return _ScoreDetailPage(subjectId: subjectId);
-            },
-          ),
+            // IRS 答題系統
+            GoRoute(
+              path: RoutePaths.irs,
+              builder: (context, state) => const IrsListPage(),
+            ),
+            GoRoute(
+              path: RoutePaths.irsHistory,
+              builder: (context, state) => const IrsHistoryPage(),
+            ),
+            GoRoute(
+              path: '${RoutePaths.irs}/detail',
+              builder: (context, state) => const IrsDetailPage(),
+            ),
 
-          // IRS 答題系統
-          GoRoute(
-            path: RoutePaths.irs,
-            builder: (context, state) => const IrsListPage(),
-          ),
-          GoRoute(
-            path: RoutePaths.irsHistory,
-            builder: (context, state) => const IrsHistoryPage(),
-          ),
-          GoRoute(
-            path: '${RoutePaths.irs}/detail',
-            builder: (context, state) => const IrsDetailPage(),
-          ),
+            // 校園資訊
+            GoRoute(
+              path: RoutePaths.news,
+              builder: (context, state) => const NewsPage(),
+            ),
+            GoRoute(
+              path: RoutePaths.newsDetail,
+              builder: (context, state) {
+                final newsId = state.pathParameters['newsId'] ?? '';
+                final initialItem =
+                    state.extra is NewsItem ? state.extra as NewsItem : null;
+                return NewsDetailPage(newsId: newsId, initialItem: initialItem);
+              },
+            ),
+            // 常用網站（內建瀏覽器）
+            GoRoute(
+              path: RoutePaths.campusLinks,
+              builder: (context, state) => const CampusLinksPage(),
+            ),
 
-          // 校園資訊
-          GoRoute(
-            path: RoutePaths.news,
-            builder: (context, state) => const NewsPage(),
-          ),
-          GoRoute(
-            path: RoutePaths.newsDetail,
-            builder: (context, state) {
-              final newsId = state.pathParameters['newsId'] ?? '';
-              final initialItem =
-                  state.extra is NewsItem ? state.extra as NewsItem : null;
-              return NewsDetailPage(newsId: newsId, initialItem: initialItem);
-            },
-          ),
-          // 常用網站（內建瀏覽器）
-          GoRoute(
-            path: RoutePaths.campusLinks,
-            builder: (context, state) => const CampusLinksPage(),
-          ),
-          GoRoute(
-            path: RoutePaths.traffic,
-            builder: (context, state) => const TrafficPage(),
-          ),
-
-          // 設定
-          GoRoute(
-            path: RoutePaths.settings,
-            builder: (context, state) => const SettingsPage(),
-          ),
+            // 設定
+            GoRoute(
+              path: RoutePaths.settings,
+              builder: (context, state) => const SettingsPage(),
+            ),
         ],
       ),
 
@@ -288,51 +255,6 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
 });
 
-/// 啟動頁
-class _SplashPage extends ConsumerWidget {
-  const _SplashPage();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // 由 GoRouter 的 redirect 根據 auth state 自動導航
-    // 這裡只需顯示載入畫面
-
-    return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.local_hospital,
-              size: 80,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'i高醫',
-              style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '高雄醫學大學行動查詢系統',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-            ),
-            const SizedBox(height: 48),
-            CircularProgressIndicator(
-              color: Theme.of(context).colorScheme.primary,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// 錯誤頁
 class _ErrorPage extends StatelessWidget {
 
@@ -378,21 +300,6 @@ class _ErrorPage extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// 成績詳情頁 (佔位)
-class _ScoreDetailPage extends StatelessWidget {
-
-  const _ScoreDetailPage({required this.subjectId});
-  final String subjectId;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('成績詳情')),
-      body: Center(child: Text('科目 ID: $subjectId (待實作)')),
     );
   }
 }

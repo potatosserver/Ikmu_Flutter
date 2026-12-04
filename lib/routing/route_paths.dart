@@ -31,20 +31,8 @@ class RoutePaths {
   /// 校園信箱（高醫 IMAP / SMTP 電子郵件）
   static const String mail = '/mail';
 
-  /// 場地查詢列表
-  static const String classroom = '/classroom';
-
-  /// 場地詳情
-  static const String classroomDetail = '/classroom/:roomId';
-
   /// 我的課表
   static const String schedule = '/schedule';
-
-  /// 我的成績
-  static const String scores = '/scores';
-
-  /// 成績詳情
-  static const String scoreDetail = '/scores/:subjectId';
 
   // ===========================================
   // 校園資訊
@@ -65,9 +53,6 @@ class RoutePaths {
   /// QR Code 掃描點名
   static const String qrScanner = '/qr-scanner';
 
-  /// 交通資訊
-  static const String traffic = '/traffic';
-
   // ===========================================
   // IRS 答題系統
   // ===========================================
@@ -77,12 +62,6 @@ class RoutePaths {
 
   /// IRS 歷史記錄頁面 (學生端)
   static const String irsHistory = '/irs/history';
-
-  /// IRS 即時答題頁面 (選課程/選老師/答題)
-  static const String irsRealtime = '/irs/realtime';
-
-  /// IRS 考試詳情頁面
-  static const String irsExamDetail = '/irs/exam-detail';
 
   /// IRS 背景自動偵測設定頁
   static const String irsAutoDetect = '/irs/auto-detect';

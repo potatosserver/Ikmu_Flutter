@@ -79,7 +79,7 @@
   "settingsClearCacheCount": "目前快取 {count} 筆資料",
   "settingsClearCacheEmpty": "目前沒有快取資料",
   "settingsClearCacheConfirmTitle": "清除快取",
-  "settingsClearCacheConfirmBody": "確定要清除所有離線快取（課表、行事曆、場地、新聞等）嗎？這不會影響您的登入狀態與偏好設定。",
+  "settingsClearCacheConfirmBody": "確定要清除所有離線快取（課表、行事曆、最新消息、校園信箱等）嗎？這不會影響您的登入狀態與偏好設定。",
   "settingsClearCacheDone": "已清除所有快取資料",
 
   "settingsGroupAbout": "關於",

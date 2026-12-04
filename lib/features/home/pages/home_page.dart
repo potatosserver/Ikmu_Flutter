@@ -624,37 +624,37 @@ class _QuickActions extends ConsumerWidget {
       _QuickActionItem(
         icon: Icons.calendar_today_outlined,
         label: l10n.homeActionCalendar,
-        color: const Color(0xFF1A73E8),
+        tone: _QuickActionTone.primary,
         route: RoutePaths.calendar,
       ),
       _QuickActionItem(
         icon: Icons.public_rounded,
         label: l10n.homeActionLinks,
-        color: const Color(0xFF1E8E3E),
+        tone: _QuickActionTone.tertiary,
         route: RoutePaths.campusLinks,
       ),
       _QuickActionItem(
         icon: Icons.schedule_outlined,
         label: l10n.homeActionSchedule,
-        color: const Color(0xFFE37400),
+        tone: _QuickActionTone.secondary,
         route: RoutePaths.schedule,
       ),
       _QuickActionItem(
         icon: Icons.quiz_outlined,
         label: l10n.homeActionIrs,
-        color: const Color(0xFF00897B),
+        tone: _QuickActionTone.tertiary,
         route: RoutePaths.irs,
       ),
       _QuickActionItem(
         icon: Icons.article_outlined,
         label: l10n.homeActionNews,
-        color: const Color(0xFFD93025),
+        tone: _QuickActionTone.secondary,
         route: RoutePaths.news,
       ),
       _QuickActionItem(
         icon: Icons.mail_outline_rounded,
         label: l10n.homeActionMail,
-        color: const Color(0xFF5C6BC0),
+        tone: _QuickActionTone.primary,
         route: RoutePaths.mail,
         badgeCount: ref.watch(mailProvider).inboxUnreadCount,
       ),
@@ -665,11 +665,12 @@ class _QuickActions extends ConsumerWidget {
       children: [
         Text(
           l10n.homeQuickActions,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w600,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: theme.colorScheme.onSurface,
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -677,7 +678,7 @@ class _QuickActions extends ConsumerWidget {
             crossAxisCount: context.useSingleRowQuickActions ? 6 : 3,
             crossAxisSpacing: 12,
             mainAxisSpacing: 12,
-            childAspectRatio: context.useSingleRowQuickActions ? 0.92 : 1.0,
+            childAspectRatio: context.useSingleRowQuickActions ? 0.92 : 1.02,
           ),
           itemCount: actions.length,
           itemBuilder: (context, index) {
@@ -690,18 +691,20 @@ class _QuickActions extends ConsumerWidget {
   }
 }
 
+enum _QuickActionTone { primary, secondary, tertiary }
+
 class _QuickActionItem {
   const _QuickActionItem({
     required this.icon,
     required this.label,
-    required this.color,
+    required this.tone,
     required this.route,
     this.badgeCount = 0,
   });
 
   final IconData icon;
   final String label;
-  final Color color;
+  final _QuickActionTone tone;
   final String route;
   final int badgeCount;
 }
@@ -714,23 +717,30 @@ class _QuickActionCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final tonalScheme = ColorScheme.fromSeed(
-      seedColor: action.color,
-      brightness: theme.brightness,
-    );
+    final cs = theme.colorScheme;
+    final (bgColor, fgColor) = switch (action.tone) {
+      _QuickActionTone.primary => (cs.primaryContainer, cs.onPrimaryContainer),
+      _QuickActionTone.secondary => (
+          cs.secondaryContainer,
+          cs.onSecondaryContainer,
+        ),
+      _QuickActionTone.tertiary => (
+          cs.tertiaryContainer,
+          cs.onTertiaryContainer,
+        ),
+    };
 
     final iconBox = Container(
-      width: 44,
-      height: 44,
+      width: 48,
+      height: 48,
       decoration: BoxDecoration(
-        color: tonalScheme.primaryContainer,
-        borderRadius: BorderRadius.circular(14),
+        color: bgColor,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Icon(
         action.icon,
         size: 24,
-        color: tonalScheme.onPrimaryContainer,
+        color: fgColor,
       ),
     );
 
@@ -738,7 +748,7 @@ class _QuickActionCard extends ConsumerWidget {
       margin: EdgeInsets.zero,
       child: InkWell(
         onTap: () => context.go(action.route),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
           child: Column(
@@ -756,7 +766,7 @@ class _QuickActionCard extends ConsumerWidget {
                 action.label,
                 style: theme.textTheme.labelLarge?.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
+                  color: cs.onSurface,
                 ),
                 textAlign: TextAlign.center,
                 maxLines: 2,

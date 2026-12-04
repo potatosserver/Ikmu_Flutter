@@ -243,7 +243,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsClearCacheConfirmBody =>
-      'This will clear cached schedules, calendar events, classrooms, and news. Your sign-in session and preferences will remain intact.';
+      'This will clear cached schedules, calendar events, announcements, and KMU Mail. Your sign-in session and preferences will remain intact.';
 
   @override
   String get settingsClearCacheDone => 'Cache cleared';

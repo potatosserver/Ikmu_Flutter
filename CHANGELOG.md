@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.4 - 2026-12-04
+
+- 新增課表頁頂部「學期 · 修課門數 · 總學分」Material 3 統計摘要列（支援跨日課程自動去重、點擊展開各科個別學分明細）
+- QR 掃描點名大幅升級：升級 `mobile_scanner 7.5.0`，啟用 Android ML Kit 官方自動變焦（Auto-Zoom）、1080p 高解析度無節流辨識、雙指縮放與 `1x / 2x / 3x` 快捷變焦鈕
+- 修復 WAC 校務系統在內建瀏覽器按下返回鍵時因中繼轉址反覆跳回原頁的問題（模擬 Chrome 防轉址循環機制）
+- Material 3 Tonal 視覺全面優化（無框 20px Tonal 卡片、扁平化 AppBar、M3 `secondaryContainer` 導覽指示器與主題和諧化首頁快捷入口）
+- 安裝包深度瘦身（單架構 APK 降至 13.0 MB）：
+  - 移除未啟用之場地查詢、成績檢視、交通資訊等模組與對應廢棄 API／模型，同步更新清除快取與服務條款文案
+  - 移除重型 `cloud_firestore`（改以輕量 Firestore REST API 取代）、`flutter_widget_from_html_core`、`fl_chart`、`firebase-analytics` 等依賴
+  - 加入 Android 語系資源過濾（僅保留 `zh`／`zh-rTW`／`en`）並將啟動圖示轉為 WebP
+- 升級 80+ 項 Flutter／Firebase 相依套件至最新相容版本
+
 ## 1.2.3 - 2026-12-03
 
 - 校園信箱全面升級：

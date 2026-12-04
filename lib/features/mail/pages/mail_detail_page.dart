@@ -5,7 +5,6 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
@@ -506,25 +505,6 @@ class _MailDetailPageState extends ConsumerState<MailDetailPage> {
                               ),
                             ],
                           ),
-                        )
-                      else if (hasHtml && !_forcePlainText)
-                        HtmlWidget(
-                          _message.htmlBody!,
-                          textStyle: theme.textTheme.bodyMedium?.copyWith(
-                            fontSize: 15,
-                            height: 1.6,
-                            color: cs.onSurface,
-                          ),
-                          onTapUrl: (url) async {
-                            final uri = Uri.tryParse(url);
-                            if (uri != null) {
-                              await launchUrl(
-                                uri,
-                                mode: LaunchMode.externalApplication,
-                              );
-                            }
-                            return true;
-                          },
                         )
                       else
                         SelectableText(

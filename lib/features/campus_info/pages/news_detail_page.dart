@@ -1,9 +1,9 @@
 // 最新消息詳情頁面（支援 HTML 內文渲染、收藏、外部開啟原文連結與附件點擊）
 
 import 'package:flutter/material.dart';
-import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../core/api/models/campus_info_models.dart';
 import '../providers/news_providers.dart';
@@ -152,17 +152,12 @@ class _NewsDetailPageState extends ConsumerState<NewsDetailPage> {
                         child: Center(child: CircularProgressIndicator()),
                       )
                     else if (item.content != null && item.content!.trim().isNotEmpty)
-                      HtmlWidget(
-                        item.content!,
-                        textStyle: theme.textTheme.bodyMedium?.copyWith(
-                          fontSize: 15.5,
-                          height: 1.65,
-                          color: cs.onSurface,
-                        ),
-                        onTapUrl: (url) async {
-                          await _openUrl(url);
-                          return true;
-                        },
+                      _NewsHtmlBody(
+                        html: item.content!,
+                        textColor: cs.onSurface,
+                        linkColor: cs.primary,
+                        backgroundColor: cs.surfaceContainerLow,
+                        onTapUrl: _openUrl,
                       )
                     else if (item.summary != null && item.summary!.isNotEmpty)
                       SelectableText(
@@ -211,6 +206,109 @@ class _NewsDetailPageState extends ConsumerState<NewsDetailPage> {
                     ],
                   ],
                 ),
+    );
+  }
+}
+
+class _NewsHtmlBody extends StatefulWidget {
+  const _NewsHtmlBody({
+    required this.html,
+    required this.textColor,
+    required this.linkColor,
+    required this.backgroundColor,
+    required this.onTapUrl,
+  });
+
+  final String html;
+  final Color textColor;
+  final Color linkColor;
+  final Color backgroundColor;
+  final Future<void> Function(String url) onTapUrl;
+
+  @override
+  State<_NewsHtmlBody> createState() => _NewsHtmlBodyState();
+}
+
+class _NewsHtmlBodyState extends State<_NewsHtmlBody> {
+  late final WebViewController _controller;
+  double _height = 180;
+
+  static String _toCssHex(Color c) {
+    final argb = c.toARGB32();
+    return '#${(argb & 0x00FFFFFF).toRadixString(16).padLeft(6, '0')}';
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final bgHex = _toCssHex(widget.backgroundColor);
+    final textHex = _toCssHex(widget.textColor);
+    final linkHex = _toCssHex(widget.linkColor);
+
+    final wrapped = '''
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: $bgHex;
+    color: $textHex;
+    font-family: -apple-system, Roboto, "Noto Sans TC", sans-serif;
+    font-size: 15.5px;
+    line-height: 1.65;
+    word-break: break-word;
+    overflow-x: hidden;
+  }
+  a { color: $linkHex; text-decoration: underline; }
+  img { max-width: 100% !important; height: auto !important; border-radius: 10px; }
+  table { max-width: 100% !important; border-collapse: collapse; }
+</style>
+</head>
+<body>${widget.html}</body>
+</html>
+''';
+
+    _controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(widget.backgroundColor)
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onNavigationRequest: (req) {
+            final uri = Uri.tryParse(req.url);
+            if (uri != null &&
+                (uri.scheme == 'http' || uri.scheme == 'https')) {
+              widget.onTapUrl(req.url);
+              return NavigationDecision.prevent;
+            }
+            return NavigationDecision.navigate;
+          },
+          onPageFinished: (_) => _measureHeight(),
+        ),
+      )
+      ..loadHtmlString(wrapped, baseUrl: 'https://www.kmu.edu.tw/');
+  }
+
+  Future<void> _measureHeight() async {
+    try {
+      final raw = await _controller.runJavaScriptReturningResult(
+        'Math.max(document.body.scrollHeight, document.documentElement.scrollHeight)',
+      );
+      final parsed = double.tryParse(raw.toString());
+      if (parsed != null && parsed > 40 && mounted) {
+        setState(() => _height = parsed.clamp(80, 3200));
+      }
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: _height,
+      child: WebViewWidget(controller: _controller),
     );
   }
 }

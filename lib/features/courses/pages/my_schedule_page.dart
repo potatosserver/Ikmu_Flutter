@@ -708,6 +708,7 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
             periods: periods,
             classroom: wac.room.isNotEmpty ? wac.room : course.classroom,
             periodCode: periods.first,
+            credit: course.credit > 0 ? course.credit : wac.credit,
           ),
         );
       }
@@ -1495,17 +1496,262 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
       );
   }
 
+  List<Course> _dedupeCourses(List<Course> courses) {
+    final byKey = <String, Course>{};
+    for (final c in courses) {
+      final seq = c.seqno?.trim() ?? '';
+      final key = seq.isNotEmpty ? seq : c.id;
+      final existing = byKey[key];
+      if (existing == null || c.credit > existing.credit) {
+        byKey[key] = c;
+      }
+    }
+    return byKey.values.toList();
+  }
+
+  String _formatCredits(double value) {
+    if (value == value.roundToDouble()) {
+      return value.toInt().toString();
+    }
+    return value.toStringAsFixed(1);
+  }
+
+  void _showCreditsBreakdownSheet(
+    BuildContext context,
+    List<Course> uniqueCourses,
+    double totalCredits,
+    String? semester,
+  ) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final locale = Localizations.localeOf(context);
+    final isEn = locale.languageCode == 'en';
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) {
+        return SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(ctx).height * 0.7,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              isEn ? 'Credit Summary' : '本學期學分統計',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            if (semester != null && semester.isNotEmpty)
+                              Text(
+                                isEn
+                                    ? 'Semester $semester · ${uniqueCourses.length} courses'
+                                    : '$semester 學期 · 共 ${uniqueCourses.length} 門課',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: cs.onSurfaceVariant,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: cs.primaryContainer,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          isEn
+                              ? '${_formatCredits(totalCredits)} cr'
+                              : '${_formatCredits(totalCredits)} 學分',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: cs.onPrimaryContainer,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1),
+                Flexible(
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    itemCount: uniqueCourses.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 2),
+                    itemBuilder: (_, index) {
+                      final c = uniqueCourses[index];
+                      final teacher = c.localizedTeacher(locale);
+                      return ListTile(
+                        dense: true,
+                        title: Text(
+                          c.localizedName(locale),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        subtitle: (teacher != null && teacher.isNotEmpty)
+                            ? Text(
+                                teacher,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              )
+                            : null,
+                        trailing: Text(
+                          isEn
+                              ? '${_formatCredits(c.credit)} cr'
+                              : '${_formatCredits(c.credit)} 學分',
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: cs.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildScheduleView(BuildContext context, ScheduleState state, ScheduleNotifier notifier) {
     final allCourses = state.courses;
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    final uniqueCourses = _dedupeCourses(allCourses);
+    final totalCredits = uniqueCourses.fold<double>(
+      0.0,
+      (sum, c) => sum + c.credit,
+    );
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
+        if (uniqueCourses.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 6, 14, 8),
+            child: Material(
+              color: cs.surfaceContainerLowest,
+              borderRadius: BorderRadius.circular(16),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => _showCreditsBreakdownSheet(
+                  context,
+                  uniqueCourses,
+                  totalCredits,
+                  state.currentSemester,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  child: Row(
+                    children: [
+                      if (state.currentSemester != null &&
+                          state.currentSemester!.isNotEmpty) ...[
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: cs.secondaryContainer,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            state.currentSemester!,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: cs.onSecondaryContainer,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      Icon(
+                        Icons.menu_book_rounded,
+                        size: 16,
+                        color: cs.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        isEn
+                            ? '${uniqueCourses.length} courses'
+                            : '${uniqueCourses.length} 門課',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const Spacer(),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: cs.primaryContainer,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.school_outlined,
+                              size: 15,
+                              color: cs.onPrimaryContainer,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              isEn
+                                  ? 'Total ${_formatCredits(totalCredits)} cr'
+                                  : '總學分 ${_formatCredits(totalCredits)}',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: cs.onPrimaryContainer,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
         RepaintBoundary(
           key: _exportBoundaryKey,
           child: ColoredBox(
-            color: theme.colorScheme.surface,
+            color: cs.surface,
             child: SizedBox(
               height: 48.0 + KmuPeriod.all.length * 64.0,
               child: WeekScheduleGrid(

@@ -19,19 +19,33 @@ class QrScannerPage extends ConsumerStatefulWidget {
 
 class _QrScannerPageState extends ConsumerState<QrScannerPage> {
   final MobileScannerController _scannerController = MobileScannerController(
-    detectionSpeed: DetectionSpeed.normal,
+    detectionSpeed: DetectionSpeed.unrestricted,
     facing: CameraFacing.back,
     formats: const [BarcodeFormat.qrCode],
+    cameraResolution: const Size(1920, 1080),
+    autoZoom: true,
   );
 
   bool _hasHandledScan = false;
   bool _torchOn = false;
   bool _isAnalyzingImage = false;
+  double _zoomScale = 0.0;
+  double _baseZoomScale = 0.0;
 
   @override
   void dispose() {
     _scannerController.dispose();
     super.dispose();
+  }
+
+  Future<void> _setZoom(double scale) async {
+    final clamped = scale.clamp(0.0, 1.0);
+    if (mounted) {
+      setState(() => _zoomScale = clamped);
+    }
+    try {
+      await _scannerController.setZoomScale(clamped);
+    } catch (_) {}
   }
 
   Future<void> _pickAndAnalyzeImage() async {
@@ -250,62 +264,71 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          MobileScanner(
-            controller: _scannerController,
-            onDetect: _onDetect,
-            errorBuilder: (context, error, child) {
-              final isPerm =
-                  error.errorCode == MobileScannerErrorCode.permissionDenied;
-              final title = isPerm
-                  ? (isEn ? 'Camera permission required' : '需要相機權限')
-                  : (isEn ? 'Unable to start camera' : '無法啟動相機');
-              final detail = isPerm
-                  ? (isEn
-                      ? 'Please allow camera access in system settings to scan QR codes.'
-                      : '請允許相機權限以掃描課堂點名 QR Code。')
-                  : (error.errorDetails?.message ??
-                      error.errorCode.message);
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.videocam_off_rounded,
-                        color: Colors.white70,
-                        size: 48,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        detail,
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 13,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 20),
-                      FilledButton.icon(
-                        onPressed: () => _scannerController.start(),
-                        icon: const Icon(Icons.refresh_rounded, size: 18),
-                        label: Text(isEn ? 'Retry' : '重新嘗試'),
-                      ),
-                    ],
-                  ),
-                ),
-              );
+          GestureDetector(
+            onScaleStart: (_) => _baseZoomScale = _zoomScale,
+            onScaleUpdate: (details) {
+              if (details.pointerCount < 2) return;
+              final next =
+                  (_baseZoomScale + (details.scale - 1.0) * 0.45).clamp(0.0, 1.0);
+              _setZoom(next);
             },
+            child: MobileScanner(
+              controller: _scannerController,
+              onDetect: _onDetect,
+              errorBuilder: (context, error) {
+                final isPerm =
+                    error.errorCode == MobileScannerErrorCode.permissionDenied;
+                final title = isPerm
+                    ? (isEn ? 'Camera permission required' : '需要相機權限')
+                    : (isEn ? 'Unable to start camera' : '無法啟動相機');
+                final detail = isPerm
+                    ? (isEn
+                        ? 'Please allow camera access in system settings to scan QR codes.'
+                        : '請允許相機權限以掃描課堂點名 QR Code。')
+                    : (error.errorDetails?.message ??
+                        error.errorCode.message);
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.videocam_off_rounded,
+                          color: Colors.white70,
+                          size: 48,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          detail,
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 13,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 20),
+                        FilledButton.icon(
+                          onPressed: () => _scannerController.start(),
+                          icon: const Icon(Icons.refresh_rounded, size: 18),
+                          label: Text(isEn ? 'Retry' : '重新嘗試'),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
           // 掃描框與提示文字
           IgnorePointer(
@@ -349,39 +372,91 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
               ),
             ),
           ),
-          // 底部從相簿選圖快捷按鈕
+          // 底部變焦快捷按鈕 + 從相簿選圖快捷按鈕
           Positioned(
             left: 0,
             right: 0,
-            bottom: 36,
+            bottom: 28,
             child: SafeArea(
               top: false,
-              child: Center(
-                child: FilledButton.tonalIcon(
-                  onPressed: _isAnalyzingImage ? null : _pickAndAnalyzeImage,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Colors.black.withValues(alpha: 0.65),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 12,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.55),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <(String, double)>[
+                        ('1x', 0.0),
+                        ('2x', 0.35),
+                        ('3x', 0.65),
+                      ].map((item) {
+                        final (label, targetScale) = item;
+                        final isSelected =
+                            (_zoomScale - targetScale).abs() < 0.12;
+                        return GestureDetector(
+                          onTap: () => _setZoom(targetScale),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 160),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? cs.primary
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              label,
+                              style: TextStyle(
+                                color: isSelected
+                                    ? cs.onPrimary
+                                    : Colors.white.withValues(alpha: 0.85),
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
                     ),
                   ),
-                  icon: _isAnalyzingImage
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Icon(Icons.photo_library_outlined, size: 20),
-                  label: Text(
-                    isEn ? 'Scan from Gallery' : '從相簿選取 QR Code 圖片',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  const SizedBox(height: 14),
+                  Center(
+                    child: FilledButton.tonalIcon(
+                      onPressed:
+                          _isAnalyzingImage ? null : _pickAndAnalyzeImage,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.black.withValues(alpha: 0.65),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 12,
+                        ),
+                      ),
+                      icon: _isAnalyzingImage
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Icon(Icons.photo_library_outlined, size: 20),
+                      label: Text(
+                        isEn ? 'Scan from Gallery' : '從相簿選取 QR Code 圖片',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
           ),

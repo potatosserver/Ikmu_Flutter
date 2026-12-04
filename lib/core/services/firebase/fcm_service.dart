@@ -1,12 +1,11 @@
 // FCM 推播服務：管理 Token 取得／自動刷新同步至 Firestore，以及前景／背景訊息通知顯示
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
-import 'device_id_service.dart';
 import 'firebase_core_service.dart';
+import 'firestore_device_stats_service.dart';
 
 /// 背景 FCM 訊息入口（頂層函式，供 Android/iOS 背景喚醒使用）
 @pragma('vm:entry-point')
@@ -73,18 +72,7 @@ class FcmTokenService {
   Future<void> _onTokenRefresh(String newToken) async {
     _cachedToken = newToken;
     try {
-      final deviceInfo = await DeviceIdHelper.getDeviceInfo();
-      final deviceId = deviceInfo['id']!;
-      await FirebaseFirestore.instance
-          .collection('device_stats')
-          .doc(deviceId)
-          .set(
-        <String, dynamic>{
-          'fcm_token': newToken,
-          'last_active': FieldValue.serverTimestamp(),
-        },
-        SetOptions(merge: true),
-      );
+      await FirestoreDeviceStatsService.instance.updateFcmToken(newToken);
       if (kDebugMode) {
         debugPrint('[FcmToken] Firestore fcm_token 已自動刷新');
       }
