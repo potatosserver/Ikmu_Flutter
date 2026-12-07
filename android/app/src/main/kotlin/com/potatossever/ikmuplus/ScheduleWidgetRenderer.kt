@@ -570,7 +570,14 @@ object ScheduleWidgetRenderer {
             var y = rect.top + dp(density, 31f)
             val itemH = dp(density, 30f)
             val itemGap = dp(density, 5f)
-            for (c in dayCourses) {
+            val availH = (rect.bottom - dp(density, 6f)) - y
+            val maxSlots = ((availH + itemGap) / (itemH + itemGap)).toInt().coerceAtLeast(1)
+            val visibleCourses = if (offset == 0) {
+                selectVisibleCoursesForToday(dayCourses, maxSlots)
+            } else {
+                dayCourses.take(maxSlots)
+            }
+            for (c in visibleCourses) {
                 if (y + itemH > rect.bottom - dp(density, 6f)) break
                 val itemRect = RectF(rect.left + dp(density, 6f), y, rect.right - dp(density, 6f), y + itemH)
                 val (bg, fg, border) = resolveColors(c, dark)
@@ -660,7 +667,10 @@ object ScheduleWidgetRenderer {
         var y = pad + dp(density, 22f)
         val itemH = dp(density, 34f)
         val gap = dp(density, 6f)
-        for (c in todayCourses) {
+        val availH = (height - pad) - y
+        val maxSlots = ((availH + gap) / (itemH + gap)).toInt().coerceAtLeast(1)
+        val visibleCourses = selectVisibleCoursesForToday(todayCourses, maxSlots)
+        for (c in visibleCourses) {
             if (y + itemH > height - pad) break
             val rect = RectF(pad, y, width - pad, y + itemH)
             val (bg, fg, border) = resolveColors(c, dark)
@@ -692,5 +702,38 @@ object ScheduleWidgetRenderer {
             canvas.drawText(metaStr, rect.left + dp(density, 13.5f), rect.top + dp(density, 27.5f), metaPaint)
             y += itemH + gap
         }
+    }
+
+    /**
+     * 當今日課程數量超過小工具可容納格數時，依據目前時間自動跳過已下課的課程，
+     * 確保進行中與接下來的課程優先顯示（若今日課程已全部結束，則顯示最後 maxSlots 堂）。
+     */
+    private fun selectVisibleCoursesForToday(
+        dayCourses: List<WidgetCourseItem>,
+        maxSlots: Int,
+    ): List<WidgetCourseItem> {
+        if (maxSlots <= 0 || dayCourses.size <= maxSlots) return dayCourses
+        val nowCal = Calendar.getInstance()
+        val nowMinutes = nowCal.get(Calendar.HOUR_OF_DAY) * 60 + nowCal.get(Calendar.MINUTE)
+        val firstUpcomingIdx = dayCourses.indexOfFirst { course ->
+            val endMin = parseTimeToMinutes(course.endTime)
+                ?: parseTimeToMinutes(course.startTime)?.plus(50)
+                ?: Int.MAX_VALUE
+            endMin > nowMinutes
+        }
+        val startIdx = if (firstUpcomingIdx == -1) {
+            (dayCourses.size - maxSlots).coerceAtLeast(0)
+        } else {
+            firstUpcomingIdx.coerceAtMost(dayCourses.size - maxSlots).coerceAtLeast(0)
+        }
+        return dayCourses.subList(startIdx, (startIdx + maxSlots).coerceAtMost(dayCourses.size))
+    }
+
+    private fun parseTimeToMinutes(timeStr: String): Int? {
+        val parts = timeStr.trim().split(":")
+        if (parts.size < 2) return null
+        val h = parts[0].toIntOrNull() ?: return null
+        val m = parts[1].toIntOrNull() ?: return null
+        return h * 60 + m
     }
 }
