@@ -6,6 +6,8 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:ikmu_flutter/core/api/kmu_client.dart';
+import 'package:ikmu_flutter/core/auth/review_demo_account.dart';
+import 'package:ikmu_flutter/core/config/app_environment.dart';
 import 'package:ikmu_flutter/core/constants/api_constants.dart';
 import 'package:ikmu_flutter/core/api/models.dart';
 import 'package:ikmu_flutter/core/utils/crypto_utils.dart';
@@ -95,6 +97,13 @@ class AuthEndpoint {
       return const ApiResponse(
         success: false,
         message: '請輸入職號或學號',
+      );
+    }
+
+    if (AppEnvironment.isWebSimulator || ReviewDemoAccount.isDemoUser(trimmed)) {
+      return const ApiResponse(
+        success: true,
+        message: '【模擬器模式】已模擬送出密碼重設通知信，不會實際連線至校方伺服器。',
       );
     }
 
