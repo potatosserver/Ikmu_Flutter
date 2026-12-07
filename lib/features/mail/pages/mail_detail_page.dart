@@ -2,6 +2,7 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/utils/html_sanitizer.dart';
 import '../../../shared/pages/in_app_webview_page.dart';
 import '../models/mail_models.dart';
 import '../providers/mail_providers.dart';
@@ -811,10 +813,11 @@ class _MailUnifiedWebViewState extends State<_MailUnifiedWebView> {
     final dateShort = _esc(widget.dateShort);
     final dateFull = _esc(widget.dateFull);
 
-    final sanitizedBody = (m.htmlBody ?? '').replaceAll(
-      RegExp(r'<script\b[^>]*>[\s\S]*?</script>', caseSensitive: false),
-      '',
-    );
+    final sanitizedBody = HtmlSanitizer.sanitize(m.htmlBody ?? '');
+    final random = Random.secure();
+    final cspNonce = base64UrlEncode(
+      List<int>.generate(16, (_) => random.nextInt(256)),
+    ).replaceAll('=', '');
 
     final attBuffer = StringBuffer();
     if (m.attachments.isNotEmpty) {
@@ -824,7 +827,7 @@ class _MailUnifiedWebViewState extends State<_MailUnifiedWebView> {
       for (int i = 0; i < m.attachments.length; i++) {
         final att = m.attachments[i];
         attBuffer.writeln('''
-          <button class="att-card" onclick="MailBridge.postMessage('att:$i')">
+          <button class="att-card" data-att-idx="$i">
             <div class="att-icon">📎</div>
             <div class="att-info">
               <div class="att-name">${_esc(att.fileName)}</div>
@@ -843,6 +846,7 @@ class _MailUnifiedWebViewState extends State<_MailUnifiedWebView> {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: http: data: cid:; style-src 'unsafe-inline'; script-src 'nonce-$cspNonce';">
   <style>
     * { box-sizing: border-box; }
     html, body {
@@ -1039,10 +1043,10 @@ class _MailUnifiedWebViewState extends State<_MailUnifiedWebView> {
   <div class="page-wrap">
     <div class="subject-row">
       <div class="subject-text">$subject</div>
-      <button id="starBtn" class="star-btn" onclick="MailBridge.postMessage('star')">${_isStarred ? '★' : '☆'}</button>
+      <button id="starBtn" class="star-btn">${_isStarred ? '★' : '☆'}</button>
     </div>
     <div class="mail-card">
-      <div class="sender-row" onclick="document.getElementById('detailsBox').classList.toggle('open')">
+      <div id="senderRow" class="sender-row">
         <div class="avatar">$initial</div>
         <div class="sender-meta">
           <div class="sender-top">
@@ -1063,13 +1067,35 @@ class _MailUnifiedWebViewState extends State<_MailUnifiedWebView> {
     </div>
     ${attBuffer.toString()}
   </div>
-  <script>
+  <script nonce="$cspNonce">
     window.__setStar = function(starred) {
       var btn = document.getElementById('starBtn');
       if (!btn) return;
       btn.textContent = starred ? '★' : '☆';
       btn.style.color = starred ? '#F59E0B' : '#9CA3AF';
     };
+    var starBtn = document.getElementById('starBtn');
+    if (starBtn) {
+      starBtn.addEventListener('click', function() {
+        MailBridge.postMessage('star');
+      });
+    }
+    var senderRow = document.getElementById('senderRow');
+    if (senderRow) {
+      senderRow.addEventListener('click', function() {
+        var box = document.getElementById('detailsBox');
+        if (box) box.classList.toggle('open');
+      });
+    }
+    var attCards = document.querySelectorAll('.att-card[data-att-idx]');
+    for (var i = 0; i < attCards.length; i++) {
+      (function(card) {
+        card.addEventListener('click', function() {
+          var idx = card.getAttribute('data-att-idx');
+          if (idx !== null) MailBridge.postMessage('att:' + idx);
+        });
+      })(attCards[i]);
+    }
   </script>
 </body>
 </html>

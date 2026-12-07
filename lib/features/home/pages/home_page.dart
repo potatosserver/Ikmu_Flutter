@@ -5,11 +5,17 @@
 // - 真實天氣 API (OpenWeatherMap / CWB / 其他)
 // - 使用者個人資料從 AuthController 取得
 
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:qr/qr.dart';
 
 import '../../../core.dart';
+import '../../../core/api/services/wac_gate_qr_service.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/ui/responsive.dart';
 import '../../courses/pages/my_schedule_page.dart';
@@ -138,13 +144,32 @@ class _WelcomeSection extends ConsumerWidget {
           children: [
             Row(
               children: [
-                CircleAvatar(
-                  radius: 28,
-                  backgroundColor: cs.primaryContainer,
-                  child: Icon(
-                    Icons.person_outline,
-                    size: 28,
-                    color: cs.onPrimaryContainer,
+                Tooltip(
+                  message: isEn ? 'Personal QR Code' : '個人 QR Code',
+                  child: Material(
+                    color: cs.primaryContainer,
+                    shape: const CircleBorder(),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: userId.trim().isEmpty
+                          ? null
+                          : () => _showPersonalQrDialog(
+                                context,
+                                userId: userId.trim(),
+                                password: ref.read(authControllerProvider).password ?? '',
+                                userName: userName,
+                                isEn: isEn,
+                              ),
+                      child: SizedBox(
+                        width: 56,
+                        height: 56,
+                        child: Icon(
+                          Icons.qr_code_2_rounded,
+                          size: 28,
+                          color: cs.onPrimaryContainer,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -356,8 +381,6 @@ class _WeatherCard extends ConsumerWidget {
   Widget _buildWeatherCard(BuildContext context, WidgetRef ref, ThemeData theme,
       WeatherState weatherState, WeatherNotifier notifier) {
     final isInitialLoading = weatherState.isLoading && weatherState.data == null;
-    final isBackgroundRefreshing =
-        weatherState.isLoading && weatherState.data != null;
 
     return Card(
       margin: EdgeInsets.zero,
@@ -379,16 +402,6 @@ class _WeatherCard extends ConsumerWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const Spacer(),
-                if (isBackgroundRefreshing)
-                  SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
               ],
             ),
             const SizedBox(height: 16),
@@ -778,4 +791,310 @@ class _QuickActionCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+const MethodChannel _screenBrightnessChannel =
+    MethodChannel('com.potatossever.ikmuplus/irs_monitor');
+
+Future<void> _showPersonalQrDialog(
+  BuildContext context, {
+  required String userId,
+  required String password,
+  required String userName,
+  required bool isEn,
+}) async {
+  if (!kIsWeb) {
+    try {
+      await _screenBrightnessChannel.invokeMethod<void>(
+        'setScreenBrightness',
+        <String, dynamic>{'brightness': 1.0},
+      );
+    } catch (_) {}
+  }
+
+  try {
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => _GateQrDialog(
+        userId: userId,
+        password: password,
+        userName: userName,
+        isEn: isEn,
+      ),
+    );
+  } finally {
+    if (!kIsWeb) {
+      try {
+        await _screenBrightnessChannel.invokeMethod<void>(
+          'resetScreenBrightness',
+        );
+      } catch (_) {}
+    }
+  }
+}
+
+class _GateQrDialog extends StatefulWidget {
+  const _GateQrDialog({
+    required this.userId,
+    required this.password,
+    required this.userName,
+    required this.isEn,
+  });
+
+  final String userId;
+  final String password;
+  final String userName;
+  final bool isEn;
+
+  @override
+  State<_GateQrDialog> createState() => _GateQrDialogState();
+}
+
+class _GateQrDialogState extends State<_GateQrDialog> {
+  GateQrResult? _result;
+  String? _error;
+  bool _isLoading = true;
+  int _remainingSec = 0;
+  Timer? _countdownTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_fetchQr());
+  }
+
+  @override
+  void dispose() {
+    _countdownTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _fetchQr() async {
+    _countdownTimer?.cancel();
+    if (mounted) {
+      setState(() {
+        _isLoading = true;
+        _error = null;
+      });
+    }
+
+    try {
+      final res = await WacGateQrService.instance.fetchGateQr(
+        userId: widget.userId,
+        password: widget.password,
+      );
+      if (!mounted) return;
+      final left = res.remainingSeconds.clamp(1, 120);
+      setState(() {
+        _result = res;
+        _remainingSec = left;
+        _isLoading = false;
+        _error = null;
+      });
+      _startCountdown();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _error = e.toString().replaceFirst('Exception: ', '');
+      });
+    }
+  }
+
+  void _startCountdown() {
+    _countdownTimer?.cancel();
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      final left = _result?.remainingSeconds ?? 0;
+      if (left <= 0) {
+        timer.cancel();
+        unawaited(_fetchQr());
+      } else {
+        setState(() => _remainingSec = left);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isEn = widget.isEn;
+
+    return AlertDialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+      ),
+      title: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.qr_code_2_rounded, color: cs.primary),
+          const SizedBox(width: 8),
+          Text(isEn ? 'Gate Access QR' : '門禁 QR 碼'),
+        ],
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: cs.outlineVariant.withValues(alpha: 0.6),
+              ),
+            ),
+            child: SizedBox(
+              width: 220,
+              height: 220,
+              child: _isLoading
+                  ? Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          CircularProgressIndicator(color: cs.primary),
+                          const SizedBox(height: 12),
+                          Text(
+                            isEn ? 'Issuing dynamic QR...' : '正在取得動態門禁碼...',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: Colors.black54,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : _error != null
+                      ? Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.error_outline,
+                                  color: cs.error, size: 36),
+                              const SizedBox(height: 8),
+                              Text(
+                                _error!,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: cs.error,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              FilledButton.tonal(
+                                onPressed: _fetchQr,
+                                child: Text(isEn ? 'Retry' : '重試'),
+                              ),
+                            ],
+                          ),
+                        )
+                      : CustomPaint(
+                          painter: _PersonalQrCodePainter(
+                            data: _result!.qrData,
+                          ),
+                        ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          if (!_isLoading && _error == null)
+            Text(
+              isEn
+                  ? 'Auto-refreshes in ${_remainingSec}s'
+                  : '動態驗證碼有效倒數：$_remainingSec 秒',
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: _remainingSec <= 5 ? cs.error : cs.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            decoration: BoxDecoration(
+              color: cs.secondaryContainer,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              widget.userName.isNotEmpty
+                  ? '${widget.userName} · ${widget.userId}'
+                  : widget.userId,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: cs.onSecondaryContainer,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            isEn
+                ? 'Screen brightness maximized for scanning'
+                : '已自動將螢幕調至最亮以利感應',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: cs.onSurfaceVariant,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+      actionsAlignment: MainAxisAlignment.center,
+      actions: [
+        TextButton.icon(
+          onPressed: _isLoading ? null : _fetchQr,
+          icon: const Icon(Icons.refresh_rounded, size: 18),
+          label: Text(isEn ? 'Refresh' : '立即更新'),
+        ),
+        FilledButton.tonal(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(isEn ? 'Close' : '關閉'),
+        ),
+      ],
+    );
+  }
+}
+
+class _PersonalQrCodePainter extends CustomPainter {
+  _PersonalQrCodePainter({required String data})
+      : _qrImage = QrImage(
+          QrCode.fromData(
+            data: data,
+            errorCorrectLevel: QrErrorCorrectLevel.H,
+          ),
+        );
+
+  final QrImage _qrImage;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bgPaint = Paint()..color = Colors.white;
+    canvas.drawRect(Offset.zero & size, bgPaint);
+
+    final count = _qrImage.moduleCount;
+    if (count <= 0) return;
+
+    final moduleSize = size.width / count;
+    final darkPaint = Paint()
+      ..color = Colors.black
+      ..style = PaintingStyle.fill;
+
+    for (int y = 0; y < count; y++) {
+      for (int x = 0; x < count; x++) {
+        if (_qrImage.isDark(y, x)) {
+          canvas.drawRect(
+            Rect.fromLTWH(
+              x * moduleSize,
+              y * moduleSize,
+              moduleSize + 0.3,
+              moduleSize + 0.3,
+            ),
+            darkPaint,
+          );
+        }
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _PersonalQrCodePainter oldDelegate) => false;
 }

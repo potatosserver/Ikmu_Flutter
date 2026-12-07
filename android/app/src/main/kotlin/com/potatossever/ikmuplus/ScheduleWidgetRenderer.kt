@@ -655,7 +655,6 @@ object ScheduleWidgetRenderer {
             style = Paint.Style.STROKE
             strokeWidth = dp(density, 0.9f)
         }
-        val accentPaint = Paint(Paint.ANTI_ALIAS_FLAG)
         val namePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             textSize = dp(density, 11f)
             typeface = Typeface.DEFAULT_BOLD
@@ -676,7 +675,6 @@ object ScheduleWidgetRenderer {
             val (bg, fg, border) = resolveColors(c, dark)
             itemPaint.color = bg
             itemBorderPaint.color = border
-            accentPaint.color = fg
             namePaint.color = fg
             metaPaint.color = fg
             metaPaint.alpha = 200
@@ -684,22 +682,14 @@ object ScheduleWidgetRenderer {
             canvas.drawRoundRect(rect, dp(density, 10f), dp(density, 10f), itemPaint)
             canvas.drawRoundRect(rect, dp(density, 10f), dp(density, 10f), itemBorderPaint)
 
-            // 左側馬卡龍強調色條
-            canvas.drawRoundRect(
-                RectF(rect.left + dp(density, 4.5f), rect.top + dp(density, 6f), rect.left + dp(density, 8f), rect.bottom - dp(density, 6f)),
-                dp(density, 2f),
-                dp(density, 2f),
-                accentPaint,
-            )
-
             val availW = max(dp(density, 20f), rect.width() - dp(density, 18f))
             val titleStr = TextUtils.ellipsize(c.name, namePaint, availW, TextUtils.TruncateAt.END).toString()
             val timeRange = if (c.startTime.isNotEmpty() && c.endTime.isNotEmpty()) "${c.startTime}-${c.endTime}" else c.startTime
             val meta = listOf(timeRange, c.classroom).filter { it.isNotEmpty() }.joinToString(" · ")
             val metaStr = TextUtils.ellipsize(meta, metaPaint, availW, TextUtils.TruncateAt.END).toString()
 
-            canvas.drawText(titleStr, rect.left + dp(density, 13.5f), rect.top + dp(density, 14.5f), namePaint)
-            canvas.drawText(metaStr, rect.left + dp(density, 13.5f), rect.top + dp(density, 27.5f), metaPaint)
+            canvas.drawText(titleStr, rect.left + dp(density, 9f), rect.top + dp(density, 14.5f), namePaint)
+            canvas.drawText(metaStr, rect.left + dp(density, 9f), rect.top + dp(density, 27.5f), metaPaint)
             y += itemH + gap
         }
     }

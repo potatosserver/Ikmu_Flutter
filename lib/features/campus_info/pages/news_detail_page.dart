@@ -5,6 +5,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../../../core/utils/html_sanitizer.dart';
+
 import '../../../core/api/models/campus_info_models.dart';
 import '../providers/news_providers.dart';
 
@@ -245,12 +247,15 @@ class _NewsHtmlBodyState extends State<_NewsHtmlBody> {
     final textHex = _toCssHex(widget.textColor);
     final linkHex = _toCssHex(widget.linkColor);
 
+    final sanitizedHtml = HtmlSanitizer.sanitize(widget.html);
+
     final wrapped = '''
 <!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: http: data:; style-src 'unsafe-inline';">
 <style>
   html, body {
     margin: 0;
@@ -268,7 +273,7 @@ class _NewsHtmlBodyState extends State<_NewsHtmlBody> {
   table { max-width: 100% !important; border-collapse: collapse; }
 </style>
 </head>
-<body>${widget.html}</body>
+<body>$sanitizedHtml</body>
 </html>
 ''';
 

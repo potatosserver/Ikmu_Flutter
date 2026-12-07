@@ -117,9 +117,13 @@ class LocaleNotifier extends StateNotifier<Locale?> {
       final prefs = await SharedPreferences.getInstance();
       final code = prefs.getString(_prefKey);
       if (code == 'zh') {
-        state = const Locale('zh');
+        state = const Locale.fromSubtags(
+          languageCode: 'zh',
+          scriptCode: 'Hant',
+          countryCode: 'TW',
+        );
       } else if (code == 'en') {
-        state = const Locale('en');
+        state = const Locale('en', 'US');
       } else {
         state = null;
       }
@@ -130,9 +134,13 @@ class LocaleNotifier extends StateNotifier<Locale?> {
 
   Future<void> setLanguageCode(String? code) async {
     if (code == 'zh') {
-      state = const Locale('zh');
+      state = const Locale.fromSubtags(
+        languageCode: 'zh',
+        scriptCode: 'Hant',
+        countryCode: 'TW',
+      );
     } else if (code == 'en') {
-      state = const Locale('en');
+      state = const Locale('en', 'US');
     } else {
       state = null;
     }

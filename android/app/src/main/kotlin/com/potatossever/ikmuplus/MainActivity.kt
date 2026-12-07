@@ -61,6 +61,23 @@ class MainActivity : FlutterActivity() {
         methodChannel = channel
         channel.setMethodCallHandler { call, result ->
             when (call.method) {
+                "setScreenBrightness" -> {
+                    val brightness = (call.argument<Double>("brightness") ?: 1.0).toFloat().coerceIn(0.01f, 1.0f)
+                    runOnUiThread {
+                        val lp = window.attributes
+                        lp.screenBrightness = brightness
+                        window.attributes = lp
+                    }
+                    result.success(true)
+                }
+                "resetScreenBrightness" -> {
+                    runOnUiThread {
+                        val lp = window.attributes
+                        lp.screenBrightness = android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                        window.attributes = lp
+                    }
+                    result.success(true)
+                }
                 "syncConfig" -> {
                     val enabled = call.argument<Boolean>("enabled") ?: false
                     val userId = call.argument<String>("userId") ?: ""

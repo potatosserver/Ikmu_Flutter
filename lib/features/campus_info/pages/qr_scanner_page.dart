@@ -1,5 +1,7 @@
 // QR Code 掃描點名頁面（掃描高醫 WAC 點名 QR Code 後自動開啟內建瀏覽器並自動登入完成點名）
 
+import 'dart:async';
+
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -31,11 +33,36 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
   bool _isAnalyzingImage = false;
   double _zoomScale = 0.0;
   double _baseZoomScale = 0.0;
+  Offset? _focusPoint;
+  Timer? _focusTimer;
 
   @override
   void dispose() {
+    _focusTimer?.cancel();
     _scannerController.dispose();
     super.dispose();
+  }
+
+  Future<void> _handleTapToFocus(TapUpDetails details, Size viewSize) async {
+    HapticFeedback.selectionClick();
+    _focusTimer?.cancel();
+    setState(() {
+      _focusPoint = details.localPosition;
+    });
+    if (viewSize.width > 0 && viewSize.height > 0) {
+      final normalized = Offset(
+        (details.localPosition.dx / viewSize.width).clamp(0.0, 1.0),
+        (details.localPosition.dy / viewSize.height).clamp(0.0, 1.0),
+      );
+      try {
+        await _scannerController.setFocusPoint(normalized);
+      } catch (_) {}
+    }
+    _focusTimer = Timer(const Duration(milliseconds: 900), () {
+      if (mounted) {
+        setState(() => _focusPoint = null);
+      }
+    });
   }
 
   Future<void> _setZoom(double scale) async {
@@ -225,20 +252,6 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
         ),
         actions: [
           IconButton(
-            icon: _isAnalyzingImage
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                : const Icon(Icons.photo_library_outlined),
-            tooltip: isEn ? 'Scan from gallery' : '從相簿選圖掃描',
-            onPressed: _isAnalyzingImage ? null : _pickAndAnalyzeImage,
-          ),
-          IconButton(
             icon: Icon(
               _torchOn ? Icons.flash_on_rounded : Icons.flash_off_rounded,
             ),
@@ -265,6 +278,8 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
         fit: StackFit.expand,
         children: [
           GestureDetector(
+            onTapUp: (details) =>
+                _handleTapToFocus(details, MediaQuery.sizeOf(context)),
             onScaleStart: (_) => _baseZoomScale = _zoomScale,
             onScaleUpdate: (details) {
               if (details.pointerCount < 2) return;
@@ -330,133 +345,107 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
               },
             ),
           ),
-          // 掃描框與提示文字
+          // 半透明遮罩 + 精緻圓角 L 型掃描框（無移動橫線）
           IgnorePointer(
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 256,
-                    height: 256,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(
-                        color: cs.primary,
-                        width: 3,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      isEn
-                          ? 'Point at KMU roll-call QR code to auto sign-in'
-                          : '對準高醫課堂點名 QR Code，掃描後自動登入',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ],
+            child: CustomPaint(
+              size: Size.infinite,
+              painter: _ScannerOverlayPainter(
+                accentColor: cs.primary,
               ),
             ),
           ),
-          // 底部變焦快捷按鈕 + 從相簿選圖快捷按鈕
+          // 掃描提示文字（位於掃描框下方）
+          IgnorePointer(
+            child: Align(
+              alignment: Alignment.center,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 316),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.6),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    isEn
+                        ? 'Point at KMU roll-call QR code to auto sign-in'
+                        : '對準高醫課堂點名 QR Code，掃描後自動登入',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // 點擊對焦動畫框
+          if (_focusPoint != null)
+            Positioned(
+              left: _focusPoint!.dx - 34,
+              top: _focusPoint!.dy - 34,
+              child: IgnorePointer(
+                child: TweenAnimationBuilder<double>(
+                  key: ValueKey(_focusPoint),
+                  tween: Tween(begin: 1.25, end: 1.0),
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, scale, child) {
+                    return Transform.scale(scale: scale, child: child);
+                  },
+                  child: Container(
+                    width: 68,
+                    height: 68,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: cs.primaryContainer,
+                        width: 2.2,
+                      ),
+                      color: cs.primary.withValues(alpha: 0.14),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          // 底部從相簿選圖快捷按鈕（雙指捏合即可縮放）
           Positioned(
             left: 0,
             right: 0,
             bottom: 28,
             child: SafeArea(
               top: false,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.55),
-                      borderRadius: BorderRadius.circular(999),
+              child: Center(
+                child: FilledButton.tonalIcon(
+                  onPressed:
+                      _isAnalyzingImage ? null : _pickAndAnalyzeImage,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.black.withValues(alpha: 0.65),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 12,
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <(String, double)>[
-                        ('1x', 0.0),
-                        ('2x', 0.35),
-                        ('3x', 0.65),
-                      ].map((item) {
-                        final (label, targetScale) = item;
-                        final isSelected =
-                            (_zoomScale - targetScale).abs() < 0.12;
-                        return GestureDetector(
-                          onTap: () => _setZoom(targetScale),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 160),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? cs.primary
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              label,
-                              style: TextStyle(
-                                color: isSelected
-                                    ? cs.onPrimary
-                                    : Colors.white.withValues(alpha: 0.85),
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
+                  ),
+                  icon: _isAnalyzingImage
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
                           ),
-                        );
-                      }).toList(),
-                    ),
+                        )
+                      : const Icon(Icons.photo_library_outlined, size: 20),
+                  label: Text(
+                    isEn ? 'Scan from Gallery' : '從相簿選取 QR Code 圖片',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
-                  const SizedBox(height: 14),
-                  Center(
-                    child: FilledButton.tonalIcon(
-                      onPressed:
-                          _isAnalyzingImage ? null : _pickAndAnalyzeImage,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: Colors.black.withValues(alpha: 0.65),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 12,
-                        ),
-                      ),
-                      icon: _isAnalyzingImage
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Icon(Icons.photo_library_outlined, size: 20),
-                      label: Text(
-                        isEn ? 'Scan from Gallery' : '從相簿選取 QR Code 圖片',
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -464,4 +453,100 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
       ),
     );
   }
+}
+
+class _ScannerOverlayPainter extends CustomPainter {
+  _ScannerOverlayPainter({
+    required this.accentColor,
+  });
+
+  final Color accentColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const double boxSize = 260;
+    const double radius = 26;
+    const double cornerLen = 30;
+
+    final rect = Rect.fromCenter(
+      center: Offset(size.width / 2, size.height / 2),
+      width: boxSize,
+      height: boxSize,
+    );
+    final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(radius));
+
+    // 1. 半透明遮罩（中央挖空）
+    final overlayPath = Path()
+      ..addRect(Offset.zero & size)
+      ..addRRect(rrect)
+      ..fillType = PathFillType.evenOdd;
+    canvas.drawPath(
+      overlayPath,
+      Paint()..color = Colors.black.withValues(alpha: 0.52),
+    );
+
+    // 2. 極細柔和外框
+    canvas.drawRRect(
+      rrect,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.25)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2,
+    );
+
+    // 3. 四角高對比圓角 L 型邊角
+    final cornerPaint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4.2
+      ..strokeCap = StrokeCap.round;
+
+    final glowPaint = Paint()
+      ..color = accentColor.withValues(alpha: 0.65)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 7.5
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
+
+    final corners = Path()
+      // 左上
+      ..moveTo(rect.left, rect.top + cornerLen)
+      ..lineTo(rect.left, rect.top + radius)
+      ..arcToPoint(
+        Offset(rect.left + radius, rect.top),
+        radius: const Radius.circular(radius),
+      )
+      ..lineTo(rect.left + cornerLen, rect.top)
+      // 右上
+      ..moveTo(rect.right - cornerLen, rect.top)
+      ..lineTo(rect.right - radius, rect.top)
+      ..arcToPoint(
+        Offset(rect.right, rect.top + radius),
+        radius: const Radius.circular(radius),
+      )
+      ..lineTo(rect.right, rect.top + cornerLen)
+      // 右下
+      ..moveTo(rect.right, rect.bottom - cornerLen)
+      ..lineTo(rect.right, rect.bottom - radius)
+      ..arcToPoint(
+        Offset(rect.right - radius, rect.bottom),
+        radius: const Radius.circular(radius),
+      )
+      ..lineTo(rect.right - cornerLen, rect.bottom)
+      // 左下
+      ..moveTo(rect.left + cornerLen, rect.bottom)
+      ..lineTo(rect.left + radius, rect.bottom)
+      ..arcToPoint(
+        Offset(rect.left, rect.bottom - radius),
+        radius: const Radius.circular(radius),
+      )
+      ..lineTo(rect.left, rect.bottom - cornerLen);
+
+    canvas.drawPath(corners, glowPaint);
+    canvas.drawPath(corners, cornerPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ScannerOverlayPainter oldDelegate) =>
+      oldDelegate.accentColor != accentColor;
 }

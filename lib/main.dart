@@ -216,14 +216,31 @@ class _IKmuAppState extends ConsumerState<IKmuApp> {
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
       
-      // 本地化 (i18n)
+      // 本地化 (i18n) — 明確指定 zh_Hant_TW 與 en_US，避免 Flutter 內建文字選取工具列回退為簡體中文
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      supportedLocales: AppLocalizations.supportedLocales,
+      supportedLocales: const [
+        Locale.fromSubtags(
+          languageCode: 'zh',
+          scriptCode: 'Hant',
+          countryCode: 'TW',
+        ),
+        Locale('en', 'US'),
+      ],
+      localeResolutionCallback: (deviceLocale, supportedLocales) {
+        if (deviceLocale?.languageCode == 'en') {
+          return const Locale('en', 'US');
+        }
+        return const Locale.fromSubtags(
+          languageCode: 'zh',
+          scriptCode: 'Hant',
+          countryCode: 'TW',
+        );
+      },
       locale: appLocale,
       
       // Builder 可在此包裹全域 Provider、錯誤邊界等
