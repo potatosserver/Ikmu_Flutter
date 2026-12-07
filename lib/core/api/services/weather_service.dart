@@ -5,6 +5,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
+import '../../config/app_environment.dart';
 import '../../constants/location_constants.dart';
 
 /// Open-Meteo 天氣回應模型
@@ -231,6 +232,19 @@ class WeatherService {
 
   /// 取得當前天氣
   Future<WeatherData> fetchCurrentWeather() async {
+    if (AppEnvironment.isWebSimulator) {
+      final hour = DateTime.now().hour;
+      return WeatherData(
+        temperature: 26.5,
+        apparentTemperature: 28.0,
+        relativeHumidity: 68,
+        windSpeed: 10.5,
+        weatherCode: 1,
+        isDay: hour >= 6 && hour < 18,
+        timezone: 'Asia/Taipei',
+      );
+    }
+
     final params = {
       'latitude': KmuLocation.latitude.toString(),
       'longitude': KmuLocation.longitude.toString(),

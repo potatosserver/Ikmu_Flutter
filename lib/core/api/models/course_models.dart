@@ -486,6 +486,14 @@ class Course {
   final String? periodCode;
   final List<String> periods;
 
+  /// 是否具備有效的課程名稱（過濾學校系統 Bug 產生的無名稱空殼課程）
+  bool get hasValidName =>
+      name.trim().isNotEmpty || (englishco?.trim().isNotEmpty ?? false);
+
+  /// 是否具備實際排定的實體上課時段（排除未排節次的課程，避免誤套預設週一 08:00-08:50）
+  bool get hasScheduledTime =>
+      hasValidName && periods.isNotEmpty && weekday >= 1 && weekday <= 7;
+
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -780,10 +788,11 @@ class MyScheduleResponse {
       // 標準格式：data 已經是 ScheduleData 結構
       scheduleData = ScheduleData.fromJson(data);
     } else if (data is List) {
-      // Python API: data 是 List<課堂>
+      // Python API: data 是 List<課堂>（自動過濾學校系統 Bug 產生的無名稱空殼課程）
       final courses = data
           .whereType<Map<String, dynamic>>()
           .map(Course.fromJson)
+          .where((c) => c.hasValidName)
           .toList();
       String? semester;
       if (courses.isNotEmpty) {
@@ -839,7 +848,10 @@ class ScheduleData {
     if (items != null && items is List) {
       for (final item in items) {
         if (item is Map) {  // 接受 Map<dynamic, dynamic>
-          courses.add(Course.fromJson(Map<String, dynamic>.from(item)));
+          final course = Course.fromJson(Map<String, dynamic>.from(item));
+          if (course.hasValidName) {
+            courses.add(course);
+          }
         }
       }
     }

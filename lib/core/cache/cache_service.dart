@@ -3,6 +3,7 @@
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
@@ -63,17 +64,19 @@ class CacheService {
     // 初始化 SharedPreferences (偏好設定)
     _prefs = await SharedPreferences.getInstance();
 
-    // 初始化 sqflite (結構化快取)
-    final appDir = await getApplicationSupportDirectory();
-    final dbPath = '${appDir.path}/cache.db';
-    _db = await openDatabase(
-      dbPath,
-      version: 1,
-      onCreate: _onCreate,
-    );
+    // 初始化 sqflite (結構化快取；Web 平台不支援 path_provider / sqflite，改以記憶體/無磁碟快取模式運作)
+    if (!kIsWeb) {
+      final appDir = await getApplicationSupportDirectory();
+      final dbPath = '${appDir.path}/cache.db';
+      _db = await openDatabase(
+        dbPath,
+        version: 1,
+        onCreate: _onCreate,
+      );
 
-    // 啟動時清理過期資料
-    await _cleanExpired();
+      // 啟動時清理過期資料
+      await _cleanExpired();
+    }
 
     _initialized = true;
   }

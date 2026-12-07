@@ -31,7 +31,7 @@ class IrsNotifier extends Notifier<IrsState> {
   Future<void> loadQuestionnaires() async {
     if (ReviewDemoAccount.isDemoUser(ref.read(authControllerProvider).userId)) {
       state = state.copyWith(
-        questionnaires: const <IrsQuestionnaire>[],
+        questionnaires: ReviewDemoAccount.demoIrsQuestionnaires,
         isLoading: false,
         error: null,
       );
@@ -56,6 +56,20 @@ class IrsNotifier extends Notifier<IrsState> {
 
   /// 載入問卷詳情 (包含題目)
   Future<void> loadQuestionnaireDetail(String questionnaireId) async {
+    if (ReviewDemoAccount.isDemoUser(ref.read(authControllerProvider).userId)) {
+      final detail = ReviewDemoAccount.demoIrsQuestionnaireDetail(questionnaireId);
+      state = state.copyWith(
+        currentQuestionnaire: detail,
+        examDetail: null,
+        currentQuestionIndex: 0,
+        userAnswers: const <String, List<String>>{},
+        userTextAnswers: const <String, String>{},
+        isLoading: false,
+        error: null,
+      );
+      return;
+    }
+
     state = state.copyWith(
       isLoading: true,
       error: null,
@@ -293,6 +307,13 @@ class IrsNotifier extends Notifier<IrsState> {
     try {
       final authState = ref.read(authControllerProvider);
       final uid = authState.userId;
+      if (ReviewDemoAccount.isDemoUser(uid)) {
+        state = state.copyWith(
+          answerRecords: ReviewDemoAccount.demoIrsAnswerRecords(courseId),
+          isLoadingHistory: false,
+        );
+        return;
+      }
       if (uid != null && uid.isNotEmpty) {
         _endpoints.irs.userId = uid;
       }
@@ -320,6 +341,13 @@ class IrsNotifier extends Notifier<IrsState> {
     try {
       final authState = ref.read(authControllerProvider);
       final uid = authState.userId;
+      if (ReviewDemoAccount.isDemoUser(uid)) {
+        state = state.copyWith(
+          askRecords: const <IrsAnswerRecord>[],
+          isLoadingHistory: false,
+        );
+        return;
+      }
       if (uid != null && uid.isNotEmpty) {
         _endpoints.irs.userId = uid;
       }
@@ -488,6 +516,22 @@ class IrsNotifier extends Notifier<IrsState> {
     );
 
     state = state.copyWith(isSubmitting: true, error: null);
+
+    if (ReviewDemoAccount.isDemoUser(userId)) {
+      final updatedQuestionnaires = state.questionnaires.map((q) {
+        if (q.id == detail.questionnaire.id) {
+          return q.copyWith(isSubmitted: true);
+        }
+        return q;
+      }).toList();
+
+      state = state.copyWith(
+        isSubmitting: false,
+        questionnaires: updatedQuestionnaires,
+        error: null,
+      );
+      return true;
+    }
 
     try {
       final response = await _endpoints.irs.submitAnswers(request);

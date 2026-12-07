@@ -11,6 +11,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../api/endpoints/endpoints.dart';
 import '../api/models.dart';
+import '../config/app_environment.dart';
 import '../constants/api_constants.dart';
 import '../providers.dart';
 import '../../features/courses/pages/my_schedule_page.dart';
@@ -128,6 +129,24 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
     _endpoints = ref.read(endpointsProvider);
     _secureStorage = ref.read(secureStorageProvider);
 
+    // Web 模擬器模式：直接回傳已登入的測試帳號狀態（避免 build() 內同步讀取尚未初始化的 state）
+    if (AppEnvironment.isWebSimulator) {
+      Future.microtask(() {
+        ref.read(irsProvider.notifier).userId = ReviewDemoAccount.userId;
+      });
+      return const AuthState(
+        isLoading: false,
+        isCheckingAutoLogin: false,
+        isLoggedIn: true,
+        token: ReviewDemoAccount.demoToken,
+        userProfile: ReviewDemoAccount.demoProfile,
+        cachedProfile: ReviewDemoAccount.demoProfile,
+        rememberMe: true,
+        userId: ReviewDemoAccount.userId,
+        password: ReviewDemoAccount.password,
+      );
+    }
+
     // 嘗試自動登入
     _tryAutoLogin();
 
@@ -136,6 +155,16 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
 
   /// 嘗試自動登入（讀取上次儲存的使用者資料以顯示美觀動畫歡迎頁，不閃過登入表單）
   Future<void> _tryAutoLogin() async {
+    // Web 模擬器模式：自動帶入測試帳密並直接進入離線示範模式（不呼叫真實 API）
+    if (AppEnvironment.isWebSimulator) {
+      await login(
+        userId: ReviewDemoAccount.userId,
+        password: ReviewDemoAccount.password,
+        rememberMe: true,
+      );
+      return;
+    }
+
     try {
       final token = await _safeRead(_tokenKey);
       final rememberMeStr = await _safeRead(_rememberMeKey);
@@ -193,8 +222,9 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
   }) async {
     state = state.copyWith(isLoading: true, error: null);
 
-    // 商店審查專用測試帳號（不呼叫校方 API，使用本機示範資料）
-    if (ReviewDemoAccount.isDemoCredentials(userId, password)) {
+    // 商店審查專用測試帳號，或 Web 模擬器模式（完全拔掉校方 API 登入，強制使用本機示範資料）
+    if (AppEnvironment.isWebSimulator ||
+        ReviewDemoAccount.isDemoCredentials(userId, password)) {
       await _saveAuthData(
         token: ReviewDemoAccount.demoToken,
         userProfile: ReviewDemoAccount.demoProfile,

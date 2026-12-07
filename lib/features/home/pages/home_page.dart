@@ -111,7 +111,7 @@ class _WelcomeSection extends ConsumerWidget {
     int nextStart = 99999;
 
     for (final c in courses) {
-      if (c.weekday != now.weekday) continue;
+      if (!c.hasScheduledTime || c.weekday != now.weekday) continue;
       final s = _toMinutes(c.startTime);
       final e = _toMinutes(c.endTime);
       if (s == null || e == null) continue;

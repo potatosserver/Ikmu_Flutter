@@ -20,6 +20,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core.dart';
+import '../../../core/auth/review_demo_account.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/ui/responsive.dart';
 import '../../../core/services/notification_service.dart';
@@ -578,6 +579,37 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
     if (_isAutoConnecting) return;
     if (_selectedClassId == null || _selectedTeacherNo == null) return;
 
+    final authState = ref.read(authControllerProvider);
+    if (ReviewDemoAccount.isDemoUser(authState.userId)) {
+      final demoQ = ReviewDemoAccount.demoIrsRealtimeQuestion(_selectedClassId);
+      final periodSec = demoQ.period > 0 ? demoQ.period : 120;
+      final deadline = DateTime.now().add(Duration(seconds: periodSec));
+      final session = IrsLiveSessionManager.instance;
+      session.classes = List<IrsStudentClass>.from(_classes);
+      session.teachers = List<IrsRealtimeTeacher>.from(_teachers);
+      session.isConnected = true;
+      session.isSubscribed = true;
+      session.currentQuestion = demoQ;
+      session.activeQuid = demoQ.id;
+      session.questionDeadline = deadline;
+      session.totalPeriod = periodSec;
+      session.hasAnswered = false;
+      if (!mounted) return;
+      setState(() {
+        _isConnected = true;
+        _isSubscribed = true;
+        _isAutoConnecting = false;
+        _currentQuestion = demoQ;
+        _activeQuid = demoQ.id;
+        _totalPeriod = periodSec;
+        _hasAnswered = false;
+        _selectedOptions.clear();
+        _textAnswer = '';
+      });
+      _startCountdown(periodSec);
+      return;
+    }
+
     setState(() => _isAutoConnecting = true);
 
     try {
@@ -1101,15 +1133,18 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
 
     setState(() => _isSubmitting = true);
     try {
-      final ok = await _getMqttService().sendAnswer(
-        classId: _selectedClassId!,
-        teacherNo: _selectedTeacherNo!,
-        questionId: q.id,
-        questionType: '1',
-        ansUserId: _getAnsUserId(),
-        ansUserName: _getAnsUserName(),
-        answer: answer.trim(),
-      );
+      final isDemo = ReviewDemoAccount.isDemoUser(ref.read(authControllerProvider).userId);
+      final ok = isDemo
+          ? true
+          : await _getMqttService().sendAnswer(
+              classId: _selectedClassId!,
+              teacherNo: _selectedTeacherNo!,
+              questionId: q.id,
+              questionType: '1',
+              ansUserId: _getAnsUserId(),
+              ansUserName: _getAnsUserName(),
+              answer: answer.trim(),
+            );
 
       if (!mounted) return;
       if (ok) {
@@ -1140,6 +1175,22 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
 
     final ansUserId = _getAnsUserId();
     final ansUserName = _getAnsUserName();
+    final isDemo = ReviewDemoAccount.isDemoUser(ref.read(authControllerProvider).userId);
+
+    if (isDemo) {
+      _countdownTimer?.cancel();
+      IrsLiveSessionManager.instance.hasAnswered = true;
+      setState(() {
+        _hasAnswered = true;
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('模擬即時作答已送出！')),
+        );
+      }
+      return;
+    }
+
     final mqttService = _getMqttService();
 
     // 試卷題 (questionType == 99)

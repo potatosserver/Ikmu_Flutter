@@ -767,7 +767,9 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
     try {
       final colorMap = allocateCourseMacaronColors(courses);
       final lang = ref.read(localeProvider)?.languageCode ?? '';
-      final payload = courses.map((c) {
+      // 僅同步具備實際排定上課時段的課程，避免無節次課程（如大學入門）套用預設週一 08:00-08:50
+      final scheduledCourses = courses.where((c) => c.hasScheduledTime);
+      final payload = scheduledCourses.map((c) {
         final colorKey = normalizeCourseColorKey(c);
         final colorIdx = colorMap[colorKey] ?? 0;
         final pair = resolveCourseMacaronPair(c, colorMap);

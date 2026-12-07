@@ -6,6 +6,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../../../core.dart';
+import '../../../core/auth/review_demo_account.dart';
+import '../../../core/config/app_environment.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/ui/responsive.dart';
 import '../../../shared/widgets/kmu_logo.dart';
@@ -18,10 +20,15 @@ class LoginPage extends HookConsumerWidget {
     final authState = ref.watch(authControllerProvider);
     final authController = ref.read(authControllerProvider.notifier);
 
-    final userIdController = useTextEditingController();
-    final passwordController = useTextEditingController();
+    final isWebSim = AppEnvironment.isWebSimulator;
+    final userIdController = useTextEditingController(
+      text: isWebSim ? ReviewDemoAccount.userId : '',
+    );
+    final passwordController = useTextEditingController(
+      text: isWebSim ? ReviewDemoAccount.password : '',
+    );
     final formKey = useMemoized(() => GlobalKey<FormState>());
-    final rememberMe = useState(false);
+    final rememberMe = useState(isWebSim);
     final obscurePassword = useState(true);
 
     Future<void> handleLogin() async {

@@ -10,6 +10,8 @@ import 'package:marquee/marquee.dart';
 import 'dart:ui' as ui;
 
 import '../../../core.dart';
+import '../../../core/auth/review_demo_account.dart';
+import '../../../core/config/app_environment.dart';
 import '../../../core/l10n/app_localizations.dart';
 
 /// 自動判斷是否需要跑馬燈的文字組件
@@ -359,6 +361,11 @@ class CalendarNotifier extends AutoDisposeNotifier<CalendarState> {
   }
 
   Future<List<CalendarEvent>> _loadMonthEvents(DateTime month) async {
+    final userId = ref.read(authControllerProvider).userId;
+    if (AppEnvironment.isWebSimulator || ReviewDemoAccount.isDemoUser(userId)) {
+      return ReviewDemoAccount.demoCalendarEvents(month);
+    }
+
     final yearMonth = '${month.year}-${month.month.toString().padLeft(2, '0')}';
     final cacheKey = 'calendar_month_$yearMonth';
 

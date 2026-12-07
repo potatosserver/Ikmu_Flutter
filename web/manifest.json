@@ -1,0 +1,11 @@
+{
+  "name": "Ikmu Plus (Web 模擬器)",
+  "short_name": "Ikmu Plus",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#005FAF",
+  "description": "高雄醫學大學智慧校園 Web 離線模擬器版本",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false
+}

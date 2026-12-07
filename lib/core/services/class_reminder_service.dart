@@ -284,7 +284,7 @@ class ClassReminderNotifier extends Notifier<ClassReminderState> {
     final seen = <String>{};
 
     for (final c in courses) {
-      if (c.weekday < 1 || c.weekday > 7) continue;
+      if (!c.hasScheduledTime) continue;
       final localizedTitle = c.localizedName(effectiveLocale);
 
       if (c.periods.isNotEmpty) {

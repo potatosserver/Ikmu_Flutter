@@ -1,0 +1,70 @@
+name: Deploy Web Simulator
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_branch:
+        description: 'Target branch to deploy Flutter Web build'
+        required: true
+        default: 'gh-pages'
+        type: string
+      base_href:
+        description: 'Optional custom base-href (leave empty to auto-use /<repo>/)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-deploy-web:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Enable Flutter Web
+        run: flutter config --enable-web
+
+      - name: Install Dependencies & Generate L10n
+        run: |
+          flutter pub get
+          flutter gen-l10n
+
+      - name: Build Flutter Web (Offline Simulator Mode)
+        env:
+          CUSTOM_BASE_HREF: ${{ github.event.inputs.base_href }}
+        run: |
+          if [ -n "$CUSTOM_BASE_HREF" ]; then
+            BASE_HREF="$CUSTOM_BASE_HREF"
+          else
+            REPO_NAME="${GITHUB_REPOSITORY#*/}"
+            BASE_HREF="/${REPO_NAME}/"
+          fi
+          echo "Building Web Simulator with base-href: ${BASE_HREF}"
+          flutter build web --release \
+            --base-href="${BASE_HREF}" \
+            --dart-define=UPDATE_CHANNEL=web \
+            --dart-define=WEB_DEMO_MODE=true \
+            --dart-define=ENABLE_REVIEW_DEMO=true
+
+          # 支援 SPA 路由與 GitHub Pages 靜態資源
+          cp build/web/index.html build/web/404.html
+          touch build/web/.nojekyll
+
+      - name: Deploy to Branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: ${{ github.event.inputs.deploy_branch }}
+          publish_dir: ./build/web
+          force_orphan: true
+          commit_message: "chore(web): Deploy Web Simulator (${{ github.sha }})"
