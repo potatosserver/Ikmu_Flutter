@@ -367,9 +367,48 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
     try {
       _ensureIrsUserIdSynced();
       final notifier = ref.read(irsProvider.notifier);
-      await notifier.loadCurrentClasses().timeout(const Duration(seconds: 12));
+      var loadFailed = false;
+      try {
+        await notifier.loadCurrentClasses().timeout(const Duration(seconds: 12));
+      } catch (e) {
+        loadFailed = true;
+        debugPrint('[IRS] 首次載入課程清單失敗，準備嘗試刷新憑證: $e');
+      }
       if (!mounted || seq != _classesLoadSeq) return;
-      final classes = _dedupeClasses(ref.read(irsProvider).currentClasses);
+      var classes = _dedupeClasses(ref.read(irsProvider).currentClasses);
+
+      // 若 App 從背景返回導致 kmutoken 過期（回傳空清單或失敗），自動靜默重新登入換取新 token 並重試一次
+      if (classes.isEmpty || loadFailed) {
+        final authState = ref.read(authControllerProvider);
+        final uid = authState.userId?.trim() ?? '';
+        final pwd = authState.password ?? '';
+        if (uid.isNotEmpty &&
+            pwd.isNotEmpty &&
+            !ReviewDemoAccount.isDemoUser(uid)) {
+          debugPrint('[IRS] 偵測到課程清單為空或憑證可能過期，嘗試背景刷新 kmutoken...');
+          try {
+            final ok = await ref
+                .read(authControllerProvider.notifier)
+                .login(
+                  userId: uid,
+                  password: pwd,
+                  rememberMe: authState.rememberMe,
+                )
+                .timeout(const Duration(seconds: 12));
+            if (ok && mounted && seq == _classesLoadSeq) {
+              _ensureIrsUserIdSynced();
+              await notifier
+                  .loadCurrentClasses()
+                  .timeout(const Duration(seconds: 12));
+              if (!mounted || seq != _classesLoadSeq) return;
+              classes = _dedupeClasses(ref.read(irsProvider).currentClasses);
+            }
+          } catch (e) {
+            debugPrint('[IRS] 背景刷新 kmutoken 失敗: $e');
+          }
+        }
+      }
+
       setState(() {
         _classes = classes;
         if (_selectedClassId != null &&
