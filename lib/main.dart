@@ -14,6 +14,7 @@ import 'package:timezone/data/latest.dart' as tz_data;
 import 'core.dart';
 import 'core/l10n/app_localizations.dart';
 import 'core/services/class_reminder_service.dart';
+import 'core/services/exam_suite_script_service.dart';
 import 'core/services/firebase/firebase_service.dart';
 import 'core/services/notification_service.dart';
 import 'features/irs/services/irs_background_monitor_service.dart';
@@ -62,6 +63,9 @@ Future<void> main() async {
 
   // 初始化 Firebase Core、App Check、FCM 推播與雲端裝置活躍回報（非阻塞、缺設定檔時安全略過）
   unawaited(_initFirebaseServices());
+
+  // 若使用者已啟用 Exam Suite，於背景檢查版本並更新腳本
+  unawaited(ExamSuiteScriptService.instance.syncIfEnabled());
 
   // 執行 App
   runApp(

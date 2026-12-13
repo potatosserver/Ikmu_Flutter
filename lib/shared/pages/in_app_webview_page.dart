@@ -5,8 +5,11 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+
+import '../../core/services/exam_suite_script_service.dart';
 
 enum WebAutoLoginStrategy {
   /// 高醫校務資訊系統（wac.kmu.edu.tw/loginnew.php，包含課表入口與 QR Code 點名連結）
@@ -108,6 +111,9 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
   bool _isAutoLoggingIn = false;
   bool _isEditingUrl = false;
   bool _desktopMode = false;
+  bool _examSuiteEnabled = false;
+
+  static const String _examSuitePrefKey = 'elearning_exam_suite_enabled';
 
   // 防 WAC 中繼轉址返回死循環追蹤（模擬 Chrome 的 History Manipulation Intervention）
   String? _lastBackOriginUrl;
@@ -122,6 +128,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
     _currentUrl = widget.url;
     _urlController = TextEditingController(text: widget.url);
     _urlFocusNode.addListener(_onUrlFocusChanged);
+    _loadExamSuitePref();
 
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
@@ -153,6 +160,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
               _progress = 0.08;
             });
             _checkBackRedirectTrap(url);
+            _injectExamSuiteIfEnabled(url);
           },
           onPageFinished: (url) async {
             final canBack = await _controller.canGoBack();
@@ -172,6 +180,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
             });
 
             await _checkBackRedirectTrap(url);
+            await _injectExamSuiteIfEnabled(url);
             await _tryAutoLoginIfMatched(url);
           },
           onNavigationRequest: (request) async {
@@ -210,6 +219,59 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
         _urlController.text = _currentUrl;
       });
     }
+  }
+
+  Future<void> _loadExamSuitePref() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final enabled = prefs.getBool(_examSuitePrefKey) ?? false;
+      if (!mounted) return;
+      setState(() => _examSuiteEnabled = enabled);
+      if (enabled) {
+        await _injectExamSuiteIfEnabled(_currentUrl);
+      }
+    } catch (_) {}
+  }
+
+  bool _isElearningMoocsUrl(String rawUrl) {
+    final uri = Uri.tryParse(rawUrl);
+    if (uri == null) return false;
+    return uri.scheme.toLowerCase() == 'https' &&
+        uri.host.toLowerCase() == 'wm.kmu.edu.tw' &&
+        uri.path.toLowerCase().startsWith('/moocs');
+  }
+
+  Future<void> _injectExamSuiteIfEnabled(String url) async {
+    if (!_examSuiteEnabled || !_isElearningMoocsUrl(url)) return;
+    try {
+      final script = await ExamSuiteScriptService.instance.getInjectScript();
+      if (script == null || script.isEmpty) return;
+      await _controller.runJavaScript(script);
+    } catch (_) {}
+  }
+
+  Future<void> _toggleExamSuitePanel() async {
+    await _injectExamSuiteIfEnabled(_currentUrl);
+    try {
+      await _controller.runJavaScript('''
+        (function() {
+          if (document.activeElement && typeof document.activeElement.blur === 'function') {
+            document.activeElement.blur();
+          }
+          var ev = new KeyboardEvent('keydown', {
+            key: '`',
+            code: 'Backquote',
+            keyCode: 192,
+            which: 192,
+            bubbles: true,
+            cancelable: true
+          });
+          Object.defineProperty(ev, 'keyCode', { get: function() { return 192; } });
+          Object.defineProperty(ev, 'which', { get: function() { return 192; } });
+          window.dispatchEvent(ev);
+        })();
+      ''');
+    } catch (_) {}
   }
 
   Future<void> _tryAutoLoginIfMatched(String url) async {
@@ -708,6 +770,16 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
             title: Text(isEn ? 'Open in external browser' : '使用外部瀏覽器開啟'),
           ),
         ),
+        if (_examSuiteEnabled && _isElearningMoocsUrl(_currentUrl))
+          PopupMenuItem<String>(
+            value: 'exam_suite',
+            child: ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Icons.extension_rounded, size: 20, color: cs.primary),
+              title: Text(isEn ? 'Exam Suite Panel' : 'Exam Suite 面板'),
+            ),
+          ),
       ],
     );
 
@@ -725,6 +797,8 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
         await _toggleDesktopMode();
       case 'external':
         await _openExternal();
+      case 'exam_suite':
+        await _toggleExamSuitePanel();
     }
   }
 
@@ -986,6 +1060,20 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
                                       _controller.reload();
                                     }
                                   },
+                                ),
+                              if (_examSuiteEnabled &&
+                                  _isElearningMoocsUrl(_currentUrl))
+                                IconButton(
+                                  icon: Icon(
+                                    Icons.extension_rounded,
+                                    size: 20,
+                                    color: cs.primary,
+                                  ),
+                                  tooltip: isEn
+                                      ? 'Exam Suite Panel'
+                                      : 'Exam Suite 面板',
+                                  visualDensity: VisualDensity.compact,
+                                  onPressed: _toggleExamSuitePanel,
                                 ),
                               // Chrome 經典三點功能選單
                               Builder(

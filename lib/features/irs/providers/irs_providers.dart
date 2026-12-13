@@ -184,7 +184,21 @@ class IrsNotifier extends Notifier<IrsState> {
       }
 
       _endpoints.irs.userId = userId;
-      final classes = await _endpoints.irs.getStudentClasses(userId: userId);
+      var classes = await _endpoints.irs.getStudentClasses(userId: userId);
+      if (classes.isEmpty) {
+        final pwd = authState.password ?? '';
+        if (pwd.isNotEmpty) {
+          final ok = await ref.read(authControllerProvider.notifier).login(
+                userId: userId,
+                password: pwd,
+                rememberMe: authState.rememberMe,
+              );
+          if (ok) {
+            _endpoints.irs.userId = userId;
+            classes = await _endpoints.irs.getStudentClasses(userId: userId);
+          }
+        }
+      }
       debugPrint('[IRS_PROVIDER] 載入課程完成: ${classes.length} 筆');
       for (final c in classes) {
         debugPrint('[IRS_PROVIDER]   課程: id=${c.id}, name=${c.displayName}');

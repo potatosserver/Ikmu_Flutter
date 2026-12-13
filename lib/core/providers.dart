@@ -1,6 +1,8 @@
 // 全域 Provider 定義
 // 集中管理所有 Riverpod Provider
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -13,6 +15,7 @@ import '../core/api/endpoints/endpoints.dart';
 import '../core/auth/auth_controller.dart';
 import '../core/cache/cache_service.dart';
 import '../core/api/services/weather_service.dart';
+import 'services/exam_suite_script_service.dart';
 import 'constants/api_constants.dart';
 
 /// Dio Provider - 全域單例
@@ -190,6 +193,43 @@ class IrsSmartRecommendNotifier extends StateNotifier<bool> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_prefKey, enabled);
     } catch (_) {}
+    if (enabled) {
+      unawaited(ExamSuiteScriptService.instance.syncNow());
+    }
+  }
+}
+
+/// E-Learning Exam Suite 輔助套件開關 Provider (預設停用)
+final examSuiteEnabledProvider =
+    StateNotifierProvider<ExamSuiteEnabledNotifier, bool>((ref) {
+  return ExamSuiteEnabledNotifier();
+}, name: 'examSuiteEnabledProvider');
+
+class ExamSuiteEnabledNotifier extends StateNotifier<bool> {
+  ExamSuiteEnabledNotifier() : super(false) {
+    _load();
+  }
+
+  static const String _prefKey = 'elearning_exam_suite_enabled';
+
+  Future<void> _load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      state = prefs.getBool(_prefKey) ?? false;
+    } catch (_) {
+      state = false;
+    }
+  }
+
+  Future<void> setEnabled(bool enabled) async {
+    state = enabled;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_prefKey, enabled);
+    } catch (_) {}
+    if (enabled) {
+      unawaited(ExamSuiteScriptService.instance.syncNow());
+    }
   }
 }
 

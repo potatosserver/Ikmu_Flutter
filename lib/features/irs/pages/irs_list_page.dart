@@ -38,7 +38,8 @@ class IrsListPage extends ConsumerStatefulWidget {
   ConsumerState<IrsListPage> createState() => _IrsListPageState();
 }
 
-class _IrsListPageState extends ConsumerState<IrsListPage> {
+class _IrsListPageState extends ConsumerState<IrsListPage>
+    with WidgetsBindingObserver {
   static const String _irsImageBaseUrl =
       'https://mbms.kmu.edu.tw:443/KmuIrs/file.serv?fileID=';
 
@@ -72,6 +73,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
   bool _isLoadingClasses = false;
   bool _isLoadingTeachers = false;
   int _classesLoadSeq = 0;
+  DateTime? _pausedAt;
   int _periodCount = 0;
   int _totalPeriod = 0;
   Timer? _countdownTimer;
@@ -96,6 +98,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final session = IrsLiveSessionManager.instance;
     session.attachUi(
       onMessage: _onMqttMessage,
@@ -359,9 +362,9 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
     }
   }
 
-  Future<void> _loadClasses() async {
+  Future<void> _loadClasses({bool silent = false}) async {
     final seq = ++_classesLoadSeq;
-    if (mounted) {
+    if (mounted && (!silent || _classes.isEmpty)) {
       setState(() => _isLoadingClasses = true);
     }
     try {
@@ -653,7 +656,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
 
     try {
       // 執行 IRS 登入與取得當前狀態 (對齊 IRSActivity.java SendIRSLoginData + GetIRSCurrentData)
-      await _irsLoginAndGetCurrent();
+      await _irsLoginAndGetCurrent().timeout(const Duration(seconds: 12));
 
       final mqttService = _getMqttService();
       final authState = ref.read(authControllerProvider);
@@ -661,25 +664,28 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
       if (userId == null || userId.isEmpty) {
         throw Exception('使用者 ID 為空');
       }
-      final connected = await mqttService.connect(
-        userId: userId,
-        userType: authState.userProfile?.userType,
-      );
+      final connected = await mqttService
+          .connect(
+            userId: userId,
+            userType: authState.userProfile?.userType,
+          )
+          .timeout(const Duration(seconds: 12));
       if (!connected) {
         if (mounted) {
           setState(() {
             _isConnected = false;
             _isSubscribed = false;
-            _isAutoConnecting = false;
           });
         }
         return;
       }
 
-      await mqttService.subscribeToQuestion(
-        classId: _selectedClassId!,
-        teacherNo: _selectedTeacherNo!,
-      );
+      await mqttService
+          .subscribeToQuestion(
+            classId: _selectedClassId!,
+            teacherNo: _selectedTeacherNo!,
+          )
+          .timeout(const Duration(seconds: 12));
       // 同步連線資訊至持久化工作階段（跨分頁保持連線 + 下課後 5 分鐘自動斷線 + 收到題目即通知）
       String selectedClassName = _selectedClassId!;
       for (final c in _classes) {
@@ -726,11 +732,14 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
       unawaited(_fetchCurrentQuestion(silent: true));
     } catch (e) {
       if (!mounted) return;
-      setState(() => _isAutoConnecting = false);
       debugPrint('[IRS] 自動連線失敗: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('自動連線失敗：$e')),
       );
+    } finally {
+      if (mounted) {
+        setState(() => _isAutoConnecting = false);
+      }
     }
   }
 
@@ -1175,15 +1184,17 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
       final isDemo = ReviewDemoAccount.isDemoUser(ref.read(authControllerProvider).userId);
       final ok = isDemo
           ? true
-          : await _getMqttService().sendAnswer(
-              classId: _selectedClassId!,
-              teacherNo: _selectedTeacherNo!,
-              questionId: q.id,
-              questionType: '1',
-              ansUserId: _getAnsUserId(),
-              ansUserName: _getAnsUserName(),
-              answer: answer.trim(),
-            );
+          : await _getMqttService()
+              .sendAnswer(
+                classId: _selectedClassId!,
+                teacherNo: _selectedTeacherNo!,
+                questionId: q.id,
+                questionType: '1',
+                ansUserId: _getAnsUserId(),
+                ansUserName: _getAnsUserName(),
+                answer: answer.trim(),
+              )
+              .timeout(const Duration(seconds: 12));
 
       if (!mounted) return;
       if (ok) {
@@ -1562,7 +1573,38 @@ class _IrsListPageState extends ConsumerState<IrsListPage> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      _pausedAt = DateTime.now();
+    } else if (state == AppLifecycleState.resumed) {
+      if (_isLoadingClasses ||
+          _isLoadingTeachers ||
+          _isAutoConnecting ||
+          _isSubmitting ||
+          _isSendingAsk) {
+        _classesLoadSeq++;
+        if (mounted) {
+          setState(() {
+            _isLoadingClasses = false;
+            _isLoadingTeachers = false;
+            _isAutoConnecting = false;
+            _isSubmitting = false;
+            _isSendingAsk = false;
+          });
+        }
+      }
+      final pausedAt = _pausedAt;
+      if (_classes.isEmpty ||
+          (pausedAt != null &&
+              DateTime.now().difference(pausedAt).inSeconds >= 30)) {
+        unawaited(_loadClasses(silent: _classes.isNotEmpty));
+      }
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     // 切換分頁離開 IRS 頁面時僅卸載前景 UI 回呼，保留 IrsLiveSessionManager 的 MQTT 連線不中斷
     IrsLiveSessionManager.instance.detachUi();
     _countdownTimer?.cancel();

@@ -12,6 +12,10 @@ import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.RingtoneManager
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -26,6 +30,7 @@ import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
+import java.util.Collections
 import java.util.Date
 import java.util.LinkedHashSet
 import java.util.Locale
@@ -71,6 +76,38 @@ class IrsMonitorForegroundService : Service() {
         @Volatile
         var lastDetectedLabel: String? = null
             private set
+
+        @Volatile
+        var manualIrsActive: Boolean = false
+            private set
+
+        @Volatile
+        var manualIrsCourseName: String = ""
+            private set
+
+        fun updateManualIrsSession(context: Context, active: Boolean, courseName: String) {
+            manualIrsActive = active
+            manualIrsCourseName = courseName
+            if (isRunning) {
+                val config = IrsMonitorConfigStore.load(context)
+                val spec = buildUnifiedNotificationSpec(
+                    context,
+                    config,
+                    System.currentTimeMillis(),
+                    isMqttConnected,
+                )
+                val intent = Intent(context, IrsMonitorForegroundService::class.java).apply {
+                    putExtra(EXTRA_TITLE, spec.title)
+                    putExtra(EXTRA_CONTENT, spec.content)
+                    putExtra(EXTRA_PROGRESS_MAX, spec.progressMax)
+                    putExtra(EXTRA_PROGRESS_CURRENT, spec.progressCurrent)
+                }
+                try {
+                    context.startService(intent)
+                } catch (_: Throwable) {
+                }
+            }
+        }
 
         fun isEnglishLocale(context: Context): Boolean {
             val saved = context.getSharedPreferences("schedule_widget_prefs", Context.MODE_PRIVATE)
@@ -121,11 +158,18 @@ class IrsMonitorForegroundService : Service() {
                 val elapsedMin = (nowMinutes - cur.startMin).coerceIn(0, totalMin)
                 val remainMin = (cur.endMin - nowMinutes).coerceAtLeast(0)
 
-                val content = if (activeIrs.isNotEmpty()) {
+                val hasIrsActive = activeIrs.isNotEmpty() || manualIrsActive
+                val effectiveConnLabel = if (activeIrs.isNotEmpty()) {
+                    connLabel
+                } else {
+                    if (isEn) "connected" else "已連線"
+                }
+
+                val content = if (hasIrsActive) {
                     if (isEn) {
-                        "In class$roomPart · IRS $connLabel"
+                        "In class$roomPart · IRS $effectiveConnLabel"
                     } else {
-                        "上課中$roomPart · IRS $connLabel"
+                        "上課中$roomPart · IRS $effectiveConnLabel"
                     }
                 } else {
                     if (isEn) {
@@ -150,11 +194,18 @@ class IrsMonitorForegroundService : Service() {
                 val countdownMax = IrsMonitorConfigStore.PRE_CLASS_COUNTDOWN_MINUTES
                 val countdownProgress = (countdownMax - minsLeft).coerceIn(0, countdownMax)
 
-                val content = if (activeIrs.isNotEmpty()) {
+                val hasIrsActive = activeIrs.isNotEmpty() || manualIrsActive
+                val effectiveConnLabel = if (activeIrs.isNotEmpty()) {
+                    connLabel
+                } else {
+                    if (isEn) "connected" else "已連線"
+                }
+
+                val content = if (hasIrsActive) {
                     if (isEn) {
-                        "Starts in $minsLeft min$roomPart · IRS $connLabel"
+                        "Starts in $minsLeft min$roomPart · IRS $effectiveConnLabel"
                     } else {
-                        "$minsLeft 分鐘後開始$roomPart · IRS $connLabel"
+                        "$minsLeft 分鐘後開始$roomPart · IRS $effectiveConnLabel"
                     }
                 } else {
                     if (isEn) {
@@ -375,6 +426,7 @@ class IrsMonitorForegroundService : Service() {
         } catch (t: Throwable) {
             Log.w(TAG, "Unable to register ACTION_TIME_TICK receiver: ${t.message}")
         }
+        registerNetworkMonitor()
     }
 
     private val reconnectRunnable = Runnable {
@@ -462,6 +514,7 @@ class IrsMonitorForegroundService : Service() {
         }
         mainHandler.removeCallbacks(windowWatchdog)
         mainHandler.removeCallbacks(reconnectRunnable)
+        unregisterNetworkMonitor()
         disconnectMqttAsync()
         mqttExecutor.shutdown()
         super.onDestroy()
@@ -541,6 +594,7 @@ class IrsMonitorForegroundService : Service() {
                     override fun connectComplete(reconnect: Boolean, serverURI: String?) {
                         isMqttConnected = true
                         Log.i(TAG, "MQTT connected (reconnect=$reconnect, id=$clientId): $serverURI")
+                        cancelConnectionAlertNotification()
                         subscribeTargetsInternal(client, activeWindows)
                         refreshOngoingNotificationQuietly()
                     }
@@ -550,6 +604,13 @@ class IrsMonitorForegroundService : Service() {
                         Log.w(TAG, "MQTT connection lost: ${cause?.message}")
                         refreshOngoingNotificationQuietly()
                         if (!isStopping && activeWindows.isNotEmpty()) {
+                            val isEn = isEnglishLocale(applicationContext)
+                            val detail = cause?.message?.takeIf { it.isNotBlank() }
+                                ?: if (isEn) "Connection interrupted, retrying in 15s." else "連線已中斷，將於 15 秒後自動重連。"
+                            showConnectionAlertNotification(
+                                title = if (isEn) "IRS Monitor Disconnected" else "IRS 背景監控斷線警告",
+                                detail = detail,
+                            )
                             mainHandler.removeCallbacks(reconnectRunnable)
                             mainHandler.postDelayed(reconnectRunnable, 15_000L)
                         }
@@ -575,6 +636,13 @@ class IrsMonitorForegroundService : Service() {
                 isMqttConnected = false
                 Log.e(TAG, "MQTT connect error: ${e.message}")
                 if (!isStopping && activeWindows.isNotEmpty()) {
+                    val isEn = isEnglishLocale(applicationContext)
+                    val reason = e.message?.takeIf { it.isNotBlank() }
+                        ?: if (isEn) "Unable to reach IRS server." else "無法連線至 IRS 伺服器，請檢查網路狀態。"
+                    showConnectionAlertNotification(
+                        title = if (isEn) "IRS Monitor Connection Failed" else "IRS 背景監控無法連線",
+                        detail = reason,
+                    )
                     mainHandler.removeCallbacks(reconnectRunnable)
                     mainHandler.postDelayed(reconnectRunnable, 15_000L)
                 }
@@ -599,6 +667,14 @@ class IrsMonitorForegroundService : Service() {
             Log.i(TAG, "Subscribed to ${topics.size} topics: $topics")
         } catch (e: Exception) {
             Log.e(TAG, "MQTT subscribe failed: ${e.message}")
+            if (!isStopping) {
+                val isEn = isEnglishLocale(applicationContext)
+                showConnectionAlertNotification(
+                    title = if (isEn) "IRS Subscription Error" else "IRS 監控訂閱異常",
+                    detail = e.message?.takeIf { it.isNotBlank() }
+                        ?: if (isEn) "Failed to subscribe to IRS topics." else "無法訂閱課程即時頻道，請確認網路連線。",
+                )
+            }
         }
     }
 
@@ -845,6 +921,121 @@ class IrsMonitorForegroundService : Service() {
             manager.notify(notifId, notification)
         } catch (t: Throwable) {
             Log.w(TAG, "Unable to post IRS question alert: ${t.message}")
+        }
+    }
+
+    private var lastConnectionAlertMillis: Long = 0L
+
+    private fun showConnectionAlertNotification(title: String, detail: String) {
+        val now = System.currentTimeMillis()
+        if (now - lastConnectionAlertMillis < 30_000L) return
+        lastConnectionAlertMillis = now
+
+        val launchIntent = Intent(this, MainActivity::class.java).apply {
+            action = "com.potatossever.ikmuplus.OPEN_IRS_ALERT"
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra("route", "/irs")
+        }
+        val piFlags = PendingIntent.FLAG_UPDATE_CURRENT or
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+        val pendingIntent = PendingIntent.getActivity(this, 91001, launchIntent, piFlags)
+
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(this, ALERT_CHANNEL_ID)
+        } else {
+            @Suppress("DEPRECATION")
+            Notification.Builder(this)
+                .setPriority(Notification.PRIORITY_HIGH)
+                .setDefaults(Notification.DEFAULT_ALL)
+        }
+
+        val notification = builder
+            .setContentTitle(title)
+            .setContentText(detail)
+            .setStyle(Notification.BigTextStyle().bigText(detail))
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setShowWhen(true)
+            .setWhen(now)
+            .setAutoCancel(true)
+            .setLocalOnly(false)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setCategory(Notification.CATEGORY_MESSAGE)
+            .setTicker("$title：$detail")
+            .setContentIntent(pendingIntent)
+            .build()
+
+        try {
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.notify(91001, notification)
+        } catch (t: Throwable) {
+            Log.w(TAG, "Unable to post IRS connection alert: ${t.message}")
+        }
+    }
+
+    private fun cancelConnectionAlertNotification() {
+        lastConnectionAlertMillis = 0L
+        try {
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.cancel(91001)
+        } catch (_: Throwable) {
+        }
+    }
+
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
+    private val activePhysicalNetworks = Collections.synchronizedSet(mutableSetOf<Network>())
+
+    private fun registerNetworkMonitor() {
+        try {
+            val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
+            val request = NetworkRequest.Builder()
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+                .build()
+            val cb = object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) {
+                    activePhysicalNetworks.add(network)
+                    cancelConnectionAlertNotification()
+                    if (!isStopping && (activeWindows.isNotEmpty() || manualIrsActive) && !isMqttConnected) {
+                        mainHandler.removeCallbacks(reconnectRunnable)
+                        mainHandler.post(reconnectRunnable)
+                    }
+                }
+
+                override fun onLost(network: Network) {
+                    activePhysicalNetworks.remove(network)
+                    if (activePhysicalNetworks.isEmpty() &&
+                        !isStopping &&
+                        (activeWindows.isNotEmpty() || manualIrsActive)
+                    ) {
+                        isMqttConnected = false
+                        refreshOngoingNotificationQuietly()
+                        val isEn = isEnglishLocale(applicationContext)
+                        showConnectionAlertNotification(
+                            title = if (isEn) "IRS Network Disconnected" else "IRS 網路中斷警告",
+                            detail = if (isEn) {
+                                "Network connection lost. Waiting to reconnect."
+                            } else {
+                                "偵測到實體網路已中斷，IRS 監控暫停中，網路恢復後將自動重連。"
+                            },
+                        )
+                    }
+                }
+            }
+            cm.registerNetworkCallback(request, cb)
+            networkCallback = cb
+        } catch (t: Throwable) {
+            Log.w(TAG, "Unable to register network monitor: ${t.message}")
+        }
+    }
+
+    private fun unregisterNetworkMonitor() {
+        activePhysicalNetworks.clear()
+        val cb = networkCallback ?: return
+        networkCallback = null
+        try {
+            val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
+            cm.unregisterNetworkCallback(cb)
+        } catch (_: Throwable) {
         }
     }
 

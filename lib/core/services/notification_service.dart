@@ -236,6 +236,58 @@ class NotificationService {
     return null;
   }
 
+  DateTime? _lastIrsConnAlertAt;
+
+  /// IRS 連線異常／斷線立即警告通知（20 秒內去重避免重連洗版）
+  Future<void> showIrsConnectionAlertNotification({
+    required String title,
+    required String body,
+  }) async {
+    if (kIsWeb) return;
+    final now = DateTime.now();
+    if (_lastIrsConnAlertAt != null &&
+        now.difference(_lastIrsConnAlertAt!).inSeconds < 20) {
+      return;
+    }
+    _lastIrsConnAlertAt = now;
+
+    if (!_initialized) {
+      await initialize();
+    }
+
+    try {
+      await _plugin.show(
+        id: 88001,
+        title: title,
+        body: body,
+        notificationDetails: NotificationDetails(
+          android: AndroidNotificationDetails(
+            irsChannelId,
+            irsChannelName,
+            channelDescription: irsChannelDesc,
+            importance: Importance.max,
+            priority: Priority.high,
+            visibility: NotificationVisibility.public,
+            category: AndroidNotificationCategory.message,
+            styleInformation: BigTextStyleInformation(body),
+          ),
+        ),
+        payload: '/irs',
+      );
+    } catch (e) {
+      debugPrint('[NotificationService] 發送 IRS 連線警告通知失敗: $e');
+    }
+  }
+
+  /// 連線恢復後自動撤銷 IRS 連線異常／斷線警告通知
+  Future<void> cancelIrsConnectionAlertNotification() async {
+    _lastIrsConnAlertAt = null;
+    if (kIsWeb) return;
+    try {
+      await _plugin.cancel(id: 88001);
+    } catch (_) {}
+  }
+
   /// 顯示 IRS 新題目提醒通知
   Future<void> showIrsQuestionNotification({
     required IrsNotificationTarget target,

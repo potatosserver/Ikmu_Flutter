@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../core.dart';
@@ -13,7 +14,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/ui/responsive.dart';
 import '../providers/irs_providers.dart';
 
-class IrsHistoryPage extends ConsumerWidget {
+class IrsHistoryPage extends HookConsumerWidget {
   const IrsHistoryPage({super.key});
 
   @override
@@ -21,15 +22,17 @@ class IrsHistoryPage extends ConsumerWidget {
     final state = ref.watch(irsProvider);
     final notifier = ref.read(irsProvider.notifier);
 
-    // 進入頁面時自動載入課程列表 (僅在無錯誤且未載入時觸發一次，避免無限迴圈)
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (state.studentClasses.isEmpty &&
-          !state.isLoadingHistory &&
-          state.historyError == null) {
-        debugPrint('[IRS_HISTORY] 進入頁面，載入課程列表');
-        notifier.loadStudentClasses();
-      }
-    });
+    // 僅於進入頁面時觸發一次載入，避免 studentClasses 為空時每次 rebuild 都無限重試閃爍
+    useEffect(() {
+      Future.microtask(() {
+        final s = ref.read(irsProvider);
+        if (s.studentClasses.isEmpty && !s.isLoadingHistory) {
+          debugPrint('[IRS_HISTORY] 進入頁面，載入課程列表');
+          ref.read(irsProvider.notifier).loadStudentClasses();
+        }
+      });
+      return null;
+    }, const []);
 
     final l10n = AppLocalizations.of(context);
     return Scaffold(

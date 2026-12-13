@@ -4,7 +4,8 @@
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/api/services/irs_mqtt_service.dart';
@@ -46,6 +47,26 @@ class IrsLiveSessionManager {
   bool hasAnswered = false;
 
   String? _lastNotifiedQuid;
+  bool _isManualDisconnect = false;
+
+  static const MethodChannel _irsMonitorChannel =
+      MethodChannel('com.potatossever.ikmuplus/irs_monitor');
+
+  Future<void> _syncManualIrsSessionToNative({
+    required bool active,
+    String courseName = '',
+  }) async {
+    if (kIsWeb) return;
+    try {
+      await _irsMonitorChannel.invokeMethod<void>(
+        'setManualIrsSession',
+        <String, dynamic>{
+          'active': active,
+          'courseName': courseName,
+        },
+      );
+    } catch (_) {}
+  }
 
   // 目前掛載中的 IRS 頁面回呼（切換分頁後為 null，但 MQTT 仍持續收訊息）
   void Function(IrsMqttMessage message)? _uiOnMessage;
@@ -120,6 +141,14 @@ class IrsLiveSessionManager {
     if (seqno != null && seqno.isNotEmpty) {
       currentSeqno = seqno;
     }
+    if (isConnected) {
+      unawaited(
+        _syncManualIrsSessionToNative(
+          active: true,
+          courseName: className.isNotEmpty ? className : (classId ?? 'IRS'),
+        ),
+      );
+    }
     _scheduleAutoDisconnect(endTime);
   }
 
@@ -158,6 +187,7 @@ class IrsLiveSessionManager {
 
   /// 僅取消訂閱目前主題（切換課程或老師時使用）
   Future<void> unsubscribeOnly() async {
+    _isManualDisconnect = true;
     _autoDisconnectTimer?.cancel();
     _autoDisconnectTimer = null;
     scheduledDisconnectAt = null;
@@ -167,6 +197,7 @@ class IrsLiveSessionManager {
 
   /// 完整斷開連線並清空工作階段（登出、下課後 5 分鐘自動斷線、手動斷線時呼叫）
   Future<void> disconnectAndClear() async {
+    _isManualDisconnect = true;
     _autoDisconnectTimer?.cancel();
     _autoDisconnectTimer = null;
     scheduledDisconnectAt = null;
@@ -182,6 +213,7 @@ class IrsLiveSessionManager {
 
     isConnected = false;
     isSubscribed = false;
+    unawaited(_syncManualIrsSessionToNative(active: false));
     currentQuestion = null;
     activeQuid = null;
     questionDeadline = null;
@@ -249,18 +281,55 @@ class IrsLiveSessionManager {
   }
 
   void _handleConnectionChanged(bool connected) {
+    final wasConnected = isConnected;
     isConnected = connected;
-    if (connected &&
-        (selectedClassId?.isNotEmpty ?? false) &&
-        (selectedTeacherNo?.isNotEmpty ?? false)) {
-      isSubscribed = true;
-    } else if (!connected) {
+    if (connected) {
+      _isManualDisconnect = false;
+      unawaited(
+        NotificationService.instance.cancelIrsConnectionAlertNotification(),
+      );
+      if ((selectedClassId?.isNotEmpty ?? false) &&
+          (selectedTeacherNo?.isNotEmpty ?? false)) {
+        isSubscribed = true;
+      }
+      unawaited(
+        _syncManualIrsSessionToNative(
+          active: true,
+          courseName: selectedClassName.isNotEmpty
+              ? selectedClassName
+              : (selectedClassId ?? 'IRS'),
+        ),
+      );
+    } else {
       isSubscribed = false;
+      unawaited(_syncManualIrsSessionToNative(active: false));
+      if (wasConnected && !_isManualDisconnect) {
+        final courseLabel = selectedClassName.isNotEmpty
+            ? selectedClassName
+            : (selectedClassId ?? 'IRS');
+        unawaited(
+          NotificationService.instance.showIrsConnectionAlertNotification(
+            title: 'IRS 連線中斷警告',
+            body: '「$courseLabel」的 IRS 即時連線已中斷，請檢查網路或重新連線以免漏接題目。',
+          ),
+        );
+      }
     }
     _uiOnConnectionChanged?.call(connected);
   }
 
   void _handleError(String error) {
+    if (!_isManualDisconnect && error.trim().isNotEmpty) {
+      final courseLabel = selectedClassName.isNotEmpty
+          ? selectedClassName
+          : (selectedClassId ?? 'IRS');
+      unawaited(
+        NotificationService.instance.showIrsConnectionAlertNotification(
+          title: 'IRS 連線異常警告',
+          body: '「$courseLabel」連線發生問題：${error.trim()}',
+        ),
+      );
+    }
     _uiOnError?.call(error);
   }
 

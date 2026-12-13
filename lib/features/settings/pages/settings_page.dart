@@ -99,6 +99,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final appLocale = ref.watch(localeProvider);
     final authState = ref.watch(authControllerProvider);
     final irsSmartRecommend = ref.watch(irsSmartRecommendProvider);
+    final examSuiteEnabled = ref.watch(examSuiteEnabledProvider);
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
     final bgState = ref.watch(irsBackgroundMonitorProvider);
     final reminderState = ref.watch(classReminderProvider);
     final enabledReminderCount = (reminderState.showPreClassCountdown ? 1 : 0) +
@@ -164,6 +166,25 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     onChanged: (value) {
                       ref
                           .read(irsSmartRecommendProvider.notifier)
+                          .setEnabled(value);
+                    },
+                    activeTrackColor: cs.primary,
+                    activeThumbColor: cs.onPrimary,
+                  ),
+                ),
+                _buildItem(
+                  icon: Icons.extension_outlined,
+                  title: isEn
+                      ? 'E-Learning Exam Suite'
+                      : 'E-Learning Exam Suite 輔助套件',
+                  subtitle: isEn
+                      ? 'Inject Exam Suite panel on wm.kmu.edu.tw/moocs'
+                      : '於 wm.kmu.edu.tw/moocs 注入 Exam Suite 面板',
+                  trailing: Switch(
+                    value: examSuiteEnabled,
+                    onChanged: (value) {
+                      ref
+                          .read(examSuiteEnabledProvider.notifier)
                           .setEnabled(value);
                     },
                     activeTrackColor: cs.primary,
@@ -883,6 +904,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       await ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.system);
       await ref.read(localeProvider.notifier).setLanguageCode(null);
       await ref.read(irsSmartRecommendProvider.notifier).setEnabled(true);
+      await ref.read(examSuiteEnabledProvider.notifier).setEnabled(false);
       await ref.read(classReminderProvider.notifier).resetToInitial();
 
       if (!mounted) return;

@@ -78,6 +78,16 @@ class MainActivity : FlutterActivity() {
                     }
                     result.success(true)
                 }
+                "setManualIrsSession" -> {
+                    val active = call.argument<Boolean>("active") ?: false
+                    val courseName = call.argument<String>("courseName") ?: ""
+                    IrsMonitorForegroundService.updateManualIrsSession(
+                        applicationContext,
+                        active,
+                        courseName,
+                    )
+                    result.success(true)
+                }
                 "syncConfig" -> {
                     val enabled = call.argument<Boolean>("enabled") ?: false
                     val userId = call.argument<String>("userId") ?: ""
