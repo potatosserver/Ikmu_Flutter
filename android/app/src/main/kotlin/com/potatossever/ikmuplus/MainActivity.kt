@@ -61,6 +61,13 @@ class MainActivity : FlutterActivity() {
         methodChannel = channel
         channel.setMethodCallHandler { call, result ->
             when (call.method) {
+                "getDynamicSeedColor" -> {
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                        result.success(getColor(android.R.color.system_accent1_500))
+                    } else {
+                        result.success(null)
+                    }
+                }
                 "setScreenBrightness" -> {
                     val brightness = (call.argument<Double>("brightness") ?: 1.0).toFloat().coerceIn(0.01f, 1.0f)
                     runOnUiThread {

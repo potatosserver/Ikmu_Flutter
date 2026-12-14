@@ -175,11 +175,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 _buildItem(
                   icon: Icons.extension_outlined,
                   title: isEn
-                      ? 'E-Learning Exam Suite'
-                      : 'E-Learning Exam Suite 輔助套件',
+                      ? 'Exam Suite'
+                      : 'Exam Suite 輔助套件',
                   subtitle: isEn
-                      ? 'Inject Exam Suite panel on wm.kmu.edu.tw/moocs'
-                      : '於 wm.kmu.edu.tw/moocs 注入 Exam Suite 面板',
+                      ? 'Inject Exam Suite panel on E-Learning'
+                      : '於 E-Learning 注入 Exam Suite 面板',
                   trailing: Switch(
                     value: examSuiteEnabled,
                     onChanged: (value) {
@@ -570,11 +570,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ),
       title: Text(
         title,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w400,
+          fontSize: 15.5,
+          height: 1.3,
+          fontWeight: FontWeight.w500,
           color: enabled ? (titleColor ?? cs.onSurface) : cs.onSurface.withValues(alpha: 0.38),
-          overflow: TextOverflow.ellipsis,
         ),
       ),
       subtitle: subtitle != null

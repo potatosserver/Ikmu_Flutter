@@ -115,10 +115,12 @@ class _IKmuAppState extends ConsumerState<IKmuApp> {
   StreamSubscription<String>? _routeSub;
   IrsNotificationTarget? _deferredIrsTarget;
   String? _deferredRoute;
+  Color? _dynamicSeedColor;
 
   @override
   void initState() {
     super.initState();
+    _loadDynamicSeedColor();
     _notifSub = NotificationService.instance.onTap.listen(_openIrsFromNotification);
     _routeSub = NotificationService.instance.onRouteTap.listen(_openTargetRoute);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -132,6 +134,18 @@ class _IKmuAppState extends ConsumerState<IKmuApp> {
         _openTargetRoute(pendingRoute);
       }
     });
+  }
+
+  Future<void> _loadDynamicSeedColor() async {
+    try {
+      final argb = await const MethodChannel('com.potatossever.ikmuplus/irs_monitor')
+          .invokeMethod<int>('getDynamicSeedColor');
+      if (argb != null && mounted) {
+        setState(() => _dynamicSeedColor = Color(argb));
+      }
+    } catch (_) {
+      // 非 Android 12+ 或測試環境忽略，自動使用預設 Google Blue 色盤
+    }
   }
 
   bool _canDeepLinkNow() {
@@ -215,9 +229,9 @@ class _IKmuAppState extends ConsumerState<IKmuApp> {
       // 路由
       routerConfig: router,
       
-      // 主題
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
+      // 主題（Android 12+ 自動捕捉系統桌布 Material You 動態色，否則使用 Pixel Google Blue）
+      theme: AppTheme.light(seedColor: _dynamicSeedColor),
+      darkTheme: AppTheme.dark(seedColor: _dynamicSeedColor),
       themeMode: themeMode,
       
       // 本地化 (i18n) — 明確指定 zh_Hant_TW 與 en_US，避免 Flutter 內建文字選取工具列回退為簡體中文

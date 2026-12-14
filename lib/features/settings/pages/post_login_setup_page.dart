@@ -424,7 +424,6 @@ class _PostLoginSetupPageState extends ConsumerState<PostLoginSetupPage>
                 )
               : null,
           title: Text(l10n.setupWizardTitle),
-          centerTitle: true,
           actions: <Widget>[
             TextButton(
               onPressed: _saving ? null : _skipAll,

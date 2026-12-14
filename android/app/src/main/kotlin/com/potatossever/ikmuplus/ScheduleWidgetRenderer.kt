@@ -264,26 +264,49 @@ object ScheduleWidgetRenderer {
         density: Float,
     ): Bitmap {
         val dark = isDarkMode(context)
-        val bgSurface = if (dark) Color.parseColor("#171B21") else Color.parseColor("#FFFFFF")
-        val cardBg = if (dark) Color.parseColor("#252B34") else Color.parseColor("#F1F4F9")
-        val primary = if (dark) Color.parseColor("#9CC7FF") else Color.parseColor("#1565C0")
-        val onPrimary = if (dark) Color.parseColor("#00325E") else Color.parseColor("#FFFFFF")
-        val onSurface = if (dark) Color.parseColor("#E3E7EE") else Color.parseColor("#181C20")
-        val onSurfaceVariant = if (dark) Color.parseColor("#BFC6D1") else Color.parseColor("#526072")
-        val outline = if (dark) Color.parseColor("#424852") else Color.parseColor("#DCE3ED")
+        val isDynamic = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        val bgSurface = if (isDynamic) {
+            context.getColor(if (dark) android.R.color.system_neutral1_900 else android.R.color.system_neutral1_10)
+        } else {
+            if (dark) Color.parseColor("#13161D") else Color.parseColor("#FAF8FF")
+        }
+        val cardBg = if (isDynamic) {
+            context.getColor(if (dark) android.R.color.system_neutral1_800 else android.R.color.system_neutral1_50)
+        } else {
+            if (dark) Color.parseColor("#1F232E") else Color.parseColor("#F0EEF9")
+        }
+        val primary = if (isDynamic) {
+            context.getColor(if (dark) android.R.color.system_accent1_200 else android.R.color.system_accent1_600)
+        } else {
+            if (dark) Color.parseColor("#B4C5FF") else Color.parseColor("#3B5BA9")
+        }
+        val onPrimary = if (isDynamic) {
+            context.getColor(if (dark) android.R.color.system_accent1_800 else android.R.color.system_neutral1_0)
+        } else {
+            if (dark) Color.parseColor("#002B73") else Color.parseColor("#FFFFFF")
+        }
+        val onSurface = if (isDynamic) {
+            context.getColor(if (dark) android.R.color.system_neutral1_100 else android.R.color.system_neutral1_900)
+        } else {
+            if (dark) Color.parseColor("#E4E6F0") else Color.parseColor("#1A1B22")
+        }
+        val onSurfaceVariant = if (isDynamic) {
+            context.getColor(if (dark) android.R.color.system_neutral2_200 else android.R.color.system_neutral2_700)
+        } else {
+            if (dark) Color.parseColor("#C4C6D4") else Color.parseColor("#464754")
+        }
+        val outline = if (isDynamic) {
+            context.getColor(if (dark) android.R.color.system_neutral2_700 else android.R.color.system_neutral2_200)
+        } else {
+            if (dark) Color.parseColor("#444653") else Color.parseColor("#D8DAE8")
+        }
 
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
 
-        val cornerRadius = dp(density, 20f)
+        val cornerRadius = dp(density, 26f)
         val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bgSurface }
-        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = outline
-            style = Paint.Style.STROKE
-            strokeWidth = dp(density, 1f)
-        }
         canvas.drawRoundRect(RectF(0f, 0f, width.toFloat(), height.toFloat()), cornerRadius, cornerRadius, bgPaint)
-        canvas.drawRoundRect(RectF(1f, 1f, width - 1f, height - 1f), cornerRadius, cornerRadius, borderPaint)
 
         val pad = dp(density, 12f)
         if (courses.isEmpty()) {
@@ -427,10 +450,6 @@ object ScheduleWidgetRenderer {
         }
 
         val blockPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-        val blockBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = dp(density, 0.9f)
-        }
         val courseNamePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             textSize = dp(density, 8.8f)
             typeface = Typeface.DEFAULT_BOLD
@@ -460,9 +479,8 @@ object ScheduleWidgetRenderer {
 
             val colLeft = pad + timeColW + (c.weekday - 1) * colW + dp(density, 1.5f)
             val colRight = pad + timeColW + c.weekday * colW - dp(density, 1.5f)
-            val (bg, fg, border) = resolveColors(c, dark)
+            val (bg, fg, _) = resolveColors(c, dark)
             blockPaint.color = bg
-            blockBorderPaint.color = border
             courseNamePaint.color = fg
             roomPaint.color = fg
             roomPaint.alpha = 200
@@ -472,8 +490,7 @@ object ScheduleWidgetRenderer {
                 val top = bodyTop + sIdx * rowH + dp(density, 1f)
                 val bottom = bodyTop + (min(eIdx, visiblePeriods.size - 1) + 1) * rowH - dp(density, 1f)
                 val rect = RectF(colLeft, top, colRight, bottom)
-                canvas.drawRoundRect(rect, dp(density, 6f), dp(density, 6f), blockPaint)
-                canvas.drawRoundRect(rect, dp(density, 6f), dp(density, 6f), blockBorderPaint)
+                canvas.drawRoundRect(rect, dp(density, 10f), dp(density, 10f), blockPaint)
 
                 val availW = max(dp(density, 10f), rect.width() - dp(density, 6f))
                 val nameText = TextUtils.ellipsize(c.name, courseNamePaint, availW, TextUtils.TruncateAt.END).toString()
@@ -524,10 +541,6 @@ object ScheduleWidgetRenderer {
             textAlign = Paint.Align.CENTER
         }
         val itemPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-        val itemBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = dp(density, 0.9f)
-        }
         val weekdayLabels = if (isEn) {
             arrayOf("", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
         } else {
@@ -540,12 +553,12 @@ object ScheduleWidgetRenderer {
             val isoWeekday = IrsMonitorConfigStore.toIsoWeekday(dayCal)
             val left = pad + offset * (colW + gap)
             val rect = RectF(left, pad, left + colW, height - pad)
-            canvas.drawRoundRect(rect, dp(density, 12f), dp(density, 12f), colBgPaint)
+            canvas.drawRoundRect(rect, dp(density, 16f), dp(density, 16f), colBgPaint)
 
             val headerText = "${dateFmt.format(dayCal.time)} ${weekdayLabels[isoWeekday]}"
             if (offset == 0) {
                 val hRect = RectF(rect.left + dp(density, 6f), rect.top + dp(density, 6f), rect.right - dp(density, 6f), rect.top + dp(density, 25f))
-                canvas.drawRoundRect(hRect, dp(density, 8f), dp(density, 8f), badgePaint)
+                canvas.drawRoundRect(hRect, dp(density, 12f), dp(density, 12f), badgePaint)
                 dayTitlePaint.color = onPrimary
                 canvas.drawText(headerText, hRect.left + dp(density, 7f), hRect.top + dp(density, 13.5f), dayTitlePaint)
             } else {
@@ -580,15 +593,13 @@ object ScheduleWidgetRenderer {
             for (c in visibleCourses) {
                 if (y + itemH > rect.bottom - dp(density, 6f)) break
                 val itemRect = RectF(rect.left + dp(density, 6f), y, rect.right - dp(density, 6f), y + itemH)
-                val (bg, fg, border) = resolveColors(c, dark)
+                val (bg, fg, _) = resolveColors(c, dark)
                 itemPaint.color = bg
-                itemBorderPaint.color = border
                 namePaint.color = fg
                 timePaint.color = fg
                 timePaint.alpha = 200
 
-                canvas.drawRoundRect(itemRect, dp(density, 8f), dp(density, 8f), itemPaint)
-                canvas.drawRoundRect(itemRect, dp(density, 8f), dp(density, 8f), itemBorderPaint)
+                canvas.drawRoundRect(itemRect, dp(density, 14f), dp(density, 14f), itemPaint)
 
                 val availW = max(dp(density, 12f), itemRect.width() - dp(density, 10f))
                 val titleStr = TextUtils.ellipsize(c.name, namePaint, availW, TextUtils.TruncateAt.END).toString()
@@ -651,10 +662,6 @@ object ScheduleWidgetRenderer {
         }
 
         val itemPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-        val itemBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = dp(density, 0.9f)
-        }
         val namePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             textSize = dp(density, 11f)
             typeface = Typeface.DEFAULT_BOLD
@@ -672,15 +679,13 @@ object ScheduleWidgetRenderer {
         for (c in visibleCourses) {
             if (y + itemH > height - pad) break
             val rect = RectF(pad, y, width - pad, y + itemH)
-            val (bg, fg, border) = resolveColors(c, dark)
+            val (bg, fg, _) = resolveColors(c, dark)
             itemPaint.color = bg
-            itemBorderPaint.color = border
             namePaint.color = fg
             metaPaint.color = fg
             metaPaint.alpha = 200
 
-            canvas.drawRoundRect(rect, dp(density, 10f), dp(density, 10f), itemPaint)
-            canvas.drawRoundRect(rect, dp(density, 10f), dp(density, 10f), itemBorderPaint)
+            canvas.drawRoundRect(rect, dp(density, 16f), dp(density, 16f), itemPaint)
 
             val availW = max(dp(density, 20f), rect.width() - dp(density, 18f))
             val titleStr = TextUtils.ellipsize(c.name, namePaint, availW, TextUtils.TruncateAt.END).toString()

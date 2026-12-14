@@ -1,5 +1,5 @@
-// 搬移自 YouBike-Flutter 的 SettingGroupCard 設計
-// 外框式簡約 Material 3 分組卡片（0 elevation + outlineVariant 1px 圓角邊框）
+// Material 3 Expressive (M3E) 分段式分組卡片
+// 首尾項目大圓角 (22px)、中間項目小圓角 (6px)，以 2.5px 間距取代傳統分隔線
 
 import 'package:flutter/material.dart';
 
@@ -16,37 +16,53 @@ class SettingGroupCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final itemColor = isDark ? cs.surfaceContainer : cs.surfaceContainerLowest;
 
-    return Card(
-      elevation: 0,
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      color: theme.colorScheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: theme.colorScheme.outlineVariant,
-          width: 1,
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: Text(
-                title,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: theme.colorScheme.primary,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+    // 過濾掉傳統 Divider，改以分段圓角與間距呈現 M3 Expressive 層次
+    final items = children.where((w) => w is! Divider).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          child: Text(
+            title,
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: cs.primary,
+              fontWeight: FontWeight.w700,
             ),
-            ...children,
-          ],
+          ),
         ),
-      ),
+        for (int i = 0; i < items.length; i++) ...[
+          Material(
+            color: itemColor,
+            clipBehavior: Clip.antiAlias,
+            borderRadius: _segmentBorderRadius(i, items.length),
+            child: items[i],
+          ),
+          if (i < items.length - 1) const SizedBox(height: 2.5),
+        ],
+      ],
     );
+  }
+
+  static BorderRadius _segmentBorderRadius(int index, int count) {
+    if (count == 1) return BorderRadius.circular(22);
+    if (index == 0) {
+      return const BorderRadius.vertical(
+        top: Radius.circular(22),
+        bottom: Radius.circular(6),
+      );
+    }
+    if (index == count - 1) {
+      return const BorderRadius.vertical(
+        top: Radius.circular(6),
+        bottom: Radius.circular(22),
+      );
+    }
+    return BorderRadius.circular(6);
   }
 }

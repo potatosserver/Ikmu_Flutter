@@ -18,6 +18,7 @@ import '../../../core.dart';
 import '../../../core/api/services/wac_gate_qr_service.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/ui/responsive.dart';
+import '../../../shared/widgets/m3_expressive.dart';
 import '../../courses/pages/my_schedule_page.dart';
 import '../../mail/providers/mail_providers.dart';
 
@@ -31,6 +32,10 @@ class HomePage extends ConsumerWidget {
     final userId = authState.userId ?? '';
 
     final isWide = context.isWideAspect;
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
 
     return Scaffold(
       body: SafeArea(
@@ -38,10 +43,56 @@ class HomePage extends ConsumerWidget {
           onRefresh: () => ref.read(weatherProvider.notifier).fetchWeather(),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 108),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // M3 Expressive 頂部標題列（靠左大標題 + 右側掃描與扇貝頭像按鈕）
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.navHome,
+                        style: theme.textTheme.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: cs.onSurface,
+                        ),
+                      ),
+                    ),
+                    IconButton.filledTonal(
+                      tooltip: isEn ? 'Scan Attendance QR Code' : '掃描點名 QR Code',
+                      onPressed: () => context.push(RoutePaths.qrScanner),
+                      icon: const Icon(Icons.qr_code_scanner_rounded),
+                    ),
+                    const SizedBox(width: 8),
+                    Tooltip(
+                      message: isEn ? 'Personal QR Code' : '個人 QR Code',
+                      child: GestureDetector(
+                        onTap: userId.trim().isEmpty
+                            ? null
+                            : () => _showPersonalQrDialog(
+                                  context,
+                                  userId: userId.trim(),
+                                  password: ref.read(authControllerProvider).password ?? '',
+                                  userName: userProfile?.userName ?? '測試用戶',
+                                  isEn: isEn,
+                                ),
+                        child: M3ScallopedAvatar(
+                          size: 40,
+                          backgroundColor: cs.primaryContainer,
+                          child: Icon(
+                            Icons.qr_code_2_rounded,
+                            size: 20,
+                            color: cs.onPrimaryContainer,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               // 寬螢幕 (長寬比 >= 1.05)：歡迎卡與天氣卡並排顯示；直向則上下堆疊
               if (isWide)
                 IntrinsicHeight(
@@ -135,107 +186,80 @@ class _WelcomeSection extends ConsumerWidget {
     final target = active ?? next;
     final isInClass = active != null;
 
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Tooltip(
-                  message: isEn ? 'Personal QR Code' : '個人 QR Code',
-                  child: Material(
-                    color: cs.primaryContainer,
-                    shape: const CircleBorder(),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: userId.trim().isEmpty
-                          ? null
-                          : () => _showPersonalQrDialog(
-                                context,
-                                userId: userId.trim(),
-                                password: ref.read(authControllerProvider).password ?? '',
-                                userName: userName,
-                                isEn: isEn,
-                              ),
-                      child: SizedBox(
-                        width: 56,
-                        height: 56,
-                        child: Icon(
-                          Icons.qr_code_2_rounded,
-                          size: 28,
-                          color: cs.onPrimaryContainer,
-                        ),
+    return M3SegmentedContainer(
+      outerRadius: 24,
+      innerRadius: 6,
+      spacing: 3,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            children: [
+              M3ScallopedAvatar(
+                size: 56,
+                backgroundColor: cs.primaryContainer,
+                child: Icon(
+                  Icons.person_rounded,
+                  size: 28,
+                  color: cs.onPrimaryContainer,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.homeWelcomeBack(userName),
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.homeWelcomeBack(userName),
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        l10n.homeStudentId(userId),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                IconButton.filledTonal(
-                  tooltip: isEn ? 'Scan Attendance QR Code' : '掃描點名 QR Code',
-                  onPressed: () => context.push(RoutePaths.qrScanner),
-                  icon: const Icon(Icons.qr_code_scanner_rounded),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            if (target != null) ...[
-              _buildIntegratedClassBanner(
-                context: context,
-                target: target,
-                isInClass: isInClass,
-                diffMin: isInClass ? (activeEnd - nowMin) : (nextStart - nowMin),
-                locale: locale,
-                isEn: isEn,
-              ),
-            ] else ...[
-              Divider(color: cs.outlineVariant),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Icon(
-                    Icons.school_outlined,
-                    size: 18,
-                    color: cs.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      l10n.appSubtitle,
-                      style: theme.textTheme.bodySmall?.copyWith(
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.homeStudentId(userId),
+                      style: theme.textTheme.bodyMedium?.copyWith(
                         color: cs.onSurfaceVariant,
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
-          ],
+          ),
         ),
-      ),
+        if (target != null)
+          _buildIntegratedClassBanner(
+            context: context,
+            target: target,
+            isInClass: isInClass,
+            diffMin: isInClass ? (activeEnd - nowMin) : (nextStart - nowMin),
+            locale: locale,
+            isEn: isEn,
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.school_outlined,
+                  size: 18,
+                  color: cs.onSurfaceVariant,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.appSubtitle,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 
@@ -261,14 +285,12 @@ class _WelcomeSection extends ConsumerWidget {
 
     return Material(
       color: isInClass
-          ? cs.primaryContainer.withValues(alpha: 0.65)
-          : cs.surfaceContainerHighest.withValues(alpha: 0.5),
-      borderRadius: BorderRadius.circular(14),
-      clipBehavior: Clip.antiAlias,
+          ? cs.primaryContainer.withValues(alpha: 0.85)
+          : cs.primaryContainer.withValues(alpha: 0.45),
       child: InkWell(
         onTap: () => context.go(RoutePaths.schedule),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
             children: [
               Container(
@@ -678,7 +700,7 @@ class _QuickActions extends ConsumerWidget {
       children: [
         Text(
           l10n.homeQuickActions,
-          style: theme.textTheme.titleMedium?.copyWith(
+          style: theme.textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.w700,
             color: theme.colorScheme.onSurface,
           ),
