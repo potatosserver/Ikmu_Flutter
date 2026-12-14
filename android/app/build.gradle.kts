@@ -82,7 +82,6 @@ android {
                 "**/*.kotlin_builtins",
                 "DebugProbesKt.bin",
                 "org/eclipse/paho/client/mqttv3/package-info.html",
-                "org/eclipse/paho/client/mqttv3/internal/nls/*.properties",
             )
         }
     }
