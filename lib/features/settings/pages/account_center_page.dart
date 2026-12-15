@@ -1,6 +1,7 @@
 // 仿 Meta 帳號管理中心頁面（整合個人資料、電子郵件、密碼安全、資料清理與登出）
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../core.dart';
@@ -119,8 +120,53 @@ class AccountCenterPage extends ConsumerWidget {
               ListTile(
                 leading: Icon(Icons.mail_outline_rounded, color: cs.onSurfaceVariant),
                 title: Text(isEn ? 'KMU Email' : '校園電子郵件'),
-                subtitle: Text(email),
+                subtitle: Text(
+                  userId.isNotEmpty
+                      ? '${userId.toLowerCase().startsWith('u') ? userId : 'u$userId'}@kmu.edu.tw'
+                      : email,
+                ),
+                trailing: Icon(
+                  Icons.content_copy_rounded,
+                  size: 18,
+                  color: cs.onSurfaceVariant,
+                ),
+                onTap: () {
+                  final target = userId.isNotEmpty
+                      ? '${userId.toLowerCase().startsWith('u') ? userId : 'u$userId'}@kmu.edu.tw'
+                      : email;
+                  Clipboard.setData(ClipboardData(text: target));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(isEn ? 'Copied $target' : '已複製 $target'),
+                      duration: const Duration(seconds: 2),
+                    ),
+                  );
+                },
               ),
+              if (userId.isNotEmpty)
+                ListTile(
+                  leading: Icon(Icons.alternate_email_rounded, color: cs.onSurfaceVariant),
+                  title: Text(isEn ? 'KMU Email (Google)' : '校園電子郵件 (Google)'),
+                  subtitle: Text(
+                    '${userId.toLowerCase().startsWith('u') ? userId : 'u$userId'}@gap.kmu.edu.tw',
+                  ),
+                  trailing: Icon(
+                    Icons.content_copy_rounded,
+                    size: 18,
+                    color: cs.onSurfaceVariant,
+                  ),
+                  onTap: () {
+                    final target =
+                        '${userId.toLowerCase().startsWith('u') ? userId : 'u$userId'}@gap.kmu.edu.tw';
+                    Clipboard.setData(ClipboardData(text: target));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(isEn ? 'Copied $target' : '已複製 $target'),
+                        duration: const Duration(seconds: 2),
+                      ),
+                    );
+                  },
+                ),
             ],
           ),
 

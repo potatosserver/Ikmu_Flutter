@@ -863,6 +863,7 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
     final isEn = dialogLocale.languageCode == 'en';
     showDialog(
       context: context,
+      useRootNavigator: false,
       builder: (context) => AlertDialog(
         title: Text(course.localizedName(dialogLocale)),
         content: FutureBuilder<Map<String, dynamic>?>(
@@ -1014,6 +1015,7 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
 
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: false,
       showDragHandle: true,
       builder: (sheetCtx) => SafeArea(
         child: Padding(
@@ -1658,6 +1660,7 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
 
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: false,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (ctx) {

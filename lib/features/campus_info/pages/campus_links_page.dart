@@ -139,6 +139,7 @@ class _CampusLinksPageState extends ConsumerState<CampusLinksPage> {
 
     final added = await showDialog<CampusWebLink>(
       context: context,
+      useRootNavigator: false,
       builder: (ctx) => AlertDialog(
         title: Text(isEn ? 'Add Quick Link' : '新增常用網站'),
         content: Column(
@@ -195,6 +196,9 @@ class _CampusLinksPageState extends ConsumerState<CampusLinksPage> {
         ],
       ),
     );
+
+    titleCtrl.dispose();
+    urlCtrl.dispose();
 
     if (added != null && mounted) {
       setState(() => _customLinks.add(added));

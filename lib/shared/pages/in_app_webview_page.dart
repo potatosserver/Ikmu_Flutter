@@ -878,7 +878,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
                               IconButton(
                                 icon: Icon(
                                   isLoading
-                                      ? Icons.close_rounded
+                                      ? Icons.stop_rounded
                                       : Icons.refresh_rounded,
                                   size: 20,
                                 ),
@@ -904,16 +904,9 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
                                 height: 38,
                                 decoration: BoxDecoration(
                                   color: _isEditingUrl
-                                      ? cs.surface
-                                      : cs.surfaceContainerHighest
-                                          .withValues(alpha: 0.72),
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color: _isEditingUrl
-                                        ? cs.primary
-                                        : Colors.transparent,
-                                    width: 1.5,
-                                  ),
+                                      ? cs.surfaceContainerHighest
+                                      : cs.surfaceContainerHigh,
+                                  borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: _isEditingUrl
                                     ? Row(
@@ -1043,7 +1036,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
                                 IconButton(
                                   icon: Icon(
                                     isLoading
-                                        ? Icons.close_rounded
+                                        ? Icons.stop_rounded
                                         : Icons.refresh_rounded,
                                     size: 20,
                                   ),
@@ -1117,6 +1110,17 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
               child: Stack(
                 children: [
                   WebViewWidget(controller: _controller),
+                  if (_isEditingUrl)
+                    Positioned.fill(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () {
+                          _urlFocusNode.unfocus();
+                          setState(() => _isEditingUrl = false);
+                        },
+                        child: const ColoredBox(color: Colors.transparent),
+                      ),
+                    ),
                   if (_isAutoLoggingIn)
                     Container(
                       color: cs.surface.withValues(alpha: 0.88),

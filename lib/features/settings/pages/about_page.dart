@@ -50,6 +50,7 @@ class _AboutPageState extends State<AboutPage> {
 
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: false,
       showDragHandle: true,
       builder: (sheetCtx) => SafeArea(
         child: Padding(
@@ -64,7 +65,7 @@ class _AboutPageState extends State<AboutPage> {
                     lobes: 12,
                     amplitudeRatio: 0.024,
                     rotateBorder: true,
-                    borderColor: Colors.black87,
+                    borderColor: Theme.of(context).colorScheme.outlineVariant,
                     borderWidth: 1.5,
                     backgroundColor: cs.primaryContainer,
                     child: Image.asset(
@@ -272,7 +273,7 @@ class _AboutPageState extends State<AboutPage> {
                       lobes: 12,
                       amplitudeRatio: 0.024,
                       rotateBorder: true,
-                      borderColor: Colors.black87,
+                      borderColor: Theme.of(context).colorScheme.outlineVariant,
                       borderWidth: 1.5,
                       backgroundColor: cs.primaryContainer,
                       child: Image.asset(
@@ -332,6 +333,7 @@ class _AboutPageState extends State<AboutPage> {
                 trailing: Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
                 onTap: () => showDialog<void>(
                   context: context,
+                  useRootNavigator: false,
                   builder: (ctx) => AlertDialog(
                     title: Text(l10n.settingsPrivacy),
                     content: Text(
@@ -354,6 +356,7 @@ class _AboutPageState extends State<AboutPage> {
                 trailing: Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
                 onTap: () => showDialog<void>(
                   context: context,
+                  useRootNavigator: false,
                   builder: (ctx) => AlertDialog(
                     title: Text(l10n.settingsTerms),
                     content: Text(

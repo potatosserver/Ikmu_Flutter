@@ -346,11 +346,10 @@ class _IrsAutoDetectSettingsPageState
             elevation: 0,
             margin: const EdgeInsets.symmetric(vertical: 6),
             color: allPermsReady
-                ? cs.tertiaryContainer.withValues(alpha: 0.45)
-                : cs.secondaryContainer.withValues(alpha: 0.55),
+                ? cs.secondaryContainer.withValues(alpha: 0.45)
+                : cs.errorContainer.withValues(alpha: 0.45),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.6)),
+              borderRadius: BorderRadius.circular(20),
             ),
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -523,8 +522,19 @@ class _IrsAutoDetectSettingsPageState
                       )
                     : null,
                 isDense: true,
+                filled: true,
+                fillColor: cs.surfaceContainerHigh,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(999),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(999),
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(999),
+                  borderSide: BorderSide.none,
                 ),
               ),
             ),
@@ -541,8 +551,7 @@ class _IrsAutoDetectSettingsPageState
               elevation: 0,
               margin: EdgeInsets.zero,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: cs.outlineVariant),
+                borderRadius: BorderRadius.circular(18),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -590,16 +599,10 @@ class _IrsAutoDetectSettingsPageState
                 elevation: 0,
                 margin: const EdgeInsets.only(bottom: 10),
                 color: selectedCount > 0
-                    ? cs.primaryContainer.withValues(alpha: 0.22)
-                    : cs.surface,
+                    ? cs.primaryContainer.withValues(alpha: 0.45)
+                    : cs.surfaceContainerLowest,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  side: BorderSide(
-                    color: selectedCount > 0
-                        ? cs.primary.withValues(alpha: 0.5)
-                        : cs.outlineVariant,
-                    width: selectedCount > 0 ? 1.2 : 1,
-                  ),
+                  borderRadius: BorderRadius.circular(18),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -736,6 +739,7 @@ class _IrsAutoDetectSettingsPageState
                                 entry.teacherNo,
                               );
                               return FilterChip(
+                                side: BorderSide.none,
                                 selected: checked,
                                 label: Text(
                                   entry.teacherName.isNotEmpty

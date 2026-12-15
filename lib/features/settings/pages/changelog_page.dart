@@ -132,6 +132,7 @@ class _ChangelogPageState extends State<ChangelogPage> {
 
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: false,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (ctx) => DraggableScrollableSheet(

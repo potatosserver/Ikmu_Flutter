@@ -45,7 +45,6 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
 
   IrsMqttService? _mqttService;
   Timer? _autoSelectTimer;
-  String? _reportedAbnormalQuid;
 
   String? _selectedClassId;
   String? _selectedTeacherNo;
@@ -199,6 +198,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     if (hasBgMonitor && mounted) {
       final confirmed = await showDialog<bool>(
         context: context,
+        useRootNavigator: false,
         builder: (ctx) => AlertDialog(
           title: Text(isEn ? 'Disconnect IRS' : '斷開 IRS 連線'),
           content: Text(
@@ -234,12 +234,21 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       } catch (_) {}
     }
     if (!mounted) return;
+    _ctCountdownTimer?.cancel();
     setState(() {
       _isConnected = false;
       _isSubscribed = false;
+      _selectedClassId = null;
+      _selectedTeacherNo = null;
+      _teachers = <IrsRealtimeTeacher>[];
+      _currentSeqno = null;
       _currentQuestion = null;
       _activeQuid = null;
       _hasAnswered = false;
+      _canSubmitPaperFill = false;
+      _canAskTeacher = false;
+      _ctPeriodCount = 0;
+      _isMultiQuestionExpanded = false;
     });
   }
 
@@ -1185,6 +1194,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     });
     await showDialog<void>(
       context: context,
+      useRootNavigator: false,
       builder: (ctx) => AlertDialog(
         title: Text(isQuick ? '快問快答時間到了' : '作答時間到了'),
         actions: <Widget>[
@@ -1201,6 +1211,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     unawaited(
       showDialog<void>(
         context: context,
+        useRootNavigator: false,
         builder: (ctx) => AlertDialog(
           title: const Text('作答完成'),
           content: const Text('教師已收到您的答案！'),
@@ -1219,6 +1230,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     unawaited(
       showDialog<void>(
         context: context,
+        useRootNavigator: false,
         builder: (ctx) => AlertDialog(
           title: Text(title),
           content: Text(content),
@@ -1358,6 +1370,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
 
       final confirmed = await showDialog<bool>(
         context: context,
+        useRootNavigator: false,
         builder: (ctx) => AlertDialog(
           title: const Text('試卷確定送出?'),
           content: Text('共 ${ansList.length} 小題，送出後無法修改。'),
@@ -1434,6 +1447,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
 
     final confirmed = await showDialog<bool>(
       context: context,
+      useRootNavigator: false,
       builder: (ctx) => AlertDialog(
         title: const Text('確定送出答案？'),
         content: Text(
@@ -1503,6 +1517,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     if (!autoSubmit) {
       final confirmed = await showDialog<bool>(
         context: context,
+        useRootNavigator: false,
         builder: (ctx) => AlertDialog(
           title: Text(l10n.irsPaperFillConfirmTitle),
           content: Text(
@@ -1544,6 +1559,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         if (autoSubmit) {
           await showDialog<void>(
             context: context,
+            useRootNavigator: false,
             builder: (ctx) => AlertDialog(
               title: Text(l10n.irsPaperFillTimeoutTitle),
               content: Text(l10n.irsPaperFillTimeoutBody),
@@ -1629,23 +1645,6 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       }
     } finally {
       if (mounted) setState(() => _isSendingAsk = false);
-    }
-  }
-
-  void _reportAbnormalLeaveIfNeeded() {
-    final quid = _activeQuid;
-    if (quid != null &&
-        quid.isNotEmpty &&
-        !_hasAnswered &&
-        _reportedAbnormalQuid != quid) {
-      _reportedAbnormalQuid = quid;
-      unawaited(
-        ref.read(irsProvider.notifier).sendAbnormal(
-              quid: quid,
-              status: '2',
-              studentId: _getAnsUserId(),
-            ),
-      );
     }
   }
 
@@ -1756,9 +1755,13 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                     flex: 6,
                     child: CustomScrollView(
                       slivers: [
-                        SliverToBoxAdapter(
-                          child: _buildRealtimeSection(theme),
-                        ),
+                        if (_isConnected ||
+                            _isSubscribed ||
+                            _isAutoConnecting ||
+                            _currentQuestion != null)
+                          SliverToBoxAdapter(
+                            child: _buildRealtimeSection(theme),
+                          ),
                         if (_canSubmitPaperFill || _ctPeriodCount > 0)
                           SliverToBoxAdapter(
                             child: _buildPaperFillSection(theme),
@@ -1781,10 +1784,14 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                   SliverToBoxAdapter(
                     child: _buildClassTeacherSelector(theme),
                   ),
-                  // 即時答題區塊（置頂）
-                  SliverToBoxAdapter(
-                    child: _buildRealtimeSection(theme),
-                  ),
+                  // 即時答題區塊（連線後才顯示）
+                  if (_isConnected ||
+                      _isSubscribed ||
+                      _isAutoConnecting ||
+                      _currentQuestion != null)
+                    SliverToBoxAdapter(
+                      child: _buildRealtimeSection(theme),
+                    ),
                   if (_canSubmitPaperFill || _ctPeriodCount > 0)
                     SliverToBoxAdapter(
                       child: _buildPaperFillSection(theme),
@@ -1917,11 +1924,8 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer.withValues(alpha: 0.45),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: colorScheme.primary.withValues(alpha: 0.25),
-                      ),
+                      color: colorScheme.primaryContainer.withValues(alpha: 0.32),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1943,10 +1947,8 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                             ),
                           ],
                         ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
+                        const SizedBox(height: 10),
+                        Column(
                           children: recommendations.map((rec) {
                             final isSelected =
                                 _selectedClassId == rec.irsClass.id;
@@ -1958,40 +1960,65 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                               if (rec.scheduleCourse.classroom?.isNotEmpty == true)
                                 rec.scheduleCourse.classroom!,
                             ];
-                            return ActionChip(
-                              avatar: Icon(
-                                isSelected
-                                    ? Icons.check_circle_rounded
-                                    : (isNow
-                                        ? Icons.play_circle_filled_rounded
-                                        : Icons.schedule_rounded),
-                                size: 18,
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: Material(
                                 color: isSelected
-                                    ? colorScheme.onPrimary
-                                    : (isNow
-                                        ? colorScheme.primary
-                                        : colorScheme.onSecondaryContainer),
-                              ),
-                              label: Text(
-                                '${rec.irsClass.localizedName(Localizations.localeOf(context))}・${subtitleParts.join(' ')}',
-                                style: textTheme.labelMedium?.copyWith(
-                                  color: isSelected
-                                      ? colorScheme.onPrimary
-                                      : colorScheme.onSurface,
-                                  fontWeight: isNow || isSelected
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
+                                    ? colorScheme.primaryContainer
+                                    : colorScheme.surfaceContainerLowest,
+                                borderRadius: BorderRadius.circular(14),
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(14),
+                                  onTap: () => _onClassChanged(rec.irsClass.id),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 10,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          isSelected
+                                              ? Icons.check_circle_rounded
+                                              : (isNow
+                                                  ? Icons.play_circle_filled_rounded
+                                                  : Icons.schedule_rounded),
+                                          size: 20,
+                                          color: isSelected
+                                              ? colorScheme.onPrimaryContainer
+                                              : (isNow
+                                                  ? colorScheme.primary
+                                                  : colorScheme.onSurfaceVariant),
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: Text(
+                                            '${rec.irsClass.localizedName(Localizations.localeOf(context))} · ${subtitleParts.join(' ')}',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: textTheme.labelLarge?.copyWith(
+                                              color: isSelected
+                                                  ? colorScheme.onPrimaryContainer
+                                                  : colorScheme.onSurface,
+                                              fontWeight: isNow || isSelected
+                                                  ? FontWeight.w700
+                                                  : FontWeight.w500,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Icon(
+                                          Icons.chevron_right_rounded,
+                                          size: 18,
+                                          color: isSelected
+                                              ? colorScheme.onPrimaryContainer
+                                              : colorScheme.onSurfaceVariant,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               ),
-                              backgroundColor: isSelected
-                                  ? colorScheme.primary
-                                  : colorScheme.surfaceContainerLowest,
-                              side: BorderSide(
-                                color: isSelected || isNow
-                                    ? colorScheme.primary
-                                    : colorScheme.outlineVariant,
-                              ),
-                              onPressed: () => _onClassChanged(rec.irsClass.id),
                             );
                           }).toList(),
                         ),
@@ -2222,32 +2249,44 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
 
           // 當前題目顯示區
           if (_isSubscribed || _currentQuestion != null) ...[
-            const SizedBox(height: 16),
-            const Divider(),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             if (_currentQuestion != null)
               _buildCurrentQuestionCard(theme)
             else
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                constraints: const BoxConstraints(minHeight: 220),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 32,
+                ),
                 decoration: BoxDecoration(
                   color: theme.colorScheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(18),
                 ),
-                child: Row(
+                child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
-                      Icons.hourglass_empty_rounded,
-                      size: 16,
-                      color: theme.colorScheme.onSurfaceVariant,
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primaryContainer,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.hourglass_empty_rounded,
+                        size: 24,
+                        color: theme.colorScheme.onPrimaryContainer,
+                      ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(height: 14),
                     Text(
                       l10n.irsWaitingQuestion,
-                      style: theme.textTheme.bodyMedium?.copyWith(
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleSmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
@@ -2771,6 +2810,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       unawaited(
         showDialog<void>(
           context: context,
+          useRootNavigator: false,
           builder: (ctx) => Dialog(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -3036,93 +3076,6 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
           ),
         ],
       ),
-      ),
-    );
-  }
-
-  Widget _buildError(BuildContext context, String error, IrsNotifier notifier) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.error_outline,
-              size: 64,
-              color: Theme.of(context).colorScheme.error,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              '載入失敗',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              error,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: notifier.refresh,
-              icon: const Icon(Icons.refresh),
-              label: const Text('重試'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEmptyState(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.quiz_outlined,
-            size: 80,
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            AppLocalizations.of(context).irsNoQuestionnaires,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            AppLocalizations.of(context).irsPullToRefresh,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildListView(BuildContext context, IrsState state, IrsNotifier notifier) {
-    return SliverList(
-      delegate: SliverChildBuilderDelegate(
-        (context, index) {
-          final questionnaire = state.questionnaires[index];
-          return _QuestionnaireCard(
-            questionnaire: questionnaire,
-            onTap: () => notifier.loadQuestionnaireDetail(questionnaire.id).then((_) {
-              if (context.mounted) {
-                context.push('${RoutePaths.irs}/detail');
-              }
-            }),
-          );
-        },
-        childCount: state.questionnaires.length,
       ),
     );
   }

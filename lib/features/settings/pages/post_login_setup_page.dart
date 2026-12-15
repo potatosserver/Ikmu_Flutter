@@ -1093,6 +1093,7 @@ class _PostLoginSetupPageState extends ConsumerState<PostLoginSetupPage>
                               final checked =
                                   _selectedIrsCourses.containsKey(entry.key);
                               return FilterChip(
+                                side: BorderSide.none,
                                 selected: checked,
                                 label: Text(
                                   entry.teacherName.isNotEmpty

@@ -3,6 +3,7 @@
 // 包含事件詳細資訊頁面
 
 import 'package:flutter/material.dart' hide DateUtils;
+import '../../../shared/widgets/m3_expressive.dart';
 import 'package:flutter/gestures.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -476,34 +477,26 @@ class CalendarPage extends ConsumerWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<CalendarView>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                    value: CalendarView.month,
-                    label: Text(l10n.calendarMonth),
-                    icon: const Icon(Icons.calendar_view_month, size: 18),
-                  ),
-                  ButtonSegment(
-                    value: CalendarView.week,
-                    label: Text(l10n.calendarWeek),
-                    icon: const Icon(Icons.calendar_view_week, size: 18),
-                  ),
-                  ButtonSegment(
-                    value: CalendarView.day,
-                    label: Text(l10n.calendarDay),
-                    icon: const Icon(Icons.calendar_view_day, size: 18),
-                  ),
-                ],
-                selected: {state.view},
-                onSelectionChanged: (selection) {
-                  if (selection.isNotEmpty) {
-                    notifier.setView(selection.first);
-                  }
-                },
-              ),
+            child: M3ConnectedButtonGroup<CalendarView>(
+              items: [
+                M3ConnectedButtonItem(
+                  value: CalendarView.month,
+                  label: l10n.calendarMonth,
+                  icon: Icons.calendar_view_month,
+                ),
+                M3ConnectedButtonItem(
+                  value: CalendarView.week,
+                  label: l10n.calendarWeek,
+                  icon: Icons.calendar_view_week,
+                ),
+                M3ConnectedButtonItem(
+                  value: CalendarView.day,
+                  label: l10n.calendarDay,
+                  icon: Icons.calendar_view_day,
+                ),
+              ],
+              selectedValue: state.view,
+              onSelected: notifier.setView,
             ),
           ),
           Expanded(
@@ -762,20 +755,8 @@ class _MonthViewState extends State<_MonthView> {
 
     return Column(
       children: [
-        Container(
+        Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          decoration: BoxDecoration(
-            color: Theme.of(context)
-                .colorScheme
-                .surfaceContainerHighest
-                .withValues(alpha: 0.5),
-            border: Border(
-              bottom: BorderSide(
-                color: Theme.of(context).colorScheme.outlineVariant,
-                width: 1,
-              ),
-            ),
-          ),
           child: Row(
             children: weekdayNames
                 .map((day) => Expanded(
@@ -1629,7 +1610,6 @@ class EventDetailPage extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: color.withValues(alpha: 0.5)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -1881,7 +1861,6 @@ class _EventChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: color.withValues(alpha: 0.5)),
         ),
         child: Row(
           children: [

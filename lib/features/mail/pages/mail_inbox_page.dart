@@ -8,6 +8,7 @@
 // - 右下角懸浮「撰寫」按鈕 + 信箱伺服器設定表單
 
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/m3_expressive.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -181,11 +182,8 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
                       child: Container(
                         height: 46,
                         decoration: BoxDecoration(
-                          color: cs.surface,
+                          color: cs.surfaceContainerHigh,
                           borderRadius: BorderRadius.circular(24),
-                          border: Border.all(
-                            color: cs.outlineVariant.withValues(alpha: 0.45),
-                          ),
                         ),
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         alignment: Alignment.center,
@@ -294,36 +292,29 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
                   ],
                 ),
               ),
-              SizedBox(
-                height: 40,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  children: <Widget>[
-                    _buildFilterChip(
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: M3ConnectedButtonGroup<MailFilter>(
+                  items: [
+                    M3ConnectedButtonItem<MailFilter>(
+                      value: MailFilter.all,
                       label: l10n.mailFilterAll,
-                      selected: state.filter == MailFilter.all,
-                      onTap: () => notifier.setFilter(MailFilter.all),
                     ),
-                    const SizedBox(width: 8),
-                    _buildFilterChip(
+                    M3ConnectedButtonItem<MailFilter>(
+                      value: MailFilter.unread,
                       label: l10n.mailFilterUnread,
-                      selected: state.filter == MailFilter.unread,
-                      onTap: () => notifier.setFilter(MailFilter.unread),
                     ),
-                    const SizedBox(width: 8),
-                    _buildFilterChip(
+                    M3ConnectedButtonItem<MailFilter>(
+                      value: MailFilter.starred,
                       label: l10n.mailFilterStarred,
-                      selected: state.filter == MailFilter.starred,
-                      onTap: () => notifier.setFilter(MailFilter.starred),
                     ),
-                    const SizedBox(width: 8),
-                    _buildFilterChip(
+                    M3ConnectedButtonItem<MailFilter>(
+                      value: MailFilter.hasAttachment,
                       label: l10n.mailFilterAttachments,
-                      selected: state.filter == MailFilter.hasAttachment,
-                      onTap: () => notifier.setFilter(MailFilter.hasAttachment),
                     ),
                   ],
+                  selectedValue: state.filter,
+                  onSelected: notifier.setFilter,
                 ),
               ),
               const SizedBox(height: 4),
@@ -356,20 +347,6 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
               tooltip: l10n.mailComposeAction,
               child: const Icon(Icons.edit_outlined),
             ),
-    );
-  }
-
-  Widget _buildFilterChip({
-    required String label,
-    required bool selected,
-    required VoidCallback onTap,
-  }) {
-    return FilterChip(
-      label: Text(label),
-      selected: selected,
-      onSelected: (_) => onTap(),
-      visualDensity: VisualDensity.compact,
-      showCheckmark: false,
     );
   }
 
@@ -614,6 +591,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
                   onPressed: () async {
                     final confirmed = await showDialog<bool>(
                       context: context,
+                      useRootNavigator: false,
                       builder: (ctx) => AlertDialog(
                         title: const Text('立即清空垃圾桶'),
                         content: const Text(
@@ -665,6 +643,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
     final cs = Theme.of(context).colorScheme;
     final confirmed = await showDialog<bool>(
       context: context,
+      useRootNavigator: false,
       builder: (ctx) => AlertDialog(
         title: const Text('永久刪除信件'),
         content: Text('確定要永久刪除這 $count 封信件嗎？刪除後將無法復原。'),
@@ -1280,6 +1259,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
   Future<void> _showSwipeSettingsSheet(BuildContext context) async {
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: false,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (ctx) {

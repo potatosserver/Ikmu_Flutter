@@ -1,6 +1,7 @@
 // 最新消息頁面（對齊官方四分頁：校園公告 / 學務公告 / 教務公告 / 我的收藏，採 Material 3 設計）
 
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/m3_expressive.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -104,16 +105,42 @@ class _NewsPageState extends ConsumerState<NewsPage>
             },
           ),
         ],
-        bottom: TabBar(
-          controller: _tabController,
-          isScrollable: false,
-          labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-          tabs: <Tab>[
-            Tab(text: isEn ? 'Campus' : '校園公告'),
-            Tab(text: isEn ? 'Student' : '學務公告'),
-            Tab(text: isEn ? 'Academic' : '教務公告'),
-            Tab(text: isEn ? 'Saved' : '我的收藏'),
-          ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(54),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+            child: AnimatedBuilder(
+              animation: _tabController.animation ?? _tabController,
+              builder: (context, _) {
+                final activeIndex =
+                    (_tabController.animation?.value ?? _tabController.index.toDouble())
+                        .round()
+                        .clamp(0, 3);
+                return M3ConnectedButtonGroup<int>(
+                  items: [
+                    M3ConnectedButtonItem<int>(
+                      value: 0,
+                      label: isEn ? 'Campus' : '校園公告',
+                    ),
+                    M3ConnectedButtonItem<int>(
+                      value: 1,
+                      label: isEn ? 'Student' : '學務公告',
+                    ),
+                    M3ConnectedButtonItem<int>(
+                      value: 2,
+                      label: isEn ? 'Academic' : '教務公告',
+                    ),
+                    M3ConnectedButtonItem<int>(
+                      value: 3,
+                      label: isEn ? 'Saved' : '我的收藏',
+                    ),
+                  ],
+                  selectedValue: activeIndex,
+                  onSelected: (index) => _tabController.animateTo(index),
+                );
+              },
+            ),
+          ),
         ),
       ),
       body: TabBarView(

@@ -444,9 +444,6 @@ class _MailDetailPageState extends ConsumerState<MailDetailPage> {
                           decoration: BoxDecoration(
                             color: cs.surfaceContainerLow,
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: cs.outlineVariant.withValues(alpha: 0.6),
-                            ),
                           ),
                           child: Column(
                             children: [

@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/m3_expressive.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -333,28 +334,21 @@ class _RecordTabs extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    return SizedBox(
-      width: double.infinity,
-      child: SegmentedButton<int>(
-        segments: [
-          ButtonSegment<int>(
-            value: 0,
-            label: Text(l10n.irsHistoryAnswerTab),
-            icon: const Icon(Icons.assignment_turned_in_outlined),
-          ),
-          ButtonSegment<int>(
-            value: 1,
-            label: Text(l10n.irsHistoryAskTab),
-            icon: const Icon(Icons.question_answer_outlined),
-          ),
-        ],
-        selected: {state.historyTab},
-        onSelectionChanged: (selection) {
-          if (selection.isNotEmpty) {
-            notifier.setHistoryTab(selection.first);
-          }
-        },
-      ),
+    return M3ConnectedButtonGroup<int>(
+      items: [
+        M3ConnectedButtonItem<int>(
+          value: 0,
+          label: l10n.irsHistoryAnswerTab,
+          icon: Icons.assignment_turned_in_outlined,
+        ),
+        M3ConnectedButtonItem<int>(
+          value: 1,
+          label: l10n.irsHistoryAskTab,
+          icon: Icons.question_answer_outlined,
+        ),
+      ],
+      selectedValue: state.historyTab,
+      onSelected: notifier.setHistoryTab,
     );
   }
 }
@@ -539,10 +533,11 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
 
   showDialog(
     context: context,
+    useRootNavigator: false,
     builder: (context) {
       return Dialog(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(28),
         ),
         child: ConstrainedBox(
           constraints: BoxConstraints(
@@ -651,11 +646,8 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                         width: double.infinity,
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: colorScheme.surfaceContainerLowest,
+                          color: colorScheme.surfaceContainerLow,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: colorScheme.outlineVariant,
-                          ),
                         ),
                         child: Text(
                           record.title ?? record.description ?? '',
@@ -982,7 +974,10 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                                           const SizedBox(width: 12),
                                           Expanded(
                                             child: Text(
-                                              '$optKey. $optVal',
+                                              RegExp(r'^\s*\(?\d+[\)\.、]')
+                                                      .hasMatch(optVal)
+                                                  ? optVal
+                                                  : '$optKey. $optVal',
                                               style: theme.textTheme.bodyMedium?.copyWith(
                                                 color: colorScheme.onSurface,
                                               ),
@@ -1302,6 +1297,7 @@ Future<void> _showHistoryImageDialog(
 
   showDialog<void>(
     context: context,
+    useRootNavigator: false,
     builder: (ctx) => Dialog(
       child: Padding(
         padding: const EdgeInsets.all(16),

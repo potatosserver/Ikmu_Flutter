@@ -671,7 +671,7 @@ class _QuickActions extends ConsumerWidget {
       _QuickActionItem(
         icon: Icons.schedule_outlined,
         label: l10n.homeActionSchedule,
-        tone: _QuickActionTone.secondary,
+        tone: _QuickActionTone.primary,
         route: RoutePaths.schedule,
       ),
       _QuickActionItem(
@@ -683,13 +683,13 @@ class _QuickActions extends ConsumerWidget {
       _QuickActionItem(
         icon: Icons.article_outlined,
         label: l10n.homeActionNews,
-        tone: _QuickActionTone.secondary,
+        tone: _QuickActionTone.primary,
         route: RoutePaths.news,
       ),
       _QuickActionItem(
         icon: Icons.mail_outline_rounded,
         label: l10n.homeActionMail,
-        tone: _QuickActionTone.primary,
+        tone: _QuickActionTone.tertiary,
         route: RoutePaths.mail,
         badgeCount: ref.watch(mailProvider).inboxUnreadCount,
       ),
@@ -838,6 +838,7 @@ Future<void> _showPersonalQrDialog(
     if (!context.mounted) return;
     await showDialog<void>(
       context: context,
+      useRootNavigator: false,
       builder: (_) => _GateQrDialog(
         userId: userId,
         password: password,
