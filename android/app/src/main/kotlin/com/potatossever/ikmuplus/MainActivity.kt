@@ -61,6 +61,39 @@ class MainActivity : FlutterActivity() {
         methodChannel = channel
         channel.setMethodCallHandler { call, result ->
             when (call.method) {
+                "pinScheduleWidget" -> {
+                    val mode = call.argument<String>("mode") ?: "5day"
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                        val manager = android.appwidget.AppWidgetManager.getInstance(this)
+                        if (manager.isRequestPinAppWidgetSupported) {
+                            val providerClass = when (mode) {
+                                "1day" -> ScheduleWidget1DayProvider::class.java
+                                "3day" -> ScheduleWidget3DayProvider::class.java
+                                else -> ScheduleWidget5DayProvider::class.java
+                            }
+                            val provider = android.content.ComponentName(this, providerClass)
+                            val ok = manager.requestPinAppWidget(provider, null, null)
+                            result.success(ok)
+                        } else {
+                            result.success(false)
+                        }
+                    } else {
+                        result.success(false)
+                    }
+                }
+                "getBackgroundMonitorStatus" -> {
+                    result.success(
+                        mapOf(
+                            "isConnected" to IrsMonitorForegroundService.isMqttConnected,
+                            "activeClassId" to IrsMonitorForegroundService.activeConnectedClassId,
+                        ),
+                    )
+                }
+                "stopBackgroundMonitorForDisconnect" -> {
+                    IrsMonitorForegroundService.activeConnectedClassId = null
+                    stopService(Intent(this, IrsMonitorForegroundService::class.java))
+                    result.success(true)
+                }
                 "getDynamicSeedColor" -> {
                     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
                         result.success(getColor(android.R.color.system_accent1_500))

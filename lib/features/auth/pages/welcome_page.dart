@@ -86,7 +86,7 @@ class WelcomePage extends ConsumerWidget {
                         shape: BoxShape.circle,
                         color: cs.primaryContainer.withValues(alpha: 0.38),
                       ),
-                      child: const KmuLogo(size: 108),
+                      child: const KmuLogo(size: 216),
                     )
                         .animate()
                         .fadeIn(duration: 420.ms)

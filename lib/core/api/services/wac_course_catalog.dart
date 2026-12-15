@@ -5,6 +5,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 
 import '../models/course_models.dart';
 
@@ -191,15 +192,61 @@ class WacCourseCatalog {
     String year,
     String sem, {
     Dio? dio,
+    Map<String, String>? cookieHeader,
     Duration timeout = const Duration(seconds: 60),
   }) async {
     final client = dio ?? Dio();
     const url = 'https://wac.kmu.edu.tw/qur/qurq0006.php';
 
-    final headers = {
+    final headers = <String, dynamic>{
       'Content-Type': 'application/x-www-form-urlencoded',
       'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+      'Referer': url,
+      if (cookieHeader != null) ...cookieHeader,
     };
+
+    // 先 GET 查詢頁取得最新的 csrf_token 與 Set-Cookie（WAC 改版後需帶入 csrf_token 才能匯出 CSV）
+    String csrfToken = '';
+    try {
+      final getResp = await client.get<List<int>>(
+        url,
+        options: Options(
+          headers: <String, dynamic>{
+            'User-Agent': headers['User-Agent'],
+            if (cookieHeader != null) ...cookieHeader,
+          },
+          responseType: ResponseType.bytes,
+          sendTimeout: timeout,
+          receiveTimeout: timeout,
+          validateStatus: (status) => status != null && status < 500,
+        ),
+      );
+      final setCookies = getResp.headers.map['set-cookie'] ?? const <String>[];
+      final cookieMap = <String, String>{};
+      final existingCookie = headers['Cookie']?.toString() ?? '';
+      for (final part in existingCookie.split(';')) {
+        final idx = part.indexOf('=');
+        if (idx > 0) {
+          cookieMap[part.substring(0, idx).trim()] = part.substring(idx + 1).trim();
+        }
+      }
+      for (final raw in setCookies) {
+        final first = raw.split(';').first;
+        final idx = first.indexOf('=');
+        if (idx > 0) {
+          cookieMap[first.substring(0, idx).trim()] = first.substring(idx + 1).trim();
+        }
+      }
+      if (cookieMap.isNotEmpty) {
+        headers['Cookie'] = cookieMap.entries.map((e) => '${e.key}=${e.value}').join('; ');
+      }
+      final getHtml = latin1.decode(getResp.data ?? const <int>[]);
+      final csrfMatch = RegExp(
+        'name=["\']csrf_token["\'][^>]*value=["\']([^"\']+)["\']',
+        caseSensitive: false,
+      ).firstMatch(getHtml);
+      csrfToken = csrfMatch?.group(1) ?? cookieMap['csrf_token'] ?? '';
+    } catch (_) {}
 
     final payload = StringBuffer(
       '_CD_SYEAR=$year&_CD_SEM=$sem&_CD_DEPTNO=&_CD_GRADE=%25'
@@ -221,6 +268,9 @@ class WacCourseCatalog {
       '&m_CurRec=0&m_UPDMode=&m_InSearch=&m_SearchSQL=&m_InsSussTime=0'
       '&_CD_EMIYN=&lang=zh',
     );
+    if (csrfToken.isNotEmpty) {
+      payload.write('&csrf_token=${Uri.encodeQueryComponent(csrfToken)}');
+    }
 
     // Dio 對 String 會再做一次 encode，把 %25 變 %2525 → wac 回 HTML
     // 解法：用 FormData.fromMap 包成 raw form，並 disable URL encoding
@@ -239,23 +289,186 @@ class WacCourseCatalog {
 
     final rawBytes = response.data ?? <int>[];
 
-    String? text;
-    for (final enc in ['utf-8-sig', 'cp950', 'utf-8', 'big5']) {
+    String text;
+    try {
+      text = utf8.decode(rawBytes, allowMalformed: false);
+      if (text.startsWith('\uFEFF')) {
+        text = text.substring(1);
+      }
+    } on FormatException {
       try {
-        text = utf8.decode(rawBytes, allowMalformed: true);
-        // 用編碼標記做啟發式偵測
-        if (enc == 'utf-8-sig' && text.startsWith('\uFEFF')) {
-          text = text.substring(1);
-        }
-        break;
+        final decoded = await const MethodChannel('com.potatossever.ikmuplus/irs_monitor')
+            .invokeMethod<String>('decodeCharset', <String, dynamic>{
+          'bytes': Uint8List.fromList(rawBytes),
+          'charset': 'Big5',
+        });
+        text = decoded ?? utf8.decode(rawBytes, allowMalformed: true);
       } catch (_) {
-        continue;
+        text = utf8.decode(rawBytes, allowMalformed: true);
       }
     }
-    text ??= utf8.decode(rawBytes, allowMalformed: true);
 
     final entries = _parseCsv(text);
     return WacCourseCatalog._(year: year, sem: sem, entries: entries);
+  }
+
+  /// 免登入公開 HTML 查詢：依開課序號清單並行查詢課表時段（取代需登入的 CSV 匯出）
+  static Future<WacCourseCatalog> loadBySeqnos(
+    String year,
+    String sem,
+    List<String> seqnos, {
+    Dio? dio,
+    Duration timeout = const Duration(seconds: 15),
+  }) async {
+    final uniqueSeqnos = seqnos.map((s) => s.trim()).where((s) => s.isNotEmpty).toSet().toList();
+    if (uniqueSeqnos.isEmpty) {
+      return WacCourseCatalog._(year: year, sem: sem, entries: const []);
+    }
+
+    final client = dio ?? Dio();
+    const url = 'https://wac.kmu.edu.tw/qur/qurq0006.php';
+    final allEntries = <WacCatalogEntry>[];
+    final seen = <String>{};
+
+    const batchSize = 5;
+    for (var i = 0; i < uniqueSeqnos.length; i += batchSize) {
+      final batch = uniqueSeqnos.sublist(
+        i,
+        i + batchSize > uniqueSeqnos.length ? uniqueSeqnos.length : i + batchSize,
+      );
+      final results = await Future.wait(
+        batch.map((seqno) async {
+          try {
+            final body = '_CD_SYEAR=$year&_CD_SEM=$sem&_CD_DEPTNO=&_CD_GRADE=%25'
+                '&_CD_SEQNO=${Uri.encodeQueryComponent(seqno)}&_CD_CHINESECO=&_CD_TEA='
+                '&_CD_ROOMNO=&_CD_CSK=&_CD_CLWEEK=&_CD_LANG=&_CD_OPENYN=Y'
+                '&m_Action=%ACd%B8%DF&m_CurRec=0&lang=zh';
+            final resp = await client.post<List<int>>(
+              url,
+              data: body,
+              options: Options(
+                headers: const {
+                  'Content-Type': 'application/x-www-form-urlencoded',
+                  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+                },
+                contentType: Headers.formUrlEncodedContentType,
+                responseType: ResponseType.bytes,
+                sendTimeout: timeout,
+                receiveTimeout: timeout,
+                validateStatus: (status) => status != null && status < 500,
+              ),
+            );
+            final rawBytes = resp.data ?? const <int>[];
+            if (rawBytes.isEmpty) return const <WacCatalogEntry>[];
+            String html;
+            try {
+              html = await const MethodChannel('com.potatossever.ikmuplus/irs_monitor')
+                      .invokeMethod<String>('decodeCharset', <String, dynamic>{
+                    'bytes': Uint8List.fromList(rawBytes),
+                    'charset': 'Big5',
+                  }) ??
+                  utf8.decode(rawBytes, allowMalformed: true);
+            } catch (_) {
+              html = utf8.decode(rawBytes, allowMalformed: true);
+            }
+            return _parseHtmlRows(html, year, sem, fallbackSeqno: seqno);
+          } catch (_) {
+            return const <WacCatalogEntry>[];
+          }
+        }),
+      );
+      for (final list in results) {
+        for (final entry in list) {
+          if (seen.add(entry.uniqueKey)) {
+            allEntries.add(entry);
+          }
+        }
+      }
+    }
+
+    return WacCourseCatalog._(year: year, sem: sem, entries: allEntries);
+  }
+
+  static List<WacCatalogEntry> _parseHtmlRows(
+    String html,
+    String year,
+    String sem, {
+    required String fallbackSeqno,
+  }) {
+    const weekdayMap = <String, String>{
+      '一': '1',
+      '二': '2',
+      '三': '3',
+      '四': '4',
+      '五': '5',
+      '六': '6',
+    };
+    final trRegex = RegExp(r'<tr[^>]*>([\s\S]*?)</tr>', caseSensitive: false);
+    final tdRegex = RegExp(
+      r'<td[^>]*data-label="([^"]+)"[^>]*>([\s\S]*?)</td>',
+      caseSensitive: false,
+    );
+    final tagRegex = RegExp(r'<[^>]+>');
+
+    final out = <WacCatalogEntry>[];
+    String currentSeqno = fallbackSeqno;
+
+    for (final trMatch in trRegex.allMatches(html)) {
+      final rowHtml = trMatch.group(1) ?? '';
+      if (rowHtml.contains('<input') || rowHtml.contains('<select')) {
+        continue;
+      }
+      final cells = <String, String>{};
+      for (final tdMatch in tdRegex.allMatches(rowHtml)) {
+        final label = (tdMatch.group(1) ?? '').trim();
+        final rawVal = tdMatch.group(2) ?? '';
+        final cleanVal = rawVal
+            .replaceAll(tagRegex, '')
+            .replaceAll('&nbsp;', ' ')
+            .replaceAll(RegExp(r'\s+'), ' ')
+            .trim();
+        cells[label] = cleanVal;
+      }
+      if (cells.isEmpty) continue;
+
+      final rowSeqno = cells['開課序號'] ?? '';
+      if (rowSeqno.isNotEmpty) {
+        currentSeqno = rowSeqno;
+      }
+      if (currentSeqno.isEmpty) continue;
+
+      final room = cells['教室'] ?? '';
+      final credit = double.tryParse(cells['學分'] ?? cells['學分數'] ?? '') ?? 0.0;
+
+      for (final entry in weekdayMap.entries) {
+        final cellText = (cells[entry.key] ?? '').trim();
+        if (cellText.isEmpty) continue;
+        final parts = cellText.split(RegExp(r'[,/、\s]+'));
+        for (final part in parts) {
+          final p = part.trim().toUpperCase();
+          if (p.isEmpty) continue;
+          final range = p.split('-');
+          final bcl = range.first.trim();
+          final ecl = range.length > 1 ? range.last.trim() : bcl;
+          if (bcl.isEmpty) continue;
+          out.add(
+            WacCatalogEntry(
+              seqno: currentSeqno,
+              year: year,
+              sem: sem,
+              chineseco: '',
+              teacher: '',
+              weekday: entry.value,
+              bcl: bcl,
+              ecl: ecl,
+              room: room,
+              credit: credit,
+            ),
+          );
+        }
+      }
+    }
+    return out;
   }
 
   /// 序列化為可寫入 Hive 的 Map (避免 List<WacCatalogEntry> 寫進 Hive)

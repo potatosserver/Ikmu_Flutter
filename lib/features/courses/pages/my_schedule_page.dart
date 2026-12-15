@@ -14,6 +14,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../../core/api/models/course_models.dart';
 import '../../../core/api/models/common_models.dart';
 import '../../../core/api/services/wac_course_catalog.dart';
+import '../../../shared/widgets/m3_expressive.dart';
 import '../../../core/auth/review_demo_account.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/l10n/app_localizations.dart';
@@ -659,11 +660,20 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
 
     if (catalog == null) {
       try {
-        debugPrint('[ScheduleNotifier] 正在下載 wac 課表目錄: $year-$sem');
-        catalog = await WacCourseCatalog.load(year, sem).timeout(
-          const Duration(seconds: 30),
+        final seqnos = data.courses
+            .map((c) => c.seqno?.trim() ?? '')
+            .where((s) => s.isNotEmpty)
+            .toSet()
+            .toList();
+        debugPrint('[ScheduleNotifier] 正在透過公開 HTML 查詢 wac 課表時段: $year-$sem (${seqnos.length} 門)');
+        catalog = await WacCourseCatalog.loadBySeqnos(
+          year,
+          sem,
+          seqnos,
+        ).timeout(
+          const Duration(seconds: 20),
           onTimeout: () {
-            throw TimeoutException('wac 下載超時', const Duration(seconds: 30));
+            throw TimeoutException('wac 查詢超時', const Duration(seconds: 20));
           },
         );
         if (catalog.length > 0) {
@@ -975,6 +985,116 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
 
   final GlobalKey _exportBoundaryKey = GlobalKey();
   bool _isExporting = false;
+
+  Future<void> _showPinWidgetSheet(BuildContext context) async {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+
+    final options = [
+      (
+        mode: '1day',
+        icon: Icons.view_day_outlined,
+        title: isEn ? "Today's Schedule (Small)" : '今日課表（小）',
+        subtitle: isEn ? 'Compact daily list' : '精簡顯示今日課程與時間',
+      ),
+      (
+        mode: '3day',
+        icon: Icons.view_week_outlined,
+        title: isEn ? '3-Day Schedule (Medium)' : '三日課表（中）',
+        subtitle: isEn ? 'Today + next 2 days' : '今日與未來兩天課程總覽',
+      ),
+      (
+        mode: '5day',
+        icon: Icons.calendar_view_week_outlined,
+        title: isEn ? '5-Day Weekly Schedule (Large)' : '週課表（大）',
+        subtitle: isEn ? 'Full Mon–Fri timetable grid' : '完整週一至週五格狀課表',
+      ),
+    ];
+
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetCtx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 0, 4, 14),
+                child: Text(
+                  isEn ? 'Add Home Screen Widget' : '加入桌面小工具',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              M3SegmentedContainer(
+                children: [
+                  for (final opt in options)
+                    ListTile(
+                      leading: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: cs.primaryContainer,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          opt.icon,
+                          color: cs.onPrimaryContainer,
+                        ),
+                      ),
+                      title: Text(
+                        opt.title,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      subtitle: Text(opt.subtitle),
+                      trailing: Icon(
+                        Icons.add_circle_outline_rounded,
+                        color: cs.primary,
+                      ),
+                      onTap: () async {
+                        Navigator.of(sheetCtx).pop();
+                        await _pinScheduleWidget(opt.mode);
+                      },
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pinScheduleWidget(String mode) async {
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    bool pinned = false;
+    try {
+      pinned = await const MethodChannel('com.potatossever.ikmuplus/irs_monitor')
+              .invokeMethod<bool>('pinScheduleWidget', {'mode': mode}) ??
+          false;
+    } catch (_) {
+      pinned = false;
+    }
+    if (!mounted) return;
+    if (!pinned) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isEn
+                ? 'Please long-press your home screen and add the Ikmu Plus widget manually.'
+                : '此桌面啟動器不支援一鍵釘選，請長按桌面空白處手動新增「Ikmu Plus」小工具',
+          ),
+        ),
+      );
+    }
+  }
 
   Future<void> _exportScheduleImage(ScheduleState state) async {
     if (_isExporting) return;
@@ -1428,6 +1548,13 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
                       )
                     : null,
                 actions: [
+                  IconButton(
+                    icon: const Icon(Icons.widgets_outlined),
+                    tooltip: Localizations.localeOf(context).languageCode == 'en'
+                        ? 'Add Home Screen Widget'
+                        : '加入桌面小工具',
+                    onPressed: () => _showPinWidgetSheet(context),
+                  ),
                   if (state.courses.isNotEmpty)
                     IconButton(
                       icon: _isExporting

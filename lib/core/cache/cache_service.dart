@@ -280,4 +280,37 @@ class CacheService {
     if (_prefs == null) return Future.value(false);
     return _prefs!.remove(key);
   }
+
+  /// 取得各快取分類佔用的位元組大小
+  Future<Map<String, int>> getBoxSizesBytes() async {
+    if (_db == null) return const <String, int>{};
+    try {
+      final rows = await _db!.rawQuery(
+        'SELECT box, SUM(LENGTH(CAST(value AS BLOB))) AS bytes FROM cache GROUP BY box',
+      );
+      final map = <String, int>{};
+      for (final r in rows) {
+        final box = r['box']?.toString() ?? '';
+        final bytes = (r['bytes'] as num?)?.toInt() ?? 0;
+        if (box.isNotEmpty) {
+          map[box] = bytes;
+        }
+      }
+      return map;
+    } catch (_) {
+      return const <String, int>{};
+    }
+  }
+
+  /// 清除指定分類的快取資料
+  Future<void> clearBox(String boxName) async {
+    if (_db == null) return;
+    try {
+      await _db!.delete(
+        'cache',
+        where: 'box = ?',
+        whereArgs: [boxName],
+      );
+    } catch (_) {}
+  }
 }

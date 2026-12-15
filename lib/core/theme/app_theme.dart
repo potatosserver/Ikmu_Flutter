@@ -274,6 +274,11 @@ class AppTheme {
       textTheme: tt,
       scaffoldBackgroundColor: scheme.surfaceContainerLow,
       canvasColor: scheme.surfaceContainerLow,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+        },
+      ),
 
       // AppBar (M3 規範：靠左對齊大標題、平面無色偏)
       appBarTheme: AppBarTheme(
@@ -744,6 +749,11 @@ class AppTheme {
       textTheme: tt,
       scaffoldBackgroundColor: scheme.surface,
       canvasColor: scheme.surface,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+        },
+      ),
 
       // AppBar (M3 深色規範：靠左對齊大標題、平面無色偏)
       appBarTheme: AppBarTheme(

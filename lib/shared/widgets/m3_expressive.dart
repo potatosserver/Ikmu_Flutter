@@ -6,11 +6,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// Material 3 Expressive 12 瓣波浪扇貝形 (Scalloped / Cookie) 裁切器
+/// Material 3 Expressive 9 瓣柔和波浪扇貝形 (Scalloped / Cookie) 裁切器
 class M3ScallopedClipper extends CustomClipper<Path> {
   const M3ScallopedClipper({
     this.lobes = 12,
-    this.amplitudeRatio = 0.065,
+    this.amplitudeRatio = 0.032,
   });
 
   final int lobes;
@@ -47,34 +47,180 @@ class M3ScallopedClipper extends CustomClipper<Path> {
   }
 }
 
-/// M3 Expressive 扇貝形頭像容器
-class M3ScallopedAvatar extends StatelessWidget {
+/// M3 Expressive 扇貝形頭像容器（支援輕柔多瓣裁切與旋轉細黑框）
+class M3ScallopedAvatar extends StatefulWidget {
   const M3ScallopedAvatar({
     super.key,
     required this.child,
     this.size = 64,
     this.backgroundColor,
     this.lobes = 12,
+    this.amplitudeRatio = 0.028,
+    this.rotateBorder = false,
+    this.borderColor,
+    this.borderWidth = 1.5,
   });
 
   final Widget child;
   final double size;
   final Color? backgroundColor;
   final int lobes;
+  final double amplitudeRatio;
+  final bool rotateBorder;
+  final Color? borderColor;
+  final double borderWidth;
+
+  @override
+  State<M3ScallopedAvatar> createState() => _M3ScallopedAvatarState();
+}
+
+class _M3ScallopedAvatarState extends State<M3ScallopedAvatar>
+    with SingleTickerProviderStateMixin {
+  AnimationController? _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.rotateBorder) {
+      _controller = AnimationController(
+        vsync: this,
+        duration: const Duration(seconds: 18),
+      )..repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return ClipPath(
-      clipper: M3ScallopedClipper(lobes: lobes),
+    final clipper = M3ScallopedClipper(
+      lobes: widget.lobes,
+      amplitudeRatio: widget.amplitudeRatio,
+    );
+
+    final avatar = ClipPath(
+      clipper: clipper,
       child: Container(
-        width: size,
-        height: size,
-        color: backgroundColor ?? cs.primaryContainer,
-        child: child,
+        width: widget.size,
+        height: widget.size,
+        color: widget.backgroundColor ?? cs.primaryContainer,
+        child: widget.child,
+      ),
+    );
+
+    if (widget.borderColor == null && !widget.rotateBorder) {
+      return avatar;
+    }
+
+    final strokeColor = widget.borderColor ?? cs.outline;
+    final borderWidget = CustomPaint(
+      size: Size(widget.size, widget.size),
+      painter: _M3ScallopedBorderPainter(
+        lobes: widget.lobes,
+        amplitudeRatio: widget.amplitudeRatio,
+        color: strokeColor,
+        strokeWidth: widget.borderWidth,
+      ),
+    );
+
+    if (_controller != null) {
+      return AnimatedBuilder(
+        animation: _controller!,
+        builder: (context, child) {
+          final angle = _controller!.value * 2 * math.pi;
+          return SizedBox(
+            width: widget.size,
+            height: widget.size,
+            child: Transform.rotate(
+              angle: angle,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  ClipPath(
+                    clipper: clipper,
+                    child: Container(
+                      width: widget.size,
+                      height: widget.size,
+                      color: widget.backgroundColor ?? cs.primaryContainer,
+                      child: Transform.rotate(
+                        angle: -angle,
+                        child: Transform.scale(
+                          scale: 1.04,
+                          child: widget.child,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (widget.borderColor != null)
+                    CustomPaint(
+                      size: Size(widget.size, widget.size),
+                      painter: _M3ScallopedBorderPainter(
+                        lobes: widget.lobes,
+                        amplitudeRatio: widget.amplitudeRatio,
+                        color: widget.borderColor!,
+                        strokeWidth: widget.borderWidth,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    }
+
+    return SizedBox(
+      width: widget.size,
+      height: widget.size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          avatar,
+          borderWidget,
+        ],
       ),
     );
   }
+}
+
+class _M3ScallopedBorderPainter extends CustomPainter {
+  const _M3ScallopedBorderPainter({
+    required this.lobes,
+    required this.amplitudeRatio,
+    required this.color,
+    required this.strokeWidth,
+  });
+
+  final int lobes;
+  final double amplitudeRatio;
+  final Color color;
+  final double strokeWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = M3ScallopedClipper(
+      lobes: lobes,
+      amplitudeRatio: amplitudeRatio,
+    ).getClip(size);
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..isAntiAlias = true;
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _M3ScallopedBorderPainter oldDelegate) =>
+      oldDelegate.lobes != lobes ||
+      oldDelegate.amplitudeRatio != amplitudeRatio ||
+      oldDelegate.color != color ||
+      oldDelegate.strokeWidth != strokeWidth;
 }
 
 /// M3 Expressive 分段式清單容器（適用於 Dialog / BottomSheet / 設定頁）

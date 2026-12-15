@@ -13,9 +13,12 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/services/class_reminder_service.dart';
 import '../../../core/services/update_checker_service.dart';
 import '../../../shared/widgets/github_update_alert_dialog.dart';
+import '../../../shared/widgets/google_play_icon.dart';
 import '../../../shared/widgets/setting_group_card.dart';
+import 'about_page.dart';
+import 'account_center_page.dart';
+import 'features_settings_page.dart';
 import '../../courses/pages/my_schedule_page.dart';
-import '../../irs/services/irs_background_monitor_service.dart';
 
 class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({super.key});
@@ -98,36 +101,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final themeMode = ref.watch(themeModeProvider);
     final appLocale = ref.watch(localeProvider);
     final authState = ref.watch(authControllerProvider);
-    final irsSmartRecommend = ref.watch(irsSmartRecommendProvider);
-    final examSuiteEnabled = ref.watch(examSuiteEnabledProvider);
     final isEn = Localizations.localeOf(context).languageCode == 'en';
-    final bgState = ref.watch(irsBackgroundMonitorProvider);
-    final reminderState = ref.watch(classReminderProvider);
-    final enabledReminderCount = (reminderState.showPreClassCountdown ? 1 : 0) +
-        (reminderState.enableTenMinAlert ? 1 : 0) +
-        (reminderState.showInClassStatus ? 1 : 0);
-    final reminderShort = enabledReminderCount > 0
-        ? l10n.settingsClassRemindersSummary(enabledReminderCount)
-        : l10n.settingsClassRemindersOff;
-    final profile = authState.userProfile;
-    final hasUserId = authState.userId != null && authState.userId!.isNotEmpty;
-    final profileShort = hasUserId
-        ? (profile?.userName.isNotEmpty == true
-            ? profile!.userName
-            : authState.userId!)
-        : '-';
-
-    final bgShort = bgState.enabled
-        ? (bgState.watchedCourses.isEmpty
-            ? l10n.settingsIrsBgEmptyShort
-            : l10n.settingsIrsBgCountShort(bgState.watchedCourses.length))
-        : l10n.settingsIrsBgOffShort;
-
-    final cacheShort = _cachedEntriesCount == null
-        ? '...'
-        : (_cachedEntriesCount == 0
-            ? l10n.settingsClearCacheEmptyShort
-            : l10n.settingsClearCacheCountShort(_cachedEntriesCount!));
 
     return Scaffold(
       backgroundColor: cs.surface,
@@ -159,95 +133,46 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   onTap: () => context.push(RoutePaths.settingsLanguage),
                 ),
                 _buildItem(
-                  icon: Icons.auto_awesome_outlined,
-                  title: l10n.settingsIrsSmartRecommend,
-                  trailing: Switch(
-                    value: irsSmartRecommend,
-                    onChanged: (value) {
-                      ref
-                          .read(irsSmartRecommendProvider.notifier)
-                          .setEnabled(value);
-                    },
-                    activeTrackColor: cs.primary,
-                    activeThumbColor: cs.onPrimary,
-                  ),
-                ),
-                _buildItem(
-                  icon: Icons.extension_outlined,
-                  title: isEn
-                      ? 'Exam Suite'
-                      : 'Exam Suite 輔助套件',
+                  icon: Icons.tune_rounded,
+                  title: isEn ? 'Features, Reminders & Perms' : '功能、提醒與權限',
                   subtitle: isEn
-                      ? 'Inject Exam Suite panel on E-Learning'
-                      : '於 E-Learning 注入 Exam Suite 面板',
-                  trailing: Switch(
-                    value: examSuiteEnabled,
-                    onChanged: (value) {
-                      ref
-                          .read(examSuiteEnabledProvider.notifier)
-                          .setEnabled(value);
-                    },
-                    activeTrackColor: cs.primary,
-                    activeThumbColor: cs.onPrimary,
+                      ? 'Smart features, class reminders & permissions'
+                      : '智慧推薦、Exam Suite、上課提醒與權限',
+                  trailing: _buildValueChevron(null),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const FeaturesSettingsPage(),
+                    ),
                   ),
                 ),
               ],
             ),
 
-            // ── 提醒與權限 ──
-            SettingGroupCard(
-              title: l10n.settingsGroupRemindersAndPerms,
-              children: [
-                _buildItem(
-                  icon: Icons.alarm_outlined,
-                  title: l10n.settingsClassReminders,
-                  trailing: _buildValueChevron(reminderShort),
-                  onTap: () => context.push(RoutePaths.settingsClassReminders),
-                ),
-                _buildItem(
-                  icon: Icons.notifications_active_outlined,
-                  title: l10n.settingsIrsBgDetect,
-                  trailing: _buildValueChevron(bgShort),
-                  onTap: () => context.push(RoutePaths.irsAutoDetect),
-                ),
-                _buildItem(
-                  icon: Icons.shield_outlined,
-                  title: l10n.settingsPermissions,
-                  trailing: _buildValueChevron(null),
-                  onTap: () => context.push(RoutePaths.permissions),
-                ),
-              ],
-            ),
-
-            // ── 帳號 ──
+            // ── 帳號管理中心（仿 Meta 帳號管理中心） ──
             SettingGroupCard(
               title: l10n.settingsGroupAccount,
               children: [
                 _buildItem(
-                  icon: Icons.person_outline_rounded,
-                  title: l10n.settingsProfile,
-                  trailing: _buildValueChevron(profileShort),
-                  onTap: () => _showProfileDialog(context, authState, l10n),
-                ),
-                _buildItem(
-                  icon: Icons.lock_reset_rounded,
-                  title: l10n.settingsResetPassword,
-                  enabled: hasUserId,
+                  icon: Icons.manage_accounts_outlined,
+                  title: isEn ? 'Accounts Center' : '帳號管理中心',
+                  subtitle: isEn
+                      ? 'Account & info management'
+                      : '帳號與資訊管理',
                   trailing: _buildValueChevron(null),
-                  onTap: !hasUserId
-                      ? null
-                      : () => _showResetPasswordDialog(
-                            context,
-                            authState.userId ?? '',
-                            l10n,
-                          ),
-                ),
-                _buildItem(
-                  icon: Icons.logout_rounded,
-                  title: l10n.settingsLogout,
-                  iconColor: cs.error,
-                  titleColor: cs.error,
-                  onTap: () => _showLogoutDialog(context, l10n),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => AccountCenterPage(
+                        onResetPassword: (ctx) => _showResetPasswordDialog(
+                          ctx,
+                          authState.userId ?? '',
+                          l10n,
+                        ),
+                        onClearCache: (ctx) => _showClearCacheDialog(ctx, l10n),
+                        onClearAllData: (ctx) => _showClearAllDataDialog(ctx, l10n),
+                        onLogout: (ctx) => _showLogoutDialog(ctx, l10n),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -260,7 +185,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   icon: Icons.info_outline_rounded,
                   title: l10n.settingsAboutApp,
                   trailing: _buildValueChevron(_versionShort),
-                  onTap: () => _showAboutDialog(context, l10n),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const AboutPage(),
+                    ),
+                  ),
                 ),
                 if (!AppEnvironment.isWeb)
                   _buildItem(
@@ -278,9 +207,22 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                         : () => _checkForUpdates(l10n),
                   ),
                 if (AppEnvironment.isGooglePlay || AppEnvironment.isWeb)
-                  _buildItem(
-                    icon: Icons.shop_outlined,
-                    title: l10n.settingsOpenGooglePlay,
+                  ListTile(
+                    leading: GooglePlayIcon(
+                      size: 22,
+                      color: cs.onSurfaceVariant,
+                    ),
+                    title: Text(
+                      l10n.settingsOpenGooglePlay,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 15.5,
+                        height: 1.3,
+                        fontWeight: FontWeight.w500,
+                        color: cs.onSurface,
+                      ),
+                    ),
                     trailing: Icon(
                       Icons.open_in_new_rounded,
                       size: 20,
@@ -288,94 +230,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     ),
                     onTap: () => UpdateCheckerService().openGooglePlayStore(),
                   ),
-                _buildItem(
-                  icon: Icons.privacy_tip_outlined,
-                  title: l10n.settingsPrivacy,
-                  trailing: _buildValueChevron(null),
-                  onTap: () {
-                    final isEn =
-                        Localizations.localeOf(context).languageCode == 'en';
-                    _showInfoDialog(
-                      context,
-                      l10n: l10n,
-                      title: l10n.settingsPrivacy,
-                      content: isEn
-                          ? 'Ikmu Plus stores your session token, schedule, and public campus info caches locally on your device to speed up loading and enable offline viewing.\n\n'
-                              'All authentication and academic data are communicated directly with official Kaohsiung Medical University servers over encrypted connections and are never sent to third-party servers. You can remove local data anytime via "Clear Cache", "Sign Out", or "Clear All App Data".'
-                          : '本應用程式（Ikmu Plus）僅於裝置端儲存您的登入工作階段、課表與公開校園資訊快取，用於提升載入速度與離線瀏覽體驗。\n\n'
-                              '所有帳密驗證與校務資料均直接與高雄醫學大學官方伺服器加密通訊，不會將您的個人資料傳送至任何第三方伺服器。您隨時可透過「清除快取」、「登出」或「清除所有應用程式資料」移除本機資料。',
-                    );
-                  },
-                ),
-                _buildItem(
-                  icon: Icons.description_outlined,
-                  title: l10n.settingsTerms,
-                  trailing: _buildValueChevron(null),
-                  onTap: () {
-                    final isEn =
-                        Localizations.localeOf(context).languageCode == 'en';
-                    _showInfoDialog(
-                      context,
-                      l10n: l10n,
-                      title: l10n.settingsTerms,
-                      content: isEn
-                          ? 'Ikmu Plus helps Kaohsiung Medical University students and faculty view timetables, calendars, announcements, campus links, KMU Mail, and participate in live IRS quizzes.\n\n'
-                              'All official academic schedules, announcements, and IRS records follow the latest data from KMU servers. Please safeguard your account credentials and follow university IT security policies.'
-                          : '本應用程式提供高雄醫學大學師生查詢課表、行事曆、最新消息、常用網站、校園信箱與參與 IRS 即時答題使用。\n\n'
-                              '課表、行事曆與 IRS 題目資料皆以校方伺服器最新公告為準；使用本系統時請妥善保管個人帳號與密碼，並遵守校方資訊安全規範。',
-                    );
-                  },
-                ),
               ],
             ),
 
-            // ── 重設 App ──
-            SettingGroupCard(
-              title: l10n.settingsGroupReset,
-              children: [
-                _buildItem(
-                  icon: Icons.cleaning_services_outlined,
-                  title: l10n.settingsClearCache,
-                  trailing: _isClearingCache
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : _buildValueChevron(cacheShort),
-                  onTap: _isClearingCache
-                      ? null
-                      : () => _showClearCacheDialog(context, l10n),
-                ),
-                _buildItem(
-                  icon: Icons.replay_rounded,
-                  title: l10n.settingsViewWelcome,
-                  onTap: () =>
-                      context.push('${RoutePaths.welcome}?from=settings'),
-                ),
-                _buildItem(
-                  icon: Icons.delete_forever_outlined,
-                  title: l10n.settingsClearAllData,
-                  subtitle: l10n.settingsClearAllDataDesc,
-                  iconColor: cs.error,
-                  titleColor: cs.error,
-                  subtitleColor: cs.error.withValues(alpha: 0.85),
-                  trailing: _isResettingApp
-                      ? SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: cs.error,
-                          ),
-                        )
-                      : null,
-                  onTap: _isResettingApp
-                      ? null
-                      : () => _showClearAllDataDialog(context, l10n),
-                ),
-              ],
-            ),
             const SizedBox(height: 16),
           ],
         ),
@@ -422,6 +279,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final cs = theme.colorScheme;
     showDialog<void>(
       context: context,
+      useRootNavigator: false,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.settingsAboutApp),
         content: Column(
@@ -603,6 +461,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
     showDialog<void>(
       context: context,
+      useRootNavigator: false,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.settingsProfile),
         content: Column(
@@ -654,6 +513,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
     showDialog<void>(
       context: context,
+      useRootNavigator: false,
       barrierDismissible: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
@@ -784,6 +644,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   void _showLogoutDialog(BuildContext context, AppLocalizations l10n) {
     showDialog<void>(
       context: context,
+      useRootNavigator: false,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.settingsLogoutConfirmTitle),
         content: Text(l10n.settingsLogoutConfirmBody),
@@ -811,6 +672,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   void _showClearCacheDialog(BuildContext context, AppLocalizations l10n) {
     showDialog<void>(
       context: context,
+      useRootNavigator: false,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.settingsClearCacheConfirmTitle),
         content: Text(l10n.settingsClearCacheConfirmBody),
@@ -856,6 +718,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final cs = Theme.of(context).colorScheme;
     showDialog<void>(
       context: context,
+      useRootNavigator: false,
       builder: (ctx) => AlertDialog(
         icon: Icon(Icons.delete_forever_outlined, color: cs.error, size: 32),
         title: Text(l10n.settingsClearAllConfirmTitle),
@@ -929,6 +792,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   }) {
     showDialog<void>(
       context: context,
+      useRootNavigator: false,
       builder: (ctx) => AlertDialog(
         title: Text(title),
         content: SingleChildScrollView(

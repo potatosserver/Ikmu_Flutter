@@ -58,6 +58,9 @@ class IrsMonitorForegroundService : Service() {
         const val EXTRA_PROGRESS_CURRENT = "progress_current"
         const val EXTRA_IRS_NOTIFICATION_PAYLOAD = "irs_notification_payload"
 
+        @Volatile
+        var activeConnectedClassId: String? = null
+
         data class OngoingNotificationSpec(
             val title: String,
             val content: String,
@@ -664,6 +667,8 @@ class IrsMonitorForegroundService : Service() {
             client.subscribe(topics.toTypedArray(), qos.toIntArray())
             currentSubscribedKeys = targets.map { it.key }.toSet()
             lastSubscribedAtMillis = System.currentTimeMillis()
+            isMqttConnected = true
+            activeConnectedClassId = targets.firstOrNull()?.classId
             Log.i(TAG, "Subscribed to ${topics.size} topics: $topics")
         } catch (e: Exception) {
             Log.e(TAG, "MQTT subscribe failed: ${e.message}")
@@ -891,6 +896,17 @@ class IrsMonitorForegroundService : Service() {
         val isEn = isEnglishLocale(applicationContext)
         val courseLabel = course.className.ifEmpty { course.classId }
         val title = if (isEn) "New IRS Quiz · $courseLabel" else "IRS 新題目 · $courseLabel"
+
+        // 記錄已通知題目鍵至 FlutterSharedPreferences，避免 Flutter 端重複發送通知
+        try {
+            val dedupKey = if (quid.isNotEmpty()) "${course.classId}:$quid" else "${course.classId}:${preview.trim().hashCode()}"
+            val flutterPrefs = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+            val raw = flutterPrefs.getString("flutter.irs_notified_quiz_keys", null)
+            val jsonObj = if (!raw.isNullOrEmpty()) org.json.JSONObject(raw) else org.json.JSONObject()
+            val nowMs = System.currentTimeMillis()
+            jsonObj.put(dedupKey, nowMs)
+            flutterPrefs.edit().putString("flutter.irs_notified_quiz_keys", jsonObj.toString()).apply()
+        } catch (_: Exception) {}
 
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, ALERT_CHANNEL_ID)

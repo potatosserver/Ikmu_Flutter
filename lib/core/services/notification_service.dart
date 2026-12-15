@@ -6,7 +6,9 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -294,9 +296,32 @@ class NotificationService {
     required String questionPreview,
   }) async {
     if (kIsWeb) return;
+    // App 在前景使用中時不彈出重複系統通知（畫面已即時顯示題目）
+    if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+      return;
+    }
     if (!_initialized) {
       await initialize();
     }
+
+    // 跨層去重：若原生背景服務或 Flutter 近期已通知過同一題，不再重複發送
+    final dedupKey = (target.quid != null && target.quid!.isNotEmpty)
+        ? '${target.classId}:${target.quid}'
+        : '${target.classId}:${questionPreview.trim().hashCode}';
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final nowMs = DateTime.now().millisecondsSinceEpoch;
+      final raw = prefs.getString('irs_notified_quiz_keys');
+      final Map<String, dynamic> map =
+          raw != null && raw.isNotEmpty ? (jsonDecode(raw) as Map<String, dynamic>) : {};
+      // 清除超過 10 分鐘的舊紀錄
+      map.removeWhere((_, v) => v is! int || nowMs - v > 10 * 60 * 1000);
+      if (map.containsKey(dedupKey)) {
+        return;
+      }
+      map[dedupKey] = nowMs;
+      await prefs.setString('irs_notified_quiz_keys', jsonEncode(map));
+    } catch (_) {}
 
     final courseLabel =
         target.className.isNotEmpty ? target.className : target.classId;

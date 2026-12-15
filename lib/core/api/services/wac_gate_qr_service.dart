@@ -58,6 +58,25 @@ class WacGateQrService {
     _loggedInUserId = null;
   }
 
+  /// 確保已取得有效的 WAC Session Cookie Header（供課表目錄等需要 WAC 登入的查詢使用）
+  Future<Map<String, String>> ensureSessionCookieHeader({
+    required String userId,
+    required String password,
+    bool forceRelogin = false,
+  }) async {
+    final uid = userId.trim();
+    if (uid.isEmpty || password.isEmpty) {
+      return const <String, String>{};
+    }
+    if (_loggedInUserId != uid || forceRelogin) {
+      clearSession();
+    }
+    if (_cookies.isEmpty) {
+      await _loginWac(userId: uid, password: password);
+    }
+    return Map<String, String>.from(_cookieHeader);
+  }
+
   /// 取得最新門禁動態 QR 碼（自動管理 WAC Session，若 Cookie 過期會自動重新登入一次）
   Future<GateQrResult> fetchGateQr({
     required String userId,
