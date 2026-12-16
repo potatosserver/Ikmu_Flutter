@@ -4,6 +4,53 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+/// 當 rootNavigator 上有覆蓋頁面（如信件內文、寫信頁、內建瀏覽器或彈窗）時為 true，
+/// 讓內層 ShellRoute 的路由暫時不參與 Android 預測返回手勢，避免一次手勢同時 pop 兩層。
+final ValueNotifier<bool> rootNavigatorCoveredNotifier = ValueNotifier<bool>(
+  false,
+);
+
+class _SafePredictiveBackPageTransitionsBuilder extends PageTransitionsBuilder {
+  const _SafePredictiveBackPageTransitionsBuilder();
+
+  static const _delegate = PredictiveBackPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final isRootRoute =
+        route.navigator == Navigator.of(context, rootNavigator: true);
+    if (isRootRoute) {
+      return _delegate.buildTransitions(
+        route,
+        context,
+        animation,
+        secondaryAnimation,
+        child,
+      );
+    }
+    return _delegate.buildTransitions(
+      route,
+      context,
+      animation,
+      secondaryAnimation,
+      ValueListenableBuilder<bool>(
+        valueListenable: rootNavigatorCoveredNotifier,
+        builder: (context, covered, c) => PopScope(
+          canPop: !covered,
+          child: c!,
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
 /// 應用主題配置
 class AppTheme {
   AppTheme._();
@@ -276,7 +323,7 @@ class AppTheme {
       canvasColor: scheme.surfaceContainerLow,
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+          TargetPlatform.android: _SafePredictiveBackPageTransitionsBuilder(),
         },
       ),
 
@@ -751,7 +798,7 @@ class AppTheme {
       canvasColor: scheme.surface,
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+          TargetPlatform.android: _SafePredictiveBackPageTransitionsBuilder(),
         },
       ),
 

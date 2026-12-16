@@ -209,6 +209,10 @@ class _IKmuAppState extends ConsumerState<IKmuApp> {
   Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
     final themeMode = ref.watch(themeModeProvider);
+    final seedKey = ref.watch(themeSeedKeyProvider);
+    final effectiveSeedColor = seedKey == 'dynamic'
+        ? _dynamicSeedColor
+        : ThemeSeedKeyNotifier.presets[seedKey];
     final appLocale = ref.watch(localeProvider);
     // 確保 IRS 背景自動偵測與上課提醒服務在 App 啟動後自動依設定恢復
     ref.watch(irsBackgroundMonitorProvider);
@@ -230,8 +234,8 @@ class _IKmuAppState extends ConsumerState<IKmuApp> {
       routerConfig: router,
       
       // 主題（Android 12+ 自動捕捉系統桌布 Material You 動態色，否則使用 Pixel Google Blue）
-      theme: AppTheme.light(seedColor: _dynamicSeedColor),
-      darkTheme: AppTheme.dark(seedColor: _dynamicSeedColor),
+      theme: AppTheme.light(seedColor: effectiveSeedColor),
+      darkTheme: AppTheme.dark(seedColor: effectiveSeedColor),
       themeMode: themeMode,
       
       // 本地化 (i18n) — 明確指定 zh_Hant_TW 與 en_US，避免 Flutter 內建文字選取工具列回退為簡體中文

@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core.dart';
 import '../../../core/l10n/app_localizations.dart';
@@ -116,6 +117,36 @@ class AccountCenterPage extends ConsumerWidget {
                     color: cs.onSurfaceVariant,
                   ),
                 ),
+              ),
+              FutureBuilder<String?>(
+                future: () async {
+                  final direct = [
+                    if (profile?.deptName?.trim().isNotEmpty ?? false)
+                      profile!.deptName!.trim(),
+                    if (profile?.grade?.trim().isNotEmpty ?? false)
+                      isEn
+                          ? 'Year ${profile!.grade!.trim()}'
+                          : '${profile!.grade!.trim()} 年級',
+                  ].join(' · ');
+                  if (direct.isNotEmpty) return direct;
+                  if (userId.isEmpty) return null;
+                  final prefs = await SharedPreferences.getInstance();
+                  return prefs.getString('wac_dept_grade_v2_${userId.trim()}');
+                }(),
+                builder: (context, snap) {
+                  final dept = snap.data?.trim() ?? '';
+                  if (dept.isEmpty) return const SizedBox.shrink();
+                  return ListTile(
+                    leading: Icon(Icons.school_outlined, color: cs.onSurfaceVariant),
+                    title: Text(isEn ? 'Department & Year' : '系級'),
+                    trailing: Text(
+                      dept,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  );
+                },
               ),
               ListTile(
                 leading: Icon(Icons.mail_outline_rounded, color: cs.onSurfaceVariant),

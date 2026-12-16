@@ -66,6 +66,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
   // 當前即時題目狀態 (type: 1=快問快答, 2=單選, 3=多選, 4=填空, 99=試卷)
   IrsRealtimeQuestion? _currentQuestion;
   String? _activeQuid;
+  String? _lastSnackBarQuestionKey;
   final Map<String, bool> _selectedOptions = <String, bool>{};
   String _textAnswer = '';
 
@@ -244,6 +245,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       _currentSeqno = null;
       _currentQuestion = null;
       _activeQuid = null;
+      _lastSnackBarQuestionKey = null;
       _hasAnswered = false;
       _canSubmitPaperFill = false;
       _canAskTeacher = false;
@@ -1101,6 +1103,13 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
 
     if (!mounted) return;
 
+    if (questionId.isNotEmpty &&
+        _activeQuid == questionId &&
+        _currentQuestion != null) {
+      debugPrint('[IRS] 題目 $questionId 已在畫面作答中，忽略重複推播');
+      return;
+    }
+
     // 5. 送出已讀回報 (msgType: "98") via HTTP POST URL_IRS_MQTTSEND
     if (_selectedClassId != null && _selectedTeacherNo != null) {
       unawaited(
@@ -1140,15 +1149,22 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     );
     unawaited(IrsLiveSessionManager.instance.notifyQuestionIfNew(question));
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          questionType == '1'
-              ? '快問快答已開始，請作答！'
-              : '收到新題目：${question.content}',
-        ),
-      ),
-    );
+    final snackKey = '${questionId}_${question.content}';
+    if (snackKey != _lastSnackBarQuestionKey) {
+      _lastSnackBarQuestionKey = snackKey;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            duration: const Duration(seconds: 2),
+            content: Text(
+              questionType == '1'
+                  ? '快問快答已開始，請作答！'
+                  : '收到新題目：${question.content}',
+            ),
+          ),
+        );
+    }
   }
 
   void _startCountdown(int seconds) {
@@ -1190,6 +1206,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     final isQuick = _currentQuestion?.type == 1;
     setState(() {
       _activeQuid = null;
+      _lastSnackBarQuestionKey = null;
       _currentQuestion = null;
     });
     await showDialog<void>(
@@ -1297,6 +1314,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         setState(() {
           _hasAnswered = true;
           _activeQuid = null;
+      _lastSnackBarQuestionKey = null;
           _currentQuestion = null;
         });
         if (!mounted) return;
@@ -1403,6 +1421,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
           setState(() {
             _hasAnswered = true;
             _activeQuid = null;
+      _lastSnackBarQuestionKey = null;
             _currentQuestion = null;
           });
           if (!mounted) return;
@@ -1491,6 +1510,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
           _textAnswer = '';
           _hasAnswered = true;
           _activeQuid = null;
+      _lastSnackBarQuestionKey = null;
           _currentQuestion = null;
         });
         if (!mounted) return;
@@ -1716,6 +1736,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: Text(l10n.irsTitle),
         actions: [
           IconButton(

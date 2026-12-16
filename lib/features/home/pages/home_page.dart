@@ -6,6 +6,7 @@
 // - 使用者個人資料從 AuthController 取得
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -13,6 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr/qr.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core.dart';
 import '../../../core/api/services/wac_gate_qr_service.dart';
@@ -77,6 +79,8 @@ class HomePage extends ConsumerWidget {
                                   userId: userId.trim(),
                                   password: ref.read(authControllerProvider).password ?? '',
                                   userName: userProfile?.userName ?? '測試用戶',
+                                  deptName: userProfile?.deptName ?? '',
+                                  grade: userProfile?.grade ?? '',
                                   isEn: isEn,
                                 ),
                         child: M3ScallopedAvatar(
@@ -103,6 +107,7 @@ class HomePage extends ConsumerWidget {
                         child: _WelcomeSection(
                           userName: userProfile?.userName ?? '測試用戶',
                           userId: userId,
+                          expandHeight: true,
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -136,10 +141,12 @@ class _WelcomeSection extends ConsumerWidget {
   const _WelcomeSection({
     required this.userName,
     required this.userId,
+    this.expandHeight = false,
   });
 
   final String userName;
   final String userId;
+  final bool expandHeight;
 
   int? _toMinutes(String raw) {
     final m = RegExp(r'(\d{1,2}):(\d{2})').firstMatch(raw.trim());
@@ -186,48 +193,63 @@ class _WelcomeSection extends ConsumerWidget {
     final target = active ?? next;
     final isInClass = active != null;
 
+    final welcomeHeader = Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: expandHeight ? 24 : 20,
+        vertical: 20,
+      ),
+      child: Row(
+        children: [
+          M3ScallopedAvatar(
+            size: expandHeight ? 72 : 56,
+            backgroundColor: cs.primaryContainer,
+            child: Icon(
+              Icons.person_rounded,
+              size: expandHeight ? 36 : 28,
+              color: cs.onPrimaryContainer,
+            ),
+          ),
+          SizedBox(width: expandHeight ? 20 : 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: expandHeight
+                  ? MainAxisAlignment.center
+                  : MainAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.homeWelcomeBack(userName),
+                  style: (expandHeight
+                          ? theme.textTheme.headlineSmall
+                          : theme.textTheme.titleLarge)
+                      ?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                SizedBox(height: expandHeight ? 6 : 4),
+                Text(
+                  l10n.homeStudentId(userId),
+                  style: (expandHeight
+                          ? theme.textTheme.bodyLarge
+                          : theme.textTheme.bodyMedium)
+                      ?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+
     return M3SegmentedContainer(
       outerRadius: 24,
       innerRadius: 6,
       spacing: 3,
+      expandIndex: expandHeight ? 0 : null,
       children: [
-        Padding(
-          padding: const EdgeInsets.all(20),
-          child: Row(
-            children: [
-              M3ScallopedAvatar(
-                size: 56,
-                backgroundColor: cs.primaryContainer,
-                child: Icon(
-                  Icons.person_rounded,
-                  size: 28,
-                  color: cs.onPrimaryContainer,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.homeWelcomeBack(userName),
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.homeStudentId(userId),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+        welcomeHeader,
         if (target != null)
           _buildIntegratedClassBanner(
             context: context,
@@ -239,7 +261,10 @@ class _WelcomeSection extends ConsumerWidget {
           )
         else
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            padding: EdgeInsets.symmetric(
+              horizontal: expandHeight ? 24 : 20,
+              vertical: expandHeight ? 16 : 14,
+            ),
             child: Row(
               children: [
                 Icon(
@@ -358,10 +383,31 @@ class _WelcomeSection extends ConsumerWidget {
                         fontSize: 11.5,
                       ),
                     ),
+                    if (isInClass) ...[
+                      const SizedBox(height: 6),
+                      Builder(
+                        builder: (context) {
+                          final sMin = _toMinutes(target.startTime) ?? 0;
+                          final eMin = _toMinutes(target.endTime) ?? sMin;
+                          final now = DateTime.now();
+                          final curMin = now.hour * 60 + now.minute;
+                          final totalMin = (eMin - sMin).clamp(1, 600);
+                          final elapsedMin = (curMin - sMin).clamp(0, totalMin);
+                          return ClipRRect(
+                            borderRadius: BorderRadius.circular(999),
+                            child: LinearProgressIndicator(
+                              value: elapsedMin / totalMin,
+                              minHeight: 5,
+                              backgroundColor: cs.surface.withValues(alpha: 0.5),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
                   ],
                 ),
               ),
-              if (isInClass)
+              if (isInClass || diffMin <= 10)
                 FilledButton.tonal(
                   onPressed: () => context.go(RoutePaths.irs),
                   style: FilledButton.styleFrom(
@@ -657,10 +703,10 @@ class _QuickActions extends ConsumerWidget {
 
     final actions = [
       _QuickActionItem(
-        icon: Icons.calendar_today_outlined,
-        label: l10n.homeActionCalendar,
+        icon: Icons.schedule_outlined,
+        label: l10n.homeActionSchedule,
         tone: _QuickActionTone.primary,
-        route: RoutePaths.calendar,
+        route: RoutePaths.schedule,
       ),
       _QuickActionItem(
         icon: Icons.public_rounded,
@@ -669,10 +715,11 @@ class _QuickActions extends ConsumerWidget {
         route: RoutePaths.campusLinks,
       ),
       _QuickActionItem(
-        icon: Icons.schedule_outlined,
-        label: l10n.homeActionSchedule,
+        icon: Icons.mail_outline_rounded,
+        label: l10n.homeActionMail,
         tone: _QuickActionTone.primary,
-        route: RoutePaths.schedule,
+        route: RoutePaths.mail,
+        badgeCount: ref.watch(mailProvider).inboxUnreadCount,
       ),
       _QuickActionItem(
         icon: Icons.quiz_outlined,
@@ -681,17 +728,16 @@ class _QuickActions extends ConsumerWidget {
         route: RoutePaths.irs,
       ),
       _QuickActionItem(
-        icon: Icons.article_outlined,
-        label: l10n.homeActionNews,
+        icon: Icons.calendar_today_outlined,
+        label: l10n.homeActionCalendar,
         tone: _QuickActionTone.primary,
-        route: RoutePaths.news,
+        route: RoutePaths.calendar,
       ),
       _QuickActionItem(
-        icon: Icons.mail_outline_rounded,
-        label: l10n.homeActionMail,
+        icon: Icons.article_outlined,
+        label: l10n.homeActionNews,
         tone: _QuickActionTone.tertiary,
-        route: RoutePaths.mail,
-        badgeCount: ref.watch(mailProvider).inboxUnreadCount,
+        route: RoutePaths.news,
       ),
     ];
 
@@ -782,7 +828,7 @@ class _QuickActionCard extends ConsumerWidget {
     return Card(
       margin: EdgeInsets.zero,
       child: InkWell(
-        onTap: () => context.go(action.route),
+        onTap: () => context.push(action.route),
         borderRadius: BorderRadius.circular(20),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
@@ -823,6 +869,8 @@ Future<void> _showPersonalQrDialog(
   required String userId,
   required String password,
   required String userName,
+  String deptName = '',
+  String grade = '',
   required bool isEn,
 }) async {
   if (!kIsWeb) {
@@ -843,6 +891,8 @@ Future<void> _showPersonalQrDialog(
         userId: userId,
         password: password,
         userName: userName,
+        deptName: deptName,
+        grade: grade,
         isEn: isEn,
       ),
     );
@@ -850,7 +900,8 @@ Future<void> _showPersonalQrDialog(
     if (!kIsWeb) {
       try {
         await _screenBrightnessChannel.invokeMethod<void>(
-          'resetScreenBrightness',
+          'setScreenBrightness',
+          <String, dynamic>{'brightness': -1.0},
         );
       } catch (_) {}
     }
@@ -862,34 +913,63 @@ class _GateQrDialog extends StatefulWidget {
     required this.userId,
     required this.password,
     required this.userName,
+    required this.deptName,
+    required this.grade,
     required this.isEn,
   });
 
   final String userId;
   final String password;
   final String userName;
+  final String deptName;
+  final String grade;
   final bool isEn;
 
   @override
   State<_GateQrDialog> createState() => _GateQrDialogState();
 }
 
-class _GateQrDialogState extends State<_GateQrDialog> {
+class _GateQrDialogState extends State<_GateQrDialog> with SingleTickerProviderStateMixin {
   GateQrResult? _result;
   String? _error;
   bool _isLoading = true;
+  // ignore: unused_field
   int _remainingSec = 0;
+  int _totalSec = 30;
   Timer? _countdownTimer;
+  late final AnimationController _ringController;
+  String _resolvedDeptGrade = '';
 
   @override
   void initState() {
     super.initState();
+    _ringController = AnimationController(vsync: this, duration: const Duration(seconds: 30));
+    _resolvedDeptGrade = [
+      if (widget.deptName.trim().isNotEmpty) widget.deptName.trim(),
+      if (widget.grade.trim().isNotEmpty)
+        widget.isEn
+            ? 'Year ${widget.grade.trim()}'
+            : '${widget.grade.trim()} 年級',
+    ].join(' · ');
+    unawaited(_loadCachedDeptGrade());
     unawaited(_fetchQr());
+  }
+
+  Future<void> _loadCachedDeptGrade() async {
+    if (_resolvedDeptGrade.isNotEmpty) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final cached = prefs.getString('wac_dept_grade_v2_${widget.userId.trim()}');
+      if (mounted && cached != null && cached.trim().isNotEmpty) {
+        setState(() => _resolvedDeptGrade = cached.trim());
+      }
+    } catch (_) {}
   }
 
   @override
   void dispose() {
     _countdownTimer?.cancel();
+    _ringController.dispose();
     super.dispose();
   }
 
@@ -912,10 +992,28 @@ class _GateQrDialogState extends State<_GateQrDialog> {
       setState(() {
         _result = res;
         _remainingSec = left;
+        _totalSec = left > 0 ? left : 30;
         _isLoading = false;
         _error = null;
       });
+      _ringController.duration = Duration(seconds: _totalSec);
+      _ringController.forward(from: 0.0);
       _startCountdown();
+
+      if (_resolvedDeptGrade.isEmpty) {
+        unawaited(
+          WacGateQrService.instance
+              .fetchStudentDeptGrade(
+                userId: widget.userId,
+                password: widget.password,
+              )
+              .then((dept) {
+            if (mounted && dept != null && dept.isNotEmpty) {
+              setState(() => _resolvedDeptGrade = dept);
+            }
+          }),
+        );
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -947,133 +1045,383 @@ class _GateQrDialogState extends State<_GateQrDialog> {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final isEn = widget.isEn;
+    final size = MediaQuery.sizeOf(context);
+    final isNarrow = size.width < 600;
 
-    return AlertDialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
+    final cardWidth = isNarrow
+        ? (size.height * 0.72).clamp(430.0, 560.0)
+        : 480.0;
+    final cardHeight = isNarrow
+        ? (size.width - 28).clamp(270.0, 350.0)
+        : 296.0;
+
+    final card = Dismissible(
+      key: const ValueKey<String>('digital_student_id_dismiss'),
+      direction: DismissDirection.vertical,
+      onDismissed: (_) => Navigator.of(context).pop(),
+      child: _buildStudentIdCard(
+        theme,
+        cs,
+        isEn,
+        width: cardWidth,
+        height: cardHeight,
       ),
-      title: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.qr_code_2_rounded, color: cs.primary),
-          const SizedBox(width: 8),
-          Text(isEn ? 'Gate Access QR' : '門禁 QR 碼'),
+    );
+
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 20),
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => Navigator.of(context).pop(),
+        child: Center(
+          child: GestureDetector(
+            onTap: () {},
+            child: isNarrow
+                ? RotatedBox(quarterTurns: 1, child: card)
+                : card,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStudentIdCard(
+    ThemeData theme,
+    ColorScheme cs,
+    bool isEn, {
+    required double width,
+    required double height,
+  }) {
+    final qrBoxSize = (height - 44).clamp(186.0, 224.0);
+
+    return Container(
+      width: width,
+      height: height,
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            cs.primaryContainer,
+            cs.surfaceContainerHighest,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.24),
+            blurRadius: 28,
+            offset: const Offset(0, 12),
+          ),
         ],
       ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: cs.outlineVariant.withValues(alpha: 0.6),
-              ),
-            ),
+          // 左側：大圓框 QR Code + M3E 貝殼花瓣順時針倒數外框（點擊圖片重新整理）
+          GestureDetector(
+            onTap: _isLoading ? null : _fetchQr,
             child: SizedBox(
-              width: 220,
-              height: 220,
-              child: _isLoading
-                  ? Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          CircularProgressIndicator(color: cs.primary),
-                          const SizedBox(height: 12),
-                          Text(
-                            isEn ? 'Issuing dynamic QR...' : '正在取得動態門禁碼...',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: Colors.black54,
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  : _error != null
-                      ? Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.error_outline,
-                                  color: cs.error, size: 36),
-                              const SizedBox(height: 8),
-                              Text(
-                                _error!,
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: cs.error,
+              width: qrBoxSize,
+              height: qrBoxSize,
+              child: AnimatedBuilder(
+                animation: _ringController,
+                builder: (context, child) {
+                  final smoothProgress = (_isLoading || _error != null)
+                      ? 1.0
+                      : (1.0 - _ringController.value).clamp(0.0, 1.0);
+                  final warningT =
+                      ((0.35 - smoothProgress) / 0.25).clamp(0.0, 1.0);
+                  final ringColor = _isLoading
+                      ? cs.primary
+                      : Color.lerp(cs.primary, cs.error, warningT)!;
+                  return CustomPaint(
+                    painter: _ScallopedCountdownRingPainter(
+                      progress: smoothProgress,
+                      phase: _ringController.value * 2 * math.pi * 6.0,
+                      color: ringColor,
+                      trackColor: cs.onSurface.withValues(alpha: 0.14),
+                    ),
+                    child: child,
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: _isLoading
+                        ? const CircularProgressIndicator()
+                        : _error != null
+                            ? Icon(Icons.refresh_rounded, color: cs.error, size: 36)
+                            : SizedBox(
+                                width: qrBoxSize * 0.62,
+                                height: qrBoxSize * 0.62,
+                                child: CustomPaint(
+                                  painter: _PersonalQrCodePainter(
+                                    data: _result!.qrData,
+                                  ),
                                 ),
                               ),
-                              const SizedBox(height: 12),
-                              FilledButton.tonal(
-                                onPressed: _fetchQr,
-                                child: Text(isEn ? 'Retry' : '重試'),
-                              ),
-                            ],
-                          ),
-                        )
-                      : CustomPaint(
-                          painter: _PersonalQrCodePainter(
-                            data: _result!.qrData,
-                          ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 22),
+          // 右側：高雄醫學大學 -> 姓名 -> 科系 -> 學號 -> 條碼
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.school_rounded, size: 22, color: cs.primary),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        isEn ? 'KMU' : '高雄醫學大學',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          color: cs.primary,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.0,
                         ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  widget.userName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: cs.onSurface,
+                  ),
+                ),
+                if (_resolvedDeptGrade.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    _resolvedDeptGrade,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: cs.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 6),
+                Text(
+                  isEn ? 'ID ${widget.userId}' : '學號 ${widget.userId}',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: cs.onPrimaryContainer,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.6,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  height: 46,
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: CustomPaint(
+                    painter: _Code39BarcodePainter(
+                      data: widget.userId.trim(),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 14),
-          if (!_isLoading && _error == null)
-            Text(
-              isEn
-                  ? 'Auto-refreshes in ${_remainingSec}s'
-                  : '動態驗證碼有效倒數：$_remainingSec 秒',
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: _remainingSec <= 5 ? cs.error : cs.primary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            decoration: BoxDecoration(
-              color: cs.secondaryContainer,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              widget.userName.isNotEmpty
-                  ? '${widget.userName} · ${widget.userId}'
-                  : widget.userId,
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: cs.onSecondaryContainer,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            isEn
-                ? 'Screen brightness maximized for scanning'
-                : '已自動將螢幕調至最亮以利感應',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: cs.onSurfaceVariant,
-            ),
-            textAlign: TextAlign.center,
           ),
         ],
       ),
-      actionsAlignment: MainAxisAlignment.center,
-      actions: [
-        TextButton.icon(
-          onPressed: _isLoading ? null : _fetchQr,
-          icon: const Icon(Icons.refresh_rounded, size: 18),
-          label: Text(isEn ? 'Refresh' : '立即更新'),
-        ),
-        FilledButton.tonal(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(isEn ? 'Close' : '關閉'),
-        ),
-      ],
     );
+  }
+}
+
+class _ScallopedCountdownRingPainter extends CustomPainter {
+  _ScallopedCountdownRingPainter({
+    required this.progress,
+    required this.phase,
+    required this.color,
+    required this.trackColor,
+  });
+
+  final double progress;
+  final double phase;
+  final Color color;
+  final Color trackColor;
+
+  Path _buildWavyArcPath(
+    Offset center,
+    double baseRadius,
+    double startAngle,
+    double sweepAngle,
+    int lobes,
+    double amplitude,
+  ) {
+    final steps = math.max(24, (sweepAngle.abs() * 45).round());
+    final path = Path();
+    for (int i = 0; i <= steps; i++) {
+      final frac = i / steps;
+      final angle = startAngle + frac * sweepAngle;
+      final r = baseRadius + amplitude * math.sin(lobes * angle - phase);
+      final pt = Offset(
+        center.dx + r * math.cos(angle),
+        center.dy + r * math.sin(angle),
+      );
+      if (i == 0) {
+        path.moveTo(pt.dx, pt.dy);
+      } else {
+        path.lineTo(pt.dx, pt.dy);
+      }
+    }
+    return path;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final baseRadius = math.min(size.width, size.height) / 2 - 5;
+    const strokeW = 4.5;
+    const lobes = 18;
+    final petalFactor = ((0.97 - progress) / 0.04).clamp(0.0, 1.0);
+    final amplitude = baseRadius * 0.028 * petalFactor;
+
+    final trackPaint = Paint()
+      ..color = trackColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeW
+      ..strokeCap = StrokeCap.round;
+
+    final activePaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeW
+      ..strokeCap = StrokeCap.round;
+
+    if (progress <= 0.005) {
+      canvas.drawPath(
+        _buildWavyArcPath(center, baseRadius, -math.pi / 2, 2 * math.pi, lobes, amplitude),
+        trackPaint,
+      );
+      return;
+    }
+
+    if (progress >= 0.995) {
+      canvas.drawPath(
+        _buildWavyArcPath(center, baseRadius, -math.pi / 2, 2 * math.pi, lobes, amplitude),
+        activePaint,
+      );
+      return;
+    }
+
+    const gapAngle = 0.10;
+    final startAngle = -math.pi / 2 + (1.0 - progress) * 2 * math.pi;
+    final sweepAngle = progress * 2 * math.pi;
+
+    // 1. 畫剩餘（已流逝）的灰色波浪軌道
+    final inactiveSweep = 2 * math.pi - sweepAngle - gapAngle * 2;
+    if (inactiveSweep > 0.05) {
+      canvas.drawPath(
+        _buildWavyArcPath(
+          center,
+          baseRadius,
+          -math.pi / 2 + gapAngle,
+          inactiveSweep,
+          lobes,
+          amplitude,
+        ),
+        trackPaint,
+      );
+    }
+
+    // 2. 畫活躍的彩色波浪弧線
+    canvas.drawPath(
+      _buildWavyArcPath(center, baseRadius, startAngle, sweepAngle, lobes, amplitude),
+      activePaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _ScallopedCountdownRingPainter oldDelegate) {
+    return oldDelegate.progress != progress ||
+        oldDelegate.phase != phase ||
+        oldDelegate.color != color;
+  }
+}
+
+class _Code39BarcodePainter extends CustomPainter {
+  _Code39BarcodePainter({required this.data});
+
+  final String data;
+
+  static const Map<String, String> _code39 = {
+    '0': 'nnnwwnwnn', '1': 'wnnwnnnnw', '2': 'nnwwnnnnw',
+    '3': 'wnwwnnnnn', '4': 'nnnwwnnnw', '5': 'wnnwwnnnn',
+    '6': 'nnwwwnnnn', '7': 'nnnwnnwnw', '8': 'wnnwnnwnn',
+    '9': 'nnwwnnwnn', 'A': 'wnnnnwnnw', 'B': 'nnwnnwnnw',
+    'C': 'wnwnnwnnn', 'D': 'nnnnwwnnw', 'E': 'wnnnwwnnn',
+    'F': 'nnwnwwnnn', 'G': 'nnnnnwwnw', 'H': 'wnnnnwwnn',
+    'I': 'nnwnnwwnn', 'J': 'nnnnwwwnn', 'K': 'wnnnnnnww',
+    'L': 'nnwnnnnww', 'M': 'wnwnnnnwn', 'N': 'nnnnwnnww',
+    'O': 'wnnnwnnwn', 'P': 'nnwnwnnwn', 'Q': 'nnnnnnwww',
+    'R': 'wnnnnnwwn', 'S': 'nnwnnnwwn', 'T': 'nnnnwnwwn',
+    'U': 'wwnnnnnnw', 'V': 'nwwnnnnnw', 'W': 'wwwnnnnnn',
+    'X': 'nwnnwnnnw', 'Y': 'wwnnwnnnn', 'Z': 'nwwnwnnnn',
+    '-': 'nwnnnnwnw', '.': 'wwnnnnwnn', ' ': 'nwwnnnwnn',
+    '*': 'nwnnwnwnn',
+  };
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final encoded = '*${data.toUpperCase()}*';
+    final modules = <int>[];
+    for (int c = 0; c < encoded.length; c++) {
+      final pattern = _code39[encoded[c]];
+      if (pattern == null) continue;
+      for (int i = 0; i < 9; i++) {
+        final isBar = i.isEven;
+        final w = pattern[i] == 'w' ? 3 : 1;
+        for (int k = 0; k < w; k++) {
+          modules.add(isBar ? 1 : 0);
+        }
+      }
+      modules.add(0);
+    }
+    if (modules.isEmpty) return;
+
+    final unitW = size.width / modules.length;
+    final paint = Paint()..color = Colors.black;
+    for (int i = 0; i < modules.length; i++) {
+      if (modules[i] == 1) {
+        canvas.drawRect(
+          Rect.fromLTWH(i * unitW, 0, unitW + 0.15, size.height),
+          paint,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _Code39BarcodePainter oldDelegate) {
+    return oldDelegate.data != data;
   }
 }
 

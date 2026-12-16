@@ -80,6 +80,47 @@ final themeModeProvider = StateNotifierProvider<ThemeModeNotifier, ThemeMode>((r
   return ThemeModeNotifier();
 }, name: 'themeModeProvider');
 
+/// 主題種子色偏好鍵值（'dynamic' 代表跟隨 Android 12+ 桌布動態取色）
+final themeSeedKeyProvider =
+    StateNotifierProvider<ThemeSeedKeyNotifier, String>((ref) {
+  return ThemeSeedKeyNotifier();
+}, name: 'themeSeedKeyProvider');
+
+class ThemeSeedKeyNotifier extends StateNotifier<String> {
+  ThemeSeedKeyNotifier() : super('dynamic') {
+    _load();
+  }
+
+  static const String _prefKey = 'theme_seed_color_mode';
+
+  static const Map<String, Color> presets = <String, Color>{
+    'kmu_blue': Color(0xFF0B57D0),
+    'sage_green': Color(0xFF2E6B4E),
+    'warm_amber': Color(0xFF9C5700),
+    'lavender': Color(0xFF6750A4),
+    'rose': Color(0xFF9B4058),
+  };
+
+  Future<void> _load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_prefKey);
+      if (saved != null &&
+          (saved == 'dynamic' || presets.containsKey(saved))) {
+        state = saved;
+      }
+    } catch (_) {}
+  }
+
+  Future<void> setSeedKey(String key) async {
+    state = key;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_prefKey, key);
+    } catch (_) {}
+  }
+}
+
 /// 主題模式 Notifier
 class ThemeModeNotifier extends StateNotifier<ThemeMode> {
   ThemeModeNotifier() : super(ThemeMode.system) {

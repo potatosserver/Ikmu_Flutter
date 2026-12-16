@@ -232,6 +232,7 @@ class M3SegmentedContainer extends StatelessWidget {
     this.spacing = 2.5,
     this.outerRadius = 22,
     this.innerRadius = 6,
+    this.expandIndex,
   });
 
   final List<Widget> children;
@@ -239,6 +240,7 @@ class M3SegmentedContainer extends StatelessWidget {
   final double spacing;
   final double outerRadius;
   final double innerRadius;
+  final int? expandIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -249,15 +251,26 @@ class M3SegmentedContainer extends StatelessWidget {
         (isDark ? cs.surfaceContainer : cs.surfaceContainerLowest);
 
     return Column(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: expandIndex != null ? MainAxisSize.max : MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (int i = 0; i < children.length; i++) ...[
-          Material(
-            color: bg,
-            clipBehavior: Clip.antiAlias,
-            borderRadius: _radiusFor(i, children.length),
-            child: children[i],
-          ),
+          if (expandIndex == i)
+            Expanded(
+              child: Material(
+                color: bg,
+                clipBehavior: Clip.antiAlias,
+                borderRadius: _radiusFor(i, children.length),
+                child: children[i],
+              ),
+            )
+          else
+            Material(
+              color: bg,
+              clipBehavior: Clip.antiAlias,
+              borderRadius: _radiusFor(i, children.length),
+              child: children[i],
+            ),
           if (i < children.length - 1) SizedBox(height: spacing),
         ],
       ],

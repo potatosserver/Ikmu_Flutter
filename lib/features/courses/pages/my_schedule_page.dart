@@ -1542,6 +1542,7 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
             },
             child: Scaffold(
               appBar: AppBar(
+                automaticallyImplyLeading: false,
                 title: Text(l10n.scheduleTitle),
                 bottom: state.isRefreshing && state.courses.isNotEmpty
                     ? const PreferredSize(

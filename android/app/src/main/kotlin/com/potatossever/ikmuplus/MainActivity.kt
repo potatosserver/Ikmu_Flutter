@@ -81,6 +81,15 @@ class MainActivity : FlutterActivity() {
                         result.success(false)
                     }
                 }
+                "setScreenBrightness" -> {
+                    val value = call.argument<Double>("brightness") ?: -1.0
+                    runOnUiThread {
+                        val lp = window.attributes
+                        lp.screenBrightness = value.toFloat()
+                        window.attributes = lp
+                    }
+                    result.success(true)
+                }
                 "getBackgroundMonitorStatus" -> {
                     result.success(
                         mapOf(

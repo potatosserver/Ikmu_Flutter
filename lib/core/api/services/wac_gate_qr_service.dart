@@ -3,6 +3,8 @@
 // 回傳格式：{ "qr_data": "<base64>", "expires_at": <unix_seconds> }
 
 import 'dart:convert';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:math';
 
 import 'package:dio/dio.dart';
@@ -278,5 +280,80 @@ class WacGateQrService {
         }
       }
     }
+  }
+
+  Future<String> _decodeWacHtml(List<int> bytes) async {
+    try {
+      return utf8.decode(bytes);
+    } catch (_) {
+      try {
+        final decoded = await const MethodChannel(
+          'com.potatossever.ikmuplus/irs_monitor',
+        ).invokeMethod<String>('decodeCharset', <String, dynamic>{
+          'bytes': Uint8List.fromList(bytes),
+          'charset': 'Big5',
+        });
+        if (decoded != null && decoded.isNotEmpty) return decoded;
+      } catch (_) {}
+      return String.fromCharCodes(bytes);
+    }
+  }
+
+  /// 從 WAC 學生基本資料頁 (stu/stuaca/stum0002.php) 抓取系所與年級，並快取於本機
+  Future<String?> fetchStudentDeptGrade({
+    required String userId,
+    required String password,
+  }) async {
+    final trimmedId = userId.trim();
+    if (trimmedId.isEmpty) return null;
+    final cacheKey = 'wac_dept_grade_v2_$trimmedId';
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final cached = prefs.getString(cacheKey);
+      if (cached != null && cached.trim().isNotEmpty) {
+        return cached.trim();
+      }
+    } catch (_) {}
+
+    try {
+      final resp = await _dio.get<List<int>>(
+        'https://wac.kmu.edu.tw/stu/stuaca/stum0002.php',
+        options: Options(
+          responseType: ResponseType.bytes,
+          headers: <String, String>{
+            ..._cookieHeader,
+            'Referer': 'https://wac.kmu.edu.tw/indexstuv2.php',
+          },
+          followRedirects: true,
+          validateStatus: (s) => s != null && s < 400,
+        ),
+      );
+      final bytes = resp.data;
+      if (bytes == null || bytes.isEmpty) return null;
+      final html = await _decodeWacHtml(bytes);
+
+      final plain = html
+          .replaceAll(RegExp(r'<style[\s\S]*?</style>', caseSensitive: false), ' ')
+          .replaceAll(RegExp(r'<script[\s\S]*?</script>', caseSensitive: false), ' ')
+          .replaceAll(RegExp(r'<[^>]+>'), ' ')
+          .replaceAll('&nbsp;', ' ')
+          .replaceAll(RegExp(r'\s+'), ' ');
+
+      final match = RegExp(r'系所年級\s+([^\s]+)\s+(\d+)').firstMatch(plain);
+      if (match != null) {
+        final dept = match.group(1)?.trim() ?? '';
+        final grade = match.group(2)?.trim() ?? '';
+        if (dept.isNotEmpty) {
+          final result = grade.isNotEmpty ? '$dept $grade 年級' : dept;
+          try {
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setString(cacheKey, result);
+          } catch (_) {}
+          return result;
+        }
+      }
+    } catch (_) {}
+    return null;
   }
 }

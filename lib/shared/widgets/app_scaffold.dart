@@ -32,9 +32,6 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
   // 當前選中的標籤索引
   int _currentIndex = 0;
   DateTime? _lastBackPressedAt;
-  final List<String> _routeHistory = <String>[];
-  String? _lastLocation;
-  bool _isNavigatingBack = false;
 
   // 主要功能頁面路由對應
   final List<_NavItem> _navItems = const [
@@ -45,10 +42,10 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
       label: '首頁',
     ),
     _NavItem(
-      path: RoutePaths.calendar,
-      icon: Icons.calendar_today_outlined,
-      activeIcon: Icons.calendar_today,
-      label: '行事曆',
+      path: RoutePaths.mail,
+      icon: Icons.mail_outline_rounded,
+      activeIcon: Icons.mail_rounded,
+      label: '校園信箱',
     ),
     _NavItem(
       path: RoutePaths.schedule,
@@ -120,46 +117,63 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
     }
   }
 
+  GoRouterDelegate? _routerDelegate;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final delegate = GoRouter.of(context).routerDelegate;
+    if (_routerDelegate != delegate) {
+      _routerDelegate?.removeListener(_onRouteChanged);
+      _routerDelegate = delegate;
+      _routerDelegate?.addListener(_onRouteChanged);
+    }
     _updateIndexFromRoute();
   }
 
-  void _updateIndexFromRoute() {
-    final location = GoRouterState.of(context).matchedLocation;
+  @override
+  void dispose() {
+    _routerDelegate?.removeListener(_onRouteChanged);
+    super.dispose();
+  }
 
-    // 記錄分頁／頁面切換歷史，讓系統返回鍵能依序退回，最後回到首頁才允許退出 App
-    if (_lastLocation != null && _lastLocation != location) {
-      if (_isNavigatingBack) {
-        _isNavigatingBack = false;
-      } else if (location == RoutePaths.home) {
-        _routeHistory.clear();
-      } else {
-        if (_routeHistory.isEmpty || _routeHistory.last != _lastLocation) {
-          _routeHistory.add(_lastLocation!);
-          if (_routeHistory.length > 20) {
-            _routeHistory.removeAt(0);
-          }
-        }
-      }
+  void _onRouteChanged() {
+    if (mounted) _updateIndexFromRoute();
+  }
+
+  String _currentLocation(BuildContext context) {
+    final config = GoRouter.of(context).routerDelegate.currentConfiguration;
+    if (config.isNotEmpty) {
+      return config.last.matchedLocation;
     }
-    _lastLocation = location;
+    return GoRouterState.of(context).matchedLocation;
+  }
 
-    for (int i = 0; i < _navItems.length; i++) {
+  void _updateIndexFromRoute() {
+    final location = _currentLocation(context);
+    int nextIndex = 0;
+    for (int i = 1; i < _navItems.length; i++) {
       if (location.startsWith(_navItems[i].path)) {
-        if (_currentIndex != i) {
-          setState(() => _currentIndex = i);
-        }
+        nextIndex = i;
         break;
       }
+    }
+    if (_currentIndex != nextIndex) {
+      setState(() => _currentIndex = nextIndex);
     }
   }
 
   void _onTap(int index) {
     final path = _navItems[index].path;
-    if (GoRouterState.of(context).matchedLocation != path) {
-      context.go(path);
+    final current = _currentLocation(context);
+    if (current != path) {
+      if (index == 0) {
+        context.go(path);
+      } else if (GoRouter.of(context).canPop()) {
+        context.pushReplacement(path);
+      } else {
+        context.push(path);
+      }
     }
     setState(() => _currentIndex = index);
   }
@@ -168,8 +182,8 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
     switch (path) {
       case RoutePaths.home:
         return l10n.navHome;
-      case RoutePaths.calendar:
-        return l10n.navCalendar;
+      case RoutePaths.mail:
+        return l10n.homeActionMail;
       case RoutePaths.schedule:
         return l10n.navSchedule;
       case RoutePaths.irs:
@@ -188,21 +202,10 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
       return;
     }
 
-    final location = GoRouterState.of(context).matchedLocation;
+    final location = _currentLocation(context);
 
-    // 1. 優先依序退回先前瀏覽過的分頁／功能頁
-    while (_routeHistory.isNotEmpty) {
-      final previous = _routeHistory.removeLast();
-      if (previous != location) {
-        _isNavigatingBack = true;
-        context.go(previous);
-        return;
-      }
-    }
-
-    // 2. 若歷史堆疊已空但目前不在首頁，先回到首頁，不可直接關閉 App
+    // 若目前不在首頁，先回到首頁，不可直接關閉 App
     if (location != RoutePaths.home) {
-      _isNavigatingBack = true;
       context.go(RoutePaths.home);
       return;
     }
@@ -231,7 +234,7 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final useRail = context.useNavigationRail;
-    final extendedRail = context.useExtendedNavigationRail;
+    final extendedRail = MediaQuery.sizeOf(context).width >= 1000;
 
     final Widget scaffold;
     if (useRail) {
@@ -243,14 +246,15 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
                 selectedIndex: _currentIndex,
                 onDestinationSelected: _onTap,
                 extended: extendedRail,
+                groupAlignment: 0.0,
                 labelType: extendedRail
                     ? NavigationRailLabelType.none
                     : NavigationRailLabelType.all,
-                backgroundColor: theme.colorScheme.surfaceContainer,
-                indicatorColor: theme.colorScheme.secondaryContainer,
+                backgroundColor: theme.colorScheme.surface,
+                indicatorColor: theme.colorScheme.primaryContainer,
                 indicatorShape: const StadiumBorder(),
                 selectedIconTheme: IconThemeData(
-                  color: theme.colorScheme.onSecondaryContainer,
+                  color: theme.colorScheme.onPrimaryContainer,
                 ),
                 unselectedIconTheme: IconThemeData(
                   color: theme.colorScheme.onSurfaceVariant,
@@ -272,11 +276,6 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
                       ),
                     )
                     .toList(),
-              ),
-              VerticalDivider(
-                width: 1,
-                thickness: 1,
-                color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
               ),
               Expanded(child: widget.child),
             ],
@@ -310,9 +309,12 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
 
     return BackButtonListener(
       onBackButtonPressed: () async {
-        // 若有彈窗、BottomSheet 或透過 rootNavigator push 的頁面（如內建瀏覽器／掃描頁），交由原路由處理
-        if (Navigator.of(context, rootNavigator: true).canPop()) {
-          return false;
+        // 若有彈窗、BottomSheet 或透過 rootNavigator push 的頁面（如信件內文／內建瀏覽器／掃描頁），
+        // 直接由 rootNavigator 執行 maybePop，避免落回 GoRouterDelegate 誤 pop ShellRoute 回首頁
+        final rootNav = Navigator.of(context, rootNavigator: true);
+        if (rootNav.canPop()) {
+          await rootNav.maybePop();
+          return true;
         }
         // 若 GoRouter 堆疊中有子頁面（如設定子頁、公告內文），交由 GoRouter pop
         if (GoRouter.of(context).canPop()) {
@@ -323,7 +325,7 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
         return true;
       },
       child: PopScope(
-        canPop: false,
+        canPop: GoRouter.of(context).canPop(),
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) {
             _handleSystemBack(context, l10n);

@@ -16,6 +16,7 @@ import '../../../shared/widgets/github_update_alert_dialog.dart';
 import '../../../shared/widgets/google_play_icon.dart';
 import '../../../shared/widgets/setting_group_card.dart';
 import 'about_page.dart';
+import 'appearance_settings_page.dart';
 import 'account_center_page.dart';
 import 'features_settings_page.dart';
 import '../../courses/pages/my_schedule_page.dart';
@@ -106,6 +107,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     return Scaffold(
       backgroundColor: cs.surface,
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: Text(l10n.settingsTitle),
         backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,
@@ -124,7 +126,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   icon: Icons.palette_outlined,
                   title: l10n.settingsTheme,
                   trailing: _buildValueChevron(_themeLabel(themeMode, l10n)),
-                  onTap: () => context.push(RoutePaths.settingsTheme),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const AppearanceSettingsPage(),
+                    ),
+                  ),
                 ),
                 _buildItem(
                   icon: Icons.language_outlined,

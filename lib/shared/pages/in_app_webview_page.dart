@@ -812,7 +812,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
     final omnibar = _formattedOmnibarParts;
 
     return PopScope(
-      canPop: false,
+      canPop: !_isEditingUrl && !_canGoBack,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
         if (_isEditingUrl) {

@@ -34,6 +34,33 @@ class _RouterRefreshNotifier extends ChangeNotifier {
   void trigger() => notifyListeners();
 }
 
+class _RootNavigatorCoverObserver extends NavigatorObserver {
+  void _sync(Route<dynamic>? topRoute) {
+    rootNavigatorCoveredNotifier.value =
+        topRoute != null && !topRoute.isFirst;
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _sync(route);
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _sync(previousRoute);
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _sync(previousRoute);
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    _sync(newRoute);
+  }
+}
+
 /// 路由 Provider
 final routerProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _RouterRefreshNotifier();
@@ -61,6 +88,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
       initialLocation: RoutePaths.splash,
       refreshListenable: refreshNotifier,
+      observers: [_RootNavigatorCoverObserver()],
       redirect: (context, state) {
         final auth = ref.read(authControllerProvider);
         final reminder = ref.read(classReminderProvider);
