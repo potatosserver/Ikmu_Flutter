@@ -19,6 +19,7 @@ class ReviewDemoAccount {
   /// 提供給應用程式商店（Google Play / App Store）審查使用的測試帳號與密碼
   static const String userId = 'demo_reviewer';
   static const String password = 'IkmuReview2026!';
+  static const String demoStudentId = '115000001';
   static const String demoToken = 'demo_store_review_token';
 
   static bool isDemoCredentials(String inputUserId, String inputPassword) {
@@ -29,17 +30,17 @@ class ReviewDemoAccount {
 
   static bool isDemoUser(String? inputUserId) {
     if (AppEnvironment.isWebSimulator) return true;
-    return inputUserId != null &&
-        inputUserId.trim().toLowerCase() == userId;
+    final normalized = inputUserId?.trim().toLowerCase();
+    return normalized == userId || normalized == demoStudentId;
   }
 
   static const UserProfile demoProfile = UserProfile(
-    userId: userId,
-    userName: 'KMU Demo Student',
+    userId: demoStudentId,
+    userName: '高醫體驗生',
     userType: '學生',
     deptName: '醫學資訊學系',
     grade: '2',
-    email: 'demo.student@kmu.example.edu.tw',
+    email: 'u115000001@kmu.edu.tw',
   );
 
   static const List<SemesterInfo> demoSemesters = <SemesterInfo>[
@@ -338,10 +339,10 @@ class ReviewDemoAccount {
         secno: '1003',
         period: 120,
         options: <IrsRealtimeOption>[
-          IrsRealtimeOption(key: '1', value: 'A. 啟用雙因素驗證 (2FA) 並確認網址網域'),
-          IrsRealtimeOption(key: '2', value: 'B. 所有網站都使用同一組密碼方便記憶'),
-          IrsRealtimeOption(key: '3', value: 'C. 直接點擊陌生信件中的登入連結'),
-          IrsRealtimeOption(key: '4', value: 'D. 將密碼寫在瀏覽器書籤名稱中'),
+          IrsRealtimeOption(key: '1', value: '啟用雙因素驗證 (2FA) 並確認網址網域'),
+          IrsRealtimeOption(key: '2', value: '所有網站都使用同一組密碼方便記憶'),
+          IrsRealtimeOption(key: '3', value: '直接點擊陌生信件中的登入連結'),
+          IrsRealtimeOption(key: '4', value: '將密碼寫在瀏覽器書籤名稱中'),
         ],
       );
     }
@@ -353,10 +354,10 @@ class ReviewDemoAccount {
       secno: '1004',
       period: 120,
       options: <IrsRealtimeOption>[
-        IrsRealtimeOption(key: '1', value: 'A. [0, 2, 4]'),
-        IrsRealtimeOption(key: '2', value: 'B. [2, 4, 6]'),
-        IrsRealtimeOption(key: '3', value: 'C. [0, 1, 2]'),
-        IrsRealtimeOption(key: '4', value: 'D. [1, 2, 3]'),
+        IrsRealtimeOption(key: '1', value: '[0, 2, 4]'),
+        IrsRealtimeOption(key: '2', value: '[2, 4, 6]'),
+        IrsRealtimeOption(key: '3', value: '[0, 1, 2]'),
+        IrsRealtimeOption(key: '4', value: '[1, 2, 3]'),
       ],
     );
   }
