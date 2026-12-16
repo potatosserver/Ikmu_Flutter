@@ -8,8 +8,8 @@ enum LegalDocumentType {
 
 class LegalDocumentPage extends StatefulWidget {
   const LegalDocumentPage({
-    super.key,
     required this.type,
+    super.key,
   });
 
   final LegalDocumentType type;
@@ -56,11 +56,15 @@ class _LegalDocumentPageState extends State<LegalDocumentPage> {
     }
   }
 
-  Future<void> _fetchDocument() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+  Future<void> _fetchDocument({bool showLoading = true}) async {
+    if (showLoading && _content == null) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    } else if (_error != null) {
+      setState(() => _error = null);
+    }
     try {
       final uri = Uri.parse('$_rawBase/$_fileName');
       final res = await http.get(uri).timeout(const Duration(seconds: 12));
@@ -85,29 +89,12 @@ class _LegalDocumentPageState extends State<LegalDocumentPage> {
     }
   }
 
-  void _toggleLanguage() {
-    setState(() => _isEn = !_isEn);
-    _fetchDocument();
-  }
-
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
         title: Text(_title),
-        actions: [
-          TextButton.icon(
-            onPressed: _toggleLanguage,
-            icon: const Icon(Icons.translate_rounded, size: 18),
-            label: Text(_isEn ? '中文' : 'EN'),
-          ),
-          IconButton(
-            onPressed: _fetchDocument,
-            icon: const Icon(Icons.refresh_rounded),
-            tooltip: _isEn ? 'Refresh' : '重新整理',
-          ),
-        ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -150,7 +137,7 @@ class _LegalDocumentPageState extends State<LegalDocumentPage> {
                   ),
                 )
               : RefreshIndicator(
-                  onRefresh: _fetchDocument,
+                  onRefresh: () => _fetchDocument(showLoading: false),
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
