@@ -11,6 +11,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/services/class_reminder_service.dart';
 import '../../../routing/route_paths.dart';
+import '../../../shared/pages/legal_document_page.dart';
 import '../../../shared/widgets/kmu_logo.dart';
 
 class WelcomePage extends ConsumerWidget {
@@ -158,6 +159,56 @@ class WelcomePage extends ConsumerWidget {
                         ),
                       ),
                     ).animate().fadeIn(delay: 340.ms, duration: 360.ms),
+                    const SizedBox(height: 16),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 4,
+                      children: [
+                        TextButton(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const LegalDocumentPage(
+                                type: LegalDocumentType.privacyPolicy,
+                              ),
+                            ),
+                          ),
+                          style: TextButton.styleFrom(
+                            visualDensity: VisualDensity.compact,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            textStyle: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          child: Text(l10n.settingsPrivacy),
+                        ),
+                        Text(
+                          '·',
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const LegalDocumentPage(
+                                type: LegalDocumentType.termsOfService,
+                              ),
+                            ),
+                          ),
+                          style: TextButton.styleFrom(
+                            visualDensity: VisualDensity.compact,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            textStyle: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          child: Text(l10n.settingsTerms),
+                        ),
+                      ],
+                    ).animate().fadeIn(delay: 380.ms, duration: 340.ms),
                   ],
                 ),
               ),

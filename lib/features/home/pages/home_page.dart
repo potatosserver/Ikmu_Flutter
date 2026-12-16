@@ -955,6 +955,19 @@ class _GateQrDialogState extends State<_GateQrDialog> with SingleTickerProviderS
     unawaited(_fetchQr());
   }
 
+  (String, String) _splitDeptGrade(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return ('', '');
+    final m = RegExp(
+      r'^(.*?)(?:\s*[·•]\s*|\s+)((?:\d+|一|二|三|四|五|六|七)\s*年級|Year\s*\d+)$',
+      caseSensitive: false,
+    ).firstMatch(trimmed);
+    if (m != null) {
+      return (m.group(1)!.trim(), m.group(2)!.trim());
+    }
+    return (trimmed, '');
+  }
+
   Future<void> _loadCachedDeptGrade() async {
     if (_resolvedDeptGrade.isNotEmpty) return;
     try {
@@ -1175,66 +1188,93 @@ class _GateQrDialogState extends State<_GateQrDialog> with SingleTickerProviderS
             ),
           ),
           const SizedBox(width: 22),
-          // 右側：高雄醫學大學 -> 姓名 -> 科系 -> 學號 -> 條碼
+          // 右側：高雄醫學大學 -> 姓名 + 年級膠囊 -> 科系 -> 學號 -> 條碼
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Row(
-                  children: [
-                    Icon(Icons.school_rounded, size: 22, color: cs.primary),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        isEn ? 'KMU' : '高雄醫學大學',
+            child: () {
+              final (dept, grade) = _splitDeptGrade(_resolvedDeptGrade);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.school_rounded, size: 19, color: cs.primary),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          isEn ? 'KMU' : '高雄醫學大學',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: cs.primary,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        widget.userName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          color: cs.primary,
+                        style: theme.textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.w800,
-                          letterSpacing: 1.0,
+                          color: cs.onSurface,
                         ),
+                      ),
+                      if (grade.isNotEmpty)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: cs.primaryContainer.withValues(alpha: 0.85),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            grade,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: cs.onPrimaryContainer,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (dept.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      dept,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: cs.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  widget.userName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: cs.onSurface,
-                  ),
-                ),
-                if (_resolvedDeptGrade.isNotEmpty) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   Text(
-                    _resolvedDeptGrade,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: cs.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
+                    isEn ? 'ID ${widget.userId}' : '學號 ${widget.userId}',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: cs.primary,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.6,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                ],
-                const SizedBox(height: 6),
-                Text(
-                  isEn ? 'ID ${widget.userId}' : '學號 ${widget.userId}',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: cs.onPrimaryContainer,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.6,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  width: double.infinity,
-                  height: 46,
+                  const SizedBox(height: 10),
+                  Container(
+                    width: double.infinity,
+                    height: 44,
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
                     color: Colors.white,
@@ -1247,7 +1287,8 @@ class _GateQrDialogState extends State<_GateQrDialog> with SingleTickerProviderS
                   ),
                 ),
               ],
-            ),
+            );
+            }(),
           ),
         ],
       ),

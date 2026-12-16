@@ -5,6 +5,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../shared/pages/legal_document_page.dart';
 import '../../../shared/widgets/github_icon.dart';
 import '../../../shared/widgets/google_play_icon.dart';
 import '../../../shared/widgets/kmu_logo.dart';
@@ -331,22 +332,11 @@ class _AboutPageState extends State<AboutPage> {
                 leading: Icon(Icons.privacy_tip_outlined, color: cs.onSurfaceVariant),
                 title: Text(l10n.settingsPrivacy),
                 trailing: Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
-                onTap: () => showDialog<void>(
-                  context: context,
-                  useRootNavigator: false,
-                  builder: (ctx) => AlertDialog(
-                    title: Text(l10n.settingsPrivacy),
-                    content: Text(
-                      isEn
-                          ? 'Ikmu Plus stores your session token, schedule, and public campus info caches locally on your device.'
-                          : 'Ikmu Plus 僅於本機儲存登入憑證、課表與校園公開資訊快取，不會上傳個人資料至第三方伺服器。',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const LegalDocumentPage(
+                      type: LegalDocumentType.privacyPolicy,
                     ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.of(ctx).pop(),
-                        child: Text(isEn ? 'Close' : '關閉'),
-                      ),
-                    ],
                   ),
                 ),
               ),
@@ -354,22 +344,11 @@ class _AboutPageState extends State<AboutPage> {
                 leading: Icon(Icons.description_outlined, color: cs.onSurfaceVariant),
                 title: Text(l10n.settingsTerms),
                 trailing: Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
-                onTap: () => showDialog<void>(
-                  context: context,
-                  useRootNavigator: false,
-                  builder: (ctx) => AlertDialog(
-                    title: Text(l10n.settingsTerms),
-                    content: Text(
-                      isEn
-                          ? 'Ikmu Plus is an unofficial KMU campus companion app provided as-is.'
-                          : 'Ikmu Plus 為高醫校園輔助工具，僅供校務查詢與課堂互動使用。',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const LegalDocumentPage(
+                      type: LegalDocumentType.termsOfService,
                     ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.of(ctx).pop(),
-                        child: Text(isEn ? 'Close' : '關閉'),
-                      ),
-                    ],
                   ),
                 ),
               ),

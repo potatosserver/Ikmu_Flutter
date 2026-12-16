@@ -95,59 +95,83 @@ class AccountCenterPage extends ConsumerWidget {
           const SizedBox(height: 12),
 
           // 帳號資訊
-          SettingGroupCard(
-            title: isEn ? 'Account Info' : '帳號資訊',
-            children: [
-              ListTile(
-                leading: Icon(Icons.badge_outlined, color: cs.onSurfaceVariant),
-                title: Text(isEn ? 'Name' : '姓名'),
-                trailing: Text(
-                  userName,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              ListTile(
-                leading: Icon(Icons.numbers_rounded, color: cs.onSurfaceVariant),
-                title: Text(isEn ? 'Student / Staff ID' : '學號 / 帳號'),
-                trailing: Text(
-                  userId.isNotEmpty ? userId : '-',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              FutureBuilder<String?>(
-                future: () async {
-                  final direct = [
-                    if (profile?.deptName?.trim().isNotEmpty ?? false)
-                      profile!.deptName!.trim(),
-                    if (profile?.grade?.trim().isNotEmpty ?? false)
-                      isEn
-                          ? 'Year ${profile!.grade!.trim()}'
-                          : '${profile!.grade!.trim()} 年級',
-                  ].join(' · ');
-                  if (direct.isNotEmpty) return direct;
-                  if (userId.isEmpty) return null;
-                  final prefs = await SharedPreferences.getInstance();
-                  return prefs.getString('wac_dept_grade_v2_${userId.trim()}');
-                }(),
-                builder: (context, snap) {
-                  final dept = snap.data?.trim() ?? '';
-                  if (dept.isEmpty) return const SizedBox.shrink();
-                  return ListTile(
-                    leading: Icon(Icons.school_outlined, color: cs.onSurfaceVariant),
-                    title: Text(isEn ? 'Department & Year' : '系級'),
+          FutureBuilder<String?>(
+            future: () async {
+              final direct = [
+                if (profile?.deptName?.trim().isNotEmpty ?? false)
+                  profile!.deptName!.trim(),
+                if (profile?.grade?.trim().isNotEmpty ?? false)
+                  isEn
+                      ? 'Year ${profile!.grade!.trim()}'
+                      : '${profile!.grade!.trim()} 年級',
+              ].join(' · ');
+              if (direct.isNotEmpty) return direct;
+              if (userId.isEmpty) return null;
+              final prefs = await SharedPreferences.getInstance();
+              return prefs.getString('wac_dept_grade_v2_${userId.trim()}');
+            }(),
+            builder: (context, snap) {
+              final raw = snap.data?.trim() ?? '';
+              final m = raw.isEmpty
+                  ? null
+                  : RegExp(
+                      r'^(.*?)(?:\s*[·•]\s*|\s+)((?:\d+|一|二|三|四|五|六|七)\s*年級|Year\s*\d+)$',
+                      caseSensitive: false,
+                    ).firstMatch(raw);
+              final dept = raw.isEmpty ? '' : (m != null ? m.group(1)!.trim() : raw);
+              final grade = m != null ? m.group(2)!.trim() : '';
+
+              return SettingGroupCard(
+                title: isEn ? 'Account Info' : '帳號資訊',
+                children: [
+                  ListTile(
+                    leading: Icon(Icons.badge_outlined, color: cs.onSurfaceVariant),
+                    title: Text(isEn ? 'Name' : '姓名'),
                     trailing: Text(
-                      dept,
+                      userName,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: cs.onSurfaceVariant,
                       ),
                     ),
-                  );
-                },
-              ),
+                  ),
+                  ListTile(
+                    leading: Icon(Icons.numbers_rounded, color: cs.onSurfaceVariant),
+                    title: Text(isEn ? 'Student / Staff ID' : '學號 / 帳號'),
+                    trailing: Text(
+                      userId.isNotEmpty ? userId : '-',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  if (dept.isNotEmpty)
+                    ListTile(
+                      leading: Icon(
+                        Icons.school_outlined,
+                        color: cs.onSurfaceVariant,
+                      ),
+                      title: Text(isEn ? 'Department' : '系所'),
+                      trailing: Text(
+                        dept,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  if (grade.isNotEmpty)
+                    ListTile(
+                      leading: Icon(
+                        Icons.class_outlined,
+                        color: cs.onSurfaceVariant,
+                      ),
+                      title: Text(isEn ? 'Year' : '年級'),
+                      trailing: Text(
+                        grade,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
               ListTile(
                 leading: Icon(Icons.mail_outline_rounded, color: cs.onSurfaceVariant),
                 title: Text(isEn ? 'KMU Email' : '校園電子郵件'),
@@ -199,6 +223,8 @@ class AccountCenterPage extends ConsumerWidget {
                   },
                 ),
             ],
+          );
+            },
           ),
 
           // 安全性與資料

@@ -234,7 +234,6 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final useRail = context.useNavigationRail;
-    final extendedRail = MediaQuery.sizeOf(context).width >= 1000;
 
     final Widget scaffold;
     if (useRail) {
@@ -245,11 +244,9 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
               NavigationRail(
                 selectedIndex: _currentIndex,
                 onDestinationSelected: _onTap,
-                extended: extendedRail,
+                extended: false,
                 groupAlignment: 0.0,
-                labelType: extendedRail
-                    ? NavigationRailLabelType.none
-                    : NavigationRailLabelType.all,
+                labelType: NavigationRailLabelType.all,
                 backgroundColor: theme.colorScheme.surface,
                 indicatorColor: theme.colorScheme.primaryContainer,
                 indicatorShape: const StadiumBorder(),

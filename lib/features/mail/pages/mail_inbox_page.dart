@@ -35,7 +35,11 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(mailProvider.notifier).initialize();
+      Future<void>.delayed(const Duration(milliseconds: 220), () {
+        if (mounted) {
+          ref.read(mailProvider.notifier).initialize();
+        }
+      });
     });
     _scrollCtrl.addListener(_onScroll);
   }
@@ -1227,11 +1231,6 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
             ),
             leading: const Icon(Icons.swipe_rounded),
             title: const Text('滑動手勢設定'),
-            subtitle: Text(
-              '右滑：${_swipeActionLabel(state.swipeRightAction)} · 左滑：${_swipeActionLabel(state.swipeLeftAction)}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
             onTap: () {
               Navigator.pop(context);
               _showSwipeSettingsSheet(context);
