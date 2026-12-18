@@ -152,6 +152,17 @@ class _IrsAutoDetectSettingsPageState
     '週日',
   ];
 
+  static const List<String> _weekdayNamesEn = <String>[
+    '',
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat',
+    'Sun',
+  ];
+
   static String _normCode(String? v) =>
       (v ?? '').trim().toLowerCase().replaceAll(RegExp(r'[\[\]\s]'), '');
 
@@ -198,7 +209,8 @@ class _IrsAutoDetectSettingsPageState
     for (final c in matched) {
       if (c.weekday < 1 || c.weekday > 7) continue;
       if (c.startTime.isEmpty || c.endTime.isEmpty) continue;
-      final day = _weekdayNames[c.weekday];
+      final isEn = Localizations.localeOf(context).languageCode == 'en';
+      final day = isEn ? _weekdayNamesEn[c.weekday] : _weekdayNames[c.weekday];
       final room = (c.classroom?.isNotEmpty == true) ? ' · ${c.classroom}' : '';
       labels.add('$day ${c.startTime}–${c.endTime}$room');
     }
