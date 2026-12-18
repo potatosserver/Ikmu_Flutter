@@ -1,12 +1,13 @@
 // 最新消息頁面（對齊官方四分頁：校園公告 / 學務公告 / 教務公告 / 我的收藏，採 Material 3 設計）
 
 import 'package:flutter/material.dart';
+import '../../../core.dart';
+import '../../../shared/widgets/offline_locked_view.dart';
 import '../../../shared/widgets/m3_expressive.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-import '../../../core/api/models/campus_info_models.dart';
-import '../../../routing/route_paths.dart';
+
 import '../providers/news_providers.dart';
 
 class NewsPage extends ConsumerStatefulWidget {
@@ -69,6 +70,20 @@ class _NewsPageState extends ConsumerState<NewsPage>
     final cs = theme.colorScheme;
     final newsState = ref.watch(newsProvider);
     final notifier = ref.read(newsProvider.notifier);
+
+    if (ref.watch(authControllerProvider).isOfflineBypass) {
+      return Scaffold(
+        backgroundColor: cs.surface,
+        appBar: AppBar(
+          backgroundColor: cs.surface,
+          elevation: 0,
+          title: Text(isEn ? 'Latest News' : '最新消息'),
+        ),
+        body: OfflineLockedView(
+          featureName: isEn ? 'Latest News' : '最新消息',
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: cs.surface,

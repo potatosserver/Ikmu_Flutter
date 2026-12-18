@@ -239,7 +239,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsClearCacheConfirmBody =>
-      '確定要清除所有離線快取（課表、行事曆、最新消息、校園信箱等）嗎？這不會影響您的登入狀態與偏好設定。';
+      '確定要清除課表、行事曆、最新消息與校園信箱等離線快取嗎？這不會影響您的登入狀態與偏好設定。';
 
   @override
   String get settingsClearCacheDone => '已清除所有快取資料';
@@ -266,7 +266,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get resetPwConfirmBody =>
-      '系統將立即寄出一封密碼重設通知信至您於 MyKMU 註冊的備用校外電子郵件信箱（有效時間為一小時）。';
+      '系統將立即寄出一封有效期限為一小時的密碼重設通知信，至您於 MyKMU 註冊的備用校外電子郵件信箱。';
 
   @override
   String get resetPwConfirmAction => '確認重設';
@@ -278,7 +278,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resetPwSentHeadline => '已成功送出通知信！';
 
   @override
-  String get resetPwSentBody => '請至您的備用校外電子郵件信箱收信，並依信中指示完成密碼重設（有效時間為一小時）。';
+  String get resetPwSentBody => '請至您的備用校外電子郵件信箱收信，並於一小時內依信中指示完成密碼重設。';
 
   @override
   String get permGrantButton => '授予權限';
@@ -303,7 +303,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '當您選擇的課程在背景偵測到老師發佈新的 IRS 題目時，立即跳出通知提醒，點擊即可直達答題頁面。';
 
   @override
-  String get permBatteryTitle => '允許背景執行（忽略電池優化）';
+  String get permBatteryTitle => '允許背景執行';
 
   @override
   String get permBatteryDesc =>
@@ -358,7 +358,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String irsBgSelectCoursesHeader(int count) {
-    return '選擇自動偵測課程（已選 $count 門）';
+    return '選擇自動偵測課程 · 已選 $count 門';
   }
 
   @override
@@ -381,12 +381,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String irsBgActiveCount(int active, int total) {
-    return '監控中 · $active 門上課中課程（已選 $total 門）';
+    return '監控中 · $active 門上課中 · 已選 $total 門';
   }
 
   @override
   String irsBgStandbyCount(int total) {
-    return '待命中 · 將於上課前 5 分鐘自動啟動（已選 $total 門）';
+    return '待命中 · 上課前 5 分鐘自動啟動 · 已選 $total 門';
   }
 
   @override
@@ -575,7 +575,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get irsSmartRecommendAction => '快速選取';
 
   @override
-  String get irsSmartRecommendBanner => '依目前時間與課表推薦（點擊快速選取）';
+  String get irsSmartRecommendBanner => '依目前時間與課表推薦，點擊快速選取';
 
   @override
   String get irsManualConnect => '手動連線';
@@ -602,12 +602,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String irsPaperFillTitle(int count) {
-    return '多題連答（共 $count 題）';
+    return '多題連答 · 共 $count 題';
   }
 
   @override
   String irsPaperFillTitleMax(int count) {
-    return '多題連答（最多 $count 題）';
+    return '多題連答 · 最多 $count 題';
   }
 
   @override
@@ -635,7 +635,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get irsPaperFillSubmitting => '送出中...';
 
   @override
-  String get irsPaperFillSubmitAuto => '送出連答（倒數結束自動送出）';
+  String get irsPaperFillSubmitAuto => '送出連答';
 
   @override
   String get irsPaperFillSubmit => '送出連答';
@@ -645,7 +645,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String irsPaperFillConfirmBody(int total, int filled) {
-    return '共 $total 題（已填寫 $filled 題），送出後將無法修改。';
+    return '共 $total 題，已填寫 $filled 題，送出後將無法修改。';
   }
 
   @override
@@ -680,7 +680,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '上課中狀態會與 IRS 背景監控自動整合於同一則常駐通知，不會在通知列重複跳出多則常駐通知。';
 
   @override
-  String get classReminderCountdownTitle => '課前倒數提示（幾分鐘後上課）';
+  String get classReminderCountdownTitle => '課前倒數提示';
 
   @override
   String get classReminderCountdownDesc => '上課前 30 分鐘起在通知列顯示距離上課還有幾分鐘與教室資訊';
@@ -1005,13 +1005,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mailSettingsHint =>
-      '預設使用高醫登入帳密（學生為 u學號@kmu.edu.tw），伺服器為 imap.kmu.edu.tw (993) 與 smtp.kmu.edu.tw (465)。若您為教職員或另設信箱密碼，可在此手動修改。';
+      '預設使用高醫登入帳密，學生帳號格式為 u學號@kmu.edu.tw；若您為教職員或另設信箱密碼，可在此手動修改。';
 
   @override
   String get mailAddressLabel => '電子郵件地址';
 
   @override
-  String get mailServerAdvanced => '進階伺服器設定（IMAP / SMTP）';
+  String get mailServerAdvanced => '進階伺服器設定';
 
   @override
   String get mailTestConnection => '測試連線';

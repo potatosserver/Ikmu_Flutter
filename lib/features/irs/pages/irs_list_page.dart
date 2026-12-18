@@ -13,6 +13,7 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/offline_locked_view.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -1734,6 +1735,15 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     );
 
     final l10n = AppLocalizations.of(context);
+    if (ref.watch(authControllerProvider).isOfflineBypass) {
+      return Scaffold(
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          title: Text(l10n.irsTitle),
+        ),
+        body: OfflineLockedView(featureName: l10n.irsTitle),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,

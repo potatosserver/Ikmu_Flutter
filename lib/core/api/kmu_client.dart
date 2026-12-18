@@ -291,11 +291,11 @@ class KmuClient {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
-        return '連線逾時，請檢查網路';
+        return '學校伺服器連線逾時，可能是校方系統維護或暫時當機';
       case DioExceptionType.badResponse:
-        return '伺服器錯誤 (${e.response?.statusCode})';
+        return '學校伺服器暫時異常 (${e.response?.statusCode})';
       case DioExceptionType.connectionError:
-        return '無法連線到伺服器，請檢查網路';
+        return '無法連線至學校伺服器，可能是校方系統暫時當機或維護中';
       default:
         return '網路錯誤: ${e.message}';
     }

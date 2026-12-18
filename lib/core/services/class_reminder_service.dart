@@ -88,9 +88,11 @@ class ClassReminderNotifier extends Notifier<ClassReminderState> {
     });
 
     ref.listen<AuthState>(authControllerProvider, (previous, next) {
-      if (!next.isLoggedIn) {
+      if (previous?.isLoggedIn == true &&
+          !next.isLoggedIn &&
+          next.cachedProfile == null) {
         unawaited(_clearPlatformReminders());
-      } else if (state.loaded) {
+      } else if (next.isLoggedIn && state.loaded) {
         final courses = ref.read(scheduleProvider).courses;
         if (courses.isNotEmpty) {
           unawaited(_syncToPlatform(courses));

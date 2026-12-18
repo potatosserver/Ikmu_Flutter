@@ -469,8 +469,11 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
     final userId = ref.watch(
       currentUserCredentialsProvider.select((c) => c?['userId']),
     );
+    final isOfflineBypass = ref.watch(
+      authControllerProvider.select((s) => s.isOfflineBypass),
+    );
     _isFetching = false;
-    if (userId == null || userId.isEmpty) {
+    if ((userId == null || userId.isEmpty) && !isOfflineBypass) {
       debugPrint('[ScheduleNotifier] build() — 尚未登入，待登入後自動載入課表');
       return const ScheduleState(isLoading: false);
     }
@@ -550,6 +553,11 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
             await cache.delete(CacheBoxes.courses, _cacheKey);
           }
         }
+      }
+
+      if (ref.read(authControllerProvider).isOfflineBypass) {
+        state = state.copyWith(isLoading: false, isRefreshing: false);
+        return;
       }
 
       final credentials = ref.read(currentUserCredentialsProvider);

@@ -72,17 +72,22 @@ class HomePage extends ConsumerWidget {
                     Tooltip(
                       message: isEn ? 'Personal QR Code' : '個人 QR Code',
                       child: GestureDetector(
-                        onTap: userId.trim().isEmpty
-                            ? null
-                            : () => _showPersonalQrDialog(
-                                  context,
-                                  userId: userId.trim(),
-                                  password: ref.read(authControllerProvider).password ?? '',
-                                  userName: userProfile?.userName ?? '測試用戶',
-                                  deptName: userProfile?.deptName ?? '',
-                                  grade: userProfile?.grade ?? '',
-                                  isEn: isEn,
-                                ),
+                        onTap: () {
+                          final effectiveId = userId.trim().isNotEmpty
+                              ? userId.trim()
+                              : (ref.read(authControllerProvider).userId ?? '').trim();
+                          if (effectiveId.isEmpty) return;
+                          _showPersonalQrDialog(
+                            context,
+                            userId: effectiveId,
+                            password:
+                                ref.read(authControllerProvider).password ?? '',
+                            userName: userProfile?.userName ?? '測試用戶',
+                            deptName: userProfile?.deptName ?? '',
+                            grade: userProfile?.grade ?? '',
+                            isEn: isEn,
+                          );
+                        },
                         child: M3ScallopedAvatar(
                           size: 40,
                           backgroundColor: cs.primaryContainer,

@@ -1,6 +1,7 @@
 // 認證控制器 - Riverpod 狀態管理
 // 不使用 @freezed 避免代碼生成衝突
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
 import 'package:dio/dio.dart';
@@ -27,6 +28,7 @@ class AuthState {
     this.isLoading = false,
     this.isCheckingAutoLogin = false,
     this.isLoggedIn = false,
+    this.isOfflineBypass = false,
     this.userProfile,
     this.cachedProfile,
     this.token,
@@ -42,6 +44,7 @@ class AuthState {
   /// App 剛啟動時是否正在檢查／執行記住帳密自動登入
   final bool isCheckingAutoLogin;
   final bool isLoggedIn;
+  final bool isOfflineBypass;
   final UserProfile? userProfile;
 
   /// 上次登入儲存的使用者資訊（供自動登入動畫歡迎頁立即顯示）
@@ -58,6 +61,7 @@ class AuthState {
     bool? isLoading,
     bool? isCheckingAutoLogin,
     bool? isLoggedIn,
+    bool? isOfflineBypass,
     UserProfile? userProfile,
     Object? cachedProfile = _unset,
     String? token,
@@ -70,6 +74,7 @@ class AuthState {
       isLoading: isLoading ?? this.isLoading,
       isCheckingAutoLogin: isCheckingAutoLogin ?? this.isCheckingAutoLogin,
       isLoggedIn: isLoggedIn ?? this.isLoggedIn,
+      isOfflineBypass: isOfflineBypass ?? this.isOfflineBypass,
       userProfile: userProfile ?? this.userProfile,
       cachedProfile: identical(cachedProfile, _unset)
           ? this.cachedProfile
@@ -170,7 +175,7 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
       final rememberMeStr = await _safeRead(_rememberMeKey);
       final rememberMe = rememberMeStr == 'true';
 
-      if (token != null && rememberMe) {
+      if (rememberMe) {
         final userId = await _safeRead(_savedUserIdKey);
         final password = await _safeRead(_savedPasswordKey);
         final rawProfile = await _safeRead(_userProfileKey);
@@ -184,12 +189,14 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
           } catch (_) {}
         }
 
-        if (userId != null && password != null) {
+        if (token != null && userId != null && password != null) {
           state = state.copyWith(
             isLoading: true,
             isCheckingAutoLogin: true,
             cachedProfile: cachedProfile,
             userId: userId,
+            password: password,
+            rememberMe: true,
           );
           // 留出短暫時間讓使用者看到流暢的歡迎動畫，同時背景執行登入驗證
           final results = await Future.wait<dynamic>([
@@ -206,6 +213,18 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
           }
           return;
         }
+
+        if (userId != null || password != null) {
+          state = state.copyWith(
+            isCheckingAutoLogin: false,
+            isLoading: false,
+            cachedProfile: cachedProfile,
+            userId: userId,
+            password: password,
+            rememberMe: true,
+          );
+          return;
+        }
       }
       state = state.copyWith(isCheckingAutoLogin: false, isLoading: false);
     } catch (e) {
@@ -220,7 +239,13 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
     required String password,
     bool rememberMe = false,
   }) async {
-    state = state.copyWith(isLoading: true, error: null);
+    state = state.copyWith(
+      isLoading: true,
+      userId: userId,
+      password: password,
+      rememberMe: rememberMe,
+      error: null,
+    );
 
     // 商店審查專用測試帳號，或 Web 模擬器模式（完全拔掉校方 API 登入，強制使用本機示範資料）
     if (AppEnvironment.isWebSimulator ||
@@ -249,11 +274,13 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
     }
 
     try {
-      final response = await _endpoints.auth.login(
-        userId: userId,
-        password: password,
-        fcmToken: null,
-      );
+      final response = await _endpoints.auth
+          .login(
+            userId: userId,
+            password: password,
+            fcmToken: null,
+          )
+          .timeout(const Duration(seconds: 5));
 
       if (response.success) {
         final token = response.token;
@@ -289,6 +316,13 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
       state = state.copyWith(
         isLoading: false,
         error: response.message,
+      );
+      return false;
+    } on TimeoutException {
+      state = state.copyWith(
+        isLoading: false,
+        isCheckingAutoLogin: false,
+        error: '學校伺服器連線逾時，可能是校方系統維護或暫時當機',
       );
       return false;
     } on DioException catch (e) {
@@ -395,6 +429,13 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
         error: response.message,
       );
       return false;
+    } on TimeoutException {
+      state = state.copyWith(
+        isLoading: false,
+        isCheckingAutoLogin: false,
+        error: '學校伺服器連線逾時，可能是校方系統維護或暫時當機',
+      );
+      return false;
     } on DioException catch (e) {
       final errorMsg = _handleDioError(e);
       state = state.copyWith(
@@ -498,6 +539,47 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
     }
   }
 
+  /// 學校伺服器異常時進入離線繞過模式（僅開放不需即時校方驗證的功能）
+  Future<void> enterOfflineBypass() async {
+    final uid = state.userId?.trim();
+    final pwd = state.password;
+    if (state.rememberMe &&
+        uid != null &&
+        uid.isNotEmpty &&
+        pwd != null &&
+        pwd.isNotEmpty) {
+      await Future.wait([
+        _safeWrite(key: _rememberMeKey, value: 'true'),
+        _safeWrite(key: _savedUserIdKey, value: uid),
+        _safeWrite(key: _savedPasswordKey, value: pwd),
+      ]);
+    }
+    state = state.copyWith(
+      isLoading: false,
+      isCheckingAutoLogin: false,
+      isLoggedIn: true,
+      isOfflineBypass: true,
+      userProfile: state.cachedProfile ??
+          UserProfile(
+            userId: uid ?? '',
+            userName: '離線模式',
+            userType: '訪客',
+          ),
+      error: null,
+    );
+  }
+
+  /// 離開離線繞過模式回到登入頁（保留已儲存的帳號密碼、記住我與本機快取）
+  void exitOfflineBypass() {
+    state = state.copyWith(
+      isLoggedIn: false,
+      isOfflineBypass: false,
+      isLoading: false,
+      isCheckingAutoLogin: false,
+      error: null,
+    );
+  }
+
   Future<void> _clearAuthData() async {
     await Future.wait([
       _safeDelete(key: _tokenKey),
@@ -514,15 +596,17 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.receiveTimeout:
       case DioExceptionType.sendTimeout:
-        return '連線逾時，請檢查網路後重試';
+        return '學校伺服器連線逾時，可能是校方系統維護或暫時當機';
       case DioExceptionType.connectionError:
-        return '無法連線到伺服器，請檢查網路';
+        return '無法連線至學校伺服器，可能是校方系統暫時當機或維護中';
       case DioExceptionType.badResponse:
         final statusCode = e.response?.statusCode;
         if (statusCode == 401) return '帳號或密碼錯誤';
         if (statusCode == 403) return '權限不足';
         if (statusCode == 429) return '請求過於頻繁，請稍後再試';
-        if (statusCode != null && statusCode >= 500) return '伺服器錯誤，請稍後再試';
+        if (statusCode != null && statusCode >= 500) {
+          return '學校伺服器暫時異常 ($statusCode)，請稍後再試';
+        }
         return '請求失敗: ${e.response?.statusCode}';
       case DioExceptionType.cancel:
         return '請求已取消';

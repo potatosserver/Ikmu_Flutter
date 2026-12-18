@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart' hide DateUtils;
 import '../../../shared/widgets/m3_expressive.dart';
+import '../../../shared/widgets/offline_locked_view.dart';
 import 'package:flutter/gestures.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -460,6 +461,12 @@ class CalendarPage extends ConsumerWidget {
     final notifier = ref.read(calendarProvider.notifier);
 
     final l10n = AppLocalizations.of(context);
+    if (ref.watch(authControllerProvider).isOfflineBypass) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.homeActionCalendar)),
+        body: OfflineLockedView(featureName: l10n.homeActionCalendar),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         title: _buildTitle(context, state),

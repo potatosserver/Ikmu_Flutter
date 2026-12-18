@@ -22,13 +22,13 @@ class LoginPage extends HookConsumerWidget {
 
     final isWebSim = AppEnvironment.isWebSimulator;
     final userIdController = useTextEditingController(
-      text: isWebSim ? ReviewDemoAccount.userId : '',
+      text: isWebSim ? ReviewDemoAccount.userId : (authState.userId ?? ''),
     );
     final passwordController = useTextEditingController(
-      text: isWebSim ? ReviewDemoAccount.password : '',
+      text: isWebSim ? ReviewDemoAccount.password : (authState.password ?? ''),
     );
     final formKey = useMemoized(() => GlobalKey<FormState>());
-    final rememberMe = useState(isWebSim);
+    final rememberMe = useState(isWebSim || authState.rememberMe);
     final obscurePassword = useState(true);
 
     Future<void> handleLogin() async {
@@ -64,8 +64,10 @@ class LoginPage extends HookConsumerWidget {
                           tablet: EdgeInsets.all(32),
                           desktop: EdgeInsets.all(40),
                         ).resolve(context),
-                        child: Form(
-                          key: formKey,
+                        child: KeyedSubtree(
+                          key: ValueKey(Localizations.localeOf(context).languageCode),
+                          child: Form(
+                            key: formKey,
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -111,7 +113,10 @@ class LoginPage extends HookConsumerWidget {
                                 borderRadius: BorderRadius.circular(ResponsiveRadius.responsive(context, mobile: 8, desktop: 10)),
                               ),
                               child: Text(
-                                authState.error!,
+                                _localizeAuthError(
+                                  authState.error!,
+                                  Localizations.localeOf(context).languageCode == 'en',
+                                ),
                                 style: TextStyle(
                                   color: Theme.of(context).colorScheme.onErrorContainer,
                                   fontSize: const ResponsiveValue<double>(
@@ -269,9 +274,28 @@ class LoginPage extends HookConsumerWidget {
                                   : Text(AppLocalizations.of(context).loginSignIn),
                             ),
                           ),
+                          if (authState.error != null && !authState.isLoading) ...[
+                            const SizedBox(height: 12),
+                            SizedBox(
+                              width: double.infinity,
+                              height: 44,
+                              child: OutlinedButton.icon(
+                                onPressed: () => ref
+                                    .read(authControllerProvider.notifier)
+                                    .enterOfflineBypass(),
+                                icon: const Icon(Icons.cloud_off_rounded, size: 18),
+                                label: Text(
+                                  Localizations.localeOf(context).languageCode == 'en'
+                                      ? 'Enter Offline Mode'
+                                      : '以離線模式進入',
+                                ),
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
+                  ),
                   ),
                 ),
               ),
@@ -289,6 +313,29 @@ class LoginPage extends HookConsumerWidget {
       ),
     );
   }
+}
+
+String _localizeAuthError(String raw, bool isEn) {
+  if (!isEn) return raw;
+  if (raw.contains('連線逾時') || raw.contains('TimeoutException')) {
+    return 'School server timed out. The university system may be under maintenance or temporarily down.';
+  }
+  if (raw.contains('無法連線至學校伺服器') || raw.contains('無法連線到伺服器')) {
+    return 'Cannot connect to the school server. The university system may be temporarily down or under maintenance.';
+  }
+  if (raw.contains('帳號或密碼錯誤')) {
+    return 'Incorrect ID or password.';
+  }
+  if (raw.contains('權限不足')) {
+    return 'Access denied.';
+  }
+  if (raw.contains('請求過於頻繁')) {
+    return 'Too many requests. Please try again later.';
+  }
+  if (raw.contains('學校伺服器暫時異常') || raw.contains('伺服器錯誤')) {
+    return 'School server error. Please try again later.';
+  }
+  return raw;
 }
 
 /// 登入畫面右上角語言切換按鈕 (M3 PopupMenuButton)
@@ -371,22 +418,10 @@ Future<void> _showForgotPasswordDialog(
       builder: (ctx, setDialogState) {
         final theme = Theme.of(ctx);
         final colorScheme = theme.colorScheme;
+        final isEn = Localizations.localeOf(ctx).languageCode == 'en';
 
         return AlertDialog(
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('密碼重設'),
-              const SizedBox(height: 2),
-              Text(
-                'Forgot Your KMU Password?',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
+          title: Text(isEn ? 'Reset Password' : '密碼重設'),
           content: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: AnimatedSwitcher(
@@ -410,7 +445,7 @@ Future<void> _showForgotPasswordDialog(
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            '已成功送出通知信！',
+                            isEn ? 'Reset email sent!' : '已成功送出通知信！',
                             style: theme.textTheme.titleMedium?.copyWith(
                               color: colorScheme.onTertiaryContainer,
                               fontWeight: FontWeight.w700,
@@ -419,7 +454,9 @@ Future<void> _showForgotPasswordDialog(
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            '請檢查您的備用校外電子郵件信箱以進行後續操作（連結有效時間為一小時）。',
+                            isEn
+                                ? 'Please check your backup email and complete the reset within one hour.'
+                                : '請檢查您的備用校外電子郵件信箱，並於一小時內完成後續操作。',
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: colorScheme.onTertiaryContainer,
                             ),
@@ -436,7 +473,9 @@ Future<void> _showForgotPasswordDialog(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            '若您先前已註冊備用的校外電子郵件信箱，請輸入您的職號／學號後送出，我們將立即寄出一封通知信件至您的備用信箱（有效時間為一小時）。',
+                            isEn
+                                ? 'Enter your Student or Employee ID to receive a password reset email at your registered backup address. The link expires in one hour.'
+                                : '若您先前已註冊備用的校外電子郵件信箱，請輸入您的職號或學號，系統將寄出有效期限為一小時的重設通知信。',
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
@@ -463,13 +502,13 @@ Future<void> _showForgotPasswordDialog(
                             enabled: !isSubmitting,
                             autofocus: initialEsno.isEmpty,
                             textInputAction: TextInputAction.done,
-                            decoration: const InputDecoration(
-                              labelText: '職號／學號',
-                              hintText: 'Employee No. / Student No.',
-                              prefixIcon: Icon(Icons.badge_outlined),
+                            decoration: InputDecoration(
+                              labelText: isEn ? 'Student / Employee ID' : '職號／學號',
+                              prefixIcon: const Icon(Icons.badge_outlined),
                             ),
-                            validator: (v) =>
-                                (v == null || v.trim().isEmpty) ? '請輸入職號或學號' : null,
+                            validator: (v) => (v == null || v.trim().isEmpty)
+                                ? (isEn ? 'Please enter your ID' : '請輸入職號或學號')
+                                : null,
                           ),
                         ],
                       ),
@@ -480,13 +519,13 @@ Future<void> _showForgotPasswordDialog(
               ? [
                   FilledButton(
                     onPressed: () => Navigator.pop(ctx),
-                    child: const Text('完成'),
+                    child: Text(isEn ? 'Done' : '完成'),
                   ),
                 ]
               : [
                   TextButton(
                     onPressed: isSubmitting ? null : () => Navigator.pop(ctx),
-                    child: const Text('取消'),
+                    child: Text(isEn ? 'Cancel' : '取消'),
                   ),
                   FilledButton(
                     onPressed: isSubmitting
@@ -519,7 +558,7 @@ Future<void> _showForgotPasswordDialog(
                             height: 16,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('送出'),
+                        : Text(isEn ? 'Submit' : '送出'),
                   ),
                 ],
         );
