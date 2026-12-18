@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
+import '../../../core/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -102,7 +103,7 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              isEn ? 'No QR code found in the selected image' : '圖片中未偵測到 QR Code',
+              AppLocalizations.of(context).l10nAuto_471c3465,
             ),
             behavior: SnackBarBehavior.floating,
           ),
@@ -116,7 +117,7 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            isEn ? 'Unable to read the selected image' : '無法辨識所選圖片',
+            AppLocalizations.of(context).l10nAuto_06e5e274,
           ),
           behavior: SnackBarBehavior.floating,
         ),
@@ -164,7 +165,7 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
       final isHttps = uri.scheme.toLowerCase() == 'https';
       final host = uri.host.toLowerCase();
       if (isHttps && host == 'wac.kmu.edu.tw') {
-        pageTitle = isEn ? 'KMU Attendance' : '高醫課堂點名';
+        pageTitle = AppLocalizations.of(context).l10nAuto_46152f50;
         if (canAutoLogin) {
           autoLogin = WebAutoLoginConfig(
             allowedHost: 'wac.kmu.edu.tw',
@@ -175,7 +176,7 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
           );
         }
       } else if (isHttps && host == 'wm.kmu.edu.tw') {
-        pageTitle = isEn ? 'KMU E-Learning' : '高醫數位學習平台';
+        pageTitle = AppLocalizations.of(context).l10nAuto_a4729e99;
         if (canAutoLogin) {
           autoLogin = WebAutoLoginConfig(
             allowedHost: 'wm.kmu.edu.tw',
@@ -204,7 +205,7 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(isEn ? 'Scanned Content' : '掃描結果'),
+        title: Text(AppLocalizations.of(context).l10nAuto_169ae5d0),
         content: SelectableText(raw),
         actions: [
           TextButton(
@@ -212,11 +213,11 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
               await Clipboard.setData(ClipboardData(text: raw));
               if (ctx.mounted) Navigator.pop(ctx);
             },
-            child: Text(isEn ? 'Copy' : '複製'),
+            child: Text(AppLocalizations.of(context).l10nAuto_8697fb1f),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(isEn ? 'Scan Again' : '繼續掃描'),
+            child: Text(AppLocalizations.of(context).l10nAuto_cedefc20),
           ),
         ],
       ),
@@ -243,7 +244,7 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
         systemOverlayStyle: SystemUiOverlayStyle.light,
         elevation: 0,
         title: Text(
-          isEn ? 'Scan Attendance QR' : '掃描點名 QR Code',
+          AppLocalizations.of(context).l10nAuto_873d75c7,
           style: const TextStyle(
             color: Colors.white,
             fontSize: 18,
@@ -255,7 +256,7 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
             icon: Icon(
               _torchOn ? Icons.flash_on_rounded : Icons.flash_off_rounded,
             ),
-            tooltip: isEn ? 'Flashlight' : '手電筒',
+            tooltip: AppLocalizations.of(context).l10nAuto_377ee1b6,
             onPressed: () async {
               try {
                 await _scannerController.toggleTorch();
@@ -265,7 +266,7 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
           ),
           IconButton(
             icon: const Icon(Icons.cameraswitch_outlined),
-            tooltip: isEn ? 'Switch camera' : '切換鏡頭',
+            tooltip: AppLocalizations.of(context).l10nAuto_e0f3889c,
             onPressed: () async {
               try {
                 await _scannerController.switchCamera();
@@ -294,12 +295,10 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
                 final isPerm =
                     error.errorCode == MobileScannerErrorCode.permissionDenied;
                 final title = isPerm
-                    ? (isEn ? 'Camera permission required' : '需要相機權限')
-                    : (isEn ? 'Unable to start camera' : '無法啟動相機');
+                    ? (AppLocalizations.of(context).l10nAuto_e70bb0ff)
+                    : (AppLocalizations.of(context).l10nAuto_253caf61);
                 final detail = isPerm
-                    ? (isEn
-                        ? 'Please allow camera access in system settings to scan QR codes.'
-                        : '請允許相機權限以掃描課堂點名 QR Code。')
+                    ? (AppLocalizations.of(context).l10nAuto_dd0d49b5)
                     : (error.errorDetails?.message ??
                         error.errorCode.message);
                 return Center(
@@ -336,7 +335,7 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
                         FilledButton.icon(
                           onPressed: () => _scannerController.start(),
                           icon: const Icon(Icons.refresh_rounded, size: 18),
-                          label: Text(isEn ? 'Retry' : '重新嘗試'),
+                          label: Text(AppLocalizations.of(context).l10nAuto_3ebbd119),
                         ),
                       ],
                     ),
@@ -370,9 +369,7 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    isEn
-                        ? 'Point at KMU roll-call QR code to auto sign-in'
-                        : '對準高醫課堂點名 QR Code，掃描後自動登入',
+                    AppLocalizations.of(context).l10nAuto_0d6ab349,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 13.5,
@@ -442,7 +439,7 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
                         )
                       : const Icon(Icons.photo_library_outlined, size: 20),
                   label: Text(
-                    isEn ? 'Scan from Gallery' : '從相簿選取 QR Code 圖片',
+                    AppLocalizations.of(context).l10nAuto_c83372bc,
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),

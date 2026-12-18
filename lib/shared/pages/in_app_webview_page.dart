@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -187,8 +188,14 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
             final uri = Uri.tryParse(request.url);
             if (uri == null) return NavigationDecision.prevent;
             final scheme = uri.scheme.toLowerCase();
-            if (scheme == 'http' || scheme == 'https' || scheme == 'about') {
+            if (scheme == 'https' || scheme == 'about') {
               return NavigationDecision.navigate;
+            }
+            if (scheme == 'http') {
+              // 自動升級為 HTTPS，避免明文傳輸
+              final upgraded = uri.replace(scheme: 'https');
+              await _controller.loadRequest(upgraded);
+              return NavigationDecision.prevent;
             }
             // 僅允許安全外部通訊 Scheme，阻擋 file:/javascript:/intent: 等高風險 Scheme
             const allowedExternalSchemes = <String>{'mailto', 'tel', 'sms'};
@@ -535,7 +542,9 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
       if (parsed != null &&
           parsed.host.isNotEmpty &&
           (parsed.scheme == 'http' || parsed.scheme == 'https')) {
-        targetUri = parsed;
+        targetUri = parsed.scheme == 'http'
+            ? parsed.replace(scheme: 'https')
+            : parsed;
       }
     }
 
@@ -703,7 +712,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(isEn ? 'Link copied' : '已複製網址'),
+        content: Text(AppLocalizations.of(context).l10nAuto_65c1c580),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -750,7 +759,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
               size: 20,
               color: _desktopMode ? cs.primary : cs.onSurface,
             ),
-            title: Text(isEn ? 'Desktop site' : '電腦版網站'),
+            title: Text(AppLocalizations.of(context).l10nAuto_7077fed0),
             trailing: Icon(
               _desktopMode
                   ? Icons.check_box_rounded
@@ -767,7 +776,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
             contentPadding: EdgeInsets.zero,
             leading:
                 Icon(Icons.open_in_browser_rounded, size: 20, color: cs.onSurface),
-            title: Text(isEn ? 'Open in external browser' : '使用外部瀏覽器開啟'),
+            title: Text(AppLocalizations.of(context).l10nAuto_e7892ecc),
           ),
         ),
         if (_examSuiteEnabled && _isElearningMoocsUrl(_currentUrl))
@@ -777,7 +786,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
               dense: true,
               contentPadding: EdgeInsets.zero,
               leading: Icon(Icons.extension_rounded, size: 20, color: cs.primary),
-              title: Text(isEn ? 'Exam Suite Panel' : 'Exam Suite 面板'),
+              title: Text(AppLocalizations.of(context).l10nAuto_2b354e68),
             ),
           ),
       ],
@@ -848,8 +857,8 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
                                 size: 21,
                               ),
                               tooltip: _isEditingUrl
-                                  ? (isEn ? 'Cancel' : '取消編輯')
-                                  : (isEn ? 'Close' : '關閉'),
+                                  ? (AppLocalizations.of(context).l10nAuto_54614be2)
+                                  : (AppLocalizations.of(context).l10nAuto_b15b0520),
                               visualDensity: VisualDensity.compact,
                               onPressed: _isEditingUrl
                                   ? _stopEditingUrl
@@ -862,7 +871,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
                                   Icons.arrow_back_rounded,
                                   size: 20,
                                 ),
-                                tooltip: isEn ? 'Back' : '上一頁',
+                                tooltip: AppLocalizations.of(context).l10nAuto_2f707a52,
                                 visualDensity: VisualDensity.compact,
                                 onPressed: _canGoBack ? _goBack : null,
                               ),
@@ -871,7 +880,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
                                   Icons.arrow_forward_rounded,
                                   size: 20,
                                 ),
-                                tooltip: isEn ? 'Forward' : '下一頁',
+                                tooltip: AppLocalizations.of(context).l10nAuto_c6dcefc0,
                                 visualDensity: VisualDensity.compact,
                                 onPressed: _canGoForward ? _goForward : null,
                               ),
@@ -883,8 +892,8 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
                                   size: 20,
                                 ),
                                 tooltip: isLoading
-                                    ? (isEn ? 'Stop' : '停止')
-                                    : (isEn ? 'Reload' : '重新整理'),
+                                    ? (AppLocalizations.of(context).l10nAuto_2efa7673)
+                                    : (AppLocalizations.of(context).l10nAuto_b71299d0),
                                 visualDensity: VisualDensity.compact,
                                 onPressed: () {
                                   if (isLoading) {
@@ -923,9 +932,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
                                               style: theme.textTheme.bodyMedium
                                                   ?.copyWith(fontSize: 14),
                                               decoration: InputDecoration(
-                                                hintText: isEn
-                                                    ? 'Search or type URL'
-                                                    : '搜尋或輸入網址',
+                                                hintText: AppLocalizations.of(context).l10nAuto_6d6aba0d,
                                                 border: InputBorder.none,
                                                 enabledBorder: InputBorder.none,
                                                 focusedBorder: InputBorder.none,
@@ -955,7 +962,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
                                                   size: 18,
                                                   color: cs.onSurfaceVariant,
                                                 ),
-                                                tooltip: isEn ? 'Clear' : '清除',
+                                                tooltip: AppLocalizations.of(context).l10nAuto_dfa53d52,
                                                 padding: EdgeInsets.zero,
                                                 constraints:
                                                     const BoxConstraints(
@@ -1041,8 +1048,8 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
                                     size: 20,
                                   ),
                                   tooltip: isLoading
-                                      ? (isEn ? 'Stop' : '停止')
-                                      : (isEn ? 'Reload' : '重新整理'),
+                                      ? (AppLocalizations.of(context).l10nAuto_2efa7673)
+                                      : (AppLocalizations.of(context).l10nAuto_b71299d0),
                                   visualDensity: VisualDensity.compact,
                                   onPressed: () {
                                     if (isLoading) {
@@ -1062,9 +1069,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
                                     size: 20,
                                     color: cs.primary,
                                   ),
-                                  tooltip: isEn
-                                      ? 'Exam Suite Panel'
-                                      : 'Exam Suite 面板',
+                                  tooltip: AppLocalizations.of(context).l10nAuto_2b354e68,
                                   visualDensity: VisualDensity.compact,
                                   onPressed: _toggleExamSuitePanel,
                                 ),
@@ -1075,7 +1080,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
                                     Icons.more_vert_rounded,
                                     size: 21,
                                   ),
-                                  tooltip: isEn ? 'More options' : '更多選項',
+                                  tooltip: AppLocalizations.of(context).l10nAuto_b033ae52,
                                   visualDensity: VisualDensity.compact,
                                   onPressed: () =>
                                       _showChromeMenu(menuCtx, isEn),
@@ -1131,9 +1136,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
                           const CircularProgressIndicator(),
                           const SizedBox(height: 16),
                           Text(
-                            isEn
-                                ? 'Signing in automatically...'
-                                : '正在自動登入校務系統...',
+                            AppLocalizations.of(context).l10nAuto_a247c22e,
                             style: theme.textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
@@ -1186,19 +1189,19 @@ class _ChromeActionStripMenuEntryState
         children: [
           _ChromeStripButton(
             icon: Icons.arrow_back_rounded,
-            tooltip: widget.isEn ? 'Back' : '上一頁',
+            tooltip: AppLocalizations.of(context).l10nAuto_2f707a52,
             enabled: widget.canGoBack,
             onTap: () => widget.onSelect('back'),
           ),
           _ChromeStripButton(
             icon: Icons.arrow_forward_rounded,
-            tooltip: widget.isEn ? 'Forward' : '下一頁',
+            tooltip: AppLocalizations.of(context).l10nAuto_c6dcefc0,
             enabled: widget.canGoForward,
             onTap: () => widget.onSelect('forward'),
           ),
           _ChromeStripButton(
             icon: Icons.link_rounded,
-            tooltip: widget.isEn ? 'Copy link' : '複製網址',
+            tooltip: AppLocalizations.of(context).l10nAuto_0fc95715,
             enabled: true,
             onTap: () => widget.onSelect('copy'),
           ),

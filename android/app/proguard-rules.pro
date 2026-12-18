@@ -13,31 +13,13 @@
 -keep class org.eclipse.paho.** { *; }
 -dontwarn org.eclipse.paho.**
 
-# Mobile Scanner, CameraX & MLKit Barcode Scanning (prevent R8 stripping in release builds)
+# Mobile Scanner (plugin 與 MLKit/CameraX 各自已附帶 consumer ProGuard rules，僅保留外掛入口與條碼掃描核心)
 -keep class dev.steenbakker.mobile_scanner.** { *; }
--keep class com.google.mlkit.** { *; }
--keep class com.google.android.gms.internal.mlkit_vision_barcode.** { *; }
--keep class com.google.android.gms.internal.mlkit_vision_common.** { *; }
--keep class com.google.android.libraries.barhopper.** { *; }
--keep class androidx.camera.** { *; }
 -dontwarn com.google.mlkit.**
 -dontwarn androidx.camera.**
 
 # Google Play Core (for deferred components) - ignore missing classes
 -dontwarn com.google.android.play.core.**
-
-# Material Components
--keep class com.google.android.material.** { *; }
-
-# OkHttp / Retrofit (if used via plugins)
--keep class okhttp3.** { *; }
--keep class retrofit2.** { *; }
-
-# Gson
--keep class com.google.gson.** { *; }
-
-# Kotlin coroutines
--keep class kotlinx.coroutines.** { *; }
 
 # Keep native libraries
 -keepclasseswithmembernames class * {

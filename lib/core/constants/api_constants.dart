@@ -71,18 +71,24 @@ class ApiEndpoints {
   static const String irsStuAbnormal = 'irs/stu/abnormal'; // URL_IRS_STU_ABNORMAL: 學生端異常/逾時/離開回報
 }
 
-/// 3DES 加密金鑰
-const String kDesKey = 'KMU2readPerlJava20110705';
+/// 3DES 加密金鑰（配合校方舊後端相容協定常數，實際傳輸由 HTTPS/TLS 保護；支援 `--dart-define=KMU_DES_KEY=...` 覆寫）
+const String kDesKey = String.fromEnvironment(
+  'KMU_DES_KEY',
+  defaultValue: 'KMU2readPerlJava20110705',
+);
 
-/// akfw 常數
-const String kAkfw = 'wCNDaoyYPRFU0Vg5EMNqcEvXKtRc4s33';
+/// akfw 常數（配合校方舊後端相容協定常數，支援 `--dart-define=KMU_AKFW=...` 覆寫）
+const String kAkfw = String.fromEnvironment(
+  'KMU_AKFW',
+  defaultValue: 'wCNDaoyYPRFU0Vg5EMNqcEvXKtRc4s33',
+);
 
 /// 應用常數
 class AppConstants {
   AppConstants._();
   
-  static const String appName = 'i高醫';
-  static const String appNameEn = 'iKmu';
+  static const String appName = 'Ikmu Plus';
+  static const String appNameEn = 'Ikmu Plus';
   static const String packageName = 'com.kmu.ikmu_flutter';
   static const String version = '1.0.0';
   static const int buildNumber = 1;

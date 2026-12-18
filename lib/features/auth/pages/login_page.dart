@@ -285,9 +285,7 @@ class LoginPage extends HookConsumerWidget {
                                     .enterOfflineBypass(),
                                 icon: const Icon(Icons.cloud_off_rounded, size: 18),
                                 label: Text(
-                                  Localizations.localeOf(context).languageCode == 'en'
-                                      ? 'Enter Offline Mode'
-                                      : '以離線模式進入',
+                                  AppLocalizations.of(context).l10nAuto_0e657c74,
                                 ),
                               ),
                             ),
@@ -421,7 +419,7 @@ Future<void> _showForgotPasswordDialog(
         final isEn = Localizations.localeOf(ctx).languageCode == 'en';
 
         return AlertDialog(
-          title: Text(isEn ? 'Reset Password' : '密碼重設'),
+          title: Text(AppLocalizations.of(context).l10nAuto_87050f4d),
           content: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: AnimatedSwitcher(
@@ -445,7 +443,7 @@ Future<void> _showForgotPasswordDialog(
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            isEn ? 'Reset email sent!' : '已成功送出通知信！',
+                            AppLocalizations.of(context).l10nAuto_ba6d93b2,
                             style: theme.textTheme.titleMedium?.copyWith(
                               color: colorScheme.onTertiaryContainer,
                               fontWeight: FontWeight.w700,
@@ -454,9 +452,7 @@ Future<void> _showForgotPasswordDialog(
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            isEn
-                                ? 'Please check your backup email and complete the reset within one hour.'
-                                : '請檢查您的備用校外電子郵件信箱，並於一小時內完成後續操作。',
+                            AppLocalizations.of(context).l10nAuto_4083c833,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: colorScheme.onTertiaryContainer,
                             ),
@@ -473,9 +469,7 @@ Future<void> _showForgotPasswordDialog(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            isEn
-                                ? 'Enter your Student or Employee ID to receive a password reset email at your registered backup address. The link expires in one hour.'
-                                : '若您先前已註冊備用的校外電子郵件信箱，請輸入您的職號或學號，系統將寄出有效期限為一小時的重設通知信。',
+                            AppLocalizations.of(context).l10nAuto_a4bcabd3,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
@@ -503,11 +497,11 @@ Future<void> _showForgotPasswordDialog(
                             autofocus: initialEsno.isEmpty,
                             textInputAction: TextInputAction.done,
                             decoration: InputDecoration(
-                              labelText: isEn ? 'Student / Employee ID' : '職號／學號',
+                              labelText: AppLocalizations.of(context).l10nAuto_26d1d318,
                               prefixIcon: const Icon(Icons.badge_outlined),
                             ),
                             validator: (v) => (v == null || v.trim().isEmpty)
-                                ? (isEn ? 'Please enter your ID' : '請輸入職號或學號')
+                                ? (AppLocalizations.of(context).l10nAuto_746bd0e9)
                                 : null,
                           ),
                         ],
@@ -519,13 +513,13 @@ Future<void> _showForgotPasswordDialog(
               ? [
                   FilledButton(
                     onPressed: () => Navigator.pop(ctx),
-                    child: Text(isEn ? 'Done' : '完成'),
+                    child: Text(AppLocalizations.of(context).l10nAuto_640ef1a8),
                   ),
                 ]
               : [
                   TextButton(
                     onPressed: isSubmitting ? null : () => Navigator.pop(ctx),
-                    child: Text(isEn ? 'Cancel' : '取消'),
+                    child: Text(AppLocalizations.of(context).l10nAuto_fb37b34d),
                   ),
                   FilledButton(
                     onPressed: isSubmitting
@@ -558,7 +552,7 @@ Future<void> _showForgotPasswordDialog(
                             height: 16,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : Text(isEn ? 'Submit' : '送出'),
+                        : Text(AppLocalizations.of(context).l10nAuto_8bd8c307),
                   ),
                 ],
         );

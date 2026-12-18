@@ -83,7 +83,7 @@ class _MailDetailPageState extends ConsumerState<MailDetailPage> {
     await ref.read(mailProvider.notifier).restoreFromTrash(<int>[_message.uid]);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('已還原至收件匣')),
+      SnackBar(content: Text(AppLocalizations.of(context).l10nUi_c1e4edea)),
     );
     Navigator.pop(context);
   }
@@ -94,12 +94,12 @@ class _MailDetailPageState extends ConsumerState<MailDetailPage> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('永久刪除信件'),
-          content: const Text('確定要永久刪除這封信件嗎？刪除後將無法復原。'),
+          title: Text(AppLocalizations.of(context).l10nUi_73fe0b78),
+          content: Text(AppLocalizations.of(context).l10nUi_b3b14a3e),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('取消'),
+              child: Text(AppLocalizations.of(context).l10nUi_625fb26b),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -107,7 +107,7 @@ class _MailDetailPageState extends ConsumerState<MailDetailPage> {
                 foregroundColor: cs.onError,
               ),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('永久刪除'),
+              child: Text(AppLocalizations.of(context).l10nUi_25226fcd),
             ),
           ],
         ),
@@ -118,7 +118,7 @@ class _MailDetailPageState extends ConsumerState<MailDetailPage> {
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(isInTrash ? '已永久刪除信件' : l10n.mailDeleted)),
+      SnackBar(content: Text(isInTrash ? AppLocalizations.of(context).l10nUi_0acb6831 : l10n.mailDeleted)),
     );
     Navigator.pop(context);
   }
@@ -255,7 +255,7 @@ class _MailDetailPageState extends ConsumerState<MailDetailPage> {
           if (isInTrash)
             IconButton(
               icon: const Icon(Icons.move_to_inbox_outlined),
-              tooltip: '還原至收件匣',
+              tooltip: AppLocalizations.of(context).l10nUi_ca5e8d48,
               onPressed: _restoreToInboxAndExit,
             ),
           if (hasHtml)
@@ -282,7 +282,7 @@ class _MailDetailPageState extends ConsumerState<MailDetailPage> {
                   ? Icons.delete_forever_outlined
                   : Icons.delete_outline_rounded,
             ),
-            tooltip: isInTrash ? '永久刪除' : l10n.mailDeleteAction,
+            tooltip: isInTrash ? AppLocalizations.of(context).l10nUi_25226fcd : l10n.mailDeleteAction,
             onPressed: () => _deleteAndExit(isInTrash: isInTrash),
           ),
         ],

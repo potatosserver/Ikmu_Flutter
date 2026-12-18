@@ -87,7 +87,7 @@ class _AboutPageState extends State<AboutPage> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          isEn ? 'Creator of Ikmu Plus' : 'Ikmu Plus 創作者',
+                          AppLocalizations.of(context).l10nAuto_297b4661,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: cs.onSurfaceVariant,
                           ),
@@ -112,7 +112,7 @@ class _AboutPageState extends State<AboutPage> {
                     shape: const StadiumBorder(),
                   ),
                   icon: GitHubIcon(size: 20, color: cs.onPrimaryContainer),
-                  label: Text(isEn ? 'Open GitHub Profile' : '開啟 GitHub 主頁'),
+                  label: Text(AppLocalizations.of(context).l10nAuto_362561e5),
                 ),
               ),
               const SizedBox(height: 10),
@@ -130,7 +130,7 @@ class _AboutPageState extends State<AboutPage> {
                     shape: const StadiumBorder(),
                   ),
                   icon: const Icon(Icons.language_rounded, size: 20),
-                  label: Text(isEn ? 'Open Personal Website' : '開啟個人網站'),
+                  label: Text(AppLocalizations.of(context).l10nAuto_9a476449),
                 ),
               ),
             ],
@@ -151,7 +151,7 @@ class _AboutPageState extends State<AboutPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEn ? 'About Ikmu Plus' : '關於 Ikmu Plus'),
+        title: Text(AppLocalizations.of(context).l10nAuto_40148d71),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
@@ -233,7 +233,7 @@ class _AboutPageState extends State<AboutPage> {
                     size: 24,
                     color: cs.onPrimaryContainer,
                   ),
-                  label: isEn ? 'CBT Guide' : '封測指南',
+                  label: AppLocalizations.of(context).l10nAuto_8c2c017a,
                   borderRadius: const BorderRadius.horizontal(
                     left: Radius.circular(6),
                     right: Radius.circular(24),
@@ -252,7 +252,7 @@ class _AboutPageState extends State<AboutPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
             child: Text(
-              isEn ? 'Creator' : '創作者',
+              AppLocalizations.of(context).l10nAuto_874cc141,
               style: theme.textTheme.titleSmall?.copyWith(
                 color: cs.primary,
                 fontWeight: FontWeight.w700,
@@ -295,7 +295,7 @@ class _AboutPageState extends State<AboutPage> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            isEn ? 'Creator of Ikmu Plus' : 'Ikmu Plus 創作者',
+                            AppLocalizations.of(context).l10nAuto_297b4661,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: cs.onSurfaceVariant,
                             ),
@@ -316,11 +316,11 @@ class _AboutPageState extends State<AboutPage> {
           const SizedBox(height: 16),
 
           SettingGroupCard(
-            title: isEn ? 'More' : '更多資訊',
+            title: AppLocalizations.of(context).l10nAuto_f16253a4,
             children: [
               ListTile(
                 leading: Icon(Icons.history_rounded, color: cs.onSurfaceVariant),
-                title: Text(isEn ? 'Changelog' : '版本日誌'),
+                title: Text(AppLocalizations.of(context).l10nAuto_1e21fe37),
                 trailing: Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(

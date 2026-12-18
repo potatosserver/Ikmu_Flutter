@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 
 import 'core.dart';
@@ -41,25 +42,22 @@ Future<void> main() async {
   // 設定錯誤處理
   _setupErrorHandling();
   
-  // 設定系統 UI 模式 (支援豎屏與橫屏，適合平板)
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-    DeviceOrientation.landscapeLeft,
-    DeviceOrientation.landscapeRight,
-  ]);
-  
-  // 啟用邊緣到邊緣 (Android)
-  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  
   // 初始化時區資料
   tz_data.initializeTimeZones();
-  
-  // 初始化快取服務 (sqflite + shared_preferences)
-  await CacheService.instance.initialize();
 
-  // 初始化本地通知服務（IRS 新題目提醒與點擊跳轉）
-  await NotificationService.instance.initialize();
+  // 並行執行互不相依的啟動初始化，縮短冷啟動等待時間
+  await Future.wait([
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]),
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge),
+    initializeDateFormatting(),
+    CacheService.instance.initialize(),
+    NotificationService.instance.initialize(),
+  ]);
 
   // 初始化 Firebase Core、App Check、FCM 推播與雲端裝置活躍回報（非阻塞、缺設定檔時安全略過）
   unawaited(_initFirebaseServices());
@@ -215,14 +213,14 @@ class _IKmuAppState extends ConsumerState<IKmuApp> {
         : ThemeSeedKeyNotifier.presets[seedKey];
     final appLocale = ref.watch(localeProvider);
     // 確保 IRS 背景自動偵測與上課提醒服務在 App 啟動後自動依設定恢復
-    ref.watch(irsBackgroundMonitorProvider);
-    ref.watch(classReminderProvider);
+    // 使用 ref.listen 避免背景監控每分鐘更新狀態時觸發整棵 MaterialApp.router 重建
+    ref.listen<Object?>(irsBackgroundMonitorProvider, (_, __) {});
+    ref.listen<ClassReminderState>(classReminderProvider, (_, __) {
+      _flushDeferredNavigation();
+    });
 
     // 冷啟動自動登入或初次設定完成後，自動跳轉至待處理的通知／桌面小工具目標頁
     ref.listen<AuthState>(authControllerProvider, (_, __) {
-      _flushDeferredNavigation();
-    });
-    ref.listen<ClassReminderState>(classReminderProvider, (_, __) {
       _flushDeferredNavigation();
     });
     
@@ -268,16 +266,14 @@ class _IKmuAppState extends ConsumerState<IKmuApp> {
       // Builder 可在此包裹全域 Provider、錯誤邊界等
       builder: (context, child) {
         return ResponsiveLayout(
-          child: TextScaleClamp(
-            child: MediaQuery(
-              // 限制文字縮放最大倍率
-              data: MediaQuery.of(context).copyWith(
-                textScaler: TextScaler.linear(
-                  MediaQuery.of(context).textScaler.scale(1.0).clamp(0.8, 1.3),
-                ),
+          child: MediaQuery(
+            // 限制文字縮放倍率（兼顧無障礙大字體需求）
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(
+                MediaQuery.of(context).textScaler.scale(1.0).clamp(0.8, 1.5),
               ),
-              child: child!,
             ),
+            child: child!,
           ),
         );
       },
@@ -285,14 +281,25 @@ class _IKmuAppState extends ConsumerState<IKmuApp> {
   }
 }
 
-/// Logger 簡易實作
+/// Logger 簡易實作（僅於 Debug 模式輸出，避免 Release 版洩漏內部訊息）
 class Logger {
-  void d(String msg) => debugPrint('[DEBUG] $msg');
-  void i(String msg) => debugPrint('[INFO] $msg');
-  void w(String msg) => debugPrint('[WARN] $msg');
+  void d(String msg) {
+    if (kDebugMode) debugPrint('[DEBUG] $msg');
+  }
+
+  void i(String msg) {
+    if (kDebugMode) debugPrint('[INFO] $msg');
+  }
+
+  void w(String msg) {
+    if (kDebugMode) debugPrint('[WARN] $msg');
+  }
+
   void e(String msg, {StackTrace? stackTrace}) {
-    debugPrint('[ERROR] $msg');
-    if (stackTrace != null) debugPrint(stackTrace.toString());
+    if (kDebugMode) {
+      debugPrint('[ERROR] $msg');
+      if (stackTrace != null) debugPrint(stackTrace.toString());
+    }
   }
 }
 

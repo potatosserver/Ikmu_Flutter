@@ -22,14 +22,14 @@ class FeaturesSettingsPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          isEn ? 'Features, Reminders & Permissions' : '功能、提醒與權限',
+          AppLocalizations.of(context).l10nAuto_f5e8e4da,
         ),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
           SettingGroupCard(
-            title: isEn ? 'Smart Features' : '智慧與輔助功能',
+            title: AppLocalizations.of(context).l10nAuto_1a5ed0ee,
             children: [
               ListTile(
                 leading: Icon(
@@ -37,7 +37,7 @@ class FeaturesSettingsPage extends ConsumerWidget {
                   color: cs.onSurfaceVariant,
                 ),
                 title: Text(
-                  isEn ? 'Smart Course Recommendation' : '依課表智慧推薦課程',
+                  AppLocalizations.of(context).l10nAuto_244503ab,
                 ),
                 trailing: Switch(
                   value: irsSmartRecommend,
@@ -54,12 +54,10 @@ class FeaturesSettingsPage extends ConsumerWidget {
                   color: cs.onSurfaceVariant,
                 ),
                 title: Text(
-                  isEn ? 'Exam Suite' : 'Exam Suite 輔助套件',
+                  AppLocalizations.of(context).l10nAuto_8434919f,
                 ),
                 subtitle: Text(
-                  isEn
-                      ? 'Inject Exam Suite panel on E-Learning'
-                      : '於 E-Learning 注入 Exam Suite 面板',
+                  AppLocalizations.of(context).l10nAuto_ed170098,
                 ),
                 trailing: Switch(
                   value: examSuiteEnabled,

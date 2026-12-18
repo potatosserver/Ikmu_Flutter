@@ -415,8 +415,8 @@ class M3ConnectedButtonGroup<T> extends StatelessWidget {
           );
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOutCubic,
+      duration: const Duration(milliseconds: 280),
+      curve: const Cubic(0.2, 0.0, 0.0, 1.0),
       decoration: BoxDecoration(
         color: isSelected ? cs.primary : cs.surfaceContainerHigh,
         borderRadius: radius,
@@ -451,6 +451,127 @@ class M3ConnectedButtonGroup<T> extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// 輕量進場動畫（取代 flutter_animate，支援延遲、淡入、垂直位移與縮放）
+class M3EntranceMotion extends StatefulWidget {
+  const M3EntranceMotion({
+    required this.child,
+    super.key,
+    this.delay = Duration.zero,
+    this.duration = const Duration(milliseconds: 380),
+    this.slideY = 0.0,
+    this.beginScale = 1.0,
+    this.curve = const Cubic(0.2, 0.0, 0.0, 1.0),
+  });
+
+  final Widget child;
+  final Duration delay;
+  final Duration duration;
+  final double slideY;
+  final double beginScale;
+  final Curve curve;
+
+  @override
+  State<M3EntranceMotion> createState() => _M3EntranceMotionState();
+}
+
+class _M3EntranceMotionState extends State<M3EntranceMotion>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _anim;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: widget.duration);
+    _anim = CurvedAnimation(parent: _controller, curve: widget.curve);
+    if (widget.delay == Duration.zero) {
+      _controller.forward();
+    } else {
+      Future.delayed(widget.delay, () {
+        if (mounted) _controller.forward();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return widget.child;
+    return AnimatedBuilder(
+      animation: _anim,
+      builder: (context, child) {
+        final t = _anim.value;
+        final scale = widget.beginScale + (1.0 - widget.beginScale) * t;
+        final dy = widget.slideY * (1.0 - t);
+        return Opacity(
+          opacity: t.clamp(0.0, 1.0),
+          child: FractionalTranslation(
+            translation: Offset(0, dy),
+            child: Transform.scale(scale: scale, child: child),
+          ),
+        );
+      },
+      child: widget.child,
+    );
+  }
+}
+
+/// 輕量呼吸縮放動畫（取代 flutter_animate repeat）
+class M3PulseScale extends StatefulWidget {
+  const M3PulseScale({
+    required this.child,
+    super.key,
+    this.begin = 0.92,
+    this.end = 1.08,
+    this.duration = const Duration(milliseconds: 1600),
+  });
+
+  final Widget child;
+  final double begin;
+  final double end;
+  final Duration duration;
+
+  @override
+  State<M3PulseScale> createState() => _M3PulseScaleState();
+}
+
+class _M3PulseScaleState extends State<M3PulseScale>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: widget.duration)
+      ..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return widget.child;
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final t = Curves.easeInOut.transform(_controller.value);
+        final scale = widget.begin + (widget.end - widget.begin) * t;
+        return Transform.scale(scale: scale, child: child);
+      },
+      child: widget.child,
     );
   }
 }

@@ -202,16 +202,14 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         context: context,
         useRootNavigator: false,
         builder: (ctx) => AlertDialog(
-          title: Text(isEn ? 'Disconnect IRS' : '斷開 IRS 連線'),
+          title: Text(AppLocalizations.of(context).l10nAuto_5edaa52b),
           content: Text(
-            isEn
-                ? 'Background auto-detection is currently active. Disconnecting will also stop background monitoring, and new quizzes will not trigger automatic notifications. Continue?'
-                : '此課程目前正在背景自動偵測中，斷開連線將會同步停止背景監控，之後有新題目將不會自動通知。確定要斷開嗎？',
+            AppLocalizations.of(context).l10nAuto_cce4cce3,
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(isEn ? 'Cancel' : '取消'),
+              child: Text(AppLocalizations.of(context).l10nAuto_fb37b34d),
             ),
             FilledButton(
               onPressed: () => Navigator.of(ctx).pop(true),
@@ -219,7 +217,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                 backgroundColor: Theme.of(ctx).colorScheme.error,
                 foregroundColor: Theme.of(ctx).colorScheme.onError,
               ),
-              child: Text(isEn ? 'Disconnect' : '確定斷開'),
+              child: Text(AppLocalizations.of(context).l10nAuto_ac39608c),
             ),
           ],
         ),
@@ -288,7 +286,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
 
   bool _isStudentRole() {
     final userType = ref.read(authControllerProvider).userProfile?.userType;
-    return userType == null || userType.isEmpty || userType == '學生';
+    return userType == null || userType.isEmpty || userType == AppLocalizations.of(context).l10nUi_edb07540;
   }
 
   IrsMqttService _getMqttService() {
@@ -326,7 +324,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(
-      SnackBar(content: Text('MQTT 錯誤：$error')),
+      SnackBar(content: Text(AppLocalizations.of(context).l10nUi_10848bf1(error))),
     );
   }
 
@@ -828,7 +826,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       if (!mounted) return;
       debugPrint('[IRS] 自動連線失敗: $e');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('自動連線失敗：$e')),
+        SnackBar(content: Text(AppLocalizations.of(context).l10nUi_c2f63eb3(e))),
       );
     } finally {
       if (mounted) {
@@ -917,7 +915,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       if (data == null) {
         if (!silent) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('目前沒有進行中的即時題目')),
+            SnackBar(content: Text(AppLocalizations.of(context).l10nUi_2e0700c1)),
           );
         }
         return;
@@ -928,14 +926,14 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         await _processIncomingQuestion(Map<String, dynamic>.from(rawQuestion));
       } else if (!silent) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('目前沒有進行中的即時題目')),
+          SnackBar(content: Text(AppLocalizations.of(context).l10nUi_2e0700c1)),
         );
       }
     } catch (e) {
       debugPrint('[IRS] 拉取目前題目失敗: $e');
       if (!silent && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('取得目前題目失敗：$e')),
+          SnackBar(content: Text(AppLocalizations.of(context).l10nUi_a0e0c370(e))),
         );
       }
     }
@@ -1029,10 +1027,10 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         debugPrint('[IRS] 收到作答訊息確認');
         break;
       case IrsMqttMsgType.studentAsk:
-        _showInfoDialog('學生發問', message.rawPayload);
+        _showInfoDialog(AppLocalizations.of(context).l10nUi_10507b53, message.rawPayload);
         break;
       case IrsMqttMsgType.teacherReply:
-        _showInfoDialog('教師回覆', message.rawPayload);
+        _showInfoDialog(AppLocalizations.of(context).l10nUi_5f62e562, message.rawPayload);
         break;
       case IrsMqttMsgType.heartbeat:
         debugPrint('[IRS] 收到心跳訊息 (98)');
@@ -1160,8 +1158,8 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
             duration: const Duration(seconds: 2),
             content: Text(
               questionType == '1'
-                  ? '快問快答已開始，請作答！'
-                  : '收到新題目：${question.content}',
+                  ? AppLocalizations.of(context).l10nUi_209696a1
+                  : AppLocalizations.of(context).l10nUi_8c33a398(question.content),
             ),
           ),
         );
@@ -1214,11 +1212,11 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       context: context,
       useRootNavigator: false,
       builder: (ctx) => AlertDialog(
-        title: Text(isQuick ? '快問快答時間到了' : '作答時間到了'),
+        title: Text(isQuick ? AppLocalizations.of(context).l10nUi_0c6fad5f : AppLocalizations.of(context).l10nUi_39b4eae1),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('確定'),
+            child: Text(AppLocalizations.of(context).l10nUi_ba0fcf69),
           ),
         ],
       ),
@@ -1231,12 +1229,12 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         context: context,
         useRootNavigator: false,
         builder: (ctx) => AlertDialog(
-          title: const Text('作答完成'),
-          content: const Text('教師已收到您的答案！'),
+          title: Text(AppLocalizations.of(context).l10nUi_eb9bcb5e),
+          content: Text(AppLocalizations.of(context).l10nUi_6fadade6),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('確定'),
+              child: Text(AppLocalizations.of(context).l10nUi_ba0fcf69),
             ),
           ],
         ),
@@ -1255,7 +1253,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('確定'),
+              child: Text(AppLocalizations.of(context).l10nUi_ba0fcf69),
             ),
           ],
         ),
@@ -1320,7 +1318,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         });
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('快問快答答案已送出')),
+          SnackBar(content: Text(AppLocalizations.of(context).l10nUi_69a54f4b)),
         );
       }
     } finally {
@@ -1348,7 +1346,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('模擬即時作答已送出！')),
+          SnackBar(content: Text(AppLocalizations.of(context).l10nUi_242c3083)),
         );
       }
       return;
@@ -1377,7 +1375,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         }
         if (ans.isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('第 ${i + 1} 題尚未作答')),
+            SnackBar(content: Text(AppLocalizations.of(context).l10nUi_d95b05f9(i + 1))),
           );
           return;
         }
@@ -1391,16 +1389,16 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         context: context,
         useRootNavigator: false,
         builder: (ctx) => AlertDialog(
-          title: const Text('試卷確定送出?'),
-          content: Text('共 ${ansList.length} 小題，送出後無法修改。'),
+          title: Text(AppLocalizations.of(context).l10nUi_17a9f597),
+          content: Text(AppLocalizations.of(context).l10nUi_db722863(ansList.length)),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('取消'),
+              child: Text(AppLocalizations.of(context).l10nUi_625fb26b),
             ),
             TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('確定'),
+              child: Text(AppLocalizations.of(context).l10nUi_ba0fcf69),
             ),
           ],
         ),
@@ -1427,7 +1425,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
           });
           if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('試卷答案已發送')),
+            SnackBar(content: Text(AppLocalizations.of(context).irsExamAnswersSent)),
           );
         }
       } finally {
@@ -1460,7 +1458,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
 
     if (answerText.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('請先作答')),
+        SnackBar(content: Text(AppLocalizations.of(context).l10nUi_6ca95591)),
       );
       return;
     }
@@ -1469,7 +1467,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       context: context,
       useRootNavigator: false,
       builder: (ctx) => AlertDialog(
-        title: const Text('確定送出答案？'),
+        title: Text(AppLocalizations.of(context).l10nUi_06dcba99),
         content: Text(
           '${q.content}\n\n答案：$answerText',
           maxLines: 4,
@@ -1478,11 +1476,11 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('取消'),
+            child: Text(AppLocalizations.of(context).l10nUi_625fb26b),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('確定'),
+            child: Text(AppLocalizations.of(context).l10nUi_ba0fcf69),
           ),
         ],
       ),
@@ -1516,7 +1514,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         });
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('答案已發送')),
+          SnackBar(content: Text(AppLocalizations.of(context).l10nUi_5ad48fcc)),
         );
       }
     } finally {
@@ -1661,7 +1659,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       if (ok) {
         _askController.clear();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('提問已送出')),
+          SnackBar(content: Text(AppLocalizations.of(context).l10nUi_750fb373)),
         );
       }
     } finally {
@@ -1885,7 +1883,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
               FilledButton.tonalIcon(
                 onPressed: _handleDisconnectIrs,
                 icon: const Icon(Icons.link_off_rounded, size: 16),
-                label: Text(isEn ? 'Disconnect' : '斷開'),
+                label: Text(AppLocalizations.of(context).l10nAuto_5ab65111),
                 style: FilledButton.styleFrom(
                   backgroundColor: theme.colorScheme.errorContainer,
                   foregroundColor: theme.colorScheme.onErrorContainer,
@@ -2089,10 +2087,8 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                       : const Icon(Icons.refresh_rounded, size: 20),
                   label: Text(
                     _isLoadingClasses
-                        ? (isEn ? 'Loading courses...' : '正在載入課程清單...')
-                        : (isEn
-                            ? 'No courses loaded · Tap to reload'
-                            : '尚未載入課程清單，點擊重新載入'),
+                        ? (AppLocalizations.of(context).l10nAuto_f059dd67)
+                        : (AppLocalizations.of(context).l10nAuto_90e17999),
                   ),
                 );
               }
@@ -2137,7 +2133,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
             Padding(
               padding: const EdgeInsets.only(left: 12),
               child: Text(
-                '${Localizations.localeOf(context).languageCode == 'en' ? 'Time: ' : '時間：'}${_formatTimeRange(currentClass.startTime ?? '', currentClass.endTime ?? '')}',
+                '${AppLocalizations.of(context).l10nAuto_cb5bcc55}${_formatTimeRange(currentClass.startTime ?? '', currentClass.endTime ?? '')}',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -2172,9 +2168,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                   ),
                   icon: const Icon(Icons.refresh_rounded, size: 20),
                   label: Text(
-                    isEn
-                        ? 'No instructors loaded · Tap to retry'
-                        : '尚未載入老師清單，點擊重試',
+                    AppLocalizations.of(context).l10nAuto_5f582762,
                   ),
                 );
               }
@@ -2404,12 +2398,12 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                     width: 0.5,
                   ),
                 ),
-                child: const Column(
+                child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
-                    Icon(Icons.image, size: 32),
-                    SizedBox(height: 4),
-                    Text('點擊查看圖片題目'),
+                    const Icon(Icons.image, size: 32),
+                    const SizedBox(height: 4),
+                    Text(AppLocalizations.of(context).l10nUi_42b71eab),
                   ],
                 ),
               ),
@@ -2448,8 +2442,8 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
           children: <Widget>[
             Expanded(
               child: TextField(
-                decoration: const InputDecoration(
-                  hintText: '或輸入自訂答案',
+                decoration: InputDecoration(
+                  hintText: AppLocalizations.of(context).l10nUi_a2fd3dfe,
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
@@ -2461,7 +2455,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
               onPressed: _isSubmitting
                   ? null
                   : () => _submitQuickAnswer(_textAnswer),
-              child: const Text('送出'),
+              child: Text(AppLocalizations.of(context).l10nUi_6b600408),
             ),
           ],
         ),
@@ -2478,7 +2472,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       children: <Widget>[
         if (q.options.isNotEmpty) ...<Widget>[
           Text(
-            '選項',
+            AppLocalizations.of(context).l10nUi_308e00f0,
             style: theme.textTheme.labelMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -2530,7 +2524,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         if (q.type == 4) ...<Widget>[
           TextField(
             decoration: InputDecoration(
-              hintText: '請輸入答案',
+              hintText: AppLocalizations.of(context).l10nUi_8ebb8847,
               border: OutlineInputBorder(),
               isDense: true,
             ),
@@ -2550,7 +2544,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.send, size: 18),
-            label: Text(_isSubmitting ? '送出中...' : '送出答案'),
+            label: Text(_isSubmitting ? AppLocalizations.of(context).l10nUi_ba34bf4e : AppLocalizations.of(context).l10nUi_53c5b8b0),
           ),
         ),
       ],
@@ -2576,7 +2570,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       case '4':
         return '填空';
       default:
-        return '作答';
+        return AppLocalizations.of(context).l10nUi_6b078ba1;
     }
   }
 
@@ -2727,7 +2721,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                       onPressed: () =>
                           unawaited(_showImageDialog(sub.imgPath!)),
                       icon: const Icon(Icons.image_outlined, size: 18),
-                      label: const Text('查看子題圖片'),
+                      label: Text(AppLocalizations.of(context).l10nUi_d5ff8264),
                     ),
                   ],
                   const SizedBox(height: 8),
@@ -2780,8 +2774,8 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                     )
                   else
                     TextField(
-                      decoration: const InputDecoration(
-                        hintText: '請輸入答案',
+                      decoration: InputDecoration(
+                        hintText: AppLocalizations.of(context).l10nUi_8ebb8847,
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
@@ -2859,7 +2853,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                 const SizedBox(height: 16),
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('關閉'),
+                  child: Text(AppLocalizations.of(context).l10nUi_b04c170b),
                 ),
                 const SizedBox(height: 8),
               ],
@@ -2870,7 +2864,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('圖片下載失敗：$e')),
+        SnackBar(content: Text(AppLocalizations.of(context).l10nUi_45d1d843(e))),
       );
     }
   }
@@ -3064,7 +3058,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            '提問老師',
+            AppLocalizations.of(context).irsAskTitle,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
             ),
@@ -3072,9 +3066,9 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
           const SizedBox(height: 12),
           TextField(
             controller: _askController,
-            decoration: const InputDecoration(
-              hintText: '輸入您想問的問題...',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              hintText: AppLocalizations.of(context).irsAskHint,
+              border: const OutlineInputBorder(),
             ),
             maxLines: 3,
           ),
@@ -3087,7 +3081,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                     setState(() => _isAnonymousAsk = v ?? false),
               ),
               Text(
-                '匿名提問',
+                AppLocalizations.of(context).irsAskAnonymous,
                 style: theme.textTheme.bodyMedium,
               ),
               const Spacer(),
@@ -3101,7 +3095,11 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.question_answer),
-                label: Text(_isSendingAsk ? '送出中...' : '送出提問'),
+                label: Text(
+                  _isSendingAsk
+                      ? AppLocalizations.of(context).irsAskSending
+                      : AppLocalizations.of(context).irsAskSend,
+                ),
               ),
             ],
           ),
@@ -3231,7 +3229,7 @@ class _QuestionnaireCard extends StatelessWidget {
                 children: [
                   _InfoChip(
                     icon: Icons.help_outline,
-                    label: '${questionnaire.questionCount} 題',
+                    label: AppLocalizations.of(context).l10nUi_da3fb5bb(questionnaire.questionCount),
                     color: theme.colorScheme.primary,
                   ),
                   const SizedBox(width: 8),

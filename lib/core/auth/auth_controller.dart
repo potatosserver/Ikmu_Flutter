@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api/endpoints/endpoints.dart';
 import '../api/models.dart';
@@ -228,7 +229,7 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
       }
       state = state.copyWith(isCheckingAutoLogin: false, isLoading: false);
     } catch (e) {
-      debugPrint('自動登入失敗: $e');
+      if (kDebugMode) debugPrint('自動登入失敗: $e');
       state = state.copyWith(isCheckingAutoLogin: false, isLoading: false);
     }
   }
@@ -333,7 +334,7 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
       );
       return false;
     } catch (e) {
-      debugPrint('登入異常: $e');
+      if (kDebugMode) debugPrint('登入異常: $e');
       state = state.copyWith(
         isLoading: false,
         error: '登入失敗: $e',
@@ -352,7 +353,7 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
         await _endpoints.auth.logout(token);
       }
     } catch (e) {
-      debugPrint('登出 API 呼叫失敗: $e');
+      if (kDebugMode) debugPrint('登出 API 呼叫失敗: $e');
     } finally {
       ref.read(kmuClientProvider).clearCredentials();
       await _clearUserDataOnLogout();
@@ -366,7 +367,7 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
     try {
       await IrsLiveSessionManager.instance.disconnectAndClear();
     } catch (e) {
-      debugPrint('登出斷開 IRS 連線失敗: $e');
+      if (kDebugMode) debugPrint('登出斷開 IRS 連線失敗: $e');
     }
 
     try {
@@ -374,20 +375,37 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
       await irsBg.clearCourses();
       await irsBg.setEnabled(enabled: false);
     } catch (e) {
-      debugPrint('登出清除 IRS 監控課程失敗: $e');
+      if (kDebugMode) debugPrint('登出清除 IRS 監控課程失敗: $e');
     }
 
     try {
       await ref.read(cacheServiceProvider).clear(CacheBoxes.courses);
       ref.invalidate(scheduleProvider);
     } catch (e) {
-      debugPrint('登出清除課表快取失敗: $e');
+      if (kDebugMode) debugPrint('登出清除課表快取失敗: $e');
     }
 
     try {
       await ref.read(mailProvider.notifier).clearSavedConfig();
     } catch (e) {
-      debugPrint('登出清除信箱設定失敗: $e');
+      if (kDebugMode) debugPrint('登出清除信箱設定失敗: $e');
+    }
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final keysToRemove = prefs
+          .getKeys()
+          .where(
+            (k) =>
+                k.startsWith('wac_dept_grade_') ||
+                k == 'irs_notified_quiz_keys',
+          )
+          .toList();
+      for (final k in keysToRemove) {
+        await prefs.remove(k);
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('登出清除系級與通知紀錄失敗: $e');
     }
 
     if (!kIsWeb && Platform.isAndroid) {
@@ -401,7 +419,7 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
           },
         );
       } catch (e) {
-        debugPrint('登出清除桌面課表小工具失敗: $e');
+        if (kDebugMode) debugPrint('登出清除桌面課表小工具失敗: $e');
       }
     }
   }
@@ -444,7 +462,7 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
       );
       return false;
     } catch (e) {
-      debugPrint('修改密碼異常: $e');
+      if (kDebugMode) debugPrint('修改密碼異常: $e');
       state = state.copyWith(
         isLoading: false,
         error: '修改密碼失敗: $e',
@@ -490,7 +508,7 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
     try {
       return await _secureStorage.read(key: key);
     } catch (e) {
-      debugPrint('Secure storage read failed ($key): $e');
+      if (kDebugMode) debugPrint('Secure storage read failed ($key): $e');
       return null;
     }
   }
@@ -500,7 +518,7 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
     try {
       await _secureStorage.write(key: key, value: value);
     } catch (e) {
-      debugPrint('Secure storage write failed ($key): $e');
+      if (kDebugMode) debugPrint('Secure storage write failed ($key): $e');
     }
   }
 
@@ -509,7 +527,7 @@ class AuthController extends AutoDisposeNotifier<AuthState> {
     try {
       await _secureStorage.delete(key: key);
     } catch (e) {
-      debugPrint('Secure storage delete failed ($key): $e');
+      if (kDebugMode) debugPrint('Secure storage delete failed ($key): $e');
     }
   }
 
@@ -634,8 +652,8 @@ class Logger {
 
   void e(String msg, {StackTrace? stackTrace}) {
     if (kDebugMode) {
-      debugPrint('[ERROR] $msg');
-      if (stackTrace != null) debugPrint(stackTrace.toString());
+      if (kDebugMode) debugPrint('[ERROR] $msg');
+      if (kDebugMode) if (stackTrace != null) debugPrint(stackTrace.toString());
     }
   }
 }

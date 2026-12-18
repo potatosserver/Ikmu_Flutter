@@ -664,8 +664,8 @@ class AppTheme {
 
       // ExpansionTile (M3 Expressive 無框 Tonal 容器)
       expansionTileTheme: ExpansionTileThemeData(
-        backgroundColor: scheme.surfaceContainerLow,
-        collapsedBackgroundColor: scheme.surfaceContainerLowest,
+        backgroundColor: scheme.surfaceContainerHigh,
+        collapsedBackgroundColor: scheme.surfaceContainer,
         textColor: scheme.onSurface,
         collapsedTextColor: scheme.onSurface,
         iconColor: scheme.onSurfaceVariant,
@@ -1139,8 +1139,8 @@ class AppTheme {
 
       // ExpansionTile (M3 Expressive 無框 Tonal 容器)
       expansionTileTheme: ExpansionTileThemeData(
-        backgroundColor: scheme.surfaceContainerLow,
-        collapsedBackgroundColor: scheme.surfaceContainerLowest,
+        backgroundColor: scheme.surfaceContainerHigh,
+        collapsedBackgroundColor: scheme.surfaceContainer,
         textColor: scheme.onSurface,
         collapsedTextColor: scheme.onSurface,
         iconColor: scheme.onSurfaceVariant,

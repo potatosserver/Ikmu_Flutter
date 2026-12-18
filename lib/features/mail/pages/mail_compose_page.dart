@@ -168,7 +168,7 @@ class _MailComposePageState extends ConsumerState<MailComposePage> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('選擇檔案失敗: $e')),
+        SnackBar(content: Text(AppLocalizations.of(context).l10nUi_a1ac2163(e))),
       );
     }
   }

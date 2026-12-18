@@ -1,6 +1,7 @@
 // 快取服務 - 使用 sqflite + shared_preferences (官方套件)
 // 替代 Hive，提供結構化快取 + TTL 自動過期
 
+import 'dart:async' show unawaited;
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -70,12 +71,13 @@ class CacheService {
       final dbPath = '${appDir.path}/cache.db';
       _db = await openDatabase(
         dbPath,
-        version: 1,
+        version: 2,
         onCreate: _onCreate,
+        onUpgrade: _onUpgrade,
       );
 
-      // 啟動時清理過期資料
-      await _cleanExpired();
+      // 啟動時非同步清理過期資料，不阻塞首幀渲染
+      unawaited(_cleanExpired());
     }
 
     _initialized = true;
@@ -89,11 +91,23 @@ class CacheService {
         value TEXT NOT NULL,
         timestamp INTEGER NOT NULL,
         ttl INTEGER NOT NULL,
+        expires_at INTEGER NOT NULL,
         PRIMARY KEY (box, key)
       )
     ''');
-    await db.execute('CREATE INDEX idx_cache_box ON cache(box)');
-    await db.execute('CREATE INDEX idx_cache_timestamp ON cache(timestamp)');
+    await db.execute('CREATE INDEX idx_cache_expires_at ON cache(expires_at)');
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute(
+        'ALTER TABLE cache ADD COLUMN expires_at INTEGER NOT NULL DEFAULT 0',
+      );
+      await db.execute('UPDATE cache SET expires_at = timestamp + ttl');
+      await db.execute('DROP INDEX IF EXISTS idx_cache_box');
+      await db.execute('DROP INDEX IF EXISTS idx_cache_timestamp');
+      await db.execute('CREATE INDEX IF NOT EXISTS idx_cache_expires_at ON cache(expires_at)');
+    }
   }
 
   /// 清理所有過期快取
@@ -102,7 +116,7 @@ class CacheService {
     final now = DateTime.now().millisecondsSinceEpoch;
     await _db!.delete(
       'cache',
-      where: 'timestamp + ttl < ?',
+      where: 'expires_at < ?',
       whereArgs: [now],
     );
   }
@@ -135,20 +149,10 @@ class CacheService {
         'value': jsonEncode(item.toMap()),
         'timestamp': item.timestamp,
         'ttl': item.ttl,
+        'expires_at': item.timestamp + item.ttl,
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
-  }
-
-  /// 讀取快取 (結構化資料)
-  T? get<T>(
-    CacheBoxes box,
-    String key, {
-    required T Function(Object?) fromJson,
-  }) {
-    if (_db == null) return null;
-    // 同步查詢不支援，需使用 getAsync
-    return null;
   }
 
   /// 異步讀取快取 (結構化資料)

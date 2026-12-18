@@ -38,13 +38,13 @@ class AccountCenterPage extends ConsumerWidget {
     final userId = (authState.userId ?? '').trim();
     final userName = (profile?.userName.isNotEmpty == true)
         ? profile!.userName
-        : (userId.isNotEmpty ? userId : (isEn ? 'Guest' : '未登入'));
+        : (userId.isNotEmpty ? userId : (AppLocalizations.of(context).l10nAuto_4e66ec8e));
     final email = userId.isNotEmpty ? '$userId@gap.kmu.edu.tw' : '-';
     final cardColor = isDark ? cs.surfaceContainer : cs.surfaceContainerLowest;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEn ? 'Accounts Center' : '帳號管理中心'),
+        title: Text(AppLocalizations.of(context).l10nAuto_83e113c3),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
@@ -101,9 +101,7 @@ class AccountCenterPage extends ConsumerWidget {
                 if (profile?.deptName?.trim().isNotEmpty ?? false)
                   profile!.deptName!.trim(),
                 if (profile?.grade?.trim().isNotEmpty ?? false)
-                  isEn
-                      ? 'Year ${profile!.grade!.trim()}'
-                      : '${profile!.grade!.trim()} 年級',
+                  AppLocalizations.of(context).l10nAuto_2590ff82(profile!.grade!.trim()),
               ].join(' · ');
               if (direct.isNotEmpty) return direct;
               if (userId.isEmpty) return null;
@@ -122,11 +120,11 @@ class AccountCenterPage extends ConsumerWidget {
               final grade = m != null ? m.group(2)!.trim() : '';
 
               return SettingGroupCard(
-                title: isEn ? 'Account Info' : '帳號資訊',
+                title: AppLocalizations.of(context).l10nAuto_74aec809,
                 children: [
                   ListTile(
                     leading: Icon(Icons.badge_outlined, color: cs.onSurfaceVariant),
-                    title: Text(isEn ? 'Name' : '姓名'),
+                    title: Text(AppLocalizations.of(context).l10nAuto_ebac29d3),
                     trailing: Text(
                       userName,
                       style: theme.textTheme.bodyMedium?.copyWith(
@@ -136,7 +134,7 @@ class AccountCenterPage extends ConsumerWidget {
                   ),
                   ListTile(
                     leading: Icon(Icons.numbers_rounded, color: cs.onSurfaceVariant),
-                    title: Text(isEn ? 'Student / Staff ID' : '學號 / 帳號'),
+                    title: Text(AppLocalizations.of(context).l10nAuto_78c34204),
                     trailing: Text(
                       userId.isNotEmpty ? userId : '-',
                       style: theme.textTheme.bodyMedium?.copyWith(
@@ -150,7 +148,7 @@ class AccountCenterPage extends ConsumerWidget {
                         Icons.school_outlined,
                         color: cs.onSurfaceVariant,
                       ),
-                      title: Text(isEn ? 'Department' : '系所'),
+                      title: Text(AppLocalizations.of(context).l10nAuto_461b58cf),
                       trailing: Text(
                         dept,
                         style: theme.textTheme.bodyMedium?.copyWith(
@@ -164,7 +162,7 @@ class AccountCenterPage extends ConsumerWidget {
                         Icons.class_outlined,
                         color: cs.onSurfaceVariant,
                       ),
-                      title: Text(isEn ? 'Year' : '年級'),
+                      title: Text(AppLocalizations.of(context).l10nAuto_b85a02fe),
                       trailing: Text(
                         grade,
                         style: theme.textTheme.bodyMedium?.copyWith(
@@ -174,7 +172,7 @@ class AccountCenterPage extends ConsumerWidget {
                     ),
               ListTile(
                 leading: Icon(Icons.mail_outline_rounded, color: cs.onSurfaceVariant),
-                title: Text(isEn ? 'KMU Email' : '校園電子郵件'),
+                title: Text(AppLocalizations.of(context).l10nAuto_d0b3084f),
                 subtitle: Text(
                   userId.isNotEmpty
                       ? '${userId.toLowerCase().startsWith('u') ? userId : 'u$userId'}@kmu.edu.tw'
@@ -192,7 +190,7 @@ class AccountCenterPage extends ConsumerWidget {
                   Clipboard.setData(ClipboardData(text: target));
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(isEn ? 'Copied $target' : '已複製 $target'),
+                      content: Text(AppLocalizations.of(context).l10nAuto_ec94de8e(target)),
                       duration: const Duration(seconds: 2),
                     ),
                   );
@@ -201,7 +199,7 @@ class AccountCenterPage extends ConsumerWidget {
               if (userId.isNotEmpty)
                 ListTile(
                   leading: Icon(Icons.alternate_email_rounded, color: cs.onSurfaceVariant),
-                  title: Text(isEn ? 'KMU Email (Google)' : '校園電子郵件 (Google)'),
+                  title: Text(AppLocalizations.of(context).l10nAuto_edcee96a),
                   subtitle: Text(
                     '${userId.toLowerCase().startsWith('u') ? userId : 'u$userId'}@gap.kmu.edu.tw',
                   ),
@@ -216,7 +214,7 @@ class AccountCenterPage extends ConsumerWidget {
                     Clipboard.setData(ClipboardData(text: target));
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(isEn ? 'Copied $target' : '已複製 $target'),
+                        content: Text(AppLocalizations.of(context).l10nAuto_ec94de8e(target)),
                         duration: const Duration(seconds: 2),
                       ),
                     );
@@ -229,7 +227,7 @@ class AccountCenterPage extends ConsumerWidget {
 
           // 安全性與資料
           SettingGroupCard(
-            title: isEn ? 'Security & Data' : '安全性與資料',
+            title: AppLocalizations.of(context).l10nAuto_09b3424a,
             children: [
               ListTile(
                 enabled: userId.isNotEmpty,

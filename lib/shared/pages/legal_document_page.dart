@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/l10n/app_localizations.dart';
 import 'package:http/http.dart' as http;
 
 enum LegalDocumentType {
@@ -50,9 +51,9 @@ class _LegalDocumentPageState extends State<LegalDocumentPage> {
   String get _title {
     switch (widget.type) {
       case LegalDocumentType.privacyPolicy:
-        return _isEn ? 'Privacy Policy' : '隱私權政策';
+        return AppLocalizations.of(context).l10nAuto_de84e25e;
       case LegalDocumentType.termsOfService:
-        return _isEn ? 'Terms of Service' : '服務條款';
+        return AppLocalizations.of(context).l10nAuto_3bb26f48;
     }
   }
 
@@ -112,9 +113,7 @@ class _LegalDocumentPageState extends State<LegalDocumentPage> {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          _isEn
-                              ? 'Failed to load document from GitHub'
-                              : '無法從 GitHub 載入文件',
+                          AppLocalizations.of(context).l10nAuto_99a6d0f3,
                           style: Theme.of(context).textTheme.titleMedium,
                           textAlign: TextAlign.center,
                         ),
@@ -130,7 +129,7 @@ class _LegalDocumentPageState extends State<LegalDocumentPage> {
                         FilledButton.icon(
                           onPressed: _fetchDocument,
                           icon: const Icon(Icons.refresh_rounded),
-                          label: Text(_isEn ? 'Retry' : '重試'),
+                          label: Text(AppLocalizations.of(context).l10nAuto_740d9f23),
                         ),
                       ],
                     ),

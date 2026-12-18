@@ -236,7 +236,7 @@ class _PermissionHandlerPageState extends State<PermissionHandlerPage>
                 scrolledUnderElevation: 0,
                 leading: IconButton(
                   icon: const Icon(Icons.close_rounded),
-                  tooltip: '關閉',
+                  tooltip: AppLocalizations.of(context).l10nUi_b04c170b,
                   onPressed: () => Navigator.of(context).pop(false),
                 ),
               )

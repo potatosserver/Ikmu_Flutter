@@ -3,7 +3,7 @@
 // 避免閃過登入表單畫面。
 
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+import '../../../shared/widgets/m3_expressive.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../core/l10n/app_localizations.dart';
@@ -70,17 +70,7 @@ class AutoLoginWelcomePage extends ConsumerWidget {
                             shape: BoxShape.circle,
                             color: cs.primary.withValues(alpha: 0.10),
                           ),
-                        )
-                            .animate(
-                              onPlay: (controller) =>
-                                  controller.repeat(reverse: true),
-                            )
-                            .scale(
-                              begin: const Offset(0.92, 0.92),
-                              end: const Offset(1.08, 1.08),
-                              duration: 1600.ms,
-                              curve: Curves.easeInOut,
-                            ),
+                        ),
                         Container(
                           width: 120,
                           height: 120,
@@ -97,15 +87,7 @@ class AutoLoginWelcomePage extends ConsumerWidget {
                             ],
                           ),
                           child: const KmuLogo(size: 104),
-                        )
-                            .animate()
-                            .fadeIn(duration: 420.ms)
-                            .scale(
-                              begin: const Offset(0.82, 0.82),
-                              end: const Offset(1.0, 1.0),
-                              duration: 520.ms,
-                              curve: Curves.easeOutBack,
-                            ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 28),
@@ -121,10 +103,7 @@ class AutoLoginWelcomePage extends ConsumerWidget {
                           fontWeight: FontWeight.w700,
                           color: cs.onSurface,
                         ),
-                      )
-                          .animate()
-                          .fadeIn(delay: 140.ms, duration: 400.ms)
-                          .slideY(begin: 0.25, end: 0, curve: Curves.easeOut),
+                      ),
                       const SizedBox(height: 10),
                       if (displayId != null && displayId.isNotEmpty)
                         Container(
@@ -145,10 +124,7 @@ class AutoLoginWelcomePage extends ConsumerWidget {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                        )
-                            .animate()
-                            .fadeIn(delay: 240.ms, duration: 380.ms)
-                            .slideY(begin: 0.2, end: 0, curve: Curves.easeOut),
+                        ),
                     ] else ...<Widget>[
                       Text(
                         l10n.appTitle,
@@ -156,18 +132,14 @@ class AutoLoginWelcomePage extends ConsumerWidget {
                           fontWeight: FontWeight.w800,
                           color: cs.primary,
                         ),
-                      )
-                          .animate()
-                          .fadeIn(delay: 120.ms, duration: 380.ms),
+                      ),
                       const SizedBox(height: 6),
                       Text(
                         l10n.appSubtitle,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: cs.onSurfaceVariant,
                         ),
-                      )
-                          .animate()
-                          .fadeIn(delay: 200.ms, duration: 380.ms),
+                      ),
                     ],
 
                     const SizedBox(height: 36),
@@ -183,7 +155,7 @@ class AutoLoginWelcomePage extends ConsumerWidget {
                           color: cs.primary,
                         ),
                       ),
-                    ).animate().fadeIn(delay: 300.ms, duration: 360.ms),
+                    ),
                     const SizedBox(height: 14),
                     Text(
                       hasCachedUser
@@ -192,7 +164,7 @@ class AutoLoginWelcomePage extends ConsumerWidget {
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: cs.onSurfaceVariant,
                       ),
-                    ).animate().fadeIn(delay: 340.ms, duration: 360.ms),
+                    ),
                   ],
                 ),
               ),

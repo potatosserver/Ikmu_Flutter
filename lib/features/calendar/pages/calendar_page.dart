@@ -8,7 +8,6 @@ import '../../../shared/widgets/offline_locked_view.dart';
 import 'package:flutter/gestures.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:marquee/marquee.dart';
 import 'dart:ui' as ui;
 
 import '../../../core.dart';
@@ -43,19 +42,12 @@ class AutoMarquee extends StatelessWidget {
         final containerWidth = constraints.maxWidth;
 
         if (textWidth > containerWidth) {
-          return Marquee(
+          return _BuiltinMarquee(
             text: text,
             style: style,
-            scrollAxis: Axis.horizontal,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            textWidth: textWidth,
             blankSpace: blankSpace,
             velocity: velocity,
-            pauseAfterRound: Duration.zero,
-            startPadding: 0.0,
-            accelerationDuration: Duration.zero,
-            accelerationCurve: Curves.linear,
-            decelerationDuration: Duration.zero,
-            decelerationCurve: Curves.linear,
           );
         }
 
@@ -66,6 +58,76 @@ class AutoMarquee extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         );
       },
+    );
+  }
+}
+
+class _BuiltinMarquee extends StatefulWidget {
+  const _BuiltinMarquee({
+    required this.text,
+    required this.style,
+    required this.textWidth,
+    required this.blankSpace,
+    required this.velocity,
+  });
+
+  final String text;
+  final TextStyle? style;
+  final double textWidth;
+  final double blankSpace;
+  final double velocity;
+
+  @override
+  State<_BuiltinMarquee> createState() => _BuiltinMarqueeState();
+}
+
+class _BuiltinMarqueeState extends State<_BuiltinMarquee>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    final distance = widget.textWidth + widget.blankSpace;
+    final ms = ((distance / widget.velocity) * 1000).round().clamp(500, 60000);
+    _controller = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: ms),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cycleWidth = widget.textWidth + widget.blankSpace;
+    return ClipRect(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          final dx = -_controller.value * cycleWidth;
+          return Transform.translate(
+            offset: Offset(dx, 0),
+            child: child,
+          );
+        },
+        child: OverflowBox(
+          alignment: Alignment.centerLeft,
+          maxWidth: double.infinity,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(widget.text, style: widget.style, maxLines: 1),
+              SizedBox(width: widget.blankSpace),
+              Text(widget.text, style: widget.style, maxLines: 1),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -343,7 +405,7 @@ class CalendarNotifier extends AutoDisposeNotifier<CalendarState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: '載入行事曆失敗: $e',
+        error: 'Failed to load calendar: $e',
       );
     }
   }
@@ -536,7 +598,7 @@ class CalendarPage extends ConsumerWidget {
       case CalendarView.month:
         final month = state.currentMonth ?? DateTime.now();
         return Text(
-          DateFormat(isEn ? 'MMMM yyyy' : 'yyyy 年 M 月', localeStr).format(month),
+          DateFormat(AppLocalizations.of(context).l10nAuto_6d10c91f, localeStr).format(month),
         );
       case CalendarView.week:
         final selected = state.selectedDate ?? DateTime.now();
@@ -549,7 +611,7 @@ class CalendarPage extends ConsumerWidget {
       case CalendarView.day:
         final selected = state.selectedDate ?? DateTime.now();
         return Text(
-          DateFormat(isEn ? 'EEE, MMM d, yyyy' : 'yyyy 年 M 月 d 日 EEEE', localeStr)
+          DateFormat(AppLocalizations.of(context).l10nAuto_cd93d11d, localeStr)
               .format(selected),
         );
     }
@@ -570,7 +632,7 @@ class CalendarPage extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              '載入失敗',
+              AppLocalizations.of(context).l10nUi_0c830cfa,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -587,7 +649,7 @@ class CalendarPage extends ConsumerWidget {
             FilledButton.icon(
               onPressed: notifier.refresh,
               icon: const Icon(Icons.refresh),
-              label: const Text('重試'),
+              label: Text(AppLocalizations.of(context).l10nUi_3d2b6505),
             ),
           ],
         ),
@@ -1450,14 +1512,14 @@ class _DayViewState extends State<_DayView> {
           ),
           const SizedBox(height: 16),
           Text(
-            isToday ? '今天沒有行程' : '這一天沒有行程',
+            isToday ? AppLocalizations.of(context).l10nUi_9ddc2909 : AppLocalizations.of(context).l10nUi_35083da7,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
           ),
           const SizedBox(height: 8),
           Text(
-            '享受輕鬆的一天吧！',
+            AppLocalizations.of(context).l10nUi_0606deff,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -1500,7 +1562,7 @@ class _EventCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
-                      _getEventTypeLabel(event.typeCode),
+                      _getEventTypeLabel(context, event.typeCode),
                       style: theme.textTheme.labelSmall?.copyWith(
                             color: color,
                             fontWeight: FontWeight.w600,
@@ -1551,20 +1613,20 @@ class _EventCard extends StatelessWidget {
     );
   }
 
-  String _getEventTypeLabel(String typeCode) {
+  String _getEventTypeLabel(BuildContext context, String typeCode) {
     switch (typeCode) {
       case '1':
-        return '一般活動';
+        return AppLocalizations.of(context).l10nUi_9d947ec4;
       case '2':
-        return '專案演講';
+        return AppLocalizations.of(context).l10nUi_665dfc0c;
       case '3':
-        return '校園活動';
+        return AppLocalizations.of(context).l10nUi_ee298bc6;
       case '4':
-        return '競賽活動';
+        return AppLocalizations.of(context).l10nUi_1bb8a985;
       case '5':
-        return '其他';
+        return AppLocalizations.of(context).l10nUi_0d98c747;
       case 'EXAM':
-        return '考試';
+        return AppLocalizations.of(context).l10nUi_f2e04981;
       case 'ASSIGNMENT':
         return '作業';
       case 'MEETING':
@@ -1601,7 +1663,7 @@ class EventDetailPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_getEventTypeLabel(event.typeCode)),
+        title: Text(_getEventTypeLabel(context, event.typeCode)),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
@@ -1624,7 +1686,7 @@ class EventDetailPage extends ConsumerWidget {
                   Icon(Icons.event, size: 16, color: color),
                   const SizedBox(width: 6),
                   Text(
-                    _getEventTypeLabel(event.typeCode),
+                    _getEventTypeLabel(context, event.typeCode),
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: color,
                       fontWeight: FontWeight.w600,
@@ -1749,7 +1811,7 @@ class EventDetailPage extends ConsumerWidget {
                     _buildInfoRow(
                       context,
                       Icons.fingerprint,
-                      '事件 ID',
+                      AppLocalizations.of(context).l10nUi_299874e1,
                       event.id,
                     ),
                     if (event.sequence != null)
@@ -1821,20 +1883,20 @@ class EventDetailPage extends ConsumerWidget {
   }
 
 
-  String _getEventTypeLabel(String typeCode) {
+  String _getEventTypeLabel(BuildContext context, String typeCode) {
     switch (typeCode) {
       case '1':
-        return '一般活動';
+        return AppLocalizations.of(context).l10nUi_9d947ec4;
       case '2':
-        return '專案演講';
+        return AppLocalizations.of(context).l10nUi_665dfc0c;
       case '3':
-        return '校園活動';
+        return AppLocalizations.of(context).l10nUi_ee298bc6;
       case '4':
-        return '競賽活動';
+        return AppLocalizations.of(context).l10nUi_1bb8a985;
       case '5':
-        return '其他';
+        return AppLocalizations.of(context).l10nUi_0d98c747;
       case 'EXAM':
-        return '考試';
+        return AppLocalizations.of(context).l10nUi_f2e04981;
       case 'ASSIGNMENT':
         return '作業';
       case 'MEETING':

@@ -234,9 +234,6 @@ class IrsSmartRecommendNotifier extends StateNotifier<bool> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_prefKey, enabled);
     } catch (_) {}
-    if (enabled) {
-      unawaited(ExamSuiteScriptService.instance.syncNow());
-    }
   }
 }
 
@@ -268,9 +265,6 @@ class ExamSuiteEnabledNotifier extends StateNotifier<bool> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_prefKey, enabled);
     } catch (_) {}
-    if (enabled) {
-      unawaited(ExamSuiteScriptService.instance.syncNow());
-    }
   }
 }
 

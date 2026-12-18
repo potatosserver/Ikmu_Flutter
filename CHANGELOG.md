@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.2 - 2026-12-19
+
+- 全面多語系與翻譯優化：將所有 UI 頁面的中英文字串完整遷移至 `app_zh.arb` / `app_en.arb`（達 631 組），統一品牌名稱為 Ikmu Plus、修正台灣繁體中文用詞與標點，並補齊 IRS、信箱滑動手勢設定、行事曆與課表英文翻譯
+- 資安與隱私強化：正式版預設停用審查展示帳號（僅於 `--dart-define=ENABLE_REVIEW_DEMO=true` 開啟）、強化 HTML 防 XSS 過濾、強制 WebView 導覽升級 HTTPS，並為 Release 版日誌加上 `kDebugMode` 防護
+- 效能與架構優化：消除背景監控造成的整棵 App 重建、並行化啟動初始化、為 SQLite 快取新增 `expires_at` 索引消除全表掃描、修復 IRS 背景監控重複訂閱與 `IrsSmartRecommendNotifier` 誤觸發同步問題
+- App 體積瘦身與 M3E 介面調整：移除 `flutter_animate`、`flutter_hooks`、`marquee` 三個低使用率套件改用內建動畫與元件，收斂 ProGuard 規則、統一深色模式 `ExpansionTile` 與 `NavigationRail` 色彩層級、提升課表可讀字級至 11sp
+
 ## 1.5.0 - 2026-12-18
 
 - 新增學校伺服器異常提示與離線繞過模式：登入逾時縮短為 5 秒並明確提示校方伺服器狀態，保留已輸入的帳號密碼與記住我設定，可免登入進入使用課表快取、校園信箱、門禁碼、常用網站與設定

@@ -1,6 +1,7 @@
 // 最新消息頁面（對齊官方四分頁：校園公告 / 學務公告 / 教務公告 / 我的收藏，採 Material 3 設計）
 
 import 'package:flutter/material.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core.dart';
 import '../../../shared/widgets/offline_locked_view.dart';
 import '../../../shared/widgets/m3_expressive.dart';
@@ -77,10 +78,10 @@ class _NewsPageState extends ConsumerState<NewsPage>
         appBar: AppBar(
           backgroundColor: cs.surface,
           elevation: 0,
-          title: Text(isEn ? 'Latest News' : '最新消息'),
+          title: Text(AppLocalizations.of(context).l10nAuto_893e616b),
         ),
         body: OfflineLockedView(
-          featureName: isEn ? 'Latest News' : '最新消息',
+          featureName: AppLocalizations.of(context).l10nAuto_893e616b,
         ),
       );
     }
@@ -96,14 +97,14 @@ class _NewsPageState extends ConsumerState<NewsPage>
                 autofocus: true,
                 onChanged: notifier.setSearchQuery,
                 decoration: InputDecoration(
-                  hintText: isEn ? 'Search announcements...' : '搜尋公告標題...',
+                  hintText: AppLocalizations.of(context).l10nAuto_a7d60b55,
                   filled: false,
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
                 ),
               )
-            : Text(isEn ? 'Latest News' : '最新消息'),
+            : Text(AppLocalizations.of(context).l10nAuto_893e616b),
         actions: [
           IconButton(
             icon: Icon(
@@ -135,19 +136,19 @@ class _NewsPageState extends ConsumerState<NewsPage>
                   items: [
                     M3ConnectedButtonItem<int>(
                       value: 0,
-                      label: isEn ? 'Campus' : '校園公告',
+                      label: AppLocalizations.of(context).l10nAuto_7020ab31,
                     ),
                     M3ConnectedButtonItem<int>(
                       value: 1,
-                      label: isEn ? 'Student' : '學務公告',
+                      label: AppLocalizations.of(context).l10nAuto_6fd085dc,
                     ),
                     M3ConnectedButtonItem<int>(
                       value: 2,
-                      label: isEn ? 'Academic' : '教務公告',
+                      label: AppLocalizations.of(context).l10nAuto_c1940568,
                     ),
                     M3ConnectedButtonItem<int>(
                       value: 3,
-                      label: isEn ? 'Saved' : '我的收藏',
+                      label: AppLocalizations.of(context).l10nAuto_34741383,
                     ),
                   ],
                   selectedValue: activeIndex,
@@ -237,7 +238,7 @@ class _CategoryNewsList extends ConsumerWidget {
                 onPressed: () =>
                     notifier.loadCategory(categoryCode, forceRefresh: true),
                 icon: const Icon(Icons.refresh_rounded, size: 18),
-                label: Text(isEn ? 'Retry' : '重試'),
+                label: Text(AppLocalizations.of(context).l10nAuto_740d9f23),
               ),
             ],
           ),
@@ -255,7 +256,7 @@ class _CategoryNewsList extends ConsumerWidget {
             const SizedBox(height: 120),
             Center(
               child: Text(
-                isEn ? 'No announcements found' : '目前沒有公告資料',
+                AppLocalizations.of(context).l10nAuto_3d3798de,
                 style: TextStyle(color: cs.onSurfaceVariant),
               ),
             ),
@@ -287,7 +288,7 @@ class _CategoryNewsList extends ConsumerWidget {
                       ? const CircularProgressIndicator(strokeWidth: 2.5)
                       : TextButton(
                           onPressed: () => notifier.loadMore(categoryCode),
-                          child: Text(isEn ? 'Load more' : '載入更多'),
+                          child: Text(AppLocalizations.of(context).l10nAuto_ee760d5d),
                         ),
                 ),
               );
@@ -344,7 +345,7 @@ class _BookmarksList extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              isEn ? 'No saved announcements yet' : '尚未收藏任何公告',
+              AppLocalizations.of(context).l10nAuto_42514d05,
               style: TextStyle(color: cs.onSurfaceVariant),
             ),
           ],

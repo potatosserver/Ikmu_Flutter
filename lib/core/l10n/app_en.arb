@@ -2,13 +2,11 @@
   "@@locale": "en",
   "appTitle": "Ikmu Plus",
   "appSubtitle": "Kaohsiung Medical University Mobile Portal",
-
   "navHome": "Home",
   "navCalendar": "Calendar",
   "navSchedule": "Schedule",
   "navIrs": "IRS",
   "navSettings": "Settings",
-
   "commonCancel": "Cancel",
   "commonConfirm": "Confirm",
   "commonClose": "Close",
@@ -18,17 +16,20 @@
   "commonRefresh": "Refresh",
   "commonLater": "Later",
   "commonOpenSettings": "Open Settings",
-
   "homeWelcomeBack": "Welcome back, {name}",
   "@homeWelcomeBack": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "homeStudentId": "Student ID: {id}",
   "@homeStudentId": {
     "placeholders": {
-      "id": { "type": "String" }
+      "id": {
+        "type": "String"
+      }
     }
   },
   "homeWeatherTitle": "Kaohsiung Weather",
@@ -45,7 +46,6 @@
   "homeActionNews": "Latest News",
   "homeActionMail": "KMU Mail",
   "homeActionSettings": "Settings",
-
   "settingsTitle": "Settings",
   "settingsGroupAppearance": "Appearance & Language",
   "settingsGroupGeneral": "Preferences",
@@ -56,13 +56,17 @@
   "settingsIrsBgCountShort": "{count} active",
   "@settingsIrsBgCountShort": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "settingsClearCacheCountShort": "{count} items",
   "@settingsClearCacheCountShort": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "settingsClearCacheEmptyShort": "Empty",
@@ -74,7 +78,6 @@
   "settingsLanguageSystem": "System default",
   "settingsLanguageZh": "繁體中文",
   "settingsLanguageEn": "English",
-
   "settingsGroupIrs": "IRS & Notifications",
   "settingsIrsSmartRecommend": "Smart Course Recommendation",
   "settingsIrsSmartRecommendDesc": "Suggest in-progress classes based on schedule when opening IRS",
@@ -84,12 +87,13 @@
   "settingsIrsBgDetectCount": "Enabled · Monitoring {count} course(s)",
   "@settingsIrsBgDetectCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "settingsPermissions": "Permissions",
   "settingsPermissionsDesc": "Manage notification & battery optimization permissions",
-
   "settingsGroupAccount": "Account",
   "settingsProfile": "Profile",
   "settingsResetPassword": "Reset Password",
@@ -97,31 +101,32 @@
   "settingsLogout": "Sign Out",
   "settingsLogoutConfirmTitle": "Sign Out",
   "settingsLogoutConfirmBody": "Are you sure you want to sign out? This will also clear your local schedule cache, home screen schedule widgets, and IRS monitored courses.",
-
   "settingsGroupStorage": "Data & Storage",
   "settingsClearCache": "Clear Cache",
   "settingsClearCacheCalculating": "Calculating...",
   "settingsClearCacheCount": "Cached items: {count}",
   "@settingsClearCacheCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "settingsClearCacheEmpty": "No cached data",
   "settingsClearCacheConfirmTitle": "Clear Cache",
   "settingsClearCacheConfirmBody": "This will clear cached schedules, calendar events, announcements, and KMU Mail. Your sign-in session and preferences will remain intact.",
   "settingsClearCacheDone": "Cache cleared",
-
   "settingsGroupAbout": "About",
   "settingsVersion": "Version",
   "settingsPrivacy": "Privacy Policy",
   "settingsTerms": "Terms of Service",
-
   "resetPwConfirmTitle": "Confirm Password Reset",
   "resetPwConfirmHeadline": "Send a password reset request for account \"{userId}\"?",
   "@resetPwConfirmHeadline": {
     "placeholders": {
-      "userId": { "type": "String" }
+      "userId": {
+        "type": "String"
+      }
     }
   },
   "resetPwConfirmBody": "A reset email will be sent to your registered backup external email on MyKMU (valid for 1 hour).",
@@ -129,7 +134,6 @@
   "resetPwSentTitle": "Reset Email Sent",
   "resetPwSentHeadline": "Notification email sent!",
   "resetPwSentBody": "Please check your backup external email inbox and follow the instructions to reset your password (valid for 1 hour).",
-
   "permGrantButton": "Grant Permission",
   "permSkipButton": "Skip for now",
   "permGrantedLabel": "Authorized",
@@ -138,13 +142,12 @@
   "permNotifTitle": "Enable Notifications",
   "permNotifDesc": "Receive instant alerts when selected courses publish new IRS questions in the background, and tap to jump right to the answer page.",
   "permBatteryTitle": "Allow Background Activity",
-  "permBatteryDesc": "Exempt iKMU from battery optimization so Android does not pause IRS question detection while the app is in the background.",
+  "permBatteryDesc": "Exempt Ikmu Plus from battery optimization so Android does not pause IRS question detection while the app is in the background.",
   "permSkipNotifTitle": "Skip Notification Permission?",
-  "permSkipNotifDesc": "Without notifications, you won't be alerted when new IRS questions arrive in the background. You can enable it anytime in Settings > Permissions.",
+  "permSkipNotifDesc": "Without notifications, you won't be alerted when new IRS questions arrive in the background. You can enable it anytime in Settings → Permissions.",
   "permSkipBatteryTitle": "Skip Battery Optimization Exemption?",
-  "permSkipBatteryDesc": "Without exemption, Android may pause background IRS detection during sleep. You can enable it anytime in Settings > Permissions.",
+  "permSkipBatteryDesc": "Without exemption, Android may pause background IRS detection during sleep. You can enable it anytime in Settings → Permissions.",
   "permSkipConfirm": "Skip Anyway",
-
   "irsBgPageTitle": "IRS Background Auto-Detection",
   "irsBgPermsReady": "Background permissions are ready",
   "irsBgPermsNeeded": "Permissions required for reliable alerts",
@@ -158,7 +161,9 @@
   "irsBgSelectCoursesHeader": "Courses to Monitor ({count} selected)",
   "@irsBgSelectCoursesHeader": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "irsBgClearAll": "Clear All",
@@ -167,24 +172,31 @@
   "irsBgTeacherPrefix": "Instructor: {name}",
   "@irsBgTeacherPrefix": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "irsBgFooterHint": "Tip: Monitoring activates automatically from 5 minutes before class until 5 minutes after class, staying idle outside class hours and ignoring old retained questions.",
   "irsBgActiveCount": "Monitoring · {active} in-class ({total} selected)",
   "@irsBgActiveCount": {
     "placeholders": {
-      "active": { "type": "int" },
-      "total": { "type": "int" }
+      "active": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "irsBgStandbyCount": "Standby · Auto-starts 5 min before class ({total} selected)",
   "@irsBgStandbyCount": {
     "placeholders": {
-      "total": { "type": "int" }
+      "total": {
+        "type": "int"
+      }
     }
   },
-
   "loginAccountLabel": "Student / Employee ID",
   "loginAccountRequired": "Please enter your ID",
   "loginPasswordLabel": "Password",
@@ -192,7 +204,6 @@
   "loginRememberMe": "Remember me",
   "loginForgotPassword": "Forgot password?",
   "loginSignIn": "Sign In",
-
   "scheduleTitle": "My Schedule",
   "scheduleEmptyTitle": "No schedule data",
   "scheduleEmptyDesc": "Pull to refresh or switch semester",
@@ -209,7 +220,6 @@
   "scheduleExportImage": "Export schedule image",
   "scheduleExportSuccess": "Schedule image saved to gallery",
   "scheduleExportFailed": "Failed to export schedule image",
-
   "calendarTitle": "Calendar",
   "calendarToday": "Today",
   "calendarMonth": "Month",
@@ -217,12 +227,10 @@
   "calendarDay": "Day",
   "calendarNoEvents": "No events on this day",
   "calendarAddEventTodo": "Adding events is coming soon",
-
   "profileNameLabel": "Name",
   "profileIdLabel": "ID",
   "profileRoleLabel": "Role",
   "profileStudentRole": "Student",
-
   "classroomTitle": "Classrooms",
   "classroomSearchHint": "Search room name, code, building...",
   "classroomAll": "All",
@@ -231,11 +239,12 @@
   "classroomCount": "{count} classroom(s)",
   "@classroomCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "classroomEmptyTitle": "No classrooms found",
-
   "irsTitle": "IRS Quiz",
   "irsRealtimeSettings": "Live Quiz Setup",
   "irsSelectCourse": "Select Course",
@@ -264,7 +273,9 @@
   "irsHistoryCount": "{count} record(s)",
   "@irsHistoryCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "irsHistoryNoAnswers": "No answer records",
@@ -272,31 +283,41 @@
   "irsPaperFillTitle": "Multi-Question Quiz ({count} Qs)",
   "@irsPaperFillTitle": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "irsPaperFillTitleMax": "Multi-Question Quiz (Max {count})",
   "@irsPaperFillTitleMax": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "irsPaperFillAutoSubmitRemaining": "Auto-submit in {seconds}s",
   "@irsPaperFillAutoSubmitRemaining": {
     "placeholders": {
-      "seconds": { "type": "int" }
+      "seconds": {
+        "type": "int"
+      }
     }
   },
   "irsPaperFillInputHint": "Enter answer for Q{index}",
   "@irsPaperFillInputHint": {
     "placeholders": {
-      "index": { "type": "int" }
+      "index": {
+        "type": "int"
+      }
     }
   },
   "irsPaperFillInputLabel": "Answer for Q{index}",
   "@irsPaperFillInputLabel": {
     "placeholders": {
-      "index": { "type": "int" }
+      "index": {
+        "type": "int"
+      }
     }
   },
   "irsPaperFillAddQuestion": "Add Question",
@@ -308,8 +329,12 @@
   "irsPaperFillConfirmBody": "{filled} of {total} question(s) answered. You cannot modify answers after submitting.",
   "@irsPaperFillConfirmBody": {
     "placeholders": {
-      "total": { "type": "int" },
-      "filled": { "type": "int" }
+      "total": {
+        "type": "int"
+      },
+      "filled": {
+        "type": "int"
+      }
     }
   },
   "irsPaperFillConfirmSubmit": "Submit",
@@ -317,10 +342,8 @@
   "irsPaperFillTimeoutBody": "Your answers have been submitted automatically.",
   "irsPaperFillSubmitSuccess": "Answers submitted",
   "irsPaperFillSubmitFailed": "Failed to submit answers. Please try again.",
-
   "autoLoginSigningIn": "Signing you in automatically...",
   "autoLoginChecking": "Checking sign-in status...",
-
   "classReminderTitle": "Class Reminders",
   "classReminderGroupTitle": "Pre-Class & In-Class Alerts",
   "classReminderUnifiedHint": "In-class status automatically merges with IRS background monitoring into a single ongoing notification so your notification shade stays clean.",
@@ -334,11 +357,12 @@
   "settingsClassRemindersSummary": "{count} reminder(s) enabled",
   "@settingsClassRemindersSummary": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "settingsClassRemindersOff": "Disabled",
-
   "setupWizardTitle": "Quick Setup",
   "setupWizardSkip": "Skip",
   "setupWizardBack": "Back",
@@ -347,8 +371,12 @@
   "setupWizardStepOf": "Step {current} of {total}",
   "@setupWizardStepOf": {
     "placeholders": {
-      "current": { "type": "int" },
-      "total": { "type": "int" }
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "setupStepPermTitle": "Enable Permissions",
@@ -357,23 +385,21 @@
   "setupPermAllow": "Allow",
   "setupPermOptionalNote": "You can skip for now and adjust permissions anytime in Settings.",
   "setupStepReminderTitle": "Class Reminder Preferences",
-  "setupStepReminderSubtitle": "Automatically scheduled from your timetable. You can change these anytime in Settings.",
+  "setupStepReminderSubtitle": "Automatically scheduled from your schedule. You can change these anytime in Settings.",
   "setupStepIrsTitle": "IRS Background Monitor",
   "setupStepIrsSubtitle": "Automatically listens for live IRS quizzes only during selected class hours and stops after class.",
   "setupStepIrsToggleDesc": "Auto-detect new IRS questions during class hours",
   "setupStepIrsSelectCourses": "Courses to Monitor",
   "setupStepIrsNoCourses": "No IRS courses loaded yet. You can finish setup now and choose courses later in Settings → Background Auto-Detection.",
   "setupSelectAll": "Select All",
-  "irsBgSearchHint": "Search course or instructor...",
+  "irsBgSearchHint": "Search course or instructor…",
   "pressBackAgainToExit": "Press back again to exit Ikmu Plus",
-
   "welcomeTitle": "Welcome to Ikmu Plus",
-  "welcomeMessage": "Your Kaohsiung Medical University companion with timetable, smart class reminders, and live IRS quiz monitoring.",
-  "welcomeFeatureSchedule": "Timetable",
+  "welcomeMessage": "Your Kaohsiung Medical University companion with schedule, smart class reminders, and live IRS quiz monitoring.",
+  "welcomeFeatureSchedule": "Schedule",
   "welcomeFeatureReminder": "Class Reminders",
   "welcomeFeatureIrs": "IRS Monitor",
   "welcomeGetStarted": "Get Started",
-
   "settingsGroupReset": "Reset App",
   "settingsViewWelcome": "View Welcome Page",
   "settingsClearAllData": "Clear All App Data",
@@ -381,7 +407,6 @@
   "settingsClearAllConfirmTitle": "Clear All App Data?",
   "settingsClearAllConfirmBody": "This will sign you out and permanently remove saved credentials, cached schedules, IRS monitored courses, class reminders, and all preferences. This action cannot be undone.",
   "settingsClearAllConfirmAction": "Clear All",
-
   "settingsCheckUpdates": "Check for Updates",
   "settingsOpenGooglePlay": "Open Google Play Store",
   "updateChecking": "Checking for updates...",
@@ -391,13 +416,14 @@
   "updateNewVersionLabel": "Latest version",
   "updateReleaseDetailsFallback": "A new version is available. Open GitHub to view release notes and download.",
   "updateOpenGithub": "Open GitHub",
-
   "mailTitle": "KMU Mail",
   "mailFoldersTooltip": "Folders",
   "mailSearchHint": "Search in {folder}",
   "@mailSearchHint": {
     "placeholders": {
-      "folder": { "type": "String" }
+      "folder": {
+        "type": "String"
+      }
     }
   },
   "mailFolderInbox": "Inbox",
@@ -458,5 +484,543 @@
   "mailResetDefault": "Reset Default",
   "mailSettingsIncomplete": "Please enter both email and password",
   "mailTestSuccess": "IMAP & SMTP connection succeeded",
-  "mailTestFailed": "Connection test failed"
+  "mailTestFailed": "Connection test failed",
+  "irsHistoryNoQuestionsYet": "No questions asked in this course yet",
+  "irsHistorySelectCourseHint": "Select a course to view answer records",
+  "irsBgSelectAll": "Select All",
+  "irsAskTitle": "Ask Instructor",
+  "irsAskHint": "Enter your question…",
+  "irsAskAnonymous": "Ask Anonymously",
+  "irsAskSend": "Send Question",
+  "irsAskSending": "Sending…",
+  "mailSwipeSettingsTitle": "Swipe Actions",
+  "mailSwipeCustomizeTitle": "Customize Swipe Actions",
+  "mailSwipeCustomizeDesc": "Choose actions when swiping left or right on a message.",
+  "mailSwipeRight": "Swipe Right",
+  "mailSwipeLeft": "Swipe Left",
+  "mailSwipeToggleRead": "Toggle Read / Unread",
+  "mailSwipeDelete": "Delete",
+  "mailSwipeToggleStar": "Toggle Star",
+  "mailSwipeMoveToInbox": "Move to Inbox",
+  "mailSwipeNone": "None",
+  "l10nAuto_eec39d58": "Scan Attendance QR Code",
+  "l10nAuto_15728c7c": "Personal QR Code",
+  "l10nAuto_95438b77": "Next Class Today",
+  "l10nAuto_89e9ba34": "KMU",
+  "l10nAuto_4e66ec8e": "Guest",
+  "l10nAuto_83e113c3": "Accounts Center",
+  "l10nAuto_74aec809": "Account Info",
+  "l10nAuto_ebac29d3": "Name",
+  "l10nAuto_78c34204": "Student / Staff ID",
+  "l10nAuto_461b58cf": "Department",
+  "l10nAuto_b85a02fe": "Year",
+  "l10nAuto_d0b3084f": "KMU Email",
+  "l10nAuto_edcee96a": "KMU Email (Google)",
+  "l10nAuto_09b3424a": "Security & Data",
+  "l10nAuto_297b4661": "Creator of Ikmu Plus",
+  "l10nAuto_362561e5": "Open GitHub Profile",
+  "l10nAuto_9a476449": "Open Personal Website",
+  "l10nAuto_40148d71": "About Ikmu Plus",
+  "l10nAuto_8c2c017a": "CBT Guide",
+  "l10nAuto_874cc141": "Creator",
+  "l10nAuto_f16253a4": "More",
+  "l10nAuto_1e21fe37": "Changelog",
+  "l10nAuto_f5e8e4da": "Features, Reminders & Permissions",
+  "l10nAuto_1a5ed0ee": "Smart Features",
+  "l10nAuto_244503ab": "Smart Course Recommendation",
+  "l10nAuto_8434919f": "Exam Suite",
+  "l10nAuto_75bb0ced": "Features, Reminders & Perms",
+  "l10nAuto_87050f4d": "Reset Password",
+  "l10nAuto_ba6d93b2": "Reset email sent!",
+  "l10nAuto_26d1d318": "Student / Employee ID",
+  "l10nAuto_746bd0e9": "Please enter your ID",
+  "l10nAuto_640ef1a8": "Done",
+  "l10nAuto_fb37b34d": "Cancel",
+  "l10nAuto_8bd8c307": "Submit",
+  "l10nAuto_5edaa52b": "Disconnect IRS",
+  "l10nAuto_ac39608c": "Disconnect",
+  "l10nAuto_5ab65111": "Disconnect",
+  "l10nAuto_f059dd67": "Loading courses...",
+  "l10nAuto_89a06393": "No details available",
+  "l10nAuto_daf9b47a": "Course Code",
+  "l10nAuto_6d412f28": "Credits",
+  "l10nAuto_59d227d4": "Type",
+  "l10nAuto_9fdf78e6": "Department",
+  "l10nAuto_126990fc": "Instructor",
+  "l10nAuto_165fbcee": "Room",
+  "l10nAuto_b15b0520": "Close",
+  "l10nAuto_f951c6f9": "Compact daily list",
+  "l10nAuto_4392516d": "3-Day Schedule (Medium)",
+  "l10nAuto_958401f7": "Today + next 2 days",
+  "l10nAuto_3f363dc8": "5-Day Weekly Schedule (Large)",
+  "l10nAuto_85bf03c8": "Full Mon–Fri timetable grid",
+  "l10nAuto_77f2da3d": "Add Home Screen Widget",
+  "l10nAuto_0ec06ff3": "KMU Mobile Schedule",
+  "l10nAuto_3b6585a4": "Credit Summary",
+  "l10nAuto_6d10c91f": "MMMM yyyy",
+  "l10nAuto_cd93d11d": "EEE, MMM d, yyyy",
+  "l10nUi_b04c170b": "Close",
+  "l10nUi_edb07540": "Student",
+  "l10nUi_9a96400e": "Mon",
+  "l10nUi_a89f2f86": "Tue",
+  "l10nUi_a16fdaae": "Wed",
+  "l10nUi_e316f399": "Thu",
+  "l10nUi_c1e2b7ec": "Fri",
+  "l10nUi_fc8b19df": "Sat",
+  "l10nUi_1171f581": "Sun",
+  "l10nUi_ca5e8d48": "Restore to Inbox",
+  "l10nUi_25226fcd": "Delete Permanently",
+  "l10nUi_0acb6831": "Message permanently deleted",
+  "l10nUi_0bad9f02": "Enter Offline Mode",
+  "l10nUi_43bd7c46": "Connection timed out",
+  "l10nUi_fe788809": "Unable to connect to school server",
+  "l10nUi_0c830cfa": "Failed to load",
+  "l10nUi_cd0c8358": "No courses",
+  "l10nUi_2775e30f": "Please try again later or pull to refresh",
+  "l10nUi_4ed5f9a4": "Question",
+  "l10nUi_308e00f0": "Option",
+  "l10nUi_6b078ba1": "Answer",
+  "l10nUi_029c0df6": "Settings",
+  "l10nAuto_ed170098": "Inject Exam Suite panel on E-Learning",
+  "l10nAuto_b64ca73b": "Smart features, class reminders & permissions",
+  "l10nAuto_824b481f": "Account & info management",
+  "l10nAuto_0e657c74": "Enter Offline Mode",
+  "l10nAuto_4083c833": "Please check your backup email and complete the reset within one hour.",
+  "l10nAuto_a4bcabd3": "Enter your Student or Employee ID to receive a password reset email at your registered backup address. The link expires in one hour.",
+  "l10nAuto_cce4cce3": "Background auto-detection is currently active. Disconnecting will also stop background monitoring, and new quizzes will not trigger automatic notifications. Continue?",
+  "l10nAuto_90e17999": "No courses loaded · Tap to reload",
+  "l10nAuto_cb5bcc55": "Time: ",
+  "l10nAuto_5f582762": "No instructors loaded · Tap to retry",
+  "l10nAuto_4bce8c1c": "Syllabus",
+  "l10nAuto_8b1692be": "Textbooks",
+  "l10nAuto_a78ddf58": "Please long-press your home screen and add the Ikmu Plus widget manually.",
+  "l10nUi_2e0700c1": "No active live quiz at the moment",
+  "l10nUi_10507b53": "Student Question",
+  "l10nUi_5f62e562": "Instructor Reply",
+  "l10nUi_209696a1": "Quick quiz started, please answer!",
+  "l10nUi_9ddc2909": "No events today",
+  "l10nUi_35083da7": "No events on this day",
+  "l10nUi_0606deff": "Enjoy a relaxing day!",
+  "l10nUi_9d947ec4": "General Event",
+  "l10nUi_665dfc0c": "Seminar / Lecture",
+  "l10nUi_ee298bc6": "Campus Event",
+  "l10nUi_1bb8a985": "Competition",
+  "l10nUi_0d98c747": "Other",
+  "l10nUi_f2e04981": "Exam",
+  "l10nAuto_87540dff": "In Class · {p0} min left",
+  "@l10nAuto_87540dff": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nAuto_2493d9fc": "Next Class · in {p0} min",
+  "@l10nAuto_2493d9fc": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nAuto_2590ff82": "Year {p0}",
+  "@l10nAuto_2590ff82": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nAuto_f70d2f4b": "ID {p0}",
+  "@l10nAuto_f70d2f4b": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nAuto_ec94de8e": "Copied {p0}",
+  "@l10nAuto_ec94de8e": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nAuto_2990271e": "{p0} · Today",
+  "@l10nAuto_2990271e": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nAuto_00c4327b": "{p0} · {p1} d ago",
+  "@l10nAuto_00c4327b": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nAuto_80776da1": "{p0} · {p1} mo ago",
+  "@l10nAuto_80776da1": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nAuto_17ad56a1": "Latest",
+  "l10nAuto_20fd5acb": "Past Releases",
+  "l10nAuto_dd3e9af9": "Release notes",
+  "l10nAuto_a05ec2c7": "Storage & Cache",
+  "l10nAuto_a4ba287c": "Clearable Cache",
+  "l10nAuto_64f8ef2a": "Clear All Cache",
+  "l10nAuto_0e850385": "Cache Items",
+  "l10nAuto_023945a0": "Schedule & Catalog",
+  "l10nAuto_c8a0258d": "Academic Calendar",
+  "l10nAuto_a069b003": "Campus Info & News",
+  "l10nAuto_198bd7c8": "Temporary Files",
+  "l10nAuto_e15e3524": "Protected Data (Read-Only)",
+  "l10nAuto_436a1327": "Credentials & Session",
+  "l10nAuto_ecc034a2": "Encrypted storage · cleared on sign out",
+  "l10nAuto_45e0dae5": "Protected",
+  "l10nAuto_963d51b4": "Preferences & Reminders",
+  "l10nAuto_217ec283": "Theme, language, IRS monitor list",
+  "l10nAuto_0d4958a8": "KMU Blue",
+  "l10nAuto_fc3520f3": "Sage",
+  "l10nAuto_86a4dd2a": "Amber",
+  "l10nAuto_7c32cd2f": "Lavender",
+  "l10nAuto_fec213f0": "Rose",
+  "l10nAuto_6336fe33": "Appearance",
+  "l10nAuto_ea2eedad": "Live Preview",
+  "l10nAuto_dd7e1e46": "Material You Dynamic Color",
+  "l10nAuto_2acf8c63": "Custom Seed Palette",
+  "l10nAuto_257a4761": "Sample",
+  "l10nAuto_7912639c": "Primary Surface",
+  "l10nAuto_346639d1": "Accent",
+  "l10nAuto_06ff5535": "Theme Mode",
+  "l10nAuto_073c0d3f": "System",
+  "l10nAuto_f7d858cd": "Light",
+  "l10nAuto_16b85380": "Dark",
+  "l10nAuto_53353c4d": "Color Palette",
+  "l10nAuto_e1720e70": "Wallpaper Dynamic Color",
+  "l10nAuto_7f6d2269": "Automatically match your system wallpaper",
+  "l10nAuto_40b96d8d": "Preset Palettes",
+  "l10nAuto_8a039c82": "{p0}My Schedule",
+  "@l10nAuto_8a039c82": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nAuto_e4fc0e0e": "Semester {p0} · {p1} courses",
+  "@l10nAuto_e4fc0e0e": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nAuto_c8b68aed": "{p0} cr",
+  "@l10nAuto_c8b68aed": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nAuto_0b5b575d": "{p0} courses",
+  "@l10nAuto_0b5b575d": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nAuto_98ad5e37": "Total {p0} cr",
+  "@l10nAuto_98ad5e37": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nAuto_893e616b": "Latest News",
+  "l10nAuto_a7d60b55": "Search announcements...",
+  "l10nAuto_7020ab31": "Campus",
+  "l10nAuto_6fd085dc": "Student",
+  "l10nAuto_c1940568": "Academic",
+  "l10nAuto_34741383": "Saved",
+  "l10nAuto_740d9f23": "Retry",
+  "l10nAuto_3d3798de": "No announcements found",
+  "l10nAuto_ee760d5d": "Load more",
+  "l10nAuto_42514d05": "No saved announcements yet",
+  "l10nAuto_471c3465": "No QR code found in the selected image",
+  "l10nAuto_06e5e274": "Unable to read the selected image",
+  "l10nAuto_46152f50": "KMU Attendance",
+  "l10nAuto_a4729e99": "KMU E-Learning",
+  "l10nAuto_169ae5d0": "Scanned Content",
+  "l10nAuto_8697fb1f": "Copy",
+  "l10nAuto_cedefc20": "Scan Again",
+  "l10nAuto_873d75c7": "Scan Attendance QR",
+  "l10nAuto_377ee1b6": "Flashlight",
+  "l10nAuto_e0f3889c": "Switch camera",
+  "l10nAuto_e70bb0ff": "Camera permission required",
+  "l10nAuto_253caf61": "Unable to start camera",
+  "l10nAuto_dd0d49b5": "Please allow camera access in system settings to scan QR codes.",
+  "l10nAuto_3ebbd119": "Retry",
+  "l10nAuto_0d6ab349": "Point at KMU roll-call QR code to auto sign-in",
+  "l10nAuto_c83372bc": "Scan from Gallery",
+  "l10nAuto_914c7020": "Add Quick Link",
+  "l10nAuto_35d93833": "Name",
+  "l10nAuto_5b87c8b3": "e.g. KMU Library",
+  "l10nAuto_8307a946": "URL",
+  "l10nAuto_aa52605b": "Add",
+  "l10nAuto_d4e2108e": "Quick Links",
+  "l10nAuto_c5742048": "Add Link",
+  "l10nAuto_cf53b4db": "KMU Services",
+  "l10nAuto_b7920475": "My Bookmarks",
+  "l10nAuto_0ca846b7": "Auto",
+  "l10nAuto_95b40002": "External browser",
+  "l10nAuto_45c28f60": "Announcement",
+  "l10nAuto_5a19c5d7": "Save",
+  "l10nAuto_7ae6e65b": "Open in browser",
+  "l10nAuto_b295a9dd": "Announcement not found",
+  "l10nAuto_03d06583": "Please open the original link for full details.",
+  "l10nAuto_1c0f8442": "View Original Post",
+  "l10nAuto_1ee83c2c": "Attachments",
+  "l10nAuto_9dac235e": "{p0} Unavailable",
+  "@l10nAuto_9dac235e": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nAuto_ec1bf88d": "You are currently in Offline Mode because the school server is unavailable. Features that require live university server access are temporarily locked.",
+  "l10nAuto_120e376d": "Back to Sign In",
+  "l10nAuto_65c1c580": "Link copied",
+  "l10nAuto_7077fed0": "Desktop site",
+  "l10nAuto_e7892ecc": "Open in external browser",
+  "l10nAuto_2b354e68": "Exam Suite Panel",
+  "l10nAuto_54614be2": "Cancel",
+  "l10nAuto_2f707a52": "Back",
+  "l10nAuto_c6dcefc0": "Forward",
+  "l10nAuto_2efa7673": "Stop",
+  "l10nAuto_b71299d0": "Reload",
+  "l10nAuto_6d6aba0d": "Search or type URL",
+  "l10nAuto_dfa53d52": "Clear",
+  "l10nAuto_b033ae52": "More options",
+  "l10nAuto_a247c22e": "Signing in automatically...",
+  "l10nAuto_0fc95715": "Copy link",
+  "l10nAuto_de84e25e": "Privacy Policy",
+  "l10nAuto_3bb26f48": "Terms of Service",
+  "l10nAuto_99a6d0f3": "Failed to load document from GitHub",
+  "l10nUi_eb36dc59": "What's New in Ikmu Plus {p0}",
+  "@l10nUi_eb36dc59": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nUi_b18cdd38": "In Class",
+  "l10nUi_f05525bf": "{p0}/{p1} pts",
+  "@l10nUi_f05525bf": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nUi_10848bf1": "MQTT Error: {p0}",
+  "@l10nUi_10848bf1": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nUi_c2f63eb3": "Auto-connect failed: {p0}",
+  "@l10nUi_c2f63eb3": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nUi_a0e0c370": "Failed to load current question: {p0}",
+  "@l10nUi_a0e0c370": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nUi_8c33a398": "New question: {p0}",
+  "@l10nUi_8c33a398": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nUi_da3fb5bb": "{p0} questions",
+  "@l10nUi_da3fb5bb": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nUi_0624bdb8": "Failed to load calendar: {p0}",
+  "@l10nUi_0624bdb8": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nUi_299874e1": "Event ID",
+  "l10nUi_55ad5a36": "IRS Quiz",
+  "l10nUi_3d2b6505": "Retry",
+  "l10nUi_5a5b17da": "No class slots",
+  "l10nUi_2f5dbae7": "Restored {p0} message(s) to Inbox",
+  "@l10nUi_2f5dbae7": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nUi_ebd7834b": "Moved {p0} message(s) to Inbox",
+  "@l10nUi_ebd7834b": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nUi_fb896629": "Add Star",
+  "l10nUi_df360c78": "Remove Star",
+  "l10nUi_68f36b6c": "Move to Inbox",
+  "l10nUi_b4aa94cd": "Empty Trash Now",
+  "l10nUi_625fb26b": "Cancel",
+  "l10nUi_363f6fc5": "Empty Permanently",
+  "l10nUi_4d2d110f": "Trash emptied",
+  "l10nUi_73fe0b78": "Delete Permanently",
+  "l10nUi_81219be8": "Permanently delete these {p0} message(s)? This cannot be undone.",
+  "@l10nUi_81219be8": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nUi_cb5835aa": "This message is already in Inbox",
+  "l10nUi_af0f4fb1": "Moved to Inbox",
+  "l10nUi_c1e4edea": "Restored to Inbox",
+  "l10nUi_b3b14a3e": "Permanently delete this message? This cannot be undone.",
+  "l10nUi_a1ac2163": "Failed to select file: {p0}",
+  "@l10nUi_a1ac2163": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nUi_f4035317": "Failed to load details: {p0}",
+  "@l10nUi_f4035317": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nUi_31e5ab4f": "Correct",
+  "l10nUi_59ef4c9f": "Incorrect",
+  "l10nUi_d5ff8264": "View Sub-question Image",
+  "l10nUi_0c6fad5f": "Quick Quiz Time's Up",
+  "l10nUi_39b4eae1": "Time's Up",
+  "l10nUi_ba0fcf69": "Confirm",
+  "l10nUi_eb9bcb5e": "Quiz Completed",
+  "l10nUi_6fadade6": "Your answer has been received!",
+  "l10nUi_69a54f4b": "Quick quiz answer submitted",
+  "l10nUi_242c3083": "Simulated live answer submitted!",
+  "l10nUi_d95b05f9": "Question {p0} is unanswered",
+  "@l10nUi_d95b05f9": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nUi_17a9f597": "Submit exam?",
+  "l10nUi_db722863": "{p0} sub-questions in total. Cannot be modified after submission.",
+  "@l10nUi_db722863": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nUi_6ca95591": "Please answer first",
+  "l10nUi_06dcba99": "Submit answer?",
+  "l10nUi_5ad48fcc": "Answer sent",
+  "l10nUi_750fb373": "Question sent",
+  "l10nUi_42b71eab": "Tap to view image question",
+  "l10nUi_a2fd3dfe": "Or enter a custom answer",
+  "l10nUi_6b600408": "Submit",
+  "l10nUi_8ebb8847": "Please enter an answer",
+  "l10nUi_ba34bf4e": "Submitting…",
+  "l10nUi_53c5b8b0": "Submit Answer",
+  "l10nUi_45d1d843": "Failed to download image: {p0}",
+  "@l10nUi_45d1d843": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nUi_a505c442": "Notification permission not granted; background detection cannot send alerts.",
+  "l10nUi_d2692ff2": "Select All",
+  "l10nUi_3336f4b0": "Search course or instructor…",
+  "l10nUi_40a3aebf": "Monitoring",
+  "l10nUi_ed5edd9b": "Today's Schedule (Small)",
+  "l10nUi_469db73c": "Home",
+  "l10nUi_ab172850": "KMU Mail",
+  "l10nUi_4c722a9c": "Schedule",
+  "l10nUi_59dadf9f": "Questionnaire not found",
+  "l10nUi_939d5345": "Submit",
+  "l10nUi_cce4eb17": "No questions",
+  "l10nUi_7bceadff": "Submitted!",
+  "l10nUi_41a99f5e": "Submission failed",
+  "l10nUi_c7c3cd65": "Select up to {p0}",
+  "@l10nUi_c7c3cd65": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "l10nUi_5c6684fd": "Enter your answer…",
+  "l10nUi_4943c71f": "Previous",
+  "l10nUi_1b9ef06e": "Submit Quiz",
+  "l10nUi_7fc1df17": "Next",
+  "irsExamAnswersSent": "Exam answers sent"
 }

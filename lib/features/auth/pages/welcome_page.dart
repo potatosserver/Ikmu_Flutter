@@ -3,7 +3,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -13,6 +12,7 @@ import '../../../core/services/class_reminder_service.dart';
 import '../../../routing/route_paths.dart';
 import '../../../shared/pages/legal_document_page.dart';
 import '../../../shared/widgets/kmu_logo.dart';
+import '../../../shared/widgets/m3_expressive.dart';
 
 class WelcomePage extends ConsumerWidget {
   const WelcomePage({super.key, this.fromSettings = false});
@@ -88,15 +88,7 @@ class WelcomePage extends ConsumerWidget {
                         color: cs.primaryContainer.withValues(alpha: 0.38),
                       ),
                       child: const KmuLogo(size: 216),
-                    )
-                        .animate()
-                        .fadeIn(duration: 420.ms)
-                        .scale(
-                          begin: const Offset(0.84, 0.84),
-                          end: const Offset(1.0, 1.0),
-                          duration: 500.ms,
-                          curve: Curves.easeOutBack,
-                        ),
+                    ),
                     const SizedBox(height: 32),
                     Text(
                       l10n.welcomeTitle,
@@ -105,10 +97,7 @@ class WelcomePage extends ConsumerWidget {
                         color: cs.onSurface,
                       ),
                       textAlign: TextAlign.center,
-                    )
-                        .animate()
-                        .fadeIn(delay: 120.ms, duration: 380.ms)
-                        .slideY(begin: 0.2, end: 0, curve: Curves.easeOut),
+                    ),
                     const SizedBox(height: 14),
                     Text(
                       l10n.welcomeMessage,
@@ -117,30 +106,31 @@ class WelcomePage extends ConsumerWidget {
                         height: 1.55,
                       ),
                       textAlign: TextAlign.center,
-                    )
-                        .animate()
-                        .fadeIn(delay: 200.ms, duration: 380.ms)
-                        .slideY(begin: 0.15, end: 0, curve: Curves.easeOut),
+                    ),
                     const SizedBox(height: 28),
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: <Widget>[
-                        _FeatureBadge(
-                          icon: Icons.calendar_view_week_outlined,
-                          label: l10n.welcomeFeatureSchedule,
-                        ),
-                        _FeatureBadge(
-                          icon: Icons.alarm_outlined,
-                          label: l10n.welcomeFeatureReminder,
-                        ),
-                        _FeatureBadge(
-                          icon: Icons.quiz_outlined,
-                          label: l10n.welcomeFeatureIrs,
-                        ),
-                      ],
-                    ).animate().fadeIn(delay: 280.ms, duration: 380.ms),
+                    M3EntranceMotion(
+                      delay: const Duration(milliseconds: 280),
+                      duration: const Duration(milliseconds: 380),
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: <Widget>[
+                          _FeatureBadge(
+                            icon: Icons.calendar_view_week_outlined,
+                            label: l10n.welcomeFeatureSchedule,
+                          ),
+                          _FeatureBadge(
+                            icon: Icons.alarm_outlined,
+                            label: l10n.welcomeFeatureReminder,
+                          ),
+                          _FeatureBadge(
+                            icon: Icons.quiz_outlined,
+                            label: l10n.welcomeFeatureIrs,
+                          ),
+                        ],
+                      ),
+                    ),
                     const SizedBox(height: 44),
                     SizedBox(
                       width: double.infinity,
@@ -158,7 +148,7 @@ class WelcomePage extends ConsumerWidget {
                           ),
                         ),
                       ),
-                    ).animate().fadeIn(delay: 340.ms, duration: 360.ms),
+                    ),
                     const SizedBox(height: 16),
                     Wrap(
                       alignment: WrapAlignment.center,
@@ -208,7 +198,7 @@ class WelcomePage extends ConsumerWidget {
                           child: Text(l10n.settingsTerms),
                         ),
                       ],
-                    ).animate().fadeIn(delay: 380.ms, duration: 340.ms),
+                    ),
                   ],
                 ),
               ),

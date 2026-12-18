@@ -1,6 +1,7 @@
 // 版本日誌頁面（解析 CHANGELOG.md，特別突顯最新版本並提供歷史版本 BottomSheet 詳情）
 
 import 'package:flutter/material.dart';
+import '../../../core/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 
 import '../../../shared/widgets/m3_expressive.dart';
@@ -93,10 +94,10 @@ class _ChangelogPageState extends State<ChangelogPage> {
     final parsed = DateTime.tryParse(dateStr);
     if (parsed == null) return dateStr;
     final days = DateTime.now().difference(parsed).inDays;
-    if (days <= 0) return isEn ? '$dateStr · Today' : '$dateStr · 今天';
-    if (days < 30) return isEn ? '$dateStr · $days d ago' : '$dateStr · $days 天前';
+    if (days <= 0) return AppLocalizations.of(context).l10nAuto_2990271e(dateStr);
+    if (days < 30) return AppLocalizations.of(context).l10nAuto_00c4327b(dateStr, days);
     final months = (days / 30).floor();
-    return isEn ? '$dateStr · $months mo ago' : '$dateStr · $months 個月前';
+    return AppLocalizations.of(context).l10nAuto_80776da1(dateStr, months);
   }
 
   Widget _buildRichLine(BuildContext context, String text, {Color? color}) {
@@ -147,7 +148,7 @@ class _ChangelogPageState extends State<ChangelogPage> {
             Text(
               isEn
                   ? "What's new in Ikmu Plus ${release.version}"
-                  : 'Ikmu Plus ${release.version} 更新內容',
+                  : AppLocalizations.of(context).l10nUi_eb36dc59(release.version),
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -198,7 +199,7 @@ class _ChangelogPageState extends State<ChangelogPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEn ? 'Changelog' : '版本日誌'),
+        title: Text(AppLocalizations.of(context).l10nAuto_1e21fe37),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -228,7 +229,7 @@ class _ChangelogPageState extends State<ChangelogPage> {
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(
-                                isEn ? 'Latest' : '最新更新',
+                                AppLocalizations.of(context).l10nAuto_17ad56a1,
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   color: cs.onPrimary,
                                   fontWeight: FontWeight.w700,
@@ -289,7 +290,7 @@ class _ChangelogPageState extends State<ChangelogPage> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
                     child: Text(
-                      isEn ? 'Past Releases' : '歷史版本',
+                      AppLocalizations.of(context).l10nAuto_20fd5acb,
                       style: theme.textTheme.titleSmall?.copyWith(
                         color: cs.primary,
                         fontWeight: FontWeight.w700,
@@ -307,7 +308,7 @@ class _ChangelogPageState extends State<ChangelogPage> {
                             ),
                           ),
                           subtitle: Text(
-                            '${isEn ? 'Release notes' : '版本說明'} · ${_relativeDate(rel.date, isEn)}',
+                            '${AppLocalizations.of(context).l10nAuto_dd3e9af9} · ${_relativeDate(rel.date, isEn)}',
                           ),
                           trailing: Icon(
                             Icons.chevron_right_rounded,

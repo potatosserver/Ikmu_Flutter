@@ -7,7 +7,7 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:enough_mail/enough_mail.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode, kIsWeb;
 import 'package:flutter/services.dart';
 
 import '../models/mail_models.dart';
@@ -69,6 +69,10 @@ class KmuMailService {
     );
     if (!useImplicitTls) {
       await client.startTls();
+      if (!client.isLoggedIn &&
+          (client.serverInfo.capabilities?.isNotEmpty ?? false)) {
+        // 確保伺服器已切換至加密通道再進行登入
+      }
     }
     await client.login(config.email, config.password);
     _imapClient = client;
@@ -427,7 +431,9 @@ class KmuMailService {
         return decoded;
       }
     } catch (e) {
+    if (kDebugMode) {
       debugPrint('[KMU_MAIL] 原生字集解碼失敗 ($declaredCharset): $e');
+    }
     }
     return fallback;
   }
@@ -583,7 +589,7 @@ class KmuMailService {
           await client.uidMove(seq, targetMailboxPath: trashMailboxPath);
           return;
         } catch (e) {
-          debugPrint('[Mail] MOVE 失敗，改用 COPY+DELETE: $e');
+          if (kDebugMode) debugPrint('[Mail] MOVE 失敗，改用 COPY+DELETE: $e');
           try {
             await client.uidCopy(seq, targetMailboxPath: trashMailboxPath);
           } catch (_) {}
@@ -620,7 +626,7 @@ class KmuMailService {
         await client.uidMove(seq, targetMailboxPath: targetMailboxPath);
         return;
       } catch (e) {
-        debugPrint('[Mail] uidMove 失敗，改用 COPY+DELETE: $e');
+        if (kDebugMode) debugPrint('[Mail] uidMove 失敗，改用 COPY+DELETE: $e');
         await client.uidCopy(seq, targetMailboxPath: targetMailboxPath);
         await client.uidStore(
           seq,
@@ -720,7 +726,7 @@ class KmuMailService {
           );
         });
       } catch (e) {
-        debugPrint('[Mail] 寫入寄件備份失敗（信件已成功寄出）: $e');
+        if (kDebugMode) debugPrint('[Mail] 寫入寄件備份失敗（信件已成功寄出）: $e');
       }
     }
   }

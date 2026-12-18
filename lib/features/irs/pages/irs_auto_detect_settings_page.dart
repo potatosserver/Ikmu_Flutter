@@ -130,8 +130,8 @@ class _IrsAutoDetectSettingsPageState
       );
       if (!_notifGranted && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('尚未授權通知權限，背景偵測到新題目時將無法發出通知提醒'),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).l10nUi_a505c442),
           ),
         );
       }
@@ -499,7 +499,7 @@ class _IrsAutoDetectSettingsPageState
                           );
                     }
                   },
-                  child: Text(allSelected ? l10n.irsBgClearAll : '全選'),
+                  child: Text(allSelected ? l10n.irsBgClearAll : AppLocalizations.of(context).l10nUi_d2692ff2),
                 ),
             ],
           ),
@@ -510,7 +510,7 @@ class _IrsAutoDetectSettingsPageState
               controller: _searchController,
               onChanged: (v) => setState(() => _searchQuery = v),
               decoration: InputDecoration(
-                hintText: '搜尋課程名稱或授課老師...',
+                hintText: AppLocalizations.of(context).l10nUi_3336f4b0,
                 prefixIcon: const Icon(Icons.search_rounded, size: 20),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
@@ -655,19 +655,19 @@ class _IrsAutoDetectSettingsPageState
                                         ),
                                         if (isMonitoringNow)
                                           _CourseStatePill(
-                                            label: '監控中',
+                                            label: AppLocalizations.of(context).l10nUi_40a3aebf,
                                             bgColor: cs.tertiaryContainer,
                                             fgColor: cs.onTertiaryContainer,
                                           )
                                         else if (group.isInWindowNow)
                                           _CourseStatePill(
-                                            label: '上課中',
+                                            label: AppLocalizations.of(context).l10nUi_b18cdd38,
                                             bgColor: cs.primaryContainer,
                                             fgColor: cs.onPrimaryContainer,
                                           )
                                         else if (!group.hasSchedule)
                                           _CourseStatePill(
-                                            label: '無課表時段',
+                                            label: AppLocalizations.of(context).l10nUi_5a5b17da,
                                             bgColor: cs.surfaceContainerHighest,
                                             fgColor: cs.onSurfaceVariant,
                                           ),

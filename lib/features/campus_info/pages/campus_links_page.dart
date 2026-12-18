@@ -5,6 +5,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import '../../../core/l10n/app_localizations.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -141,15 +142,15 @@ class _CampusLinksPageState extends ConsumerState<CampusLinksPage> {
       context: context,
       useRootNavigator: false,
       builder: (ctx) => AlertDialog(
-        title: Text(isEn ? 'Add Quick Link' : '新增常用網站'),
+        title: Text(AppLocalizations.of(context).l10nAuto_914c7020),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: titleCtrl,
               decoration: InputDecoration(
-                labelText: isEn ? 'Name' : '網站名稱',
-                hintText: isEn ? 'e.g. KMU Library' : '例如：高醫圖書館',
+                labelText: AppLocalizations.of(context).l10nAuto_35d93833,
+                hintText: AppLocalizations.of(context).l10nAuto_5b87c8b3,
               ),
             ),
             const SizedBox(height: 12),
@@ -157,7 +158,7 @@ class _CampusLinksPageState extends ConsumerState<CampusLinksPage> {
               controller: urlCtrl,
               keyboardType: TextInputType.url,
               decoration: InputDecoration(
-                labelText: isEn ? 'URL' : '網址',
+                labelText: AppLocalizations.of(context).l10nAuto_8307a946,
                 hintText: 'https://...',
               ),
             ),
@@ -166,7 +167,7 @@ class _CampusLinksPageState extends ConsumerState<CampusLinksPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(isEn ? 'Cancel' : '取消'),
+            child: Text(AppLocalizations.of(context).l10nAuto_fb37b34d),
           ),
           FilledButton(
             onPressed: () {
@@ -191,7 +192,7 @@ class _CampusLinksPageState extends ConsumerState<CampusLinksPage> {
                 ),
               );
             },
-            child: Text(isEn ? 'Add' : '新增'),
+            child: Text(AppLocalizations.of(context).l10nAuto_aa52605b),
           ),
         ],
       ),
@@ -253,11 +254,11 @@ class _CampusLinksPageState extends ConsumerState<CampusLinksPage> {
       appBar: AppBar(
         backgroundColor: cs.surface,
         elevation: 0,
-        title: Text(isEn ? 'Quick Links' : '常用網站'),
+        title: Text(AppLocalizations.of(context).l10nAuto_d4e2108e),
         actions: [
           IconButton(
             icon: const Icon(Icons.add_rounded),
-            tooltip: isEn ? 'Add Link' : '新增網站',
+            tooltip: AppLocalizations.of(context).l10nAuto_c5742048,
             onPressed: () => _showAddLinkDialog(isEn: isEn),
           ),
         ],
@@ -267,14 +268,14 @@ class _CampusLinksPageState extends ConsumerState<CampusLinksPage> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           children: [
             SettingGroupCard(
-              title: isEn ? 'KMU Services' : '高醫常用系統',
+              title: AppLocalizations.of(context).l10nAuto_cf53b4db,
               children: _builtInLinks
                   .map((link) => _buildLinkTile(context, link, isEn: isEn))
                   .toList(),
             ),
             if (_customLinks.isNotEmpty)
               SettingGroupCard(
-                title: isEn ? 'My Bookmarks' : '自訂常用網站',
+                title: AppLocalizations.of(context).l10nAuto_b7920475,
                 children: List<Widget>.generate(_customLinks.length, (i) {
                   final link = _customLinks[i];
                   return _buildLinkTile(
@@ -332,7 +333,7 @@ class _CampusLinksPageState extends ConsumerState<CampusLinksPage> {
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
-                isEn ? 'Auto' : '自動登入',
+                AppLocalizations.of(context).l10nAuto_0ca846b7,
                 style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w700,
@@ -381,7 +382,7 @@ class _CampusLinksPageState extends ConsumerState<CampusLinksPage> {
               size: 19,
               color: cs.onSurfaceVariant,
             ),
-            tooltip: isEn ? 'External browser' : '用外部瀏覽器開啟',
+            tooltip: AppLocalizations.of(context).l10nAuto_95b40002,
             onPressed: () async {
               final uri = Uri.tryParse(targetUrl);
               if (uri != null) {

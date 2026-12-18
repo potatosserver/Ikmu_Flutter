@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/l10n/app_localizations.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../core/providers.dart';
@@ -18,17 +19,17 @@ class AppearanceSettingsPage extends ConsumerWidget {
     final seedKey = ref.watch(themeSeedKeyProvider);
 
     final paletteMeta = <(String key, String label, Color color)>[
-      ('kmu_blue', isEn ? 'KMU Blue' : '高醫藍', const Color(0xFF0B57D0)),
-      ('sage_green', isEn ? 'Sage' : '鼠尾草綠', const Color(0xFF2E6B4E)),
-      ('warm_amber', isEn ? 'Amber' : '暖琥珀', const Color(0xFF9C5700)),
-      ('lavender', isEn ? 'Lavender' : '薰衣草紫', const Color(0xFF6750A4)),
-      ('rose', isEn ? 'Rose' : '玫瑰紅', const Color(0xFF9B4058)),
+      ('kmu_blue', AppLocalizations.of(context).l10nAuto_0d4958a8, Color(0xFF0B57D0)),
+      ('sage_green', AppLocalizations.of(context).l10nAuto_fc3520f3, Color(0xFF2E6B4E)),
+      ('warm_amber', AppLocalizations.of(context).l10nAuto_86a4dd2a, Color(0xFF9C5700)),
+      ('lavender', AppLocalizations.of(context).l10nAuto_7c32cd2f, Color(0xFF6750A4)),
+      ('rose', AppLocalizations.of(context).l10nAuto_fec213f0, Color(0xFF9B4058)),
     ];
 
     return Scaffold(
       backgroundColor: cs.surface,
       appBar: AppBar(
-        title: Text(isEn ? 'Appearance' : '外觀與主題'),
+        title: Text(AppLocalizations.of(context).l10nAuto_6336fe33),
         backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,
         elevation: 0,
@@ -67,7 +68,7 @@ class AppearanceSettingsPage extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            isEn ? 'Live Preview' : '即時主題預覽',
+                            AppLocalizations.of(context).l10nAuto_ea2eedad,
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
                               color: cs.onSurface,
@@ -75,10 +76,8 @@ class AppearanceSettingsPage extends ConsumerWidget {
                           ),
                           Text(
                             seedKey == 'dynamic'
-                                ? (isEn
-                                    ? 'Material You Dynamic Color'
-                                    : 'Material You 桌布動態取色')
-                                : (isEn ? 'Custom Seed Palette' : '自訂 M3E 色票'),
+                                ? (AppLocalizations.of(context).l10nAuto_dd7e1e46)
+                                : (AppLocalizations.of(context).l10nAuto_2acf8c63),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: cs.onSurfaceVariant,
                             ),
@@ -91,7 +90,7 @@ class AppearanceSettingsPage extends ConsumerWidget {
                       style: FilledButton.styleFrom(
                         visualDensity: VisualDensity.compact,
                       ),
-                      child: Text(isEn ? 'Sample' : '範例按鈕'),
+                      child: Text(AppLocalizations.of(context).l10nAuto_257a4761),
                     ),
                   ],
                 ),
@@ -109,7 +108,7 @@ class AppearanceSettingsPage extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Text(
-                          isEn ? 'Primary Surface' : '主要卡片底色',
+                          AppLocalizations.of(context).l10nAuto_7912639c,
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: cs.onSurface,
                             fontWeight: FontWeight.w600,
@@ -128,7 +127,7 @@ class AppearanceSettingsPage extends ConsumerWidget {
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Text(
-                        isEn ? 'Accent' : '強調色',
+                        AppLocalizations.of(context).l10nAuto_346639d1,
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: cs.onTertiaryContainer,
                           fontWeight: FontWeight.w700,
@@ -147,7 +146,7 @@ class AppearanceSettingsPage extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(left: 4, bottom: 8),
             child: Text(
-              isEn ? 'Theme Mode' : '深淺色模式',
+              AppLocalizations.of(context).l10nAuto_06ff5535,
               style: theme.textTheme.titleSmall?.copyWith(
                 color: cs.primary,
                 fontWeight: FontWeight.w700,
@@ -158,17 +157,17 @@ class AppearanceSettingsPage extends ConsumerWidget {
             items: [
               M3ConnectedButtonItem<ThemeMode>(
                 value: ThemeMode.system,
-                label: isEn ? 'System' : '跟隨系統',
+                label: AppLocalizations.of(context).l10nAuto_073c0d3f,
                 icon: Icons.brightness_auto_rounded,
               ),
               M3ConnectedButtonItem<ThemeMode>(
                 value: ThemeMode.light,
-                label: isEn ? 'Light' : '淺色',
+                label: AppLocalizations.of(context).l10nAuto_f7d858cd,
                 icon: Icons.light_mode_rounded,
               ),
               M3ConnectedButtonItem<ThemeMode>(
                 value: ThemeMode.dark,
-                label: isEn ? 'Dark' : '深色',
+                label: AppLocalizations.of(context).l10nAuto_16b85380,
                 icon: Icons.dark_mode_rounded,
               ),
             ],
@@ -181,7 +180,7 @@ class AppearanceSettingsPage extends ConsumerWidget {
 
           // 色彩來源
           SettingGroupCard(
-            title: isEn ? 'Color Palette' : '色彩主題',
+            title: AppLocalizations.of(context).l10nAuto_53353c4d,
             children: [
               SwitchListTile(
                 secondary: Icon(
@@ -189,12 +188,10 @@ class AppearanceSettingsPage extends ConsumerWidget {
                   color: cs.onSurfaceVariant,
                 ),
                 title: Text(
-                  isEn ? 'Wallpaper Dynamic Color' : '桌布動態取色（Android 12+）',
+                  AppLocalizations.of(context).l10nAuto_e1720e70,
                 ),
                 subtitle: Text(
-                  isEn
-                      ? 'Automatically match your system wallpaper'
-                      : '自動擷取系統桌布色彩作為主題色',
+                  AppLocalizations.of(context).l10nAuto_7f6d2269,
                 ),
                 value: seedKey == 'dynamic',
                 onChanged: (enabled) {
@@ -209,7 +206,7 @@ class AppearanceSettingsPage extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isEn ? 'Preset Palettes' : '精選 M3E 色票',
+                      AppLocalizations.of(context).l10nAuto_40b96d8d,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: cs.onSurfaceVariant,
                         fontWeight: FontWeight.w600,

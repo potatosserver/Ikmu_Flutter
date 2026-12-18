@@ -162,7 +162,6 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: cs.surfaceContainerLow,
       drawer: _buildDrawer(context, state, notifier, l10n),
       appBar: state.isSelectionMode
           ? _buildSelectionAppBar(context, state, notifier, l10n)
@@ -296,7 +295,8 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
                   ],
                 ),
               ),
-              Padding(
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 child: M3ConnectedButtonGroup<MailFilter>(
                   items: [
@@ -385,13 +385,13 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
         if (isInTrash)
           IconButton(
             icon: const Icon(Icons.move_to_inbox_outlined),
-            tooltip: '還原至收件匣',
+            tooltip: AppLocalizations.of(context).l10nUi_ca5e8d48,
             onPressed: () async {
               await notifier.restoreFromTrash(selectedList);
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('已將 ${selectedList.length} 封信件還原至收件匣'),
+                  content: Text(AppLocalizations.of(context).l10nUi_2f5dbae7(selectedList.length)),
                 ),
               );
             },
@@ -402,7 +402,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
                 ? Icons.delete_forever_outlined
                 : Icons.delete_outline_rounded,
           ),
-          tooltip: isInTrash ? '永久刪除' : l10n.mailDeleteAction,
+          tooltip: isInTrash ? AppLocalizations.of(context).l10nUi_25226fcd : l10n.mailDeleteAction,
           onPressed: () async {
             if (isInTrash) {
               final confirmed = await _confirmPermanentDelete(
@@ -415,7 +415,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
             if (!context.mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(isInTrash ? '已永久刪除信件' : l10n.mailDeleted),
+                content: Text(isInTrash ? AppLocalizations.of(context).l10nUi_0acb6831 : l10n.mailDeleted),
               ),
             );
           },
@@ -446,7 +446,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('已將 ${selectedList.length} 封信件移至收件匣'),
+                  content: Text(AppLocalizations.of(context).l10nUi_ebd7834b(selectedList.length)),
                 ),
               );
             } else if (value == 'swipe_settings') {
@@ -465,28 +465,28 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
                     size: 20,
                   ),
                   const SizedBox(width: 12),
-                  Text(anyUnstarred ? '加上星號' : '取消星號'),
+                  Text(anyUnstarred ? AppLocalizations.of(context).l10nUi_fb896629 : AppLocalizations.of(context).l10nUi_df360c78),
                 ],
               ),
             ),
             if (!isInTrash && state.currentFolder.type != MailFolderType.inbox)
-              const PopupMenuItem<String>(
+              PopupMenuItem<String>(
                 value: 'move_inbox',
                 child: Row(
                   children: [
                     Icon(Icons.move_to_inbox_outlined, size: 20),
                     SizedBox(width: 12),
-                    Text('移至收件匣'),
+                    Text(AppLocalizations.of(context).l10nUi_68f36b6c),
                   ],
                 ),
               ),
-            const PopupMenuItem<String>(
+            PopupMenuItem<String>(
               value: 'swipe_settings',
               child: Row(
                 children: [
-                  Icon(Icons.swipe_rounded, size: 20),
-                  SizedBox(width: 12),
-                  Text('滑動手勢設定'),
+                  const Icon(Icons.swipe_rounded, size: 20),
+                  const SizedBox(width: 12),
+                  Text(l10n.mailSwipeSettingsTitle),
                 ],
               ),
             ),
@@ -597,14 +597,14 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
                       context: context,
                       useRootNavigator: false,
                       builder: (ctx) => AlertDialog(
-                        title: const Text('立即清空垃圾桶'),
+                        title: Text(AppLocalizations.of(context).l10nUi_b4aa94cd),
                         content: const Text(
                           '確定要永久刪除垃圾桶中的所有信件嗎？此動作無法復原。',
                         ),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(ctx, false),
-                            child: const Text('取消'),
+                            child: Text(AppLocalizations.of(context).l10nUi_625fb26b),
                           ),
                           FilledButton(
                             style: FilledButton.styleFrom(
@@ -612,7 +612,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
                               foregroundColor: cs.onError,
                             ),
                             onPressed: () => Navigator.pop(ctx, true),
-                            child: const Text('永久清空'),
+                            child: Text(AppLocalizations.of(context).l10nUi_363f6fc5),
                           ),
                         ],
                       ),
@@ -621,7 +621,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
                     await notifier.emptyTrash();
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('已清空垃圾桶')),
+                      SnackBar(content: Text(AppLocalizations.of(context).l10nUi_4d2d110f)),
                     );
                   },
                   child: Text(
@@ -649,12 +649,12 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
       context: context,
       useRootNavigator: false,
       builder: (ctx) => AlertDialog(
-        title: const Text('永久刪除信件'),
-        content: Text('確定要永久刪除這 $count 封信件嗎？刪除後將無法復原。'),
+        title: Text(AppLocalizations.of(context).l10nUi_73fe0b78),
+        content: Text(AppLocalizations.of(context).l10nUi_81219be8(count)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('取消'),
+            child: Text(AppLocalizations.of(context).l10nUi_625fb26b),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -662,7 +662,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
               foregroundColor: cs.onError,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('永久刪除'),
+            child: Text(AppLocalizations.of(context).l10nUi_25226fcd),
           ),
         ],
       ),
@@ -784,17 +784,18 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
   }
 
   String _swipeActionLabel(MailSwipeAction action) {
+    final l10n = AppLocalizations.of(context);
     switch (action) {
       case MailSwipeAction.toggleRead:
-        return '切換已讀／未讀';
+        return l10n.mailSwipeToggleRead;
       case MailSwipeAction.delete:
-        return '刪除';
+        return l10n.mailSwipeDelete;
       case MailSwipeAction.toggleStar:
-        return '切換星號';
+        return l10n.mailSwipeToggleStar;
       case MailSwipeAction.moveToInbox:
-        return '移至收件匣';
+        return l10n.mailSwipeMoveToInbox;
       case MailSwipeAction.none:
-        return '無動作';
+        return l10n.mailSwipeNone;
     }
   }
 
@@ -941,7 +942,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
             if (state.currentFolder.type == MailFolderType.inbox) {
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('此信件已在收件匣')),
+                  SnackBar(content: Text(AppLocalizations.of(context).l10nUi_cb5835aa)),
                 );
               }
               return false;
@@ -964,14 +965,14 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
           await notifier.restoreFromTrash(<int>[msg.uid]);
           if (!context.mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('已移至收件匣')),
+            SnackBar(content: Text(AppLocalizations.of(context).l10nUi_af0f4fb1)),
           );
         } else if (action == MailSwipeAction.delete) {
           await notifier.deleteMessages(<int>[msg.uid]);
           if (!context.mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(isInTrash ? '已永久刪除信件' : l10n.mailDeleted),
+              content: Text(isInTrash ? AppLocalizations.of(context).l10nUi_0acb6831 : l10n.mailDeleted),
             ),
           );
         }
@@ -1230,7 +1231,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
               borderRadius: BorderRadius.circular(28),
             ),
             leading: const Icon(Icons.swipe_rounded),
-            title: const Text('滑動手勢設定'),
+            title: Text(l10n.mailSwipeSettingsTitle),
             onTap: () {
               Navigator.pop(context);
               _showSwipeSettingsSheet(context);
@@ -1323,14 +1324,14 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '自訂信件滑動手勢',
+                      AppLocalizations.of(context).mailSwipeCustomizeTitle,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '在信件清單中左右滑動信件時要執行的動作。',
+                      AppLocalizations.of(context).mailSwipeCustomizeDesc,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: cs.onSurfaceVariant,
                       ),
@@ -1338,7 +1339,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
                     const SizedBox(height: 18),
                     buildActionSection(
                       icon: Icons.swipe_right_rounded,
-                      title: '向右滑動',
+                      title: AppLocalizations.of(context).mailSwipeRight,
                       selected: state.swipeRightAction,
                       onSelected: (action) =>
                           notifier.setSwipeActions(rightAction: action),
@@ -1346,7 +1347,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
                     const SizedBox(height: 20),
                     buildActionSection(
                       icon: Icons.swipe_left_rounded,
-                      title: '向左滑動',
+                      title: AppLocalizations.of(context).mailSwipeLeft,
                       selected: state.swipeLeftAction,
                       onSelected: (action) =>
                           notifier.setSwipeActions(leftAction: action),

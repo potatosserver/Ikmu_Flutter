@@ -7,7 +7,6 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import '../../../shared/widgets/m3_expressive.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../core.dart';
@@ -15,25 +14,31 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/ui/responsive.dart';
 import '../providers/irs_providers.dart';
 
-class IrsHistoryPage extends HookConsumerWidget {
+class IrsHistoryPage extends ConsumerStatefulWidget {
   const IrsHistoryPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<IrsHistoryPage> createState() => _IrsHistoryPageState();
+}
+
+class _IrsHistoryPageState extends ConsumerState<IrsHistoryPage> {
+  @override
+  void initState() {
+    super.initState();
+    // 僅於進入頁面時觸發一次載入，避免 studentClasses 為空時每次 rebuild 都無限重試閃爍
+    Future.microtask(() {
+      if (!mounted) return;
+      final s = ref.read(irsProvider);
+      if (s.studentClasses.isEmpty && !s.isLoadingHistory) {
+        ref.read(irsProvider.notifier).loadStudentClasses();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(irsProvider);
     final notifier = ref.read(irsProvider.notifier);
-
-    // 僅於進入頁面時觸發一次載入，避免 studentClasses 為空時每次 rebuild 都無限重試閃爍
-    useEffect(() {
-      Future.microtask(() {
-        final s = ref.read(irsProvider);
-        if (s.studentClasses.isEmpty && !s.isLoadingHistory) {
-          debugPrint('[IRS_HISTORY] 進入頁面，載入課程列表');
-          ref.read(irsProvider.notifier).loadStudentClasses();
-        }
-      });
-      return null;
-    }, const []);
 
     final l10n = AppLocalizations.of(context);
     return Scaffold(
@@ -64,7 +69,7 @@ class IrsHistoryPage extends HookConsumerWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              '載入失敗',
+              AppLocalizations.of(context).l10nUi_0c830cfa,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -81,7 +86,7 @@ class IrsHistoryPage extends HookConsumerWidget {
             FilledButton.icon(
               onPressed: () => notifier.loadStudentClasses(),
               icon: const Icon(Icons.refresh),
-              label: const Text('重試'),
+              label: Text(AppLocalizations.of(context).l10nUi_3d2b6505),
             ),
           ],
         ),
@@ -101,14 +106,14 @@ class IrsHistoryPage extends HookConsumerWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            '目前無課程',
+            AppLocalizations.of(context).l10nUi_cd0c8358,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
           ),
           const SizedBox(height: 8),
           Text(
-            '請稍後再試或下拉重新整理',
+            AppLocalizations.of(context).l10nUi_2775e30f,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -212,8 +217,8 @@ class IrsHistoryPage extends HookConsumerWidget {
           const SizedBox(height: 8),
           Text(
             isAskTab
-                ? '該課程尚無提問紀錄'
-                : '選擇課程後會顯示作答記錄',
+                ? AppLocalizations.of(context).irsHistoryNoQuestionsYet
+                : AppLocalizations.of(context).irsHistorySelectCourseHint,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -266,7 +271,7 @@ class IrsHistoryPage extends HookConsumerWidget {
                             debugPrint('[IRS_HISTORY] 載入詳情失敗: $e');
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('載入詳情失敗：$e')),
+                                SnackBar(content: Text(AppLocalizations.of(context).l10nUi_f4035317(e))),
                               );
                             }
                           }
@@ -293,7 +298,7 @@ class IrsHistoryPage extends HookConsumerWidget {
                             debugPrint('[IRS_HISTORY] 載入詳情失敗: $e');
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('載入詳情失敗：$e')),
+                                SnackBar(content: Text(AppLocalizations.of(context).l10nUi_f4035317(e))),
                               );
                             }
                           }
@@ -409,7 +414,7 @@ class _RecordCard extends StatelessWidget {
                     child: Text(
                       record.totalScore == 0
                           ? AppLocalizations.of(context).irsUnscored
-                          : '${record.myScore}/${record.totalScore} 分',
+                          : AppLocalizations.of(context).l10nUi_f05525bf(record.myScore, record.totalScore),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: record.totalScore == 0
                             ? theme.colorScheme.onSurfaceVariant
@@ -509,21 +514,21 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
     );
   } else if (isCorrect) {
     statusChip = Chip(
-      label: Text('答對', style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600, color: colorScheme.onTertiaryContainer)),
+      label: Text(AppLocalizations.of(context).l10nUi_31e5ab4f, style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600, color: colorScheme.onTertiaryContainer)),
       backgroundColor: colorScheme.tertiaryContainer,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
       visualDensity: VisualDensity.compact,
     );
   } else if (isWrong) {
     statusChip = Chip(
-      label: Text('答錯', style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600, color: colorScheme.onErrorContainer)),
+      label: Text(AppLocalizations.of(context).l10nUi_59ef4c9f, style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600, color: colorScheme.onErrorContainer)),
       backgroundColor: colorScheme.errorContainer,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
       visualDensity: VisualDensity.compact,
     );
   } else {
     statusChip = Chip(
-      label: Text('${record.myScore}/${record.totalScore} 分', style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700)),
+      label: Text(AppLocalizations.of(context).l10nUi_f05525bf(record.myScore, record.totalScore), style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700)),
       backgroundColor: colorScheme.primaryContainer.withValues(alpha: 0.3),
       side: BorderSide(color: colorScheme.outlineVariant),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
@@ -634,7 +639,7 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
 
                       // 題目
                       Text(
-                        '題目',
+                        AppLocalizations.of(context).l10nUi_4ed5f9a4,
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w600,
                           color: colorScheme.onSurfaceVariant,
@@ -765,7 +770,7 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                                         sub.imgPath!,
                                       ),
                                       icon: const Icon(Icons.image_outlined, size: 18),
-                                      label: const Text('查看子題圖片'),
+                                      label: Text(AppLocalizations.of(context).l10nUi_d5ff8264),
                                     ),
                                   ],
                                   const SizedBox(height: 8),
@@ -794,7 +799,7 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                                 Row(
                                   children: [
                                     Text(
-                                      '選項',
+                                      AppLocalizations.of(context).l10nUi_308e00f0,
                                       style: theme.textTheme.titleSmall?.copyWith(
                                         fontWeight: FontWeight.w600,
                                         color: colorScheme.onSurfaceVariant,
@@ -1347,7 +1352,7 @@ Future<void> _showHistoryImageDialog(
             const SizedBox(height: 12),
             FilledButton.tonal(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('關閉'),
+              child: Text(AppLocalizations.of(context).l10nUi_b04c170b),
             ),
           ],
         ),

@@ -2,6 +2,7 @@
 // 靜態問卷系統：單選、多選、填空、量表題型
 
 import 'package:flutter/material.dart';
+import '../../../core/l10n/app_localizations.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../core.dart';
@@ -18,8 +19,8 @@ class IrsDetailPage extends ConsumerWidget {
     final detail = state.currentQuestionnaire;
     if (detail == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('IRS 答題')),
-        body: const Center(child: Text('問卷不存在')),
+        appBar: AppBar(title: Text(AppLocalizations.of(context).l10nUi_55ad5a36)),
+        body: Center(child: Text(AppLocalizations.of(context).l10nUi_59dadf9f)),
       );
     }
 
@@ -35,7 +36,7 @@ class IrsDetailPage extends ConsumerWidget {
             TextButton.icon(
               onPressed: notifier.areAllRequiredAnswered() ? () => _submit(context, notifier) : null,
               icon: const Icon(Icons.send),
-              label: const Text('提交'),
+              label: Text(AppLocalizations.of(context).l10nUi_939d5345),
             ),
         ],
       ),
@@ -70,7 +71,7 @@ class IrsDetailPage extends ConsumerWidget {
                           state: state,
                         ),
                       )
-                    : const Center(child: Text('無題目')),
+                    : Center(child: Text(AppLocalizations.of(context).l10nUi_cce4eb17)),
           ),
           // 底部導航
           if (!detail.questionnaire.isSubmitted)
@@ -118,12 +119,12 @@ class IrsDetailPage extends ConsumerWidget {
     if (context.mounted) {
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('提交成功！')),
+          SnackBar(content: Text(AppLocalizations.of(context).l10nUi_7bceadff)),
         );
         Navigator.of(context).pop(); // 返回列表頁
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(notifier.error ?? '提交失敗')),
+          SnackBar(content: Text(notifier.error ?? AppLocalizations.of(context).l10nUi_41a99f5e)),
         );
       }
     }
@@ -383,7 +384,7 @@ class _MultipleChoiceOptions extends StatelessWidget {
                   // 檢查最大選擇數限制
                   if (question.maxSelections != null && newSelection.length >= question.maxSelections!) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('最多可選 ${question.maxSelections} 項')),
+                      SnackBar(content: Text(AppLocalizations.of(context).l10nUi_c7c3cd65(question.maxSelections ?? 1))),
                     );
                     return;
                   }
@@ -472,7 +473,7 @@ class _TextInput extends StatelessWidget {
       maxLines: question.maxSelections ?? 5, // 復用 maxSelections 當作行數限制
       minLines: 3,
       decoration: InputDecoration(
-        hintText: '請輸入您的回答...',
+        hintText: AppLocalizations.of(context).l10nUi_5c6684fd,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
         ),
@@ -697,7 +698,7 @@ class _BottomNavigation extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: onPrevious,
                 icon: const Icon(Icons.chevron_left),
-                label: const Text('上一題'),
+                label: Text(AppLocalizations.of(context).l10nUi_4943c71f),
               ),
             )
           else
@@ -712,7 +713,7 @@ class _BottomNavigation extends StatelessWidget {
                 ? FilledButton.icon(
                     onPressed: onSubmit,
                     icon: const Icon(Icons.send),
-                    label: const Text('提交答卷'),
+                    label: Text(AppLocalizations.of(context).l10nUi_1b9ef06e),
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
@@ -720,7 +721,7 @@ class _BottomNavigation extends StatelessWidget {
                 : FilledButton.icon(
                     onPressed: canGoNext ? onNext : null,
                     icon: const Icon(Icons.chevron_right),
-                    label: const Text('下一題'),
+                    label: Text(AppLocalizations.of(context).l10nUi_7fc1df17),
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),

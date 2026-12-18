@@ -105,11 +105,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final isEn = Localizations.localeOf(context).languageCode == 'en';
 
     return Scaffold(
-      backgroundColor: cs.surface,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         title: Text(l10n.settingsTitle),
-        backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,
         elevation: 0,
         centerTitle: false,
@@ -140,10 +138,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 ),
                 _buildItem(
                   icon: Icons.tune_rounded,
-                  title: isEn ? 'Features, Reminders & Perms' : '功能、提醒與權限',
-                  subtitle: isEn
-                      ? 'Smart features, class reminders & permissions'
-                      : '智慧推薦、Exam Suite、上課提醒與權限',
+                  title: AppLocalizations.of(context).l10nAuto_75bb0ced,
+                  subtitle: AppLocalizations.of(context).l10nAuto_b64ca73b,
                   trailing: _buildValueChevron(null),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -160,10 +156,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               children: [
                 _buildItem(
                   icon: Icons.manage_accounts_outlined,
-                  title: isEn ? 'Accounts Center' : '帳號管理中心',
-                  subtitle: isEn
-                      ? 'Account & info management'
-                      : '帳號與資訊管理',
+                  title: AppLocalizations.of(context).l10nAuto_83e113c3,
+                  subtitle: AppLocalizations.of(context).l10nAuto_824b481f,
                   trailing: _buildValueChevron(null),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -489,7 +483,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             _InfoRow(
               label: l10n.profileRoleLabel,
               value: profile?.userType.isNotEmpty == true
-                  ? (profile!.userType == '學生'
+                  ? (profile!.userType == AppLocalizations.of(context).l10nUi_edb07540
                       ? l10n.profileStudentRole
                       : profile.userType)
                   : l10n.profileStudentRole,

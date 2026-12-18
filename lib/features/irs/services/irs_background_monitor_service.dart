@@ -6,7 +6,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, debugPrint, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -279,6 +280,8 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
   }
 
   void _ensureWindowTimer() {
+    // Android 由原生 AlarmManager 排程處理，不需額外每分鐘輪詢
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) return;
     if (_windowCheckTimer != null) return;
     _windowCheckTimer = Timer.periodic(_windowCheckInterval, (_) {
       if (state.enabled && state.watchedCourses.isNotEmpty) {
@@ -559,11 +562,7 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
       _client = client;
       await client.connect();
 
-      if (client.connectionStatus?.state == MqttConnectionState.connected) {
-        _stopReconnectTimer();
-        state = state.copyWith(isConnected: true);
-        _subscribeWatchedTopics(client, courses);
-      } else {
+      if (client.connectionStatus?.state != MqttConnectionState.connected) {
         state = state.copyWith(isConnected: false);
         _scheduleReconnect();
       }

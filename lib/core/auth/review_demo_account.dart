@@ -10,10 +10,10 @@ import '../../features/irs/models/irs_models.dart';
 class ReviewDemoAccount {
   ReviewDemoAccount._();
 
-  /// 可透過 `--dart-define=ENABLE_REVIEW_DEMO=false` 於正式版停用審核展示帳號
+  /// 可透過 `--dart-define=ENABLE_REVIEW_DEMO=true` 於送審建置時啟用審核展示帳號
   static const bool isEnabled = bool.fromEnvironment(
     'ENABLE_REVIEW_DEMO',
-    defaultValue: true,
+    defaultValue: false,
   );
 
   /// 提供給應用程式商店（Google Play / App Store）審查使用的測試帳號與密碼

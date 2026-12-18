@@ -1,6 +1,7 @@
 // 最新消息詳情頁面（支援 HTML 內文渲染、收藏、外部開啟原文連結與附件點擊）
 
 import 'package:flutter/material.dart';
+import '../../../core/l10n/app_localizations.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -69,7 +70,7 @@ class _NewsDetailPageState extends ConsumerState<NewsDetailPage> {
       appBar: AppBar(
         backgroundColor: cs.surface,
         elevation: 0,
-        title: Text(isEn ? 'Announcement' : '公告詳情'),
+        title: Text(AppLocalizations.of(context).l10nAuto_45c28f60),
         actions: [
           if (item != null)
             IconButton(
@@ -79,14 +80,14 @@ class _NewsDetailPageState extends ConsumerState<NewsDetailPage> {
                     : Icons.bookmark_border_rounded,
                 color: isBookmarked ? cs.primary : null,
               ),
-              tooltip: isEn ? 'Save' : '收藏',
+              tooltip: AppLocalizations.of(context).l10nAuto_5a19c5d7,
               onPressed: () =>
                   ref.read(newsProvider.notifier).toggleBookmark(item),
             ),
           if (item?.linkUrl?.isNotEmpty == true)
             IconButton(
               icon: const Icon(Icons.open_in_new_rounded),
-              tooltip: isEn ? 'Open in browser' : '在瀏覽器開啟',
+              tooltip: AppLocalizations.of(context).l10nAuto_7ae6e65b,
               onPressed: () => _openUrl(item!.linkUrl!),
             ),
         ],
@@ -95,7 +96,7 @@ class _NewsDetailPageState extends ConsumerState<NewsDetailPage> {
           ? const Center(child: CircularProgressIndicator())
           : item == null
               ? Center(
-                  child: Text(isEn ? 'Announcement not found' : '找不到此公告'),
+                  child: Text(AppLocalizations.of(context).l10nAuto_b295a9dd),
                 )
               : ListView(
                   padding: const EdgeInsets.fromLTRB(18, 12, 18, 32),
@@ -168,9 +169,7 @@ class _NewsDetailPageState extends ConsumerState<NewsDetailPage> {
                       )
                     else
                       Text(
-                        isEn
-                            ? 'Please open the original link for full details.'
-                            : '請點擊下方連結查看完整公告內容。',
+                        AppLocalizations.of(context).l10nAuto_03d06583,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: cs.onSurfaceVariant,
                         ),
@@ -180,13 +179,13 @@ class _NewsDetailPageState extends ConsumerState<NewsDetailPage> {
                       FilledButton.tonalIcon(
                         onPressed: () => _openUrl(item.linkUrl!),
                         icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                        label: Text(isEn ? 'View Original Post' : '開啟原始公告網頁'),
+                        label: Text(AppLocalizations.of(context).l10nAuto_1c0f8442),
                       ),
                     ],
                     if (item.attachments.isNotEmpty) ...[
                       const SizedBox(height: 24),
                       Text(
-                        isEn ? 'Attachments' : '相關附件',
+                        AppLocalizations.of(context).l10nAuto_1ee83c2c,
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),

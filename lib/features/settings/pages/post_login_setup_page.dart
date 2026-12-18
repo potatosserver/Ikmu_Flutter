@@ -1017,13 +1017,13 @@ class _PostLoginSetupPageState extends ConsumerState<PostLoginSetupPage>
                                         ),
                                         if (group.isInWindowNow)
                                           _SetupStatePill(
-                                            label: '上課中',
+                                            label: AppLocalizations.of(context).l10nUi_b18cdd38,
                                             bgColor: cs.primaryContainer,
                                             fgColor: cs.onPrimaryContainer,
                                           )
                                         else if (!group.hasSchedule)
                                           _SetupStatePill(
-                                            label: '無課表時段',
+                                            label: AppLocalizations.of(context).l10nUi_5a5b17da,
                                             bgColor: cs.surfaceContainerHighest,
                                             fgColor: cs.onSurfaceVariant,
                                           ),

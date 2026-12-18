@@ -3,6 +3,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import '../../../core/l10n/app_localizations.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -119,7 +120,7 @@ class _StorageCachePageState extends State<StorageCachePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEn ? 'Storage & Cache' : '儲存空間與快取'),
+        title: Text(AppLocalizations.of(context).l10nAuto_a05ec2c7),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -137,7 +138,7 @@ class _StorageCachePageState extends State<StorageCachePage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isEn ? 'Clearable Cache' : '可清除快取總計',
+                        AppLocalizations.of(context).l10nAuto_a4ba287c,
                         style: theme.textTheme.labelLarge?.copyWith(
                           color: cs.onSurfaceVariant,
                         ),
@@ -158,7 +159,7 @@ class _StorageCachePageState extends State<StorageCachePage> {
                           onPressed: totalClearable > 0 ? _clearAll : null,
                           icon: const Icon(Icons.cleaning_services_outlined),
                           label: Text(
-                            isEn ? 'Clear All Cache' : '清除全部快取',
+                            AppLocalizations.of(context).l10nAuto_64f8ef2a,
                           ),
                         ),
                       ),
@@ -170,32 +171,32 @@ class _StorageCachePageState extends State<StorageCachePage> {
 
                 // 可個別清除的快取項目
                 SettingGroupCard(
-                  title: isEn ? 'Cache Items' : '可清除快取項目',
+                  title: AppLocalizations.of(context).l10nAuto_0e850385,
                   children: [
                     _CacheItemTile(
                       icon: Icons.schedule_outlined,
-                      title: isEn ? 'Schedule & Catalog' : '課表與全校目錄快取',
+                      title: AppLocalizations.of(context).l10nAuto_023945a0,
                       sizeText: _formatBytes(coursesBytes),
                       canClear: coursesBytes > 0,
                       onClear: () => _clearBox(CacheBoxes.courses.name),
                     ),
                     _CacheItemTile(
                       icon: Icons.calendar_today_outlined,
-                      title: isEn ? 'Academic Calendar' : '行事曆快取',
+                      title: AppLocalizations.of(context).l10nAuto_c8a0258d,
                       sizeText: _formatBytes(calendarBytes),
                       canClear: calendarBytes > 0,
                       onClear: () => _clearBox(CacheBoxes.calendar.name),
                     ),
                     _CacheItemTile(
                       icon: Icons.campaign_outlined,
-                      title: isEn ? 'Campus Info & News' : '校園資訊與最新消息',
+                      title: AppLocalizations.of(context).l10nAuto_a069b003,
                       sizeText: _formatBytes(campusBytes),
                       canClear: campusBytes > 0,
                       onClear: () => _clearBox(CacheBoxes.campusInfo.name),
                     ),
                     _CacheItemTile(
                       icon: Icons.folder_outlined,
-                      title: isEn ? 'Temporary Files' : '暫存檔案（圖片匯出等）',
+                      title: AppLocalizations.of(context).l10nAuto_198bd7c8,
                       sizeText: _formatBytes(_tempBytes),
                       canClear: _tempBytes > 0,
                       onClear: _clearTemp,
@@ -205,18 +206,16 @@ class _StorageCachePageState extends State<StorageCachePage> {
 
                 // 不可個別清除的受保護資料
                 SettingGroupCard(
-                  title: isEn ? 'Protected Data (Read-Only)' : '受保護資料（無法個別刪除）',
+                  title: AppLocalizations.of(context).l10nAuto_e15e3524,
                   children: [
                     ListTile(
                       leading: Icon(Icons.lock_outline_rounded, color: cs.onSurfaceVariant),
-                      title: Text(isEn ? 'Credentials & Session' : '登入憑證與工作階段'),
+                      title: Text(AppLocalizations.of(context).l10nAuto_436a1327),
                       subtitle: Text(
-                        isEn
-                            ? 'Encrypted storage · cleared on sign out'
-                            : '系統加密儲存 · 僅於登出或重設時清除',
+                        AppLocalizations.of(context).l10nAuto_ecc034a2,
                       ),
                       trailing: Text(
-                        isEn ? 'Protected' : '已加密',
+                        AppLocalizations.of(context).l10nAuto_45e0dae5,
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: cs.onSurfaceVariant,
                         ),
@@ -224,11 +223,9 @@ class _StorageCachePageState extends State<StorageCachePage> {
                     ),
                     ListTile(
                       leading: Icon(Icons.tune_rounded, color: cs.onSurfaceVariant),
-                      title: Text(isEn ? 'Preferences & Reminders' : '偏好設定與提醒清單'),
+                      title: Text(AppLocalizations.of(context).l10nAuto_963d51b4),
                       subtitle: Text(
-                        isEn
-                            ? 'Theme, language, IRS monitor list'
-                            : '主題、語言、上課提醒與 IRS 監控清單',
+                        AppLocalizations.of(context).l10nAuto_217ec283,
                       ),
                       trailing: Text(
                         _formatBytes(_prefsBytes),

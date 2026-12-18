@@ -64,37 +64,42 @@ class HomePage extends ConsumerWidget {
                       ),
                     ),
                     IconButton.filledTonal(
-                      tooltip: isEn ? 'Scan Attendance QR Code' : '掃描點名 QR Code',
+                      tooltip: AppLocalizations.of(context).l10nAuto_eec39d58,
                       onPressed: () => context.push(RoutePaths.qrScanner),
                       icon: const Icon(Icons.qr_code_scanner_rounded),
                     ),
                     const SizedBox(width: 8),
                     Tooltip(
-                      message: isEn ? 'Personal QR Code' : '個人 QR Code',
-                      child: GestureDetector(
-                        onTap: () {
-                          final effectiveId = userId.trim().isNotEmpty
-                              ? userId.trim()
-                              : (ref.read(authControllerProvider).userId ?? '').trim();
-                          if (effectiveId.isEmpty) return;
-                          _showPersonalQrDialog(
-                            context,
-                            userId: effectiveId,
-                            password:
-                                ref.read(authControllerProvider).password ?? '',
-                            userName: userProfile?.userName ?? '測試用戶',
-                            deptName: userProfile?.deptName ?? '',
-                            grade: userProfile?.grade ?? '',
-                            isEn: isEn,
-                          );
-                        },
-                        child: M3ScallopedAvatar(
-                          size: 40,
-                          backgroundColor: cs.primaryContainer,
-                          child: Icon(
-                            Icons.qr_code_2_rounded,
-                            size: 20,
-                            color: cs.onPrimaryContainer,
+                      message: AppLocalizations.of(context).l10nAuto_15728c7c,
+                      child: Semantics(
+                        button: true,
+                        label: AppLocalizations.of(context).l10nAuto_15728c7c,
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: () {
+                            final effectiveId = userId.trim().isNotEmpty
+                                ? userId.trim()
+                                : (ref.read(authControllerProvider).userId ?? '').trim();
+                            if (effectiveId.isEmpty) return;
+                            _showPersonalQrDialog(
+                              context,
+                              userId: effectiveId,
+                              password:
+                                  ref.read(authControllerProvider).password ?? '',
+                              userName: userProfile?.userName ?? '',
+                              deptName: userProfile?.deptName ?? '',
+                              grade: userProfile?.grade ?? '',
+                              isEn: isEn,
+                            );
+                          },
+                          child: M3ScallopedAvatar(
+                            size: 40,
+                            backgroundColor: cs.primaryContainer,
+                            child: Icon(
+                              Icons.qr_code_2_rounded,
+                              size: 20,
+                              color: cs.onPrimaryContainer,
+                            ),
                           ),
                         ),
                       ),
@@ -110,7 +115,7 @@ class HomePage extends ConsumerWidget {
                     children: [
                       Expanded(
                         child: _WelcomeSection(
-                          userName: userProfile?.userName ?? '測試用戶',
+                          userName: userProfile?.userName ?? '',
                           userId: userId,
                           expandHeight: true,
                         ),
@@ -304,10 +309,10 @@ class _WelcomeSection extends ConsumerWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final badgeText = isInClass
-        ? (isEn ? 'In Class · $diffMin min left' : '上課中 · 剩餘 $diffMin 分鐘')
+        ? (AppLocalizations.of(context).l10nAuto_87540dff(diffMin))
         : (diffMin <= 90
-            ? (isEn ? 'Next Class · in $diffMin min' : '下一堂課 · $diffMin 分鐘後')
-            : (isEn ? 'Next Class Today' : '今日下一堂課'));
+            ? (AppLocalizations.of(context).l10nAuto_2493d9fc(diffMin))
+            : (AppLocalizations.of(context).l10nAuto_95438b77));
     final courseTitle = target.localizedName(locale);
     final rawRoom = target.classroom?.trim() ?? '';
     final room = (rawRoom.isEmpty || rawRoom == '00') ? '' : rawRoom;
@@ -512,7 +517,7 @@ class _WeatherCard extends ConsumerWidget {
                       TextButton.icon(
                         onPressed: () => notifier.fetchWeather(),
                         icon: const Icon(Icons.refresh),
-                        label: const Text('重試'),
+                        label: Text(AppLocalizations.of(context).l10nUi_3d2b6505),
                       ),
                     ],
                   ),
@@ -724,7 +729,7 @@ class _QuickActions extends ConsumerWidget {
         label: l10n.homeActionMail,
         tone: _QuickActionTone.primary,
         route: RoutePaths.mail,
-        badgeCount: ref.watch(mailProvider).inboxUnreadCount,
+        badgeCount: ref.watch(mailProvider.select((s) => s.inboxUnreadCount)),
       ),
       _QuickActionItem(
         icon: Icons.quiz_outlined,
@@ -952,9 +957,7 @@ class _GateQrDialogState extends State<_GateQrDialog> with SingleTickerProviderS
     _resolvedDeptGrade = [
       if (widget.deptName.trim().isNotEmpty) widget.deptName.trim(),
       if (widget.grade.trim().isNotEmpty)
-        widget.isEn
-            ? 'Year ${widget.grade.trim()}'
-            : '${widget.grade.trim()} 年級',
+        AppLocalizations.of(context).l10nAuto_2590ff82(widget.grade.trim()),
     ].join(' · ');
     unawaited(_loadCachedDeptGrade());
     unawaited(_fetchQr());
@@ -1207,7 +1210,7 @@ class _GateQrDialogState extends State<_GateQrDialog> with SingleTickerProviderS
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          isEn ? 'KMU' : '高雄醫學大學',
+                          AppLocalizations.of(context).l10nAuto_89e9ba34,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleMedium?.copyWith(
@@ -1268,7 +1271,7 @@ class _GateQrDialogState extends State<_GateQrDialog> with SingleTickerProviderS
                   ],
                   const SizedBox(height: 6),
                   Text(
-                    isEn ? 'ID ${widget.userId}' : '學號 ${widget.userId}',
+                    AppLocalizations.of(context).l10nAuto_f70d2f4b(widget.userId),
                     style: theme.textTheme.titleSmall?.copyWith(
                       color: cs.primary,
                       fontWeight: FontWeight.w700,

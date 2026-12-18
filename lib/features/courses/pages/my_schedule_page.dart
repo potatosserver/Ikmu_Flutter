@@ -141,7 +141,7 @@ class WeekScheduleGrid extends StatelessWidget {
                   timeParts[0],
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
-                    fontSize: 10,
+                    fontSize: 11,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -149,7 +149,7 @@ class WeekScheduleGrid extends StatelessWidget {
                   timeParts[1],
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
-                    fontSize: 10,
+                    fontSize: 11,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -360,7 +360,7 @@ class WeekScheduleGrid extends StatelessWidget {
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: fgColor.withValues(alpha: 0.78),
                         fontWeight: FontWeight.w500,
-                        fontSize: 10,
+                        fontSize: 11,
                       ),
                     ),
                   ],
@@ -379,7 +379,7 @@ class WeekScheduleGrid extends StatelessWidget {
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: fgColor,
                           fontWeight: FontWeight.w600,
-                          fontSize: 9,
+                          fontSize: 11,
                           fontFeatures: [const FontFeature.tabularFigures()],
                         ),
                       ),
@@ -884,7 +884,7 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
               );
             }
             if (!snapshot.hasData || snapshot.data == null) {
-              return Text(isEn ? 'No details available' : '無詳細資料');
+              return Text(AppLocalizations.of(context).l10nAuto_89a06393);
             }
             final detail = snapshot.data as Map<String, dynamic>;
             final smText = isEn
@@ -911,20 +911,20 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _DetailRow(isEn ? 'Course Code' : '課程代碼', detail['cono']?.toString() ?? ''),
-                  _DetailRow(isEn ? 'Credits' : '學分', detail['credit']?.toString() ?? ''),
-                  _DetailRow(isEn ? 'Type' : '必選修', smText),
-                  _DetailRow(isEn ? 'Department' : '開課系所', deptText),
-                  _DetailRow(isEn ? 'Instructor' : '授課教師', teacherText),
-                  _DetailRow(isEn ? 'Room' : '教室', roomText),
+                  _DetailRow(AppLocalizations.of(context).l10nAuto_daf9b47a, detail['cono']?.toString() ?? ''),
+                  _DetailRow(AppLocalizations.of(context).l10nAuto_6d412f28, detail['credit']?.toString() ?? ''),
+                  _DetailRow(AppLocalizations.of(context).l10nAuto_59d227d4, smText),
+                  _DetailRow(AppLocalizations.of(context).l10nAuto_9fdf78e6, deptText),
+                  _DetailRow(AppLocalizations.of(context).l10nAuto_126990fc, teacherText),
+                  _DetailRow(AppLocalizations.of(context).l10nAuto_165fbcee, roomText),
                   if (detail['outline'] != null && detail['outline'] is List) ...[
                     const SizedBox(height: 12),
-                    Text(isEn ? 'Syllabus' : '大綱', style: const TextStyle(fontWeight: FontWeight.bold)),
+                    Text(AppLocalizations.of(context).l10nAuto_4bce8c1c, style: TextStyle(fontWeight: FontWeight.bold)),
                     ..._buildOutlineList(detail['outline'] as List),
                   ],
                   if (detail['textbook'] != null && detail['textbook'] is List) ...[
                     const SizedBox(height: 12),
-                    Text(isEn ? 'Textbooks' : '教科書', style: const TextStyle(fontWeight: FontWeight.bold)),
+                    Text(AppLocalizations.of(context).l10nAuto_8b1692be, style: TextStyle(fontWeight: FontWeight.bold)),
                     ..._buildTextbookList(detail['textbook'] as List),
                   ],
                 ],
@@ -935,7 +935,7 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(isEn ? 'Close' : '關閉'),
+            child: Text(AppLocalizations.of(context).l10nAuto_b15b0520),
           ),
         ],
       ),
@@ -1004,20 +1004,20 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
       (
         mode: '1day',
         icon: Icons.view_day_outlined,
-        title: isEn ? "Today's Schedule (Small)" : '今日課表（小）',
-        subtitle: isEn ? 'Compact daily list' : '精簡顯示今日課程與時間',
+        title: isEn ? "Today's Schedule (Small)" : AppLocalizations.of(context).l10nUi_ed5edd9b,
+        subtitle: AppLocalizations.of(context).l10nAuto_f951c6f9,
       ),
       (
         mode: '3day',
         icon: Icons.view_week_outlined,
-        title: isEn ? '3-Day Schedule (Medium)' : '三日課表（中）',
-        subtitle: isEn ? 'Today + next 2 days' : '今日與未來兩天課程總覽',
+        title: AppLocalizations.of(context).l10nAuto_4392516d,
+        subtitle: AppLocalizations.of(context).l10nAuto_958401f7,
       ),
       (
         mode: '5day',
         icon: Icons.calendar_view_week_outlined,
-        title: isEn ? '5-Day Weekly Schedule (Large)' : '週課表（大）',
-        subtitle: isEn ? 'Full Mon–Fri timetable grid' : '完整週一至週五格狀課表',
+        title: AppLocalizations.of(context).l10nAuto_3f363dc8,
+        subtitle: AppLocalizations.of(context).l10nAuto_85bf03c8,
       ),
     ];
 
@@ -1035,7 +1035,7 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 0, 4, 14),
                 child: Text(
-                  isEn ? 'Add Home Screen Widget' : '加入桌面小工具',
+                  AppLocalizations.of(context).l10nAuto_77f2da3d,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -1097,9 +1097,7 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            isEn
-                ? 'Please long-press your home screen and add the Ikmu Plus widget manually.'
-                : '此桌面啟動器不支援一鍵釘選，請長按桌面空白處手動新增「Ikmu Plus」小工具',
+            AppLocalizations.of(context).l10nAuto_a78ddf58,
           ),
         ),
       );
@@ -1206,8 +1204,8 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
 
     // 2. 頁首標題列（置中，不含 App 名稱與匯出時間）
     final semPrefix = (semester != null && semester.isNotEmpty) ? '$semester ' : '';
-    final mainHeaderText = isEn ? '${semPrefix}My Schedule' : '$semPrefix我的課表';
-    final subHeaderText = isEn ? 'KMU Mobile Schedule' : '高雄醫學大學行動課表';
+    final mainHeaderText = AppLocalizations.of(context).l10nAuto_8a039c82(semPrefix);
+    final subHeaderText = AppLocalizations.of(context).l10nAuto_0ec06ff3;
 
     _paintCenteredText(
       canvas,
@@ -1561,9 +1559,7 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
                 actions: [
                   IconButton(
                     icon: const Icon(Icons.widgets_outlined),
-                    tooltip: Localizations.localeOf(context).languageCode == 'en'
-                        ? 'Add Home Screen Widget'
-                        : '加入桌面小工具',
+                    tooltip: AppLocalizations.of(context).l10nAuto_77f2da3d,
                     onPressed: () => _showPinWidgetSheet(context),
                   ),
                   if (state.courses.isNotEmpty)
@@ -1620,7 +1616,7 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
                                 FilledButton.tonalIcon(
                                   onPressed: () => notifier.refresh(),
                                   icon: const Icon(Icons.refresh_rounded),
-                                  label: const Text('重試'),
+                                  label: Text(AppLocalizations.of(context).l10nUi_3d2b6505),
                                 ),
                               ],
                             ),
@@ -1691,16 +1687,14 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              isEn ? 'Credit Summary' : '本學期學分統計',
+                              AppLocalizations.of(context).l10nAuto_3b6585a4,
                               style: theme.textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                             if (semester != null && semester.isNotEmpty)
                               Text(
-                                isEn
-                                    ? 'Semester $semester · ${uniqueCourses.length} courses'
-                                    : '$semester 學期 · 共 ${uniqueCourses.length} 門課',
+                                AppLocalizations.of(context).l10nAuto_e4fc0e0e(semester, uniqueCourses.length),
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: cs.onSurfaceVariant,
                                 ),
@@ -1718,9 +1712,7 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
-                          isEn
-                              ? '${_formatCredits(totalCredits)} cr'
-                              : '${_formatCredits(totalCredits)} 學分',
+                          AppLocalizations.of(context).l10nAuto_c8b68aed(_formatCredits(totalCredits)),
                           style: theme.textTheme.titleSmall?.copyWith(
                             color: cs.onPrimaryContainer,
                             fontWeight: FontWeight.w800,
@@ -1761,9 +1753,7 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
                               )
                             : null,
                         trailing: Text(
-                          isEn
-                              ? '${_formatCredits(c.credit)} cr'
-                              : '${_formatCredits(c.credit)} 學分',
+                          AppLocalizations.of(context).l10nAuto_c8b68aed(_formatCredits(c.credit)),
                           style: theme.textTheme.labelLarge?.copyWith(
                             color: cs.primary,
                             fontWeight: FontWeight.w700,
@@ -1844,9 +1834,7 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        isEn
-                            ? '${uniqueCourses.length} courses'
-                            : '${uniqueCourses.length} 門課',
+                        AppLocalizations.of(context).l10nAuto_0b5b575d(uniqueCourses.length),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: cs.onSurfaceVariant,
                           fontWeight: FontWeight.w600,
@@ -1872,9 +1860,7 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
                             ),
                             const SizedBox(width: 5),
                             Text(
-                              isEn
-                                  ? 'Total ${_formatCredits(totalCredits)} cr'
-                                  : '總學分 ${_formatCredits(totalCredits)}',
+                              AppLocalizations.of(context).l10nAuto_98ad5e37(_formatCredits(totalCredits)),
                               style: theme.textTheme.labelMedium?.copyWith(
                                 color: cs.onPrimaryContainer,
                                 fontWeight: FontWeight.w800,

@@ -312,21 +312,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permBatteryDesc =>
-      'Exempt iKMU from battery optimization so Android does not pause IRS question detection while the app is in the background.';
+      'Exempt Ikmu Plus from battery optimization so Android does not pause IRS question detection while the app is in the background.';
 
   @override
   String get permSkipNotifTitle => 'Skip Notification Permission?';
 
   @override
   String get permSkipNotifDesc =>
-      'Without notifications, you won\'t be alerted when new IRS questions arrive in the background. You can enable it anytime in Settings > Permissions.';
+      'Without notifications, you won\'t be alerted when new IRS questions arrive in the background. You can enable it anytime in Settings → Permissions.';
 
   @override
   String get permSkipBatteryTitle => 'Skip Battery Optimization Exemption?';
 
   @override
   String get permSkipBatteryDesc =>
-      'Without exemption, Android may pause background IRS detection during sleep. You can enable it anytime in Settings > Permissions.';
+      'Without exemption, Android may pause background IRS detection during sleep. You can enable it anytime in Settings → Permissions.';
 
   @override
   String get permSkipConfirm => 'Skip Anyway';
@@ -764,7 +764,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupStepReminderSubtitle =>
-      'Automatically scheduled from your timetable. You can change these anytime in Settings.';
+      'Automatically scheduled from your schedule. You can change these anytime in Settings.';
 
   @override
   String get setupStepIrsTitle => 'IRS Background Monitor';
@@ -788,7 +788,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupSelectAll => 'Select All';
 
   @override
-  String get irsBgSearchHint => 'Search course or instructor...';
+  String get irsBgSearchHint => 'Search course or instructor…';
 
   @override
   String get pressBackAgainToExit => 'Press back again to exit Ikmu Plus';
@@ -798,10 +798,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeMessage =>
-      'Your Kaohsiung Medical University companion with timetable, smart class reminders, and live IRS quiz monitoring.';
+      'Your Kaohsiung Medical University companion with schedule, smart class reminders, and live IRS quiz monitoring.';
 
   @override
-  String get welcomeFeatureSchedule => 'Timetable';
+  String get welcomeFeatureSchedule => 'Schedule';
 
   @override
   String get welcomeFeatureReminder => 'Class Reminders';
@@ -1052,4 +1052,1007 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mailTestFailed => 'Connection test failed';
+
+  @override
+  String get irsHistoryNoQuestionsYet =>
+      'No questions asked in this course yet';
+
+  @override
+  String get irsHistorySelectCourseHint =>
+      'Select a course to view answer records';
+
+  @override
+  String get irsBgSelectAll => 'Select All';
+
+  @override
+  String get irsAskTitle => 'Ask Instructor';
+
+  @override
+  String get irsAskHint => 'Enter your question…';
+
+  @override
+  String get irsAskAnonymous => 'Ask Anonymously';
+
+  @override
+  String get irsAskSend => 'Send Question';
+
+  @override
+  String get irsAskSending => 'Sending…';
+
+  @override
+  String get mailSwipeSettingsTitle => 'Swipe Actions';
+
+  @override
+  String get mailSwipeCustomizeTitle => 'Customize Swipe Actions';
+
+  @override
+  String get mailSwipeCustomizeDesc =>
+      'Choose actions when swiping left or right on a message.';
+
+  @override
+  String get mailSwipeRight => 'Swipe Right';
+
+  @override
+  String get mailSwipeLeft => 'Swipe Left';
+
+  @override
+  String get mailSwipeToggleRead => 'Toggle Read / Unread';
+
+  @override
+  String get mailSwipeDelete => 'Delete';
+
+  @override
+  String get mailSwipeToggleStar => 'Toggle Star';
+
+  @override
+  String get mailSwipeMoveToInbox => 'Move to Inbox';
+
+  @override
+  String get mailSwipeNone => 'None';
+
+  @override
+  String get l10nAuto_eec39d58 => 'Scan Attendance QR Code';
+
+  @override
+  String get l10nAuto_15728c7c => 'Personal QR Code';
+
+  @override
+  String get l10nAuto_95438b77 => 'Next Class Today';
+
+  @override
+  String get l10nAuto_89e9ba34 => 'KMU';
+
+  @override
+  String get l10nAuto_4e66ec8e => 'Guest';
+
+  @override
+  String get l10nAuto_83e113c3 => 'Accounts Center';
+
+  @override
+  String get l10nAuto_74aec809 => 'Account Info';
+
+  @override
+  String get l10nAuto_ebac29d3 => 'Name';
+
+  @override
+  String get l10nAuto_78c34204 => 'Student / Staff ID';
+
+  @override
+  String get l10nAuto_461b58cf => 'Department';
+
+  @override
+  String get l10nAuto_b85a02fe => 'Year';
+
+  @override
+  String get l10nAuto_d0b3084f => 'KMU Email';
+
+  @override
+  String get l10nAuto_edcee96a => 'KMU Email (Google)';
+
+  @override
+  String get l10nAuto_09b3424a => 'Security & Data';
+
+  @override
+  String get l10nAuto_297b4661 => 'Creator of Ikmu Plus';
+
+  @override
+  String get l10nAuto_362561e5 => 'Open GitHub Profile';
+
+  @override
+  String get l10nAuto_9a476449 => 'Open Personal Website';
+
+  @override
+  String get l10nAuto_40148d71 => 'About Ikmu Plus';
+
+  @override
+  String get l10nAuto_8c2c017a => 'CBT Guide';
+
+  @override
+  String get l10nAuto_874cc141 => 'Creator';
+
+  @override
+  String get l10nAuto_f16253a4 => 'More';
+
+  @override
+  String get l10nAuto_1e21fe37 => 'Changelog';
+
+  @override
+  String get l10nAuto_f5e8e4da => 'Features, Reminders & Permissions';
+
+  @override
+  String get l10nAuto_1a5ed0ee => 'Smart Features';
+
+  @override
+  String get l10nAuto_244503ab => 'Smart Course Recommendation';
+
+  @override
+  String get l10nAuto_8434919f => 'Exam Suite';
+
+  @override
+  String get l10nAuto_75bb0ced => 'Features, Reminders & Perms';
+
+  @override
+  String get l10nAuto_87050f4d => 'Reset Password';
+
+  @override
+  String get l10nAuto_ba6d93b2 => 'Reset email sent!';
+
+  @override
+  String get l10nAuto_26d1d318 => 'Student / Employee ID';
+
+  @override
+  String get l10nAuto_746bd0e9 => 'Please enter your ID';
+
+  @override
+  String get l10nAuto_640ef1a8 => 'Done';
+
+  @override
+  String get l10nAuto_fb37b34d => 'Cancel';
+
+  @override
+  String get l10nAuto_8bd8c307 => 'Submit';
+
+  @override
+  String get l10nAuto_5edaa52b => 'Disconnect IRS';
+
+  @override
+  String get l10nAuto_ac39608c => 'Disconnect';
+
+  @override
+  String get l10nAuto_5ab65111 => 'Disconnect';
+
+  @override
+  String get l10nAuto_f059dd67 => 'Loading courses...';
+
+  @override
+  String get l10nAuto_89a06393 => 'No details available';
+
+  @override
+  String get l10nAuto_daf9b47a => 'Course Code';
+
+  @override
+  String get l10nAuto_6d412f28 => 'Credits';
+
+  @override
+  String get l10nAuto_59d227d4 => 'Type';
+
+  @override
+  String get l10nAuto_9fdf78e6 => 'Department';
+
+  @override
+  String get l10nAuto_126990fc => 'Instructor';
+
+  @override
+  String get l10nAuto_165fbcee => 'Room';
+
+  @override
+  String get l10nAuto_b15b0520 => 'Close';
+
+  @override
+  String get l10nAuto_f951c6f9 => 'Compact daily list';
+
+  @override
+  String get l10nAuto_4392516d => '3-Day Schedule (Medium)';
+
+  @override
+  String get l10nAuto_958401f7 => 'Today + next 2 days';
+
+  @override
+  String get l10nAuto_3f363dc8 => '5-Day Weekly Schedule (Large)';
+
+  @override
+  String get l10nAuto_85bf03c8 => 'Full Mon–Fri timetable grid';
+
+  @override
+  String get l10nAuto_77f2da3d => 'Add Home Screen Widget';
+
+  @override
+  String get l10nAuto_0ec06ff3 => 'KMU Mobile Schedule';
+
+  @override
+  String get l10nAuto_3b6585a4 => 'Credit Summary';
+
+  @override
+  String get l10nAuto_6d10c91f => 'MMMM yyyy';
+
+  @override
+  String get l10nAuto_cd93d11d => 'EEE, MMM d, yyyy';
+
+  @override
+  String get l10nUi_b04c170b => 'Close';
+
+  @override
+  String get l10nUi_edb07540 => 'Student';
+
+  @override
+  String get l10nUi_9a96400e => 'Mon';
+
+  @override
+  String get l10nUi_a89f2f86 => 'Tue';
+
+  @override
+  String get l10nUi_a16fdaae => 'Wed';
+
+  @override
+  String get l10nUi_e316f399 => 'Thu';
+
+  @override
+  String get l10nUi_c1e2b7ec => 'Fri';
+
+  @override
+  String get l10nUi_fc8b19df => 'Sat';
+
+  @override
+  String get l10nUi_1171f581 => 'Sun';
+
+  @override
+  String get l10nUi_ca5e8d48 => 'Restore to Inbox';
+
+  @override
+  String get l10nUi_25226fcd => 'Delete Permanently';
+
+  @override
+  String get l10nUi_0acb6831 => 'Message permanently deleted';
+
+  @override
+  String get l10nUi_0bad9f02 => 'Enter Offline Mode';
+
+  @override
+  String get l10nUi_43bd7c46 => 'Connection timed out';
+
+  @override
+  String get l10nUi_fe788809 => 'Unable to connect to school server';
+
+  @override
+  String get l10nUi_0c830cfa => 'Failed to load';
+
+  @override
+  String get l10nUi_cd0c8358 => 'No courses';
+
+  @override
+  String get l10nUi_2775e30f => 'Please try again later or pull to refresh';
+
+  @override
+  String get l10nUi_4ed5f9a4 => 'Question';
+
+  @override
+  String get l10nUi_308e00f0 => 'Option';
+
+  @override
+  String get l10nUi_6b078ba1 => 'Answer';
+
+  @override
+  String get l10nUi_029c0df6 => 'Settings';
+
+  @override
+  String get l10nAuto_ed170098 => 'Inject Exam Suite panel on E-Learning';
+
+  @override
+  String get l10nAuto_b64ca73b =>
+      'Smart features, class reminders & permissions';
+
+  @override
+  String get l10nAuto_824b481f => 'Account & info management';
+
+  @override
+  String get l10nAuto_0e657c74 => 'Enter Offline Mode';
+
+  @override
+  String get l10nAuto_4083c833 =>
+      'Please check your backup email and complete the reset within one hour.';
+
+  @override
+  String get l10nAuto_a4bcabd3 =>
+      'Enter your Student or Employee ID to receive a password reset email at your registered backup address. The link expires in one hour.';
+
+  @override
+  String get l10nAuto_cce4cce3 =>
+      'Background auto-detection is currently active. Disconnecting will also stop background monitoring, and new quizzes will not trigger automatic notifications. Continue?';
+
+  @override
+  String get l10nAuto_90e17999 => 'No courses loaded · Tap to reload';
+
+  @override
+  String get l10nAuto_cb5bcc55 => 'Time: ';
+
+  @override
+  String get l10nAuto_5f582762 => 'No instructors loaded · Tap to retry';
+
+  @override
+  String get l10nAuto_4bce8c1c => 'Syllabus';
+
+  @override
+  String get l10nAuto_8b1692be => 'Textbooks';
+
+  @override
+  String get l10nAuto_a78ddf58 =>
+      'Please long-press your home screen and add the Ikmu Plus widget manually.';
+
+  @override
+  String get l10nUi_2e0700c1 => 'No active live quiz at the moment';
+
+  @override
+  String get l10nUi_10507b53 => 'Student Question';
+
+  @override
+  String get l10nUi_5f62e562 => 'Instructor Reply';
+
+  @override
+  String get l10nUi_209696a1 => 'Quick quiz started, please answer!';
+
+  @override
+  String get l10nUi_9ddc2909 => 'No events today';
+
+  @override
+  String get l10nUi_35083da7 => 'No events on this day';
+
+  @override
+  String get l10nUi_0606deff => 'Enjoy a relaxing day!';
+
+  @override
+  String get l10nUi_9d947ec4 => 'General Event';
+
+  @override
+  String get l10nUi_665dfc0c => 'Seminar / Lecture';
+
+  @override
+  String get l10nUi_ee298bc6 => 'Campus Event';
+
+  @override
+  String get l10nUi_1bb8a985 => 'Competition';
+
+  @override
+  String get l10nUi_0d98c747 => 'Other';
+
+  @override
+  String get l10nUi_f2e04981 => 'Exam';
+
+  @override
+  String l10nAuto_87540dff(Object p0) {
+    return 'In Class · $p0 min left';
+  }
+
+  @override
+  String l10nAuto_2493d9fc(Object p0) {
+    return 'Next Class · in $p0 min';
+  }
+
+  @override
+  String l10nAuto_2590ff82(Object p0) {
+    return 'Year $p0';
+  }
+
+  @override
+  String l10nAuto_f70d2f4b(Object p0) {
+    return 'ID $p0';
+  }
+
+  @override
+  String l10nAuto_ec94de8e(Object p0) {
+    return 'Copied $p0';
+  }
+
+  @override
+  String l10nAuto_2990271e(Object p0) {
+    return '$p0 · Today';
+  }
+
+  @override
+  String l10nAuto_00c4327b(Object p0, Object p1) {
+    return '$p0 · $p1 d ago';
+  }
+
+  @override
+  String l10nAuto_80776da1(Object p0, Object p1) {
+    return '$p0 · $p1 mo ago';
+  }
+
+  @override
+  String get l10nAuto_17ad56a1 => 'Latest';
+
+  @override
+  String get l10nAuto_20fd5acb => 'Past Releases';
+
+  @override
+  String get l10nAuto_dd3e9af9 => 'Release notes';
+
+  @override
+  String get l10nAuto_a05ec2c7 => 'Storage & Cache';
+
+  @override
+  String get l10nAuto_a4ba287c => 'Clearable Cache';
+
+  @override
+  String get l10nAuto_64f8ef2a => 'Clear All Cache';
+
+  @override
+  String get l10nAuto_0e850385 => 'Cache Items';
+
+  @override
+  String get l10nAuto_023945a0 => 'Schedule & Catalog';
+
+  @override
+  String get l10nAuto_c8a0258d => 'Academic Calendar';
+
+  @override
+  String get l10nAuto_a069b003 => 'Campus Info & News';
+
+  @override
+  String get l10nAuto_198bd7c8 => 'Temporary Files';
+
+  @override
+  String get l10nAuto_e15e3524 => 'Protected Data (Read-Only)';
+
+  @override
+  String get l10nAuto_436a1327 => 'Credentials & Session';
+
+  @override
+  String get l10nAuto_ecc034a2 => 'Encrypted storage · cleared on sign out';
+
+  @override
+  String get l10nAuto_45e0dae5 => 'Protected';
+
+  @override
+  String get l10nAuto_963d51b4 => 'Preferences & Reminders';
+
+  @override
+  String get l10nAuto_217ec283 => 'Theme, language, IRS monitor list';
+
+  @override
+  String get l10nAuto_0d4958a8 => 'KMU Blue';
+
+  @override
+  String get l10nAuto_fc3520f3 => 'Sage';
+
+  @override
+  String get l10nAuto_86a4dd2a => 'Amber';
+
+  @override
+  String get l10nAuto_7c32cd2f => 'Lavender';
+
+  @override
+  String get l10nAuto_fec213f0 => 'Rose';
+
+  @override
+  String get l10nAuto_6336fe33 => 'Appearance';
+
+  @override
+  String get l10nAuto_ea2eedad => 'Live Preview';
+
+  @override
+  String get l10nAuto_dd7e1e46 => 'Material You Dynamic Color';
+
+  @override
+  String get l10nAuto_2acf8c63 => 'Custom Seed Palette';
+
+  @override
+  String get l10nAuto_257a4761 => 'Sample';
+
+  @override
+  String get l10nAuto_7912639c => 'Primary Surface';
+
+  @override
+  String get l10nAuto_346639d1 => 'Accent';
+
+  @override
+  String get l10nAuto_06ff5535 => 'Theme Mode';
+
+  @override
+  String get l10nAuto_073c0d3f => 'System';
+
+  @override
+  String get l10nAuto_f7d858cd => 'Light';
+
+  @override
+  String get l10nAuto_16b85380 => 'Dark';
+
+  @override
+  String get l10nAuto_53353c4d => 'Color Palette';
+
+  @override
+  String get l10nAuto_e1720e70 => 'Wallpaper Dynamic Color';
+
+  @override
+  String get l10nAuto_7f6d2269 => 'Automatically match your system wallpaper';
+
+  @override
+  String get l10nAuto_40b96d8d => 'Preset Palettes';
+
+  @override
+  String l10nAuto_8a039c82(Object p0) {
+    return '${p0}My Schedule';
+  }
+
+  @override
+  String l10nAuto_e4fc0e0e(Object p0, Object p1) {
+    return 'Semester $p0 · $p1 courses';
+  }
+
+  @override
+  String l10nAuto_c8b68aed(Object p0) {
+    return '$p0 cr';
+  }
+
+  @override
+  String l10nAuto_0b5b575d(Object p0) {
+    return '$p0 courses';
+  }
+
+  @override
+  String l10nAuto_98ad5e37(Object p0) {
+    return 'Total $p0 cr';
+  }
+
+  @override
+  String get l10nAuto_893e616b => 'Latest News';
+
+  @override
+  String get l10nAuto_a7d60b55 => 'Search announcements...';
+
+  @override
+  String get l10nAuto_7020ab31 => 'Campus';
+
+  @override
+  String get l10nAuto_6fd085dc => 'Student';
+
+  @override
+  String get l10nAuto_c1940568 => 'Academic';
+
+  @override
+  String get l10nAuto_34741383 => 'Saved';
+
+  @override
+  String get l10nAuto_740d9f23 => 'Retry';
+
+  @override
+  String get l10nAuto_3d3798de => 'No announcements found';
+
+  @override
+  String get l10nAuto_ee760d5d => 'Load more';
+
+  @override
+  String get l10nAuto_42514d05 => 'No saved announcements yet';
+
+  @override
+  String get l10nAuto_471c3465 => 'No QR code found in the selected image';
+
+  @override
+  String get l10nAuto_06e5e274 => 'Unable to read the selected image';
+
+  @override
+  String get l10nAuto_46152f50 => 'KMU Attendance';
+
+  @override
+  String get l10nAuto_a4729e99 => 'KMU E-Learning';
+
+  @override
+  String get l10nAuto_169ae5d0 => 'Scanned Content';
+
+  @override
+  String get l10nAuto_8697fb1f => 'Copy';
+
+  @override
+  String get l10nAuto_cedefc20 => 'Scan Again';
+
+  @override
+  String get l10nAuto_873d75c7 => 'Scan Attendance QR';
+
+  @override
+  String get l10nAuto_377ee1b6 => 'Flashlight';
+
+  @override
+  String get l10nAuto_e0f3889c => 'Switch camera';
+
+  @override
+  String get l10nAuto_e70bb0ff => 'Camera permission required';
+
+  @override
+  String get l10nAuto_253caf61 => 'Unable to start camera';
+
+  @override
+  String get l10nAuto_dd0d49b5 =>
+      'Please allow camera access in system settings to scan QR codes.';
+
+  @override
+  String get l10nAuto_3ebbd119 => 'Retry';
+
+  @override
+  String get l10nAuto_0d6ab349 =>
+      'Point at KMU roll-call QR code to auto sign-in';
+
+  @override
+  String get l10nAuto_c83372bc => 'Scan from Gallery';
+
+  @override
+  String get l10nAuto_914c7020 => 'Add Quick Link';
+
+  @override
+  String get l10nAuto_35d93833 => 'Name';
+
+  @override
+  String get l10nAuto_5b87c8b3 => 'e.g. KMU Library';
+
+  @override
+  String get l10nAuto_8307a946 => 'URL';
+
+  @override
+  String get l10nAuto_aa52605b => 'Add';
+
+  @override
+  String get l10nAuto_d4e2108e => 'Quick Links';
+
+  @override
+  String get l10nAuto_c5742048 => 'Add Link';
+
+  @override
+  String get l10nAuto_cf53b4db => 'KMU Services';
+
+  @override
+  String get l10nAuto_b7920475 => 'My Bookmarks';
+
+  @override
+  String get l10nAuto_0ca846b7 => 'Auto';
+
+  @override
+  String get l10nAuto_95b40002 => 'External browser';
+
+  @override
+  String get l10nAuto_45c28f60 => 'Announcement';
+
+  @override
+  String get l10nAuto_5a19c5d7 => 'Save';
+
+  @override
+  String get l10nAuto_7ae6e65b => 'Open in browser';
+
+  @override
+  String get l10nAuto_b295a9dd => 'Announcement not found';
+
+  @override
+  String get l10nAuto_03d06583 =>
+      'Please open the original link for full details.';
+
+  @override
+  String get l10nAuto_1c0f8442 => 'View Original Post';
+
+  @override
+  String get l10nAuto_1ee83c2c => 'Attachments';
+
+  @override
+  String l10nAuto_9dac235e(Object p0) {
+    return '$p0 Unavailable';
+  }
+
+  @override
+  String get l10nAuto_ec1bf88d =>
+      'You are currently in Offline Mode because the school server is unavailable. Features that require live university server access are temporarily locked.';
+
+  @override
+  String get l10nAuto_120e376d => 'Back to Sign In';
+
+  @override
+  String get l10nAuto_65c1c580 => 'Link copied';
+
+  @override
+  String get l10nAuto_7077fed0 => 'Desktop site';
+
+  @override
+  String get l10nAuto_e7892ecc => 'Open in external browser';
+
+  @override
+  String get l10nAuto_2b354e68 => 'Exam Suite Panel';
+
+  @override
+  String get l10nAuto_54614be2 => 'Cancel';
+
+  @override
+  String get l10nAuto_2f707a52 => 'Back';
+
+  @override
+  String get l10nAuto_c6dcefc0 => 'Forward';
+
+  @override
+  String get l10nAuto_2efa7673 => 'Stop';
+
+  @override
+  String get l10nAuto_b71299d0 => 'Reload';
+
+  @override
+  String get l10nAuto_6d6aba0d => 'Search or type URL';
+
+  @override
+  String get l10nAuto_dfa53d52 => 'Clear';
+
+  @override
+  String get l10nAuto_b033ae52 => 'More options';
+
+  @override
+  String get l10nAuto_a247c22e => 'Signing in automatically...';
+
+  @override
+  String get l10nAuto_0fc95715 => 'Copy link';
+
+  @override
+  String get l10nAuto_de84e25e => 'Privacy Policy';
+
+  @override
+  String get l10nAuto_3bb26f48 => 'Terms of Service';
+
+  @override
+  String get l10nAuto_99a6d0f3 => 'Failed to load document from GitHub';
+
+  @override
+  String l10nUi_eb36dc59(Object p0) {
+    return 'What\'s New in Ikmu Plus $p0';
+  }
+
+  @override
+  String get l10nUi_b18cdd38 => 'In Class';
+
+  @override
+  String l10nUi_f05525bf(Object p0, Object p1) {
+    return '$p0/$p1 pts';
+  }
+
+  @override
+  String l10nUi_10848bf1(Object p0) {
+    return 'MQTT Error: $p0';
+  }
+
+  @override
+  String l10nUi_c2f63eb3(Object p0) {
+    return 'Auto-connect failed: $p0';
+  }
+
+  @override
+  String l10nUi_a0e0c370(Object p0) {
+    return 'Failed to load current question: $p0';
+  }
+
+  @override
+  String l10nUi_8c33a398(Object p0) {
+    return 'New question: $p0';
+  }
+
+  @override
+  String l10nUi_da3fb5bb(Object p0) {
+    return '$p0 questions';
+  }
+
+  @override
+  String l10nUi_0624bdb8(Object p0) {
+    return 'Failed to load calendar: $p0';
+  }
+
+  @override
+  String get l10nUi_299874e1 => 'Event ID';
+
+  @override
+  String get l10nUi_55ad5a36 => 'IRS Quiz';
+
+  @override
+  String get l10nUi_3d2b6505 => 'Retry';
+
+  @override
+  String get l10nUi_5a5b17da => 'No class slots';
+
+  @override
+  String l10nUi_2f5dbae7(Object p0) {
+    return 'Restored $p0 message(s) to Inbox';
+  }
+
+  @override
+  String l10nUi_ebd7834b(Object p0) {
+    return 'Moved $p0 message(s) to Inbox';
+  }
+
+  @override
+  String get l10nUi_fb896629 => 'Add Star';
+
+  @override
+  String get l10nUi_df360c78 => 'Remove Star';
+
+  @override
+  String get l10nUi_68f36b6c => 'Move to Inbox';
+
+  @override
+  String get l10nUi_b4aa94cd => 'Empty Trash Now';
+
+  @override
+  String get l10nUi_625fb26b => 'Cancel';
+
+  @override
+  String get l10nUi_363f6fc5 => 'Empty Permanently';
+
+  @override
+  String get l10nUi_4d2d110f => 'Trash emptied';
+
+  @override
+  String get l10nUi_73fe0b78 => 'Delete Permanently';
+
+  @override
+  String l10nUi_81219be8(Object p0) {
+    return 'Permanently delete these $p0 message(s)? This cannot be undone.';
+  }
+
+  @override
+  String get l10nUi_cb5835aa => 'This message is already in Inbox';
+
+  @override
+  String get l10nUi_af0f4fb1 => 'Moved to Inbox';
+
+  @override
+  String get l10nUi_c1e4edea => 'Restored to Inbox';
+
+  @override
+  String get l10nUi_b3b14a3e =>
+      'Permanently delete this message? This cannot be undone.';
+
+  @override
+  String l10nUi_a1ac2163(Object p0) {
+    return 'Failed to select file: $p0';
+  }
+
+  @override
+  String l10nUi_f4035317(Object p0) {
+    return 'Failed to load details: $p0';
+  }
+
+  @override
+  String get l10nUi_31e5ab4f => 'Correct';
+
+  @override
+  String get l10nUi_59ef4c9f => 'Incorrect';
+
+  @override
+  String get l10nUi_d5ff8264 => 'View Sub-question Image';
+
+  @override
+  String get l10nUi_0c6fad5f => 'Quick Quiz Time\'s Up';
+
+  @override
+  String get l10nUi_39b4eae1 => 'Time\'s Up';
+
+  @override
+  String get l10nUi_ba0fcf69 => 'Confirm';
+
+  @override
+  String get l10nUi_eb9bcb5e => 'Quiz Completed';
+
+  @override
+  String get l10nUi_6fadade6 => 'Your answer has been received!';
+
+  @override
+  String get l10nUi_69a54f4b => 'Quick quiz answer submitted';
+
+  @override
+  String get l10nUi_242c3083 => 'Simulated live answer submitted!';
+
+  @override
+  String l10nUi_d95b05f9(Object p0) {
+    return 'Question $p0 is unanswered';
+  }
+
+  @override
+  String get l10nUi_17a9f597 => 'Submit exam?';
+
+  @override
+  String l10nUi_db722863(Object p0) {
+    return '$p0 sub-questions in total. Cannot be modified after submission.';
+  }
+
+  @override
+  String get l10nUi_6ca95591 => 'Please answer first';
+
+  @override
+  String get l10nUi_06dcba99 => 'Submit answer?';
+
+  @override
+  String get l10nUi_5ad48fcc => 'Answer sent';
+
+  @override
+  String get l10nUi_750fb373 => 'Question sent';
+
+  @override
+  String get l10nUi_42b71eab => 'Tap to view image question';
+
+  @override
+  String get l10nUi_a2fd3dfe => 'Or enter a custom answer';
+
+  @override
+  String get l10nUi_6b600408 => 'Submit';
+
+  @override
+  String get l10nUi_8ebb8847 => 'Please enter an answer';
+
+  @override
+  String get l10nUi_ba34bf4e => 'Submitting…';
+
+  @override
+  String get l10nUi_53c5b8b0 => 'Submit Answer';
+
+  @override
+  String l10nUi_45d1d843(Object p0) {
+    return 'Failed to download image: $p0';
+  }
+
+  @override
+  String get l10nUi_a505c442 =>
+      'Notification permission not granted; background detection cannot send alerts.';
+
+  @override
+  String get l10nUi_d2692ff2 => 'Select All';
+
+  @override
+  String get l10nUi_3336f4b0 => 'Search course or instructor…';
+
+  @override
+  String get l10nUi_40a3aebf => 'Monitoring';
+
+  @override
+  String get l10nUi_ed5edd9b => 'Today\'s Schedule (Small)';
+
+  @override
+  String get l10nUi_469db73c => 'Home';
+
+  @override
+  String get l10nUi_ab172850 => 'KMU Mail';
+
+  @override
+  String get l10nUi_4c722a9c => 'Schedule';
+
+  @override
+  String get l10nUi_59dadf9f => 'Questionnaire not found';
+
+  @override
+  String get l10nUi_939d5345 => 'Submit';
+
+  @override
+  String get l10nUi_cce4eb17 => 'No questions';
+
+  @override
+  String get l10nUi_7bceadff => 'Submitted!';
+
+  @override
+  String get l10nUi_41a99f5e => 'Submission failed';
+
+  @override
+  String l10nUi_c7c3cd65(Object p0) {
+    return 'Select up to $p0';
+  }
+
+  @override
+  String get l10nUi_5c6684fd => 'Enter your answer…';
+
+  @override
+  String get l10nUi_4943c71f => 'Previous';
+
+  @override
+  String get l10nUi_1b9ef06e => 'Submit Quiz';
+
+  @override
+  String get l10nUi_7fc1df17 => 'Next';
+
+  @override
+  String get irsExamAnswersSent => 'Exam answers sent';
 }
