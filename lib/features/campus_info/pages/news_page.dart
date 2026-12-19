@@ -78,10 +78,10 @@ class _NewsPageState extends ConsumerState<NewsPage>
         appBar: AppBar(
           backgroundColor: cs.surface,
           elevation: 0,
-          title: Text(AppLocalizations.of(context).l10nAuto_893e616b),
+          title: Text(AppLocalizations.of(context).homeActionNews),
         ),
         body: OfflineLockedView(
-          featureName: AppLocalizations.of(context).l10nAuto_893e616b,
+          featureName: AppLocalizations.of(context).homeActionNews,
         ),
       );
     }
@@ -104,7 +104,7 @@ class _NewsPageState extends ConsumerState<NewsPage>
                   focusedBorder: InputBorder.none,
                 ),
               )
-            : Text(AppLocalizations.of(context).l10nAuto_893e616b),
+            : Text(AppLocalizations.of(context).homeActionNews),
         actions: [
           IconButton(
             icon: Icon(
@@ -238,7 +238,7 @@ class _CategoryNewsList extends ConsumerWidget {
                 onPressed: () =>
                     notifier.loadCategory(categoryCode, forceRefresh: true),
                 icon: const Icon(Icons.refresh_rounded, size: 18),
-                label: Text(AppLocalizations.of(context).l10nAuto_740d9f23),
+                label: Text(AppLocalizations.of(context).commonRetry),
               ),
             ],
           ),

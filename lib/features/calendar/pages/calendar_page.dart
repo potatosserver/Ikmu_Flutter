@@ -525,8 +525,8 @@ class CalendarPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     if (ref.watch(authControllerProvider).isOfflineBypass) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.homeActionCalendar)),
-        body: OfflineLockedView(featureName: l10n.homeActionCalendar),
+        appBar: AppBar(title: Text(l10n.navCalendar)),
+        body: OfflineLockedView(featureName: l10n.navCalendar),
       );
     }
     return Scaffold(
@@ -538,7 +538,7 @@ class CalendarPage extends ConsumerWidget {
             onPressed: () {
               notifier.goToToday();
             },
-            tooltip: l10n.calendarToday,
+            tooltip: AppLocalizations.of(context).calendarToday,
           ),
         ],
       ),
@@ -550,17 +550,17 @@ class CalendarPage extends ConsumerWidget {
               items: [
                 M3ConnectedButtonItem(
                   value: CalendarView.month,
-                  label: l10n.calendarMonth,
+                  label: AppLocalizations.of(context).calendarMonth,
                   icon: Icons.calendar_view_month,
                 ),
                 M3ConnectedButtonItem(
                   value: CalendarView.week,
-                  label: l10n.calendarWeek,
+                  label: AppLocalizations.of(context).calendarWeek,
                   icon: Icons.calendar_view_week,
                 ),
                 M3ConnectedButtonItem(
                   value: CalendarView.day,
-                  label: l10n.calendarDay,
+                  label: AppLocalizations.of(context).calendarDay,
                   icon: Icons.calendar_view_day,
                 ),
               ],
@@ -583,7 +583,7 @@ class CalendarPage extends ConsumerWidget {
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.calendarAddEventTodo)),
+            SnackBar(content: Text(AppLocalizations.of(context).calendarAddEventTodo)),
           );
         },
         child: const Icon(Icons.add),
@@ -649,7 +649,7 @@ class CalendarPage extends ConsumerWidget {
             FilledButton.icon(
               onPressed: notifier.refresh,
               icon: const Icon(Icons.refresh),
-              label: Text(AppLocalizations.of(context).l10nUi_3d2b6505),
+              label: Text(AppLocalizations.of(context).commonRetry),
             ),
           ],
         ),
@@ -1628,13 +1628,13 @@ class _EventCard extends StatelessWidget {
       case 'EXAM':
         return AppLocalizations.of(context).l10nUi_f2e04981;
       case 'ASSIGNMENT':
-        return '作業';
+        return AppLocalizations.of(context).calendarTypeAssignment;
       case 'MEETING':
-        return '會議';
+        return AppLocalizations.of(context).calendarTypeMeeting;
       case 'HOLIDAY':
-        return '假期';
+        return AppLocalizations.of(context).calendarTypeHoliday;
       default:
-        return '活動';
+        return AppLocalizations.of(context).calendarTypeEvent;
     }
   }
 
@@ -1710,7 +1710,7 @@ class EventDetailPage extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '基本資訊',
+                      AppLocalizations.of(context).calendarBasicInfo,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -1719,36 +1719,36 @@ class EventDetailPage extends ConsumerWidget {
                     _buildInfoRow(
                       context,
                       Icons.calendar_today,
-                      '日期',
+                      AppLocalizations.of(context).mailDateLabel,
                       dateStr,
                     ),
                     if (startTime != null || endTime != null)
                       _buildInfoRow(
                         context,
                         Icons.access_time,
-                        '時間',
+                        AppLocalizations.of(context).calendarTime,
                         '${startTime ?? '--:--'} - ${endTime ?? '--:--'}',
                       ),
                     if (event.location != null && event.location!.isNotEmpty)
                       _buildInfoRow(
                         context,
                         Icons.location_on,
-                        '地點',
+                        AppLocalizations.of(context).calendarLocation,
                         event.location!,
                       ),
                     if (event.typeName != null && event.typeName!.isNotEmpty)
                       _buildInfoRow(
                         context,
                         Icons.category,
-                        '類型',
+                        AppLocalizations.of(context).calendarType,
                         event.typeName!,
                       ),
                     if (event.allDay)
                       _buildInfoRow(
                         context,
                         Icons.all_inclusive,
-                        '全天事件',
-                        '是',
+                        AppLocalizations.of(context).calendarAllDay,
+                        AppLocalizations.of(context).calendarYes,
                       ),
                   ],
                 ),
@@ -1764,7 +1764,7 @@ class EventDetailPage extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '詳細說明',
+                        AppLocalizations.of(context).calendarDescription,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
@@ -1802,7 +1802,7 @@ class EventDetailPage extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '系統資訊',
+                      AppLocalizations.of(context).calendarSystemInfo,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -1818,14 +1818,14 @@ class EventDetailPage extends ConsumerWidget {
                       _buildInfoRow(
                         context,
                         Icons.format_list_numbered,
-                        '序號',
+                        AppLocalizations.of(context).calendarSerialNo,
                         event.sequence.toString(),
                       ),
                     if (event.color != null && event.color!.isNotEmpty)
                       _buildInfoRow(
                         context,
                         Icons.palette,
-                        '顏色代碼',
+                        AppLocalizations.of(context).calendarColorCode,
                         event.color!,
                       ),
                   ],
@@ -1898,13 +1898,13 @@ class EventDetailPage extends ConsumerWidget {
       case 'EXAM':
         return AppLocalizations.of(context).l10nUi_f2e04981;
       case 'ASSIGNMENT':
-        return '作業';
+        return AppLocalizations.of(context).calendarTypeAssignment;
       case 'MEETING':
-        return '會議';
+        return AppLocalizations.of(context).calendarTypeMeeting;
       case 'HOLIDAY':
-        return '假期';
+        return AppLocalizations.of(context).calendarTypeHoliday;
       default:
-        return '活動';
+        return AppLocalizations.of(context).calendarTypeEvent;
     }
   }
 }

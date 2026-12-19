@@ -100,11 +100,11 @@ class _PermissionHandlerPageState extends State<PermissionHandlerPage>
     switch (_currentType) {
       case AppPermissionType.notification:
         result = await _perm.requestNotification();
-        permLabel = '通知權限';
+        permLabel = AppLocalizations.of(context).irsBgPermNotif;
         break;
       case AppPermissionType.batteryOptimization:
         result = await _perm.requestIgnoreBatteryOptimization();
-        permLabel = '電池優化豁免';
+        permLabel = AppLocalizations.of(context).irsBgPermBattery;
         break;
     }
 
@@ -236,7 +236,7 @@ class _PermissionHandlerPageState extends State<PermissionHandlerPage>
                 scrolledUnderElevation: 0,
                 leading: IconButton(
                   icon: const Icon(Icons.close_rounded),
-                  tooltip: AppLocalizations.of(context).l10nUi_b04c170b,
+                  tooltip: AppLocalizations.of(context).commonClose,
                   onPressed: () => Navigator.of(context).pop(false),
                 ),
               )

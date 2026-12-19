@@ -122,7 +122,7 @@ class WelcomePage extends ConsumerWidget {
                           ),
                           _FeatureBadge(
                             icon: Icons.alarm_outlined,
-                            label: l10n.welcomeFeatureReminder,
+                            label: l10n.settingsClassReminders,
                           ),
                           _FeatureBadge(
                             icon: Icons.quiz_outlined,

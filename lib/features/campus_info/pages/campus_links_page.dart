@@ -70,22 +70,22 @@ class _CampusLinksPageState extends ConsumerState<CampusLinksPage> {
   static const String _customLinksPrefKey = 'kmu_custom_web_links_v1';
 
   /// 內建高醫常用網站清單（後續可隨時擴充）
-  static const List<CampusWebLink> _builtInLinks = <CampusWebLink>[
+  List<CampusWebLink> _buildBuiltInLinks(AppLocalizations l10n) => <CampusWebLink>[
     CampusWebLink(
-      titleZh: '校務資訊系統（WAC）',
-      titleEn: 'KMU Portal (WAC)',
-      subtitleZh: '選課、成績、請假與各項教務／學務整合系統',
-      subtitleEn: 'Course selection, grades, leave & academic services',
+      titleZh: l10n.campusLinkWacTitle,
+      titleEn: l10n.campusLinkWacTitle,
+      subtitleZh: l10n.campusLinkWacSubtitle,
+      subtitleEn: l10n.campusLinkWacSubtitle,
       url: 'https://wac.kmu.edu.tw/loginnew.php?PNO=indexstuv2.php&usertype=stu&lang=zh',
       urlEn: 'https://wac.kmu.edu.tw/loginnew.php?PNO=indexstuv2.php&usertype=stu&lang=en',
       icon: Icons.school_outlined,
       autoLoginStrategy: WebAutoLoginStrategy.wac,
     ),
     CampusWebLink(
-      titleZh: '數位學習平台',
-      titleEn: 'KMU E-Learning',
-      subtitleZh: '課程教材、作業繳交、線上測驗與課程公告',
-      subtitleEn: 'Course materials, assignments, quizzes & announcements',
+      titleZh: l10n.campusLinkElearningTitle,
+      titleEn: l10n.campusLinkElearningTitle,
+      subtitleZh: l10n.campusLinkElearningSubtitle,
+      subtitleEn: l10n.campusLinkElearningSubtitle,
       url: 'https://wm.kmu.edu.tw/moocs/#/home',
       icon: Icons.menu_book_outlined,
       autoLoginStrategy: WebAutoLoginStrategy.elearning,
@@ -167,7 +167,7 @@ class _CampusLinksPageState extends ConsumerState<CampusLinksPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(AppLocalizations.of(context).l10nAuto_fb37b34d),
+            child: Text(AppLocalizations.of(context).commonCancel),
           ),
           FilledButton(
             onPressed: () {
@@ -254,7 +254,7 @@ class _CampusLinksPageState extends ConsumerState<CampusLinksPage> {
       appBar: AppBar(
         backgroundColor: cs.surface,
         elevation: 0,
-        title: Text(AppLocalizations.of(context).l10nAuto_d4e2108e),
+        title: Text(AppLocalizations.of(context).homeActionLinks),
         actions: [
           IconButton(
             icon: const Icon(Icons.add_rounded),
@@ -269,7 +269,7 @@ class _CampusLinksPageState extends ConsumerState<CampusLinksPage> {
           children: [
             SettingGroupCard(
               title: AppLocalizations.of(context).l10nAuto_cf53b4db,
-              children: _builtInLinks
+              children: _buildBuiltInLinks(AppLocalizations.of(context))
                   .map((link) => _buildLinkTile(context, link, isEn: isEn))
                   .toList(),
             ),

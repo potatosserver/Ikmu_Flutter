@@ -81,7 +81,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   String _themeLabel(ThemeMode mode, AppLocalizations l10n) {
     switch (mode) {
       case ThemeMode.system:
-        return l10n.settingsThemeSystem;
+        return l10n.settingsLanguageSystem;
       case ThemeMode.light:
         return l10n.settingsThemeLight;
       case ThemeMode.dark:
@@ -107,7 +107,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: Text(l10n.settingsTitle),
+        title: Text(l10n.navSettings),
         foregroundColor: cs.onSurface,
         elevation: 0,
         centerTitle: false,
@@ -483,7 +483,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             _InfoRow(
               label: l10n.profileRoleLabel,
               value: profile?.userType.isNotEmpty == true
-                  ? (profile!.userType == AppLocalizations.of(context).l10nUi_edb07540
+                  ? (profile!.userType == AppLocalizations.of(context).profileStudentRole
                       ? l10n.profileStudentRole
                       : profile.userType)
                   : l10n.profileStudentRole,
@@ -674,7 +674,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       context: context,
       useRootNavigator: false,
       builder: (ctx) => AlertDialog(
-        title: Text(l10n.settingsClearCacheConfirmTitle),
+        title: Text(l10n.settingsClearCache),
         content: Text(l10n.settingsClearCacheConfirmBody),
         actions: [
           TextButton(

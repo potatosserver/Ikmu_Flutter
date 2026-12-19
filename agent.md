@@ -38,9 +38,9 @@
     --obfuscate --split-debug-info=build/app/outputs/symbols \
     --dart-define=UPDATE_CHANNEL=github
   ```
-- **複製測試檔至桌面**：
+- **複製測試檔至桌面（使用時間戳檔名避免手機端下載快取）**：
   ```bash
-  cp build/app/outputs/flutter-apk/app-release.apk /home/user/桌面/IkmuPlus_latest.apk
+  cp build/app/outputs/flutter-apk/app-release.apk "/home/user/桌面/IkmuPlus_$(date +%m%d_%H%M).apk"
   ```
 - **本機編譯 Google Play AAB（僅在需要本機驗證時使用）**：
   ```bash

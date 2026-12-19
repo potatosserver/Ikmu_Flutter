@@ -935,7 +935,7 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context).l10nAuto_b15b0520),
+            child: Text(AppLocalizations.of(context).commonClose),
           ),
         ],
       ),
@@ -1616,7 +1616,7 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
                                 FilledButton.tonalIcon(
                                   onPressed: () => notifier.refresh(),
                                   icon: const Icon(Icons.refresh_rounded),
-                                  label: Text(AppLocalizations.of(context).l10nUi_3d2b6505),
+                                  label: Text(AppLocalizations.of(context).commonRetry),
                                 ),
                               ],
                             ),

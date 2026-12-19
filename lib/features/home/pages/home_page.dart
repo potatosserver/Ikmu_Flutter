@@ -42,7 +42,10 @@ class HomePage extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: RefreshIndicator(
-          onRefresh: () => ref.read(weatherProvider.notifier).fetchWeather(),
+          onRefresh: () => Future.wait<void>([
+            ref.read(weatherProvider.notifier).fetchWeather(),
+            ref.read(mailProvider.notifier).prefetchUnreadCount(force: true),
+          ]),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 108),
@@ -64,7 +67,7 @@ class HomePage extends ConsumerWidget {
                       ),
                     ),
                     IconButton.filledTonal(
-                      tooltip: AppLocalizations.of(context).l10nAuto_eec39d58,
+                      tooltip: AppLocalizations.of(context).l10nAuto_873d75c7,
                       onPressed: () => context.push(RoutePaths.qrScanner),
                       icon: const Icon(Icons.qr_code_scanner_rounded),
                     ),
@@ -127,7 +130,7 @@ class HomePage extends ConsumerWidget {
                 )
               else ...[
                 _WelcomeSection(
-                  userName: userProfile?.userName ?? '測試用戶',
+                  userName: userProfile?.userName ?? l10n.homeGuestUser,
                   userId: userId,
                 ),
                 const SizedBox(height: 16),
@@ -517,7 +520,7 @@ class _WeatherCard extends ConsumerWidget {
                       TextButton.icon(
                         onPressed: () => notifier.fetchWeather(),
                         icon: const Icon(Icons.refresh),
-                        label: Text(AppLocalizations.of(context).l10nUi_3d2b6505),
+                        label: Text(AppLocalizations.of(context).commonRetry),
                       ),
                     ],
                   ),
@@ -714,7 +717,7 @@ class _QuickActions extends ConsumerWidget {
     final actions = [
       _QuickActionItem(
         icon: Icons.schedule_outlined,
-        label: l10n.homeActionSchedule,
+        label: l10n.scheduleTitle,
         tone: _QuickActionTone.primary,
         route: RoutePaths.schedule,
       ),
@@ -733,13 +736,13 @@ class _QuickActions extends ConsumerWidget {
       ),
       _QuickActionItem(
         icon: Icons.quiz_outlined,
-        label: l10n.homeActionIrs,
+        label: l10n.navIrs,
         tone: _QuickActionTone.tertiary,
         route: RoutePaths.irs,
       ),
       _QuickActionItem(
         icon: Icons.calendar_today_outlined,
-        label: l10n.homeActionCalendar,
+        label: l10n.navCalendar,
         tone: _QuickActionTone.primary,
         route: RoutePaths.calendar,
       ),
@@ -848,7 +851,7 @@ class _QuickActionCard extends ConsumerWidget {
               action.badgeCount > 0
                   ? Badge.count(
                       count: action.badgeCount,
-                      maxCount: 99,
+                      maxCount: 999,
                       child: iconBox,
                     )
                   : iconBox,
@@ -1142,7 +1145,7 @@ class _GateQrDialogState extends State<_GateQrDialog> with SingleTickerProviderS
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // 左側：大圓框 QR Code + M3E 貝殼花瓣順時針倒數外框（點擊圖片重新整理）
+          // 左側：大圓框 QR Code + M3E 貝殼花瓣逆時針波浪倒數外框（點擊圖片重新整理）
           GestureDetector(
             onTap: _isLoading ? null : _fetchQr,
             child: SizedBox(
@@ -1162,7 +1165,7 @@ class _GateQrDialogState extends State<_GateQrDialog> with SingleTickerProviderS
                   return CustomPaint(
                     painter: _ScallopedCountdownRingPainter(
                       progress: smoothProgress,
-                      phase: _ringController.value * 2 * math.pi * 6.0,
+                      phase: _ringController.value * 2 * math.pi * 9.0,
                       color: ringColor,
                       trackColor: cs.onSurface.withValues(alpha: 0.14),
                     ),
@@ -1330,7 +1333,7 @@ class _ScallopedCountdownRingPainter extends CustomPainter {
     for (int i = 0; i <= steps; i++) {
       final frac = i / steps;
       final angle = startAngle + frac * sweepAngle;
-      final r = baseRadius + amplitude * math.sin(lobes * angle - phase);
+      final r = baseRadius + amplitude * math.sin(lobes * angle + phase);
       final pt = Offset(
         center.dx + r * math.cos(angle),
         center.dy + r * math.sin(angle),

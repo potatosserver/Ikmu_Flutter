@@ -22,7 +22,7 @@ class FeaturesSettingsPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          AppLocalizations.of(context).l10nAuto_f5e8e4da,
+          AppLocalizations.of(context).l10nAuto_75bb0ced,
         ),
       ),
       body: ListView(
@@ -37,7 +37,7 @@ class FeaturesSettingsPage extends ConsumerWidget {
                   color: cs.onSurfaceVariant,
                 ),
                 title: Text(
-                  AppLocalizations.of(context).l10nAuto_244503ab,
+                  AppLocalizations.of(context).settingsIrsSmartRecommend,
                 ),
                 trailing: Switch(
                   value: irsSmartRecommend,

@@ -19,7 +19,7 @@ class IrsDetailPage extends ConsumerWidget {
     final detail = state.currentQuestionnaire;
     if (detail == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(AppLocalizations.of(context).l10nUi_55ad5a36)),
+        appBar: AppBar(title: Text(AppLocalizations.of(context).navIrs)),
         body: Center(child: Text(AppLocalizations.of(context).l10nUi_59dadf9f)),
       );
     }
@@ -192,7 +192,7 @@ class _QuestionContent extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
-                  '必填',
+                  AppLocalizations.of(context).irsRequiredField,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: theme.colorScheme.onErrorContainer,
                     fontWeight: FontWeight.w600,
@@ -597,7 +597,7 @@ class _QuestionIndicator extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '進度：${currentIndex + 1} / $totalQuestions',
+            AppLocalizations.of(context).irsProgressLabel(currentIndex + 1, totalQuestions),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),

@@ -86,7 +86,7 @@ class _IrsHistoryPageState extends ConsumerState<IrsHistoryPage> {
             FilledButton.icon(
               onPressed: () => notifier.loadStudentClasses(),
               icon: const Icon(Icons.refresh),
-              label: Text(AppLocalizations.of(context).l10nUi_3d2b6505),
+              label: Text(AppLocalizations.of(context).commonRetry),
             ),
           ],
         ),
@@ -113,7 +113,7 @@ class _IrsHistoryPageState extends ConsumerState<IrsHistoryPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            AppLocalizations.of(context).l10nUi_2775e30f,
+            AppLocalizations.of(context).irsPullToRefresh,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -514,14 +514,14 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
     );
   } else if (isCorrect) {
     statusChip = Chip(
-      label: Text(AppLocalizations.of(context).l10nUi_31e5ab4f, style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600, color: colorScheme.onTertiaryContainer)),
+      label: Text(AppLocalizations.of(context).irsCorrect, style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600, color: colorScheme.onTertiaryContainer)),
       backgroundColor: colorScheme.tertiaryContainer,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
       visualDensity: VisualDensity.compact,
     );
   } else if (isWrong) {
     statusChip = Chip(
-      label: Text(AppLocalizations.of(context).l10nUi_59ef4c9f, style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600, color: colorScheme.onErrorContainer)),
+      label: Text(AppLocalizations.of(context).irsWrong, style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600, color: colorScheme.onErrorContainer)),
       backgroundColor: colorScheme.errorContainer,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
       visualDensity: VisualDensity.compact,
@@ -626,7 +626,7 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
-                            '得分：${record.myScore} / ${record.totalScore}',
+                            AppLocalizations.of(context).irsScoreLabel(record.myScore, record.totalScore),
                             style: theme.textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w700,
                               color: colorScheme.onPrimaryContainer,
@@ -671,7 +671,7 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                             final isHidden = record.hideAns == true;
                             final myAnsText = (record.myAnswer == null ||
                                     record.myAnswer!.isEmpty)
-                                ? '未作答'
+                                ? AppLocalizations.of(context).irsNotAnswered
                                 : record.myAnswer!;
                             final Color statusColor;
                             IconData? statusIcon;
@@ -680,15 +680,15 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                             if (isHidden) {
                               statusColor = colorScheme.onSurfaceVariant;
                               statusIcon = Icons.help_outline_rounded;
-                              statusLabel = '尚未公佈';
+                              statusLabel = AppLocalizations.of(context).irsAnswerNotReleased;
                             } else if (record.correct == true) {
                               statusColor = colorScheme.tertiary;
                               statusIcon = Icons.check_circle_rounded;
-                              statusLabel = '答對';
+                              statusLabel = AppLocalizations.of(context).irsCorrect;
                             } else if (record.correct == false) {
                               statusColor = colorScheme.error;
                               statusIcon = Icons.cancel_rounded;
-                              statusLabel = '答錯';
+                              statusLabel = AppLocalizations.of(context).irsWrong;
                             } else {
                               statusColor = colorScheme.onSurfaceVariant;
                             }
@@ -703,7 +703,7 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                                 const SizedBox(width: 8),
                                 Flexible(
                                   child: Text(
-                                    '我的答案：$myAnsText',
+                                    AppLocalizations.of(context).irsMyAnswerPrefix(myAnsText),
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: statusColor,
                                       fontWeight: FontWeight.w600,
@@ -733,7 +733,7 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                       // 試卷子題列表 (questionType == 99)
                       if (isExamPaper && examDetail != null && examDetail.subQuestions.isNotEmpty) ...[
                         Text(
-                          '試卷詳情 (共 ${examDetail.subQuestions.length} 小題)',
+                          AppLocalizations.of(context).irsExamDetailTitle(examDetail.subQuestions.length),
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w600,
                             color: colorScheme.onSurfaceVariant,
@@ -774,7 +774,7 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                                     ),
                                   ],
                                   const SizedBox(height: 8),
-                                  _buildSubQuestionDetail(theme, sub),
+                                  _buildSubQuestionDetail(context, theme, sub),
                                 ],
                               ),
                             ),
@@ -809,7 +809,7 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                                       const SizedBox(width: 8),
                                       Chip(
                                         label: Text(
-                                          '尚未公佈標準答案',
+                                          AppLocalizations.of(context).irsStdAnswerNotReleased,
                                           style: theme.textTheme.labelSmall?.copyWith(
                                             color: colorScheme.onSecondaryContainer,
                                             fontWeight: FontWeight.w600,
@@ -871,7 +871,7 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                                     circleIconColor = colorScheme.onTertiary;
                                     statusChip = Chip(
                                       label: Text(
-                                        isSelected ? '答對' : '正確答案',
+                                        isSelected ? AppLocalizations.of(context).irsCorrect : AppLocalizations.of(context).irsCorrectAnswer,
                                         style: theme.textTheme.labelSmall?.copyWith(
                                           fontWeight: FontWeight.w600,
                                           color: colorScheme.onTertiaryContainer,
@@ -893,7 +893,7 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                                     circleIconColor = colorScheme.onError;
                                     statusChip = Chip(
                                       label: Text(
-                                        '答錯',
+                                        AppLocalizations.of(context).irsWrong,
                                         style: theme.textTheme.labelSmall?.copyWith(
                                           fontWeight: FontWeight.w600,
                                           color: colorScheme.onErrorContainer,
@@ -915,7 +915,7 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                                     circleIconColor = colorScheme.onPrimary;
                                     statusChip = Chip(
                                       label: Text(
-                                        '我的答案',
+                                        AppLocalizations.of(context).irsMyAnswer,
                                         style: theme.textTheme.labelSmall?.copyWith(
                                           fontWeight: FontWeight.w600,
                                           color: colorScheme.onPrimaryContainer,
@@ -1016,7 +1016,7 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                '標準答案：${record.stdAnswer}',
+                                AppLocalizations.of(context).irsStdAnswerPrefix(record.stdAnswer ?? ''),
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: colorScheme.primary,
                                   fontWeight: FontWeight.w600,
@@ -1065,7 +1065,7 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                '含圖片：${record.imgPath}',
+                                AppLocalizations.of(context).irsContainsImage(record.imgPath ?? ''),
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: theme.colorScheme.onSurfaceVariant,
                                 ),
@@ -1096,7 +1096,7 @@ Set<String> _splitAnswerTokens(String? raw) {
       .toSet();
 }
 
-Widget _buildSubQuestionDetail(ThemeData theme, IrsSubQuestion sub) {
+Widget _buildSubQuestionDetail(BuildContext context, ThemeData theme, IrsSubQuestion sub) {
   final colorScheme = theme.colorScheme;
   final isHidden = sub.hideAns;
   final myTokens = _splitAnswerTokens(sub.myAnswer);
@@ -1116,7 +1116,7 @@ Widget _buildSubQuestionDetail(ThemeData theme, IrsSubQuestion sub) {
               Padding(
                 padding: const EdgeInsets.only(left: 16, bottom: 8),
                 child: Text(
-                  '尚未公佈標準答案',
+                  AppLocalizations.of(context).irsStdAnswerNotReleased,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.w600,
@@ -1230,7 +1230,7 @@ Widget _buildSubQuestionDetail(ThemeData theme, IrsSubQuestion sub) {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        '填空作答',
+                        AppLocalizations.of(context).irsFillInBlank,
                         style: theme.textTheme.labelMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                           color: theme.colorScheme.onSurfaceVariant,
@@ -1250,7 +1250,7 @@ Widget _buildSubQuestionDetail(ThemeData theme, IrsSubQuestion sub) {
                       ),
                     ),
                     child: Text(
-                      sub.myAnswer?.isEmpty == true ? '未作答' : sub.myAnswer!,
+                      sub.myAnswer?.isEmpty == true ? AppLocalizations.of(context).irsNotAnswered : sub.myAnswer!,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w500,
                         fontFamily: 'monospace',
@@ -1269,7 +1269,7 @@ Widget _buildSubQuestionDetail(ThemeData theme, IrsSubQuestion sub) {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            '標準答案：${sub.stdAnswer}',
+                            AppLocalizations.of(context).irsStdAnswerPrefix(sub.stdAnswer ?? ''),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.tertiary,
                               fontWeight: FontWeight.w500,
@@ -1310,7 +1310,7 @@ Future<void> _showHistoryImageDialog(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '圖片預覽',
+              AppLocalizations.of(context).irsImagePreview,
               style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -1333,7 +1333,7 @@ Future<void> _showHistoryImageDialog(
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 24),
                     child: Text(
-                      '無法載入圖片',
+                      AppLocalizations.of(context).irsImageLoadFailed,
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.error,
                       ),
@@ -1352,7 +1352,7 @@ Future<void> _showHistoryImageDialog(
             const SizedBox(height: 12),
             FilledButton.tonal(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(AppLocalizations.of(context).l10nUi_b04c170b),
+              child: Text(AppLocalizations.of(context).commonClose),
             ),
           ],
         ),

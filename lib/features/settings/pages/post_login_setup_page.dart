@@ -214,16 +214,16 @@ class _PostLoginSetupPageState extends ConsumerState<PostLoginSetupPage>
   static String _normalizeCode(String? value) =>
       (value ?? '').replaceAll(RegExp(r'[^0-9A-Za-z]'), '').toLowerCase();
 
-  static const List<String> _weekdayZh = <String>[
-    '',
-    '週一',
-    '週二',
-    '週三',
-    '週四',
-    '週五',
-    '週六',
-    '週日',
-  ];
+  String _weekdayName(AppLocalizations l10n, int weekday) => switch (weekday) {
+    1 => l10n.scheduleDayMon,
+    2 => l10n.scheduleDayTue,
+    3 => l10n.scheduleDayWed,
+    4 => l10n.scheduleDayThu,
+    5 => l10n.scheduleDayFri,
+    6 => l10n.scheduleDaySat,
+    7 => l10n.scheduleDaySun,
+    _ => '',
+  };
 
   List<String> _findScheduleLabels(
     List<WatchedIrsCourse> entries,
@@ -248,7 +248,7 @@ class _PostLoginSetupPageState extends ConsumerState<PostLoginSetupPage>
                     wName.contains(sName) ||
                     sName.contains(wName)));
         if (!matched) continue;
-        final dayLabel = _weekdayZh[s.weekday];
+        final dayLabel = _weekdayName(AppLocalizations.of(context), s.weekday);
         final timeRange = s.startTime.isNotEmpty && s.endTime.isNotEmpty
             ? '${s.startTime}-${s.endTime}'
             : s.periods.join(',');
@@ -820,7 +820,7 @@ class _PostLoginSetupPageState extends ConsumerState<PostLoginSetupPage>
                     ),
                   ),
                   Text(
-                    l10n.setupStepIrsTitle,
+                    l10n.irsBgPageTitle,
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -885,7 +885,7 @@ class _PostLoginSetupPageState extends ConsumerState<PostLoginSetupPage>
                     });
                   },
                   child: Text(
-                    allSelected ? l10n.irsBgClearAll : l10n.setupSelectAll,
+                    allSelected ? l10n.irsBgClearAll : l10n.irsBgSelectAll,
                   ),
                 ),
             ],

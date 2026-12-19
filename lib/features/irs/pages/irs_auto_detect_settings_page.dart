@@ -141,27 +141,16 @@ class _IrsAutoDetectSettingsPageState
         .setEnabled(enabled: value);
   }
 
-  static const List<String> _weekdayNames = <String>[
-    '',
-    '週一',
-    '週二',
-    '週三',
-    '週四',
-    '週五',
-    '週六',
-    '週日',
-  ];
-
-  static const List<String> _weekdayNamesEn = <String>[
-    '',
-    'Mon',
-    'Tue',
-    'Wed',
-    'Thu',
-    'Fri',
-    'Sat',
-    'Sun',
-  ];
+  String _weekdayName(AppLocalizations l10n, int weekday) => switch (weekday) {
+    1 => l10n.scheduleDayMon,
+    2 => l10n.scheduleDayTue,
+    3 => l10n.scheduleDayWed,
+    4 => l10n.scheduleDayThu,
+    5 => l10n.scheduleDayFri,
+    6 => l10n.scheduleDaySat,
+    7 => l10n.scheduleDaySun,
+    _ => '',
+  };
 
   static String _normCode(String? v) =>
       (v ?? '').trim().toLowerCase().replaceAll(RegExp(r'[\[\]\s]'), '');
@@ -210,7 +199,7 @@ class _IrsAutoDetectSettingsPageState
       if (c.weekday < 1 || c.weekday > 7) continue;
       if (c.startTime.isEmpty || c.endTime.isEmpty) continue;
       final isEn = Localizations.localeOf(context).languageCode == 'en';
-      final day = isEn ? _weekdayNamesEn[c.weekday] : _weekdayNames[c.weekday];
+      final day = _weekdayName(AppLocalizations.of(context), c.weekday);
       final room = (c.classroom?.isNotEmpty == true) ? ' · ${c.classroom}' : '';
       labels.add('$day ${c.startTime}–${c.endTime}$room');
     }
@@ -511,7 +500,7 @@ class _IrsAutoDetectSettingsPageState
                           );
                     }
                   },
-                  child: Text(allSelected ? l10n.irsBgClearAll : AppLocalizations.of(context).l10nUi_d2692ff2),
+                  child: Text(allSelected ? l10n.irsBgClearAll : AppLocalizations.of(context).irsBgSelectAll),
                 ),
             ],
           ),

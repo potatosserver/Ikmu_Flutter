@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../core.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/services/class_reminder_service.dart';
 import '../../features/auth/pages/auto_login_welcome_page.dart';
 import '../../features/auth/pages/login_page.dart';
@@ -305,7 +306,7 @@ class _ErrorPage extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                '頁面載入失敗',
+                AppLocalizations.of(context).routeLoadFailed,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -322,7 +323,7 @@ class _ErrorPage extends StatelessWidget {
               FilledButton.icon(
                 onPressed: () => context.go(RoutePaths.home),
                 icon: const Icon(Icons.home_outlined),
-                label: const Text('返回首頁'),
+                label: Text(AppLocalizations.of(context).routeBackHome),
               ),
             ],
           ),

@@ -38,20 +38,14 @@
   "homeWeatherWind": "Wind",
   "homeWeatherFeelsLike": "Feels like",
   "homeQuickActions": "Quick Actions",
-  "homeActionCalendar": "Calendar",
-  "homeActionClassroom": "Classrooms",
   "homeActionLinks": "Quick Links",
-  "homeActionSchedule": "Schedule",
-  "homeActionIrs": "IRS Quiz",
   "homeActionNews": "Latest News",
   "homeActionMail": "KMU Mail",
   "homeActionSettings": "Settings",
-  "settingsTitle": "Settings",
   "settingsGroupAppearance": "Appearance & Language",
   "settingsGroupGeneral": "Preferences",
   "settingsGroupRemindersAndPerms": "Reminders & Permissions",
   "settingsAboutApp": "About Ikmu Plus",
-  "settingsIrsBgOffShort": "Off",
   "settingsIrsBgEmptyShort": "No courses",
   "settingsIrsBgCountShort": "{count} active",
   "@settingsIrsBgCountShort": {
@@ -71,7 +65,6 @@
   },
   "settingsClearCacheEmptyShort": "Empty",
   "settingsTheme": "Theme",
-  "settingsThemeSystem": "System default",
   "settingsThemeLight": "Light",
   "settingsThemeDark": "Dark",
   "settingsLanguage": "Language",
@@ -113,7 +106,6 @@
     }
   },
   "settingsClearCacheEmpty": "No cached data",
-  "settingsClearCacheConfirmTitle": "Clear Cache",
   "settingsClearCacheConfirmBody": "This will clear cached schedules, calendar events, announcements, and KMU Mail. Your sign-in session and preferences will remain intact.",
   "settingsClearCacheDone": "Cache cleared",
   "settingsGroupAbout": "About",
@@ -220,7 +212,6 @@
   "scheduleExportImage": "Export schedule image",
   "scheduleExportSuccess": "Schedule image saved to gallery",
   "scheduleExportFailed": "Failed to export schedule image",
-  "calendarTitle": "Calendar",
   "calendarToday": "Today",
   "calendarMonth": "Month",
   "calendarWeek": "Week",
@@ -231,20 +222,7 @@
   "profileIdLabel": "ID",
   "profileRoleLabel": "Role",
   "profileStudentRole": "Student",
-  "classroomTitle": "Classrooms",
-  "classroomSearchHint": "Search room name, code, building...",
   "classroomAll": "All",
-  "classroomListView": "List view",
-  "classroomGridView": "Grid view",
-  "classroomCount": "{count} classroom(s)",
-  "@classroomCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "classroomEmptyTitle": "No classrooms found",
   "irsTitle": "IRS Quiz",
   "irsRealtimeSettings": "Live Quiz Setup",
   "irsSelectCourse": "Select Course",
@@ -322,7 +300,6 @@
   },
   "irsPaperFillAddQuestion": "Add Question",
   "irsPaperFillRemoveQuestion": "Remove",
-  "irsPaperFillSubmitting": "Submitting...",
   "irsPaperFillSubmitAuto": "Submit Answers (Auto-submits on timeout)",
   "irsPaperFillSubmit": "Submit Answers",
   "irsPaperFillConfirmTitle": "Submit Multi-Question Answers?",
@@ -381,23 +358,18 @@
   },
   "setupStepPermTitle": "Enable Permissions",
   "setupStepPermSubtitle": "Allow notifications and background access so class reminders and IRS alerts arrive on time.",
-  "setupPermGranted": "Granted",
-  "setupPermAllow": "Allow",
   "setupPermOptionalNote": "You can skip for now and adjust permissions anytime in Settings.",
   "setupStepReminderTitle": "Class Reminder Preferences",
   "setupStepReminderSubtitle": "Automatically scheduled from your schedule. You can change these anytime in Settings.",
-  "setupStepIrsTitle": "IRS Background Monitor",
   "setupStepIrsSubtitle": "Automatically listens for live IRS quizzes only during selected class hours and stops after class.",
   "setupStepIrsToggleDesc": "Auto-detect new IRS questions during class hours",
   "setupStepIrsSelectCourses": "Courses to Monitor",
   "setupStepIrsNoCourses": "No IRS courses loaded yet. You can finish setup now and choose courses later in Settings → Background Auto-Detection.",
-  "setupSelectAll": "Select All",
   "irsBgSearchHint": "Search course or instructor…",
   "pressBackAgainToExit": "Press back again to exit Ikmu Plus",
   "welcomeTitle": "Welcome to Ikmu Plus",
   "welcomeMessage": "Your Kaohsiung Medical University companion with schedule, smart class reminders, and live IRS quiz monitoring.",
   "welcomeFeatureSchedule": "Schedule",
-  "welcomeFeatureReminder": "Class Reminders",
   "welcomeFeatureIrs": "IRS Monitor",
   "welcomeGetStarted": "Get Started",
   "settingsGroupReset": "Reset App",
@@ -432,7 +404,6 @@
   "mailFolderDrafts": "Drafts",
   "mailFolderJunk": "Spam",
   "mailFolderTrash": "Trash",
-  "mailFilterAll": "All",
   "mailFilterUnread": "Unread",
   "mailFilterStarred": "Starred",
   "mailFilterAttachments": "Attachments",
@@ -499,18 +470,15 @@
   "mailSwipeRight": "Swipe Right",
   "mailSwipeLeft": "Swipe Left",
   "mailSwipeToggleRead": "Toggle Read / Unread",
-  "mailSwipeDelete": "Delete",
   "mailSwipeToggleStar": "Toggle Star",
   "mailSwipeMoveToInbox": "Move to Inbox",
   "mailSwipeNone": "None",
-  "l10nAuto_eec39d58": "Scan Attendance QR Code",
   "l10nAuto_15728c7c": "Personal QR Code",
   "l10nAuto_95438b77": "Next Class Today",
   "l10nAuto_89e9ba34": "KMU",
   "l10nAuto_4e66ec8e": "Guest",
   "l10nAuto_83e113c3": "Accounts Center",
   "l10nAuto_74aec809": "Account Info",
-  "l10nAuto_ebac29d3": "Name",
   "l10nAuto_78c34204": "Student / Staff ID",
   "l10nAuto_461b58cf": "Department",
   "l10nAuto_b85a02fe": "Year",
@@ -520,22 +488,16 @@
   "l10nAuto_297b4661": "Creator of Ikmu Plus",
   "l10nAuto_362561e5": "Open GitHub Profile",
   "l10nAuto_9a476449": "Open Personal Website",
-  "l10nAuto_40148d71": "About Ikmu Plus",
   "l10nAuto_8c2c017a": "CBT Guide",
   "l10nAuto_874cc141": "Creator",
   "l10nAuto_f16253a4": "More",
   "l10nAuto_1e21fe37": "Changelog",
-  "l10nAuto_f5e8e4da": "Features, Reminders & Permissions",
   "l10nAuto_1a5ed0ee": "Smart Features",
-  "l10nAuto_244503ab": "Smart Course Recommendation",
   "l10nAuto_8434919f": "Exam Suite",
   "l10nAuto_75bb0ced": "Features, Reminders & Perms",
   "l10nAuto_87050f4d": "Reset Password",
-  "l10nAuto_ba6d93b2": "Reset email sent!",
   "l10nAuto_26d1d318": "Student / Employee ID",
   "l10nAuto_746bd0e9": "Please enter your ID",
-  "l10nAuto_640ef1a8": "Done",
-  "l10nAuto_fb37b34d": "Cancel",
   "l10nAuto_8bd8c307": "Submit",
   "l10nAuto_5edaa52b": "Disconnect IRS",
   "l10nAuto_ac39608c": "Disconnect",
@@ -548,7 +510,6 @@
   "l10nAuto_9fdf78e6": "Department",
   "l10nAuto_126990fc": "Instructor",
   "l10nAuto_165fbcee": "Room",
-  "l10nAuto_b15b0520": "Close",
   "l10nAuto_f951c6f9": "Compact daily list",
   "l10nAuto_4392516d": "3-Day Schedule (Medium)",
   "l10nAuto_958401f7": "Today + next 2 days",
@@ -559,28 +520,16 @@
   "l10nAuto_3b6585a4": "Credit Summary",
   "l10nAuto_6d10c91f": "MMMM yyyy",
   "l10nAuto_cd93d11d": "EEE, MMM d, yyyy",
-  "l10nUi_b04c170b": "Close",
-  "l10nUi_edb07540": "Student",
-  "l10nUi_9a96400e": "Mon",
-  "l10nUi_a89f2f86": "Tue",
-  "l10nUi_a16fdaae": "Wed",
-  "l10nUi_e316f399": "Thu",
-  "l10nUi_c1e2b7ec": "Fri",
-  "l10nUi_fc8b19df": "Sat",
-  "l10nUi_1171f581": "Sun",
   "l10nUi_ca5e8d48": "Restore to Inbox",
   "l10nUi_25226fcd": "Delete Permanently",
   "l10nUi_0acb6831": "Message permanently deleted",
-  "l10nUi_0bad9f02": "Enter Offline Mode",
   "l10nUi_43bd7c46": "Connection timed out",
   "l10nUi_fe788809": "Unable to connect to school server",
   "l10nUi_0c830cfa": "Failed to load",
   "l10nUi_cd0c8358": "No courses",
-  "l10nUi_2775e30f": "Please try again later or pull to refresh",
   "l10nUi_4ed5f9a4": "Question",
   "l10nUi_308e00f0": "Option",
   "l10nUi_6b078ba1": "Answer",
-  "l10nUi_029c0df6": "Settings",
   "l10nAuto_ed170098": "Inject Exam Suite panel on E-Learning",
   "l10nAuto_b64ca73b": "Smart features, class reminders & permissions",
   "l10nAuto_824b481f": "Account & info management",
@@ -757,13 +706,11 @@
       }
     }
   },
-  "l10nAuto_893e616b": "Latest News",
   "l10nAuto_a7d60b55": "Search announcements...",
   "l10nAuto_7020ab31": "Campus",
   "l10nAuto_6fd085dc": "Student",
   "l10nAuto_c1940568": "Academic",
   "l10nAuto_34741383": "Saved",
-  "l10nAuto_740d9f23": "Retry",
   "l10nAuto_3d3798de": "No announcements found",
   "l10nAuto_ee760d5d": "Load more",
   "l10nAuto_42514d05": "No saved announcements yet",
@@ -788,7 +735,6 @@
   "l10nAuto_5b87c8b3": "e.g. KMU Library",
   "l10nAuto_8307a946": "URL",
   "l10nAuto_aa52605b": "Add",
-  "l10nAuto_d4e2108e": "Quick Links",
   "l10nAuto_c5742048": "Add Link",
   "l10nAuto_cf53b4db": "KMU Services",
   "l10nAuto_b7920475": "My Bookmarks",
@@ -819,14 +765,11 @@
   "l10nAuto_2f707a52": "Back",
   "l10nAuto_c6dcefc0": "Forward",
   "l10nAuto_2efa7673": "Stop",
-  "l10nAuto_b71299d0": "Reload",
   "l10nAuto_6d6aba0d": "Search or type URL",
   "l10nAuto_dfa53d52": "Clear",
   "l10nAuto_b033ae52": "More options",
   "l10nAuto_a247c22e": "Signing in automatically...",
   "l10nAuto_0fc95715": "Copy link",
-  "l10nAuto_de84e25e": "Privacy Policy",
-  "l10nAuto_3bb26f48": "Terms of Service",
   "l10nAuto_99a6d0f3": "Failed to load document from GitHub",
   "l10nUi_eb36dc59": "What's New in Ikmu Plus {p0}",
   "@l10nUi_eb36dc59": {
@@ -897,8 +840,6 @@
     }
   },
   "l10nUi_299874e1": "Event ID",
-  "l10nUi_55ad5a36": "IRS Quiz",
-  "l10nUi_3d2b6505": "Retry",
   "l10nUi_5a5b17da": "No class slots",
   "l10nUi_2f5dbae7": "Restored {p0} message(s) to Inbox",
   "@l10nUi_2f5dbae7": {
@@ -918,9 +859,6 @@
   },
   "l10nUi_fb896629": "Add Star",
   "l10nUi_df360c78": "Remove Star",
-  "l10nUi_68f36b6c": "Move to Inbox",
-  "l10nUi_b4aa94cd": "Empty Trash Now",
-  "l10nUi_625fb26b": "Cancel",
   "l10nUi_363f6fc5": "Empty Permanently",
   "l10nUi_4d2d110f": "Trash emptied",
   "l10nUi_73fe0b78": "Delete Permanently",
@@ -952,8 +890,6 @@
       }
     }
   },
-  "l10nUi_31e5ab4f": "Correct",
-  "l10nUi_59ef4c9f": "Incorrect",
   "l10nUi_d5ff8264": "View Sub-question Image",
   "l10nUi_0c6fad5f": "Quick Quiz Time's Up",
   "l10nUi_39b4eae1": "Time's Up",
@@ -985,7 +921,6 @@
   "l10nUi_750fb373": "Question sent",
   "l10nUi_42b71eab": "Tap to view image question",
   "l10nUi_a2fd3dfe": "Or enter a custom answer",
-  "l10nUi_6b600408": "Submit",
   "l10nUi_8ebb8847": "Please enter an answer",
   "l10nUi_ba34bf4e": "Submitting…",
   "l10nUi_53c5b8b0": "Submit Answer",
@@ -998,13 +933,9 @@
     }
   },
   "l10nUi_a505c442": "Notification permission not granted; background detection cannot send alerts.",
-  "l10nUi_d2692ff2": "Select All",
   "l10nUi_3336f4b0": "Search course or instructor…",
   "l10nUi_40a3aebf": "Monitoring",
   "l10nUi_ed5edd9b": "Today's Schedule (Small)",
-  "l10nUi_469db73c": "Home",
-  "l10nUi_ab172850": "KMU Mail",
-  "l10nUi_4c722a9c": "Schedule",
   "l10nUi_59dadf9f": "Questionnaire not found",
   "l10nUi_939d5345": "Submit",
   "l10nUi_cce4eb17": "No questions",
@@ -1022,5 +953,122 @@
   "l10nUi_4943c71f": "Previous",
   "l10nUi_1b9ef06e": "Submit Quiz",
   "l10nUi_7fc1df17": "Next",
-  "irsExamAnswersSent": "Exam answers sent"
+  "irsExamAnswersSent": "Exam answers sent",
+  "irsNotClassTimeTitle": "Not Class Time",
+  "irsNotClassTimeSubtitle": "Please reconnect during class time.",
+  "irsRecheck": "Recheck",
+  "irsScoreLabel": "Score: {myScore} / {totalScore}",
+  "@irsScoreLabel": {
+    "placeholders": {
+      "myScore": {
+        "type": "Object"
+      },
+      "totalScore": {
+        "type": "Object"
+      }
+    }
+  },
+  "irsNotAnswered": "Not answered",
+  "irsAnswerNotReleased": "Not released",
+  "irsCorrect": "Correct",
+  "irsWrong": "Incorrect",
+  "irsMyAnswerPrefix": "My answer: {answer}",
+  "@irsMyAnswerPrefix": {
+    "placeholders": {
+      "answer": {
+        "type": "Object"
+      }
+    }
+  },
+  "irsExamDetailTitle": "Quiz Details ({count} questions)",
+  "@irsExamDetailTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "irsStdAnswerNotReleased": "Standard answer not released yet",
+  "irsCorrectAnswer": "Correct answer",
+  "irsMyAnswer": "My answer",
+  "irsStdAnswerPrefix": "Standard answer: {answer}",
+  "@irsStdAnswerPrefix": {
+    "placeholders": {
+      "answer": {
+        "type": "Object"
+      }
+    }
+  },
+  "irsContainsImage": "Image: {path}",
+  "@irsContainsImage": {
+    "placeholders": {
+      "path": {
+        "type": "Object"
+      }
+    }
+  },
+  "irsFillInBlank": "Fill-in-the-blank",
+  "irsImagePreview": "Image Preview",
+  "irsImageLoadFailed": "Failed to load image",
+  "irsRequiredField": "Required",
+  "irsProgressLabel": "Progress: {current} / {total}",
+  "@irsProgressLabel": {
+    "placeholders": {
+      "current": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "calendarTypeAssignment": "Assignment",
+  "calendarTypeMeeting": "Meeting",
+  "calendarTypeHoliday": "Holiday",
+  "calendarTypeEvent": "Event",
+  "calendarBasicInfo": "Basic Info",
+  "calendarTime": "Time",
+  "calendarLocation": "Location",
+  "calendarType": "Type",
+  "calendarAllDay": "All-day event",
+  "calendarYes": "Yes",
+  "calendarDescription": "Description",
+  "calendarSystemInfo": "System Info",
+  "calendarSerialNo": "Serial No.",
+  "calendarColorCode": "Color Code",
+  "mailDeselectAll": "Deselect All",
+  "mailTrashBannerHint": "Messages in Trash can be opened or selected to restore to Inbox.",
+  "mailEmptyTrashConfirm": "Permanently delete all messages in Trash? This action cannot be undone.",
+  "mailEmptyTrashNow": "Empty Trash Now",
+  "permNeedEnableTitle": "Enable {permissionName}",
+  "@permNeedEnableTitle": {
+    "placeholders": {
+      "permissionName": {
+        "type": "Object"
+      }
+    }
+  },
+  "permNeedEnableBody": "You previously denied this permission. Please open App Settings and enable \"{permissionName}\" manually, then return to the app.",
+  "@permNeedEnableBody": {
+    "placeholders": {
+      "permissionName": {
+        "type": "Object"
+      }
+    }
+  },
+  "routeLoadFailed": "Failed to load page",
+  "routeBackHome": "Back to Home",
+  "campusLinkWacTitle": "KMU Portal (WAC)",
+  "campusLinkWacSubtitle": "Course selection, grades, leave & academic services",
+  "campusLinkElearningTitle": "KMU E-Learning",
+  "campusLinkElearningSubtitle": "Course materials, assignments, quizzes & announcements",
+  "irsAnswerConfirmPrefix": "Answer: {answer}",
+  "@irsAnswerConfirmPrefix": {
+    "placeholders": {
+      "answer": {
+        "type": "Object"
+      }
+    }
+  },
+  "homeGuestUser": "Test User"
 }

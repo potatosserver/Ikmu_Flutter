@@ -151,7 +151,7 @@ class _AboutPageState extends State<AboutPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).l10nAuto_40148d71),
+        title: Text(AppLocalizations.of(context).settingsAboutApp),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),

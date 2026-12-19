@@ -124,7 +124,7 @@ class AccountCenterPage extends ConsumerWidget {
                 children: [
                   ListTile(
                     leading: Icon(Icons.badge_outlined, color: cs.onSurfaceVariant),
-                    title: Text(AppLocalizations.of(context).l10nAuto_ebac29d3),
+                    title: Text(AppLocalizations.of(context).profileNameLabel),
                     trailing: Text(
                       userName,
                       style: theme.textTheme.bodyMedium?.copyWith(

@@ -165,7 +165,7 @@ class KmuMailService {
         final type = _classifyMailbox(mb);
         var unread = 0;
         var total = 0;
-        if (type == MailFolderType.inbox) {
+        if (type != MailFolderType.sent) {
           try {
             final status = await client.statusMailbox(
               mb,
@@ -173,8 +173,12 @@ class KmuMailService {
             );
             unread = status.messagesUnseen;
             total = status.messagesExists;
-            inboxUnread = unread;
-          } catch (_) {}
+            if (type == MailFolderType.inbox) {
+              inboxUnread = unread;
+            }
+          } catch (e) {
+            debugPrint('[KmuMailService] statusMailbox(${mb.path}) 失敗: $e');
+          }
         }
         folders.add(
           MailFolder(

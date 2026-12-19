@@ -302,7 +302,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
                   items: [
                     M3ConnectedButtonItem<MailFilter>(
                       value: MailFilter.all,
-                      label: l10n.mailFilterAll,
+                      label: l10n.classroomAll,
                     ),
                     M3ConnectedButtonItem<MailFilter>(
                       value: MailFilter.unread,
@@ -476,7 +476,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
                   children: [
                     Icon(Icons.move_to_inbox_outlined, size: 20),
                     SizedBox(width: 12),
-                    Text(AppLocalizations.of(context).l10nUi_68f36b6c),
+                    Text(AppLocalizations.of(context).mailSwipeMoveToInbox),
                   ],
                 ),
               ),
@@ -539,7 +539,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
               ),
               const SizedBox(width: 16),
               Text(
-                allSelected ? '取消全選' : '全選',
+                allSelected ? AppLocalizations.of(context).mailDeselectAll : AppLocalizations.of(context).irsBgSelectAll,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: cs.onSurface,
@@ -576,7 +576,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '垃圾桶中的信件可開啟或選取後還原至收件匣。',
+                  AppLocalizations.of(context).mailTrashBannerHint,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: cs.onSurfaceVariant,
                     height: 1.4,
@@ -597,14 +597,14 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
                       context: context,
                       useRootNavigator: false,
                       builder: (ctx) => AlertDialog(
-                        title: Text(AppLocalizations.of(context).l10nUi_b4aa94cd),
-                        content: const Text(
-                          '確定要永久刪除垃圾桶中的所有信件嗎？此動作無法復原。',
+                        title: Text(AppLocalizations.of(context).mailEmptyTrashNow),
+                        content: Text(
+                          AppLocalizations.of(context).mailEmptyTrashConfirm,
                         ),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(ctx, false),
-                            child: Text(AppLocalizations.of(context).l10nUi_625fb26b),
+                            child: Text(AppLocalizations.of(context).commonCancel),
                           ),
                           FilledButton(
                             style: FilledButton.styleFrom(
@@ -625,7 +625,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
                     );
                   },
                   child: Text(
-                    '立即清空垃圾桶',
+                    AppLocalizations.of(context).mailEmptyTrashNow,
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: cs.primary,
                       fontWeight: FontWeight.w700,
@@ -654,7 +654,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(AppLocalizations.of(context).l10nUi_625fb26b),
+            child: Text(AppLocalizations.of(context).commonCancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -789,7 +789,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
       case MailSwipeAction.toggleRead:
         return l10n.mailSwipeToggleRead;
       case MailSwipeAction.delete:
-        return l10n.mailSwipeDelete;
+        return l10n.mailDeleteAction;
       case MailSwipeAction.toggleStar:
         return l10n.mailSwipeToggleStar;
       case MailSwipeAction.moveToInbox:
@@ -1188,8 +1188,10 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
           ),
         ),
         const Divider(indent: 16, endIndent: 16),
-        ...state.folders.map(
-          (f) => NavigationDrawerDestination(
+        ...state.folders.map((f) {
+          final isSelected = f.path == state.currentFolder.path;
+          final displayCount = _drawerFolderCount(f);
+          return NavigationDrawerDestination(
             icon: Icon(_folderIcon(f.type)),
             label: Expanded(
               child: Row(
@@ -1200,29 +1202,28 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  if (f.unreadCount > 0)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: cs.primaryContainer,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
+                  if (displayCount > 0)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 8, right: 12),
                       child: Text(
-                        '${f.unreadCount}',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: cs.onPrimaryContainer,
-                          fontWeight: FontWeight.w700,
+                        displayCount > 999 ? '999+' : '$displayCount',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          fontSize: 13,
+                          color: isSelected
+                              ? cs.onSecondaryContainer
+                              : cs.onSurfaceVariant,
+                          fontWeight: (isSelected || f.unreadCount > 0)
+                              ? FontWeight.w700
+                              : FontWeight.w600,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ),
                 ],
               ),
             ),
-          ),
-        ),
+          );
+        }),
         const Divider(indent: 16, endIndent: 16),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
@@ -1254,6 +1255,23 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
         ),
       ],
     );
+  }
+
+  int _drawerFolderCount(MailFolder folder) {
+    switch (folder.type) {
+      case MailFolderType.inbox:
+        return folder.unreadCount;
+      case MailFolderType.drafts:
+        return folder.totalCount;
+      case MailFolderType.junk:
+        return folder.unreadCount > 0 ? folder.unreadCount : folder.totalCount;
+      case MailFolderType.trash:
+      case MailFolderType.custom:
+        return folder.unreadCount;
+      case MailFolderType.sent:
+      case MailFolderType.starred:
+        return 0;
+    }
   }
 
   Future<void> _showSwipeSettingsSheet(BuildContext context) async {

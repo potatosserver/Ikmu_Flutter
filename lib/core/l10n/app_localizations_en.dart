@@ -85,19 +85,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeQuickActions => 'Quick Actions';
 
   @override
-  String get homeActionCalendar => 'Calendar';
-
-  @override
-  String get homeActionClassroom => 'Classrooms';
-
-  @override
   String get homeActionLinks => 'Quick Links';
-
-  @override
-  String get homeActionSchedule => 'Schedule';
-
-  @override
-  String get homeActionIrs => 'IRS Quiz';
 
   @override
   String get homeActionNews => 'Latest News';
@@ -107,9 +95,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeActionSettings => 'Settings';
-
-  @override
-  String get settingsTitle => 'Settings';
 
   @override
   String get settingsGroupAppearance => 'Appearance & Language';
@@ -122,9 +107,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAboutApp => 'About Ikmu Plus';
-
-  @override
-  String get settingsIrsBgOffShort => 'Off';
 
   @override
   String get settingsIrsBgEmptyShort => 'No courses';
@@ -144,9 +126,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTheme => 'Theme';
-
-  @override
-  String get settingsThemeSystem => 'System default';
 
   @override
   String get settingsThemeLight => 'Light';
@@ -237,9 +216,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsClearCacheEmpty => 'No cached data';
-
-  @override
-  String get settingsClearCacheConfirmTitle => 'Clear Cache';
 
   @override
   String get settingsClearCacheConfirmBody =>
@@ -465,9 +441,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduleExportFailed => 'Failed to export schedule image';
 
   @override
-  String get calendarTitle => 'Calendar';
-
-  @override
   String get calendarToday => 'Today';
 
   @override
@@ -498,27 +471,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileStudentRole => 'Student';
 
   @override
-  String get classroomTitle => 'Classrooms';
-
-  @override
-  String get classroomSearchHint => 'Search room name, code, building...';
-
-  @override
   String get classroomAll => 'All';
-
-  @override
-  String get classroomListView => 'List view';
-
-  @override
-  String get classroomGridView => 'Grid view';
-
-  @override
-  String classroomCount(int count) {
-    return '$count classroom(s)';
-  }
-
-  @override
-  String get classroomEmptyTitle => 'No classrooms found';
 
   @override
   String get irsTitle => 'IRS Quiz';
@@ -640,9 +593,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get irsPaperFillRemoveQuestion => 'Remove';
 
   @override
-  String get irsPaperFillSubmitting => 'Submitting...';
-
-  @override
   String get irsPaperFillSubmitAuto =>
       'Submit Answers (Auto-submits on timeout)';
 
@@ -750,12 +700,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Allow notifications and background access so class reminders and IRS alerts arrive on time.';
 
   @override
-  String get setupPermGranted => 'Granted';
-
-  @override
-  String get setupPermAllow => 'Allow';
-
-  @override
   String get setupPermOptionalNote =>
       'You can skip for now and adjust permissions anytime in Settings.';
 
@@ -765,9 +709,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get setupStepReminderSubtitle =>
       'Automatically scheduled from your schedule. You can change these anytime in Settings.';
-
-  @override
-  String get setupStepIrsTitle => 'IRS Background Monitor';
 
   @override
   String get setupStepIrsSubtitle =>
@@ -785,9 +726,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'No IRS courses loaded yet. You can finish setup now and choose courses later in Settings → Background Auto-Detection.';
 
   @override
-  String get setupSelectAll => 'Select All';
-
-  @override
   String get irsBgSearchHint => 'Search course or instructor…';
 
   @override
@@ -802,9 +740,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeFeatureSchedule => 'Schedule';
-
-  @override
-  String get welcomeFeatureReminder => 'Class Reminders';
 
   @override
   String get welcomeFeatureIrs => 'IRS Monitor';
@@ -891,9 +826,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mailFolderTrash => 'Trash';
-
-  @override
-  String get mailFilterAll => 'All';
 
   @override
   String get mailFilterUnread => 'Unread';
@@ -1099,9 +1031,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mailSwipeToggleRead => 'Toggle Read / Unread';
 
   @override
-  String get mailSwipeDelete => 'Delete';
-
-  @override
   String get mailSwipeToggleStar => 'Toggle Star';
 
   @override
@@ -1109,9 +1038,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mailSwipeNone => 'None';
-
-  @override
-  String get l10nAuto_eec39d58 => 'Scan Attendance QR Code';
 
   @override
   String get l10nAuto_15728c7c => 'Personal QR Code';
@@ -1130,9 +1056,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get l10nAuto_74aec809 => 'Account Info';
-
-  @override
-  String get l10nAuto_ebac29d3 => 'Name';
 
   @override
   String get l10nAuto_78c34204 => 'Student / Staff ID';
@@ -1162,9 +1085,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get l10nAuto_9a476449 => 'Open Personal Website';
 
   @override
-  String get l10nAuto_40148d71 => 'About Ikmu Plus';
-
-  @override
   String get l10nAuto_8c2c017a => 'CBT Guide';
 
   @override
@@ -1177,13 +1097,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get l10nAuto_1e21fe37 => 'Changelog';
 
   @override
-  String get l10nAuto_f5e8e4da => 'Features, Reminders & Permissions';
-
-  @override
   String get l10nAuto_1a5ed0ee => 'Smart Features';
-
-  @override
-  String get l10nAuto_244503ab => 'Smart Course Recommendation';
 
   @override
   String get l10nAuto_8434919f => 'Exam Suite';
@@ -1195,19 +1109,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get l10nAuto_87050f4d => 'Reset Password';
 
   @override
-  String get l10nAuto_ba6d93b2 => 'Reset email sent!';
-
-  @override
   String get l10nAuto_26d1d318 => 'Student / Employee ID';
 
   @override
   String get l10nAuto_746bd0e9 => 'Please enter your ID';
-
-  @override
-  String get l10nAuto_640ef1a8 => 'Done';
-
-  @override
-  String get l10nAuto_fb37b34d => 'Cancel';
 
   @override
   String get l10nAuto_8bd8c307 => 'Submit';
@@ -1246,9 +1151,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get l10nAuto_165fbcee => 'Room';
 
   @override
-  String get l10nAuto_b15b0520 => 'Close';
-
-  @override
   String get l10nAuto_f951c6f9 => 'Compact daily list';
 
   @override
@@ -1279,33 +1181,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get l10nAuto_cd93d11d => 'EEE, MMM d, yyyy';
 
   @override
-  String get l10nUi_b04c170b => 'Close';
-
-  @override
-  String get l10nUi_edb07540 => 'Student';
-
-  @override
-  String get l10nUi_9a96400e => 'Mon';
-
-  @override
-  String get l10nUi_a89f2f86 => 'Tue';
-
-  @override
-  String get l10nUi_a16fdaae => 'Wed';
-
-  @override
-  String get l10nUi_e316f399 => 'Thu';
-
-  @override
-  String get l10nUi_c1e2b7ec => 'Fri';
-
-  @override
-  String get l10nUi_fc8b19df => 'Sat';
-
-  @override
-  String get l10nUi_1171f581 => 'Sun';
-
-  @override
   String get l10nUi_ca5e8d48 => 'Restore to Inbox';
 
   @override
@@ -1313,9 +1188,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get l10nUi_0acb6831 => 'Message permanently deleted';
-
-  @override
-  String get l10nUi_0bad9f02 => 'Enter Offline Mode';
 
   @override
   String get l10nUi_43bd7c46 => 'Connection timed out';
@@ -1330,9 +1202,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get l10nUi_cd0c8358 => 'No courses';
 
   @override
-  String get l10nUi_2775e30f => 'Please try again later or pull to refresh';
-
-  @override
   String get l10nUi_4ed5f9a4 => 'Question';
 
   @override
@@ -1340,9 +1209,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get l10nUi_6b078ba1 => 'Answer';
-
-  @override
-  String get l10nUi_029c0df6 => 'Settings';
 
   @override
   String get l10nAuto_ed170098 => 'Inject Exam Suite panel on E-Learning';
@@ -1604,9 +1470,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get l10nAuto_893e616b => 'Latest News';
-
-  @override
   String get l10nAuto_a7d60b55 => 'Search announcements...';
 
   @override
@@ -1620,9 +1483,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get l10nAuto_34741383 => 'Saved';
-
-  @override
-  String get l10nAuto_740d9f23 => 'Retry';
 
   @override
   String get l10nAuto_3d3798de => 'No announcements found';
@@ -1699,9 +1559,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get l10nAuto_aa52605b => 'Add';
 
   @override
-  String get l10nAuto_d4e2108e => 'Quick Links';
-
-  @override
   String get l10nAuto_c5742048 => 'Add Link';
 
   @override
@@ -1775,9 +1632,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get l10nAuto_2efa7673 => 'Stop';
 
   @override
-  String get l10nAuto_b71299d0 => 'Reload';
-
-  @override
   String get l10nAuto_6d6aba0d => 'Search or type URL';
 
   @override
@@ -1791,12 +1645,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get l10nAuto_0fc95715 => 'Copy link';
-
-  @override
-  String get l10nAuto_de84e25e => 'Privacy Policy';
-
-  @override
-  String get l10nAuto_3bb26f48 => 'Terms of Service';
 
   @override
   String get l10nAuto_99a6d0f3 => 'Failed to load document from GitHub';
@@ -1848,12 +1696,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get l10nUi_299874e1 => 'Event ID';
 
   @override
-  String get l10nUi_55ad5a36 => 'IRS Quiz';
-
-  @override
-  String get l10nUi_3d2b6505 => 'Retry';
-
-  @override
   String get l10nUi_5a5b17da => 'No class slots';
 
   @override
@@ -1871,15 +1713,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get l10nUi_df360c78 => 'Remove Star';
-
-  @override
-  String get l10nUi_68f36b6c => 'Move to Inbox';
-
-  @override
-  String get l10nUi_b4aa94cd => 'Empty Trash Now';
-
-  @override
-  String get l10nUi_625fb26b => 'Cancel';
 
   @override
   String get l10nUi_363f6fc5 => 'Empty Permanently';
@@ -1917,12 +1750,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String l10nUi_f4035317(Object p0) {
     return 'Failed to load details: $p0';
   }
-
-  @override
-  String get l10nUi_31e5ab4f => 'Correct';
-
-  @override
-  String get l10nUi_59ef4c9f => 'Incorrect';
 
   @override
   String get l10nUi_d5ff8264 => 'View Sub-question Image';
@@ -1980,9 +1807,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get l10nUi_a2fd3dfe => 'Or enter a custom answer';
 
   @override
-  String get l10nUi_6b600408 => 'Submit';
-
-  @override
   String get l10nUi_8ebb8847 => 'Please enter an answer';
 
   @override
@@ -2001,9 +1825,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Notification permission not granted; background detection cannot send alerts.';
 
   @override
-  String get l10nUi_d2692ff2 => 'Select All';
-
-  @override
   String get l10nUi_3336f4b0 => 'Search course or instructor…';
 
   @override
@@ -2011,15 +1832,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get l10nUi_ed5edd9b => 'Today\'s Schedule (Small)';
-
-  @override
-  String get l10nUi_469db73c => 'Home';
-
-  @override
-  String get l10nUi_ab172850 => 'KMU Mail';
-
-  @override
-  String get l10nUi_4c722a9c => 'Schedule';
 
   @override
   String get l10nUi_59dadf9f => 'Questionnaire not found';
@@ -2055,4 +1867,170 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get irsExamAnswersSent => 'Exam answers sent';
+
+  @override
+  String get irsNotClassTimeTitle => 'Not Class Time';
+
+  @override
+  String get irsNotClassTimeSubtitle => 'Please reconnect during class time.';
+
+  @override
+  String get irsRecheck => 'Recheck';
+
+  @override
+  String irsScoreLabel(Object myScore, Object totalScore) {
+    return 'Score: $myScore / $totalScore';
+  }
+
+  @override
+  String get irsNotAnswered => 'Not answered';
+
+  @override
+  String get irsAnswerNotReleased => 'Not released';
+
+  @override
+  String get irsCorrect => 'Correct';
+
+  @override
+  String get irsWrong => 'Incorrect';
+
+  @override
+  String irsMyAnswerPrefix(Object answer) {
+    return 'My answer: $answer';
+  }
+
+  @override
+  String irsExamDetailTitle(Object count) {
+    return 'Quiz Details ($count questions)';
+  }
+
+  @override
+  String get irsStdAnswerNotReleased => 'Standard answer not released yet';
+
+  @override
+  String get irsCorrectAnswer => 'Correct answer';
+
+  @override
+  String get irsMyAnswer => 'My answer';
+
+  @override
+  String irsStdAnswerPrefix(Object answer) {
+    return 'Standard answer: $answer';
+  }
+
+  @override
+  String irsContainsImage(Object path) {
+    return 'Image: $path';
+  }
+
+  @override
+  String get irsFillInBlank => 'Fill-in-the-blank';
+
+  @override
+  String get irsImagePreview => 'Image Preview';
+
+  @override
+  String get irsImageLoadFailed => 'Failed to load image';
+
+  @override
+  String get irsRequiredField => 'Required';
+
+  @override
+  String irsProgressLabel(Object current, Object total) {
+    return 'Progress: $current / $total';
+  }
+
+  @override
+  String get calendarTypeAssignment => 'Assignment';
+
+  @override
+  String get calendarTypeMeeting => 'Meeting';
+
+  @override
+  String get calendarTypeHoliday => 'Holiday';
+
+  @override
+  String get calendarTypeEvent => 'Event';
+
+  @override
+  String get calendarBasicInfo => 'Basic Info';
+
+  @override
+  String get calendarTime => 'Time';
+
+  @override
+  String get calendarLocation => 'Location';
+
+  @override
+  String get calendarType => 'Type';
+
+  @override
+  String get calendarAllDay => 'All-day event';
+
+  @override
+  String get calendarYes => 'Yes';
+
+  @override
+  String get calendarDescription => 'Description';
+
+  @override
+  String get calendarSystemInfo => 'System Info';
+
+  @override
+  String get calendarSerialNo => 'Serial No.';
+
+  @override
+  String get calendarColorCode => 'Color Code';
+
+  @override
+  String get mailDeselectAll => 'Deselect All';
+
+  @override
+  String get mailTrashBannerHint =>
+      'Messages in Trash can be opened or selected to restore to Inbox.';
+
+  @override
+  String get mailEmptyTrashConfirm =>
+      'Permanently delete all messages in Trash? This action cannot be undone.';
+
+  @override
+  String get mailEmptyTrashNow => 'Empty Trash Now';
+
+  @override
+  String permNeedEnableTitle(Object permissionName) {
+    return 'Enable $permissionName';
+  }
+
+  @override
+  String permNeedEnableBody(Object permissionName) {
+    return 'You previously denied this permission. Please open App Settings and enable \"$permissionName\" manually, then return to the app.';
+  }
+
+  @override
+  String get routeLoadFailed => 'Failed to load page';
+
+  @override
+  String get routeBackHome => 'Back to Home';
+
+  @override
+  String get campusLinkWacTitle => 'KMU Portal (WAC)';
+
+  @override
+  String get campusLinkWacSubtitle =>
+      'Course selection, grades, leave & academic services';
+
+  @override
+  String get campusLinkElearningTitle => 'KMU E-Learning';
+
+  @override
+  String get campusLinkElearningSubtitle =>
+      'Course materials, assignments, quizzes & announcements';
+
+  @override
+  String irsAnswerConfirmPrefix(Object answer) {
+    return 'Answer: $answer';
+  }
+
+  @override
+  String get homeGuestUser => 'Test User';
 }

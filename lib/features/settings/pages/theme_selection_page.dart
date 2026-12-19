@@ -29,7 +29,7 @@ class ThemeSelectionPage extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
         children: [
           RadioDot(
-            label: l10n.settingsThemeSystem,
+            label: l10n.settingsLanguageSystem,
             isSelected: currentMode == ThemeMode.system,
             onTap: () => ref
                 .read(themeModeProvider.notifier)

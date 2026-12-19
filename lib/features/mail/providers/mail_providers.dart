@@ -183,9 +183,23 @@ final mailProvider = StateNotifierProvider<MailNotifier, MailState>((ref) {
 });
 
 class MailNotifier extends StateNotifier<MailState> {
-  MailNotifier(this._ref) : super(const MailState());
+  MailNotifier(this._ref) : super(const MailState()) {
+    Future.microtask(prefetchUnreadCount);
+    _ref.listen(authControllerProvider, (prev, next) {
+      final prevId = prev?.userId ?? '';
+      final nextId = next.userId ?? '';
+      if (nextId.isNotEmpty && nextId != prevId) {
+        _hasSyncedFoldersOnce = false;
+        _hasLoadedInboxMessages = false;
+        Future.microtask(() => prefetchUnreadCount(force: true));
+      }
+    });
+  }
 
   final Ref _ref;
+  bool _isPrefetching = false;
+  bool _hasSyncedFoldersOnce = false;
+  bool _hasLoadedInboxMessages = false;
   static const FlutterSecureStorage _storage = FlutterSecureStorage(
     iOptions: IOSOptions(
       accessibility: KeychainAccessibility.first_unlock_this_device,
@@ -245,10 +259,58 @@ class MailNotifier extends StateNotifier<MailState> {
     state = state.copyWith(selectedUids: uids.toSet());
   }
 
+  /// 背景預載收件匣快取與資料夾未讀數量（供首頁徽章即時顯示與同步）
+  Future<void> prefetchUnreadCount({bool force = false}) async {
+    if (_isPrefetching) return;
+    _isPrefetching = true;
+    try {
+      final auth = _ref.read(authControllerProvider);
+      final userId = auth.userId ?? '';
+      if (userId.isEmpty) return;
+
+      if (ReviewDemoAccount.isDemoUser(userId)) {
+        if (state.folders.isEmpty) {
+          _initDemoData();
+        }
+        return;
+      }
+
+      final config = state.config ?? await _loadAccountConfig();
+      if (!config.isValid) return;
+
+      if (state.folders.isEmpty || state.messages.isEmpty) {
+        await _hydrateInboxCache(config.email);
+      }
+
+      if (!force && state.folders.isNotEmpty && _hasSyncedFoldersOnce) {
+        return;
+      }
+
+      final folders = await _service.listFolders(config);
+      _hasSyncedFoldersOnce = true;
+      state = state.copyWith(
+        config: config,
+        folders: folders,
+      );
+      await _saveInboxCache(
+        config.email,
+        state.messages,
+        folders: folders,
+      );
+    } catch (e) {
+      debugPrint('[MailNotifier] 背景預載未讀數失敗: $e');
+    } finally {
+      _isPrefetching = false;
+    }
+  }
+
   /// 初始化信箱（自動帶入高醫帳密或讀取自訂設定，並載入資料夾與收件匣）
   Future<void> initialize({bool forceReload = false}) async {
     await _loadSwipePreferences();
-    if (!forceReload && state.folders.isNotEmpty && state.error == null) {
+    if (!forceReload &&
+        _hasLoadedInboxMessages &&
+        state.folders.isNotEmpty &&
+        state.error == null) {
       return;
     }
 
@@ -302,7 +364,9 @@ class MailNotifier extends StateNotifier<MailState> {
         isLoading: false,
         error: null,
       );
-      await _saveInboxCache(config.email, page.messages);
+      _hasSyncedFoldersOnce = true;
+      _hasLoadedInboxMessages = true;
+      await _saveInboxCache(config.email, page.messages, folders: folders);
     } catch (e) {
       debugPrint('[MailNotifier] 初始化失敗: $e');
       state = state.copyWith(
@@ -350,6 +414,11 @@ class MailNotifier extends StateNotifier<MailState> {
         isLoading: false,
         error: null,
       );
+      _hasSyncedFoldersOnce = true;
+      _hasLoadedInboxMessages = true;
+      if (active.type == MailFolderType.inbox) {
+        await _saveInboxCache(config.email, page.messages, folders: folders);
+      }
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
@@ -455,11 +524,12 @@ class MailNotifier extends StateNotifier<MailState> {
     final uidSet = uids.toSet();
 
     // 樂觀更新 UI
-    final updated = state.messages
+    final previous = state.messages;
+    final updated = previous
         .map((m) => uidSet.contains(m.uid) ? m.copyWith(isRead: isRead) : m)
         .toList();
     state = state.copyWith(messages: updated);
-    _recomputeInboxUnread(updated);
+    _recomputeInboxUnread(previous, updated);
 
     if (state.isDemoMode) {
       _demoStore = _demoStore
@@ -528,13 +598,14 @@ class MailNotifier extends StateNotifier<MailState> {
     if (uids.isEmpty) return;
     final uidSet = uids.toSet();
 
+    final previous = state.messages;
     final remaining =
-        state.messages.where((m) => !uidSet.contains(m.uid)).toList();
+        previous.where((m) => !uidSet.contains(m.uid)).toList();
     state = state.copyWith(
       messages: remaining,
       selectedUids: const <int>{},
     );
-    _recomputeInboxUnread(remaining);
+    _recomputeInboxUnread(previous, remaining);
 
     if (state.isDemoMode) {
       _demoStore = _demoStore.map((m) {
@@ -571,13 +642,14 @@ class MailNotifier extends StateNotifier<MailState> {
       return;
     }
 
+    final previous = state.messages;
     final remaining =
-        state.messages.where((m) => !uidSet.contains(m.uid)).toList();
+        previous.where((m) => !uidSet.contains(m.uid)).toList();
     state = state.copyWith(
       messages: remaining,
       selectedUids: const <int>{},
     );
-    _recomputeInboxUnread(remaining);
+    _recomputeInboxUnread(previous, remaining);
 
     if (state.isDemoMode) {
       _demoStore = _demoStore.map((m) {
@@ -787,6 +859,26 @@ class MailNotifier extends StateNotifier<MailState> {
                 : <String, dynamic>{},
           );
       if (cached == null || cached['email'] != email) return;
+      final rawFolders = cached['folders'];
+      if (state.folders.isEmpty && rawFolders is List && rawFolders.isNotEmpty) {
+        final restoredFolders = rawFolders.whereType<Map>().map((f) {
+          final typeName = f['type']?.toString() ?? 'custom';
+          final type = MailFolderType.values.firstWhere(
+            (e) => e.name == typeName,
+            orElse: () => MailFolderType.custom,
+          );
+          return MailFolder(
+            path: f['path']?.toString() ?? '',
+            name: f['name']?.toString() ?? '',
+            type: type,
+            unreadCount: (f['unreadCount'] as num?)?.toInt() ?? 0,
+            totalCount: (f['totalCount'] as num?)?.toInt() ?? 0,
+          );
+        }).where((f) => f.path.isNotEmpty).toList();
+        if (restoredFolders.isNotEmpty) {
+          state = state.copyWith(folders: restoredFolders);
+        }
+      }
       final rawList = cached['messages'];
       if (rawList is! List || rawList.isEmpty) return;
       final list = rawList.whereType<Map>().map((m) {
@@ -808,13 +900,17 @@ class MailNotifier extends StateNotifier<MailState> {
           hasAttachments: m['hasAttachments'] == true,
         );
       }).toList();
-      if (list.isNotEmpty) {
+      if (state.messages.isEmpty && list.isNotEmpty) {
         state = state.copyWith(messages: list, totalCount: list.length);
       }
     } catch (_) {}
   }
 
-  Future<void> _saveInboxCache(String email, List<MailMessage> messages) async {
+  Future<void> _saveInboxCache(
+    String email,
+    List<MailMessage> messages, {
+    List<MailFolder>? folders,
+  }) async {
     try {
       final slice = messages.take(30).map((m) {
         return <String, dynamic>{
@@ -832,10 +928,23 @@ class MailNotifier extends StateNotifier<MailState> {
           'hasAttachments': m.hasAttachments,
         };
       }).toList();
+      final folderList = (folders ?? state.folders).map((f) {
+        return <String, dynamic>{
+          'path': f.path,
+          'name': f.name,
+          'type': f.type.name,
+          'unreadCount': f.unreadCount,
+          'totalCount': f.totalCount,
+        };
+      }).toList();
       await _ref.read(cacheServiceProvider).set<Map<String, dynamic>>(
             CacheBoxes.generic,
             _inboxCacheKey,
-            <String, dynamic>{'email': email, 'messages': slice},
+            <String, dynamic>{
+              'email': email,
+              'messages': slice,
+              'folders': folderList,
+            },
             fromJson: (v) => v is Map
                 ? Map<String, dynamic>.from(v)
                 : <String, dynamic>{},
@@ -930,16 +1039,30 @@ class MailNotifier extends StateNotifier<MailState> {
     state = state.copyWith(messages: next);
   }
 
-  void _recomputeInboxUnread(List<MailMessage> currentMessages) {
+  void _recomputeInboxUnread(
+    List<MailMessage> previousMessages,
+    List<MailMessage> currentMessages,
+  ) {
     if (state.currentFolder.type != MailFolderType.inbox) return;
-    final unread = currentMessages.where((m) => !m.isRead).length;
+    final oldUnread = previousMessages.where((m) => !m.isRead).length;
+    final newUnread = currentMessages.where((m) => !m.isRead).length;
+    final delta = newUnread - oldUnread;
+    if (delta == 0) return;
+
     final updatedFolders = state.folders.map((f) {
       if (f.type == MailFolderType.inbox) {
-        return f.copyWith(unreadCount: unread);
+        return f.copyWith(
+          unreadCount: (f.unreadCount + delta).clamp(0, 999999),
+        );
       }
       return f;
     }).toList();
     state = state.copyWith(folders: updatedFolders);
+
+    final email = state.config?.email;
+    if (!state.isDemoMode && email != null && email.isNotEmpty) {
+      _saveInboxCache(email, currentMessages, folders: updatedFolders);
+    }
   }
 
   String _friendlyError(Object e) {
@@ -1071,6 +1194,7 @@ class MailNotifier extends StateNotifier<MailState> {
         path: 'Drafts',
         name: 'Drafts',
         type: MailFolderType.drafts,
+        totalCount: 1,
       ),
       MailFolder(
         path: 'Trash',

@@ -86,6 +86,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
   Timer? _ctCountdownTimer;
   bool _canSubmitPaperFill = false;
   bool _canAskTeacher = false;
+  String? _nonClassTimeMessage;
   final List<TextEditingController> _paperFillControllers =
       List<TextEditingController>.generate(5, (_) => TextEditingController());
 
@@ -209,7 +210,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(AppLocalizations.of(context).l10nAuto_fb37b34d),
+              child: Text(AppLocalizations.of(context).commonCancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(ctx).pop(true),
@@ -248,6 +249,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       _hasAnswered = false;
       _canSubmitPaperFill = false;
       _canAskTeacher = false;
+      _nonClassTimeMessage = null;
       _ctPeriodCount = 0;
       _isMultiQuestionExpanded = false;
     });
@@ -286,7 +288,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
 
   bool _isStudentRole() {
     final userType = ref.read(authControllerProvider).userProfile?.userType;
-    return userType == null || userType.isEmpty || userType == AppLocalizations.of(context).l10nUi_edb07540;
+    return userType == null || userType.isEmpty || userType == AppLocalizations.of(context).profileStudentRole;
   }
 
   IrsMqttService _getMqttService() {
@@ -744,11 +746,16 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       return;
     }
 
-    setState(() => _isAutoConnecting = true);
+    setState(() {
+      _isAutoConnecting = true;
+      _nonClassTimeMessage = null;
+    });
 
     try {
       // 執行 IRS 登入與取得當前狀態 (對齊 IRSActivity.java SendIRSLoginData + GetIRSCurrentData)
-      await _irsLoginAndGetCurrent().timeout(const Duration(seconds: 12));
+      final canConnect =
+          await _irsLoginAndGetCurrent().timeout(const Duration(seconds: 12));
+      if (!canConnect || !mounted) return;
 
       final mqttService = _getMqttService();
       final authState = ref.read(authControllerProvider);
@@ -836,7 +843,8 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
   }
 
   /// 步驟 1+2：SendIRSLoginData + GetIRSCurrentData (對齊 IRSActivity.java)
-  Future<void> _irsLoginAndGetCurrent() async {
+  /// 回傳 true 代表可繼續連線 MQTT；false 代表非上課時間，已中斷連線
+  Future<bool> _irsLoginAndGetCurrent() async {
     final notifier = ref.read(irsProvider.notifier);
     final ansUserId = _getAnsUserId();
 
@@ -847,7 +855,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         teacherNo: _selectedTeacherNo!,
         bt: '',
       );
-      if (!mounted) return;
+      if (!mounted) return false;
       debugPrint('[IRS] applogin 結果: $loginResult');
     }
 
@@ -856,10 +864,10 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       studentId: ansUserId,
       teacherNo: _selectedTeacherNo!,
     );
-    if (!mounted) return;
+    if (!mounted) return false;
     debugPrint('[IRS] current 狀態: $currentData');
 
-    if (currentData == null) return;
+    if (currentData == null) return true;
 
     final isSuccess = currentData['success'] == true;
     final status = currentData['status']?.toString() ?? '';
@@ -883,21 +891,41 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         _secno = secno;
         _canSubmitPaperFill = ctSeconds > 0;
         _canAskTeacher = true;
+        _nonClassTimeMessage = null;
       });
       if (ctSeconds > 0) {
         _startPaperFillCountdown(ctSeconds);
       }
+      return true;
     } else {
+      final isNonClassTime = status == '1' ||
+          reason.contains('非上課時間') ||
+          reason.toLowerCase().contains('not class time');
+      if (isNonClassTime) {
+        _countdownTimer?.cancel();
+        _ctCountdownTimer?.cancel();
+        await IrsLiveSessionManager.instance.disconnectAndClear();
+        if (!mounted) return false;
+        setState(() {
+          _secno = secno;
+          _isConnected = false;
+          _isSubscribed = false;
+          _currentQuestion = null;
+          _activeQuid = null;
+          _canSubmitPaperFill = false;
+          _canAskTeacher = false;
+          _ctPeriodCount = 0;
+          _nonClassTimeMessage = reason.isNotEmpty ? reason : '非上課時間';
+        });
+        return false;
+      }
+
       setState(() {
         _secno = secno;
         _canSubmitPaperFill = false;
         _canAskTeacher = status != '1';
       });
-      if (status == '1' && reason.isNotEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(reason)),
-        );
-      }
+      return true;
     }
   }
 
@@ -1394,7 +1422,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: Text(AppLocalizations.of(context).l10nUi_625fb26b),
+              child: Text(AppLocalizations.of(context).commonCancel),
             ),
             TextButton(
               onPressed: () => Navigator.pop(ctx, true),
@@ -1469,14 +1497,14 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       builder: (ctx) => AlertDialog(
         title: Text(AppLocalizations.of(context).l10nUi_06dcba99),
         content: Text(
-          '${q.content}\n\n答案：$answerText',
+          '${q.content}\n\n${AppLocalizations.of(context).irsAnswerConfirmPrefix(answerText)}',
           maxLines: 4,
           overflow: TextOverflow.ellipsis,
         ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(AppLocalizations.of(context).l10nUi_625fb26b),
+            child: Text(AppLocalizations.of(context).commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -1784,21 +1812,27 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                     flex: 6,
                     child: CustomScrollView(
                       slivers: [
-                        if (_isConnected ||
-                            _isSubscribed ||
-                            _isAutoConnecting ||
-                            _currentQuestion != null)
+                        if (_nonClassTimeMessage != null)
                           SliverToBoxAdapter(
-                            child: _buildRealtimeSection(theme),
-                          ),
-                        if (_canSubmitPaperFill || _ctPeriodCount > 0)
-                          SliverToBoxAdapter(
-                            child: _buildPaperFillSection(theme),
-                          ),
-                        if (_isSubscribed && _canAskTeacher)
-                          SliverToBoxAdapter(
-                            child: _buildAskTeacherSection(theme),
-                          ),
+                            child: _buildNonClassTimeCard(theme),
+                          )
+                        else ...[
+                          if (_isConnected ||
+                              _isSubscribed ||
+                              _isAutoConnecting ||
+                              _currentQuestion != null)
+                            SliverToBoxAdapter(
+                              child: _buildRealtimeSection(theme),
+                            ),
+                          if (_canSubmitPaperFill || _ctPeriodCount > 0)
+                            SliverToBoxAdapter(
+                              child: _buildPaperFillSection(theme),
+                            ),
+                          if (_isSubscribed && _canAskTeacher)
+                            SliverToBoxAdapter(
+                              child: _buildAskTeacherSection(theme),
+                            ),
+                        ],
                         const SliverToBoxAdapter(
                           child: SizedBox(height: 108),
                         ),
@@ -1813,27 +1847,90 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                   SliverToBoxAdapter(
                     child: _buildClassTeacherSelector(theme),
                   ),
-                  // 即時答題區塊（連線後才顯示）
-                  if (_isConnected ||
-                      _isSubscribed ||
-                      _isAutoConnecting ||
-                      _currentQuestion != null)
+                  if (_nonClassTimeMessage != null)
                     SliverToBoxAdapter(
-                      child: _buildRealtimeSection(theme),
-                    ),
-                  if (_canSubmitPaperFill || _ctPeriodCount > 0)
-                    SliverToBoxAdapter(
-                      child: _buildPaperFillSection(theme),
-                    ),
-                  if (_isSubscribed && _canAskTeacher)
-                    SliverToBoxAdapter(
-                      child: _buildAskTeacherSection(theme),
-                    ),
+                      child: _buildNonClassTimeCard(theme),
+                    )
+                  else ...[
+                    // 即時答題區塊（連線後才顯示）
+                    if (_isConnected ||
+                        _isSubscribed ||
+                        _isAutoConnecting ||
+                        _currentQuestion != null)
+                      SliverToBoxAdapter(
+                        child: _buildRealtimeSection(theme),
+                      ),
+                    if (_canSubmitPaperFill || _ctPeriodCount > 0)
+                      SliverToBoxAdapter(
+                        child: _buildPaperFillSection(theme),
+                      ),
+                    if (_isSubscribed && _canAskTeacher)
+                      SliverToBoxAdapter(
+                        child: _buildAskTeacherSection(theme),
+                      ),
+                  ],
                   const SliverToBoxAdapter(
                     child: SizedBox(height: 108),
                   ),
                 ],
               ),
+      ),
+    );
+  }
+
+  Widget _buildNonClassTimeCard(ThemeData theme) {
+    final cs = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
+    final detail = l10n.irsNotClassTimeSubtitle;
+
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      color: cs.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: cs.secondaryContainer,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.event_busy_rounded,
+                size: 32,
+                color: cs.onSecondaryContainer,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.irsNotClassTimeTitle,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: cs.onSurface,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              detail,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: cs.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 20),
+            FilledButton.tonalIcon(
+              onPressed: _isAutoConnecting ? null : _autoConnectAndSubscribe,
+              icon: const Icon(Icons.refresh_rounded),
+              label: Text(l10n.irsRecheck),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -2455,7 +2552,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
               onPressed: _isSubmitting
                   ? null
                   : () => _submitQuickAnswer(_textAnswer),
-              child: Text(AppLocalizations.of(context).l10nUi_6b600408),
+              child: Text(AppLocalizations.of(context).l10nAuto_8bd8c307),
             ),
           ],
         ),
@@ -2853,7 +2950,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                 const SizedBox(height: 16),
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: Text(AppLocalizations.of(context).l10nUi_b04c170b),
+                  child: Text(AppLocalizations.of(context).commonClose),
                 ),
                 const SizedBox(height: 8),
               ],
@@ -3035,7 +3132,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                   : const Icon(Icons.send_rounded),
               label: Text(
                 _isSubmitting
-                    ? l10n.irsPaperFillSubmitting
+                    ? l10n.irsAskSending
                     : (_ctPeriodCount > 0
                         ? l10n.irsPaperFillSubmitAuto
                         : l10n.irsPaperFillSubmit),

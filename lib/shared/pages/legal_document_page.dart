@@ -51,9 +51,9 @@ class _LegalDocumentPageState extends State<LegalDocumentPage> {
   String get _title {
     switch (widget.type) {
       case LegalDocumentType.privacyPolicy:
-        return AppLocalizations.of(context).l10nAuto_de84e25e;
+        return AppLocalizations.of(context).settingsPrivacy;
       case LegalDocumentType.termsOfService:
-        return AppLocalizations.of(context).l10nAuto_3bb26f48;
+        return AppLocalizations.of(context).settingsTerms;
     }
   }
 
@@ -129,7 +129,7 @@ class _LegalDocumentPageState extends State<LegalDocumentPage> {
                         FilledButton.icon(
                           onPressed: _fetchDocument,
                           icon: const Icon(Icons.refresh_rounded),
-                          label: Text(AppLocalizations.of(context).l10nAuto_740d9f23),
+                          label: Text(AppLocalizations.of(context).commonRetry),
                         ),
                       ],
                     ),

@@ -99,7 +99,7 @@ class _MailDetailPageState extends ConsumerState<MailDetailPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: Text(AppLocalizations.of(context).l10nUi_625fb26b),
+              child: Text(AppLocalizations.of(context).commonCancel),
             ),
             FilledButton(
               style: FilledButton.styleFrom(

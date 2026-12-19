@@ -242,35 +242,11 @@ abstract class AppLocalizations {
   /// **'Quick Actions'**
   String get homeQuickActions;
 
-  /// No description provided for @homeActionCalendar.
-  ///
-  /// In en, this message translates to:
-  /// **'Calendar'**
-  String get homeActionCalendar;
-
-  /// No description provided for @homeActionClassroom.
-  ///
-  /// In en, this message translates to:
-  /// **'Classrooms'**
-  String get homeActionClassroom;
-
   /// No description provided for @homeActionLinks.
   ///
   /// In en, this message translates to:
   /// **'Quick Links'**
   String get homeActionLinks;
-
-  /// No description provided for @homeActionSchedule.
-  ///
-  /// In en, this message translates to:
-  /// **'Schedule'**
-  String get homeActionSchedule;
-
-  /// No description provided for @homeActionIrs.
-  ///
-  /// In en, this message translates to:
-  /// **'IRS Quiz'**
-  String get homeActionIrs;
 
   /// No description provided for @homeActionNews.
   ///
@@ -289,12 +265,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get homeActionSettings;
-
-  /// No description provided for @settingsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings'**
-  String get settingsTitle;
 
   /// No description provided for @settingsGroupAppearance.
   ///
@@ -319,12 +289,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'About Ikmu Plus'**
   String get settingsAboutApp;
-
-  /// No description provided for @settingsIrsBgOffShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Off'**
-  String get settingsIrsBgOffShort;
 
   /// No description provided for @settingsIrsBgEmptyShort.
   ///
@@ -355,12 +319,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Theme'**
   String get settingsTheme;
-
-  /// No description provided for @settingsThemeSystem.
-  ///
-  /// In en, this message translates to:
-  /// **'System default'**
-  String get settingsThemeSystem;
 
   /// No description provided for @settingsThemeLight.
   ///
@@ -523,12 +481,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No cached data'**
   String get settingsClearCacheEmpty;
-
-  /// No description provided for @settingsClearCacheConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear Cache'**
-  String get settingsClearCacheConfirmTitle;
 
   /// No description provided for @settingsClearCacheConfirmBody.
   ///
@@ -938,12 +890,6 @@ abstract class AppLocalizations {
   /// **'Failed to export schedule image'**
   String get scheduleExportFailed;
 
-  /// No description provided for @calendarTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Calendar'**
-  String get calendarTitle;
-
   /// No description provided for @calendarToday.
   ///
   /// In en, this message translates to:
@@ -1004,47 +950,11 @@ abstract class AppLocalizations {
   /// **'Student'**
   String get profileStudentRole;
 
-  /// No description provided for @classroomTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Classrooms'**
-  String get classroomTitle;
-
-  /// No description provided for @classroomSearchHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Search room name, code, building...'**
-  String get classroomSearchHint;
-
   /// No description provided for @classroomAll.
   ///
   /// In en, this message translates to:
   /// **'All'**
   String get classroomAll;
-
-  /// No description provided for @classroomListView.
-  ///
-  /// In en, this message translates to:
-  /// **'List view'**
-  String get classroomListView;
-
-  /// No description provided for @classroomGridView.
-  ///
-  /// In en, this message translates to:
-  /// **'Grid view'**
-  String get classroomGridView;
-
-  /// No description provided for @classroomCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} classroom(s)'**
-  String classroomCount(int count);
-
-  /// No description provided for @classroomEmptyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No classrooms found'**
-  String get classroomEmptyTitle;
 
   /// No description provided for @irsTitle.
   ///
@@ -1256,12 +1166,6 @@ abstract class AppLocalizations {
   /// **'Remove'**
   String get irsPaperFillRemoveQuestion;
 
-  /// No description provided for @irsPaperFillSubmitting.
-  ///
-  /// In en, this message translates to:
-  /// **'Submitting...'**
-  String get irsPaperFillSubmitting;
-
   /// No description provided for @irsPaperFillSubmitAuto.
   ///
   /// In en, this message translates to:
@@ -1448,18 +1352,6 @@ abstract class AppLocalizations {
   /// **'Allow notifications and background access so class reminders and IRS alerts arrive on time.'**
   String get setupStepPermSubtitle;
 
-  /// No description provided for @setupPermGranted.
-  ///
-  /// In en, this message translates to:
-  /// **'Granted'**
-  String get setupPermGranted;
-
-  /// No description provided for @setupPermAllow.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow'**
-  String get setupPermAllow;
-
   /// No description provided for @setupPermOptionalNote.
   ///
   /// In en, this message translates to:
@@ -1477,12 +1369,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Automatically scheduled from your schedule. You can change these anytime in Settings.'**
   String get setupStepReminderSubtitle;
-
-  /// No description provided for @setupStepIrsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'IRS Background Monitor'**
-  String get setupStepIrsTitle;
 
   /// No description provided for @setupStepIrsSubtitle.
   ///
@@ -1507,12 +1393,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No IRS courses loaded yet. You can finish setup now and choose courses later in Settings → Background Auto-Detection.'**
   String get setupStepIrsNoCourses;
-
-  /// No description provided for @setupSelectAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Select All'**
-  String get setupSelectAll;
 
   /// No description provided for @irsBgSearchHint.
   ///
@@ -1543,12 +1423,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Schedule'**
   String get welcomeFeatureSchedule;
-
-  /// No description provided for @welcomeFeatureReminder.
-  ///
-  /// In en, this message translates to:
-  /// **'Class Reminders'**
-  String get welcomeFeatureReminder;
 
   /// No description provided for @welcomeFeatureIrs.
   ///
@@ -1711,12 +1585,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Trash'**
   String get mailFolderTrash;
-
-  /// No description provided for @mailFilterAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get mailFilterAll;
 
   /// No description provided for @mailFilterUnread.
   ///
@@ -2114,12 +1982,6 @@ abstract class AppLocalizations {
   /// **'Toggle Read / Unread'**
   String get mailSwipeToggleRead;
 
-  /// No description provided for @mailSwipeDelete.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete'**
-  String get mailSwipeDelete;
-
   /// No description provided for @mailSwipeToggleStar.
   ///
   /// In en, this message translates to:
@@ -2137,12 +1999,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'None'**
   String get mailSwipeNone;
-
-  /// No description provided for @l10nAuto_eec39d58.
-  ///
-  /// In en, this message translates to:
-  /// **'Scan Attendance QR Code'**
-  String get l10nAuto_eec39d58;
 
   /// No description provided for @l10nAuto_15728c7c.
   ///
@@ -2179,12 +2035,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Account Info'**
   String get l10nAuto_74aec809;
-
-  /// No description provided for @l10nAuto_ebac29d3.
-  ///
-  /// In en, this message translates to:
-  /// **'Name'**
-  String get l10nAuto_ebac29d3;
 
   /// No description provided for @l10nAuto_78c34204.
   ///
@@ -2240,12 +2090,6 @@ abstract class AppLocalizations {
   /// **'Open Personal Website'**
   String get l10nAuto_9a476449;
 
-  /// No description provided for @l10nAuto_40148d71.
-  ///
-  /// In en, this message translates to:
-  /// **'About Ikmu Plus'**
-  String get l10nAuto_40148d71;
-
   /// No description provided for @l10nAuto_8c2c017a.
   ///
   /// In en, this message translates to:
@@ -2270,23 +2114,11 @@ abstract class AppLocalizations {
   /// **'Changelog'**
   String get l10nAuto_1e21fe37;
 
-  /// No description provided for @l10nAuto_f5e8e4da.
-  ///
-  /// In en, this message translates to:
-  /// **'Features, Reminders & Permissions'**
-  String get l10nAuto_f5e8e4da;
-
   /// No description provided for @l10nAuto_1a5ed0ee.
   ///
   /// In en, this message translates to:
   /// **'Smart Features'**
   String get l10nAuto_1a5ed0ee;
-
-  /// No description provided for @l10nAuto_244503ab.
-  ///
-  /// In en, this message translates to:
-  /// **'Smart Course Recommendation'**
-  String get l10nAuto_244503ab;
 
   /// No description provided for @l10nAuto_8434919f.
   ///
@@ -2306,12 +2138,6 @@ abstract class AppLocalizations {
   /// **'Reset Password'**
   String get l10nAuto_87050f4d;
 
-  /// No description provided for @l10nAuto_ba6d93b2.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset email sent!'**
-  String get l10nAuto_ba6d93b2;
-
   /// No description provided for @l10nAuto_26d1d318.
   ///
   /// In en, this message translates to:
@@ -2323,18 +2149,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please enter your ID'**
   String get l10nAuto_746bd0e9;
-
-  /// No description provided for @l10nAuto_640ef1a8.
-  ///
-  /// In en, this message translates to:
-  /// **'Done'**
-  String get l10nAuto_640ef1a8;
-
-  /// No description provided for @l10nAuto_fb37b34d.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
-  String get l10nAuto_fb37b34d;
 
   /// No description provided for @l10nAuto_8bd8c307.
   ///
@@ -2408,12 +2222,6 @@ abstract class AppLocalizations {
   /// **'Room'**
   String get l10nAuto_165fbcee;
 
-  /// No description provided for @l10nAuto_b15b0520.
-  ///
-  /// In en, this message translates to:
-  /// **'Close'**
-  String get l10nAuto_b15b0520;
-
   /// No description provided for @l10nAuto_f951c6f9.
   ///
   /// In en, this message translates to:
@@ -2474,60 +2282,6 @@ abstract class AppLocalizations {
   /// **'EEE, MMM d, yyyy'**
   String get l10nAuto_cd93d11d;
 
-  /// No description provided for @l10nUi_b04c170b.
-  ///
-  /// In en, this message translates to:
-  /// **'Close'**
-  String get l10nUi_b04c170b;
-
-  /// No description provided for @l10nUi_edb07540.
-  ///
-  /// In en, this message translates to:
-  /// **'Student'**
-  String get l10nUi_edb07540;
-
-  /// No description provided for @l10nUi_9a96400e.
-  ///
-  /// In en, this message translates to:
-  /// **'Mon'**
-  String get l10nUi_9a96400e;
-
-  /// No description provided for @l10nUi_a89f2f86.
-  ///
-  /// In en, this message translates to:
-  /// **'Tue'**
-  String get l10nUi_a89f2f86;
-
-  /// No description provided for @l10nUi_a16fdaae.
-  ///
-  /// In en, this message translates to:
-  /// **'Wed'**
-  String get l10nUi_a16fdaae;
-
-  /// No description provided for @l10nUi_e316f399.
-  ///
-  /// In en, this message translates to:
-  /// **'Thu'**
-  String get l10nUi_e316f399;
-
-  /// No description provided for @l10nUi_c1e2b7ec.
-  ///
-  /// In en, this message translates to:
-  /// **'Fri'**
-  String get l10nUi_c1e2b7ec;
-
-  /// No description provided for @l10nUi_fc8b19df.
-  ///
-  /// In en, this message translates to:
-  /// **'Sat'**
-  String get l10nUi_fc8b19df;
-
-  /// No description provided for @l10nUi_1171f581.
-  ///
-  /// In en, this message translates to:
-  /// **'Sun'**
-  String get l10nUi_1171f581;
-
   /// No description provided for @l10nUi_ca5e8d48.
   ///
   /// In en, this message translates to:
@@ -2545,12 +2299,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Message permanently deleted'**
   String get l10nUi_0acb6831;
-
-  /// No description provided for @l10nUi_0bad9f02.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter Offline Mode'**
-  String get l10nUi_0bad9f02;
 
   /// No description provided for @l10nUi_43bd7c46.
   ///
@@ -2576,12 +2324,6 @@ abstract class AppLocalizations {
   /// **'No courses'**
   String get l10nUi_cd0c8358;
 
-  /// No description provided for @l10nUi_2775e30f.
-  ///
-  /// In en, this message translates to:
-  /// **'Please try again later or pull to refresh'**
-  String get l10nUi_2775e30f;
-
   /// No description provided for @l10nUi_4ed5f9a4.
   ///
   /// In en, this message translates to:
@@ -2599,12 +2341,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Answer'**
   String get l10nUi_6b078ba1;
-
-  /// No description provided for @l10nUi_029c0df6.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings'**
-  String get l10nUi_029c0df6;
 
   /// No description provided for @l10nAuto_ed170098.
   ///
@@ -3062,12 +2798,6 @@ abstract class AppLocalizations {
   /// **'Total {p0} cr'**
   String l10nAuto_98ad5e37(Object p0);
 
-  /// No description provided for @l10nAuto_893e616b.
-  ///
-  /// In en, this message translates to:
-  /// **'Latest News'**
-  String get l10nAuto_893e616b;
-
   /// No description provided for @l10nAuto_a7d60b55.
   ///
   /// In en, this message translates to:
@@ -3097,12 +2827,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved'**
   String get l10nAuto_34741383;
-
-  /// No description provided for @l10nAuto_740d9f23.
-  ///
-  /// In en, this message translates to:
-  /// **'Retry'**
-  String get l10nAuto_740d9f23;
 
   /// No description provided for @l10nAuto_3d3798de.
   ///
@@ -3248,12 +2972,6 @@ abstract class AppLocalizations {
   /// **'Add'**
   String get l10nAuto_aa52605b;
 
-  /// No description provided for @l10nAuto_d4e2108e.
-  ///
-  /// In en, this message translates to:
-  /// **'Quick Links'**
-  String get l10nAuto_d4e2108e;
-
   /// No description provided for @l10nAuto_c5742048.
   ///
   /// In en, this message translates to:
@@ -3392,12 +3110,6 @@ abstract class AppLocalizations {
   /// **'Stop'**
   String get l10nAuto_2efa7673;
 
-  /// No description provided for @l10nAuto_b71299d0.
-  ///
-  /// In en, this message translates to:
-  /// **'Reload'**
-  String get l10nAuto_b71299d0;
-
   /// No description provided for @l10nAuto_6d6aba0d.
   ///
   /// In en, this message translates to:
@@ -3427,18 +3139,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy link'**
   String get l10nAuto_0fc95715;
-
-  /// No description provided for @l10nAuto_de84e25e.
-  ///
-  /// In en, this message translates to:
-  /// **'Privacy Policy'**
-  String get l10nAuto_de84e25e;
-
-  /// No description provided for @l10nAuto_3bb26f48.
-  ///
-  /// In en, this message translates to:
-  /// **'Terms of Service'**
-  String get l10nAuto_3bb26f48;
 
   /// No description provided for @l10nAuto_99a6d0f3.
   ///
@@ -3506,18 +3206,6 @@ abstract class AppLocalizations {
   /// **'Event ID'**
   String get l10nUi_299874e1;
 
-  /// No description provided for @l10nUi_55ad5a36.
-  ///
-  /// In en, this message translates to:
-  /// **'IRS Quiz'**
-  String get l10nUi_55ad5a36;
-
-  /// No description provided for @l10nUi_3d2b6505.
-  ///
-  /// In en, this message translates to:
-  /// **'Retry'**
-  String get l10nUi_3d2b6505;
-
   /// No description provided for @l10nUi_5a5b17da.
   ///
   /// In en, this message translates to:
@@ -3547,24 +3235,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove Star'**
   String get l10nUi_df360c78;
-
-  /// No description provided for @l10nUi_68f36b6c.
-  ///
-  /// In en, this message translates to:
-  /// **'Move to Inbox'**
-  String get l10nUi_68f36b6c;
-
-  /// No description provided for @l10nUi_b4aa94cd.
-  ///
-  /// In en, this message translates to:
-  /// **'Empty Trash Now'**
-  String get l10nUi_b4aa94cd;
-
-  /// No description provided for @l10nUi_625fb26b.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
-  String get l10nUi_625fb26b;
 
   /// No description provided for @l10nUi_363f6fc5.
   ///
@@ -3625,18 +3295,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to load details: {p0}'**
   String l10nUi_f4035317(Object p0);
-
-  /// No description provided for @l10nUi_31e5ab4f.
-  ///
-  /// In en, this message translates to:
-  /// **'Correct'**
-  String get l10nUi_31e5ab4f;
-
-  /// No description provided for @l10nUi_59ef4c9f.
-  ///
-  /// In en, this message translates to:
-  /// **'Incorrect'**
-  String get l10nUi_59ef4c9f;
 
   /// No description provided for @l10nUi_d5ff8264.
   ///
@@ -3740,12 +3398,6 @@ abstract class AppLocalizations {
   /// **'Or enter a custom answer'**
   String get l10nUi_a2fd3dfe;
 
-  /// No description provided for @l10nUi_6b600408.
-  ///
-  /// In en, this message translates to:
-  /// **'Submit'**
-  String get l10nUi_6b600408;
-
   /// No description provided for @l10nUi_8ebb8847.
   ///
   /// In en, this message translates to:
@@ -3776,12 +3428,6 @@ abstract class AppLocalizations {
   /// **'Notification permission not granted; background detection cannot send alerts.'**
   String get l10nUi_a505c442;
 
-  /// No description provided for @l10nUi_d2692ff2.
-  ///
-  /// In en, this message translates to:
-  /// **'Select All'**
-  String get l10nUi_d2692ff2;
-
   /// No description provided for @l10nUi_3336f4b0.
   ///
   /// In en, this message translates to:
@@ -3799,24 +3445,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today\'s Schedule (Small)'**
   String get l10nUi_ed5edd9b;
-
-  /// No description provided for @l10nUi_469db73c.
-  ///
-  /// In en, this message translates to:
-  /// **'Home'**
-  String get l10nUi_469db73c;
-
-  /// No description provided for @l10nUi_ab172850.
-  ///
-  /// In en, this message translates to:
-  /// **'KMU Mail'**
-  String get l10nUi_ab172850;
-
-  /// No description provided for @l10nUi_4c722a9c.
-  ///
-  /// In en, this message translates to:
-  /// **'Schedule'**
-  String get l10nUi_4c722a9c;
 
   /// No description provided for @l10nUi_59dadf9f.
   ///
@@ -3883,6 +3511,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exam answers sent'**
   String get irsExamAnswersSent;
+
+  /// No description provided for @irsNotClassTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Class Time'**
+  String get irsNotClassTimeTitle;
+
+  /// No description provided for @irsNotClassTimeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Please reconnect during class time.'**
+  String get irsNotClassTimeSubtitle;
+
+  /// No description provided for @irsRecheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Recheck'**
+  String get irsRecheck;
+
+  /// No description provided for @irsScoreLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Score: {myScore} / {totalScore}'**
+  String irsScoreLabel(Object myScore, Object totalScore);
+
+  /// No description provided for @irsNotAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Not answered'**
+  String get irsNotAnswered;
+
+  /// No description provided for @irsAnswerNotReleased.
+  ///
+  /// In en, this message translates to:
+  /// **'Not released'**
+  String get irsAnswerNotReleased;
+
+  /// No description provided for @irsCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get irsCorrect;
+
+  /// No description provided for @irsWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect'**
+  String get irsWrong;
+
+  /// No description provided for @irsMyAnswerPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'My answer: {answer}'**
+  String irsMyAnswerPrefix(Object answer);
+
+  /// No description provided for @irsExamDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz Details ({count} questions)'**
+  String irsExamDetailTitle(Object count);
+
+  /// No description provided for @irsStdAnswerNotReleased.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard answer not released yet'**
+  String get irsStdAnswerNotReleased;
+
+  /// No description provided for @irsCorrectAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct answer'**
+  String get irsCorrectAnswer;
+
+  /// No description provided for @irsMyAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'My answer'**
+  String get irsMyAnswer;
+
+  /// No description provided for @irsStdAnswerPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard answer: {answer}'**
+  String irsStdAnswerPrefix(Object answer);
+
+  /// No description provided for @irsContainsImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image: {path}'**
+  String irsContainsImage(Object path);
+
+  /// No description provided for @irsFillInBlank.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill-in-the-blank'**
+  String get irsFillInBlank;
+
+  /// No description provided for @irsImagePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Image Preview'**
+  String get irsImagePreview;
+
+  /// No description provided for @irsImageLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load image'**
+  String get irsImageLoadFailed;
+
+  /// No description provided for @irsRequiredField.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get irsRequiredField;
+
+  /// No description provided for @irsProgressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress: {current} / {total}'**
+  String irsProgressLabel(Object current, Object total);
+
+  /// No description provided for @calendarTypeAssignment.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignment'**
+  String get calendarTypeAssignment;
+
+  /// No description provided for @calendarTypeMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting'**
+  String get calendarTypeMeeting;
+
+  /// No description provided for @calendarTypeHoliday.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday'**
+  String get calendarTypeHoliday;
+
+  /// No description provided for @calendarTypeEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get calendarTypeEvent;
+
+  /// No description provided for @calendarBasicInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic Info'**
+  String get calendarBasicInfo;
+
+  /// No description provided for @calendarTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get calendarTime;
+
+  /// No description provided for @calendarLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get calendarLocation;
+
+  /// No description provided for @calendarType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get calendarType;
+
+  /// No description provided for @calendarAllDay.
+  ///
+  /// In en, this message translates to:
+  /// **'All-day event'**
+  String get calendarAllDay;
+
+  /// No description provided for @calendarYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get calendarYes;
+
+  /// No description provided for @calendarDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get calendarDescription;
+
+  /// No description provided for @calendarSystemInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'System Info'**
+  String get calendarSystemInfo;
+
+  /// No description provided for @calendarSerialNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial No.'**
+  String get calendarSerialNo;
+
+  /// No description provided for @calendarColorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Color Code'**
+  String get calendarColorCode;
+
+  /// No description provided for @mailDeselectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Deselect All'**
+  String get mailDeselectAll;
+
+  /// No description provided for @mailTrashBannerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages in Trash can be opened or selected to restore to Inbox.'**
+  String get mailTrashBannerHint;
+
+  /// No description provided for @mailEmptyTrashConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete all messages in Trash? This action cannot be undone.'**
+  String get mailEmptyTrashConfirm;
+
+  /// No description provided for @mailEmptyTrashNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty Trash Now'**
+  String get mailEmptyTrashNow;
+
+  /// No description provided for @permNeedEnableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable {permissionName}'**
+  String permNeedEnableTitle(Object permissionName);
+
+  /// No description provided for @permNeedEnableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You previously denied this permission. Please open App Settings and enable \"{permissionName}\" manually, then return to the app.'**
+  String permNeedEnableBody(Object permissionName);
+
+  /// No description provided for @routeLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load page'**
+  String get routeLoadFailed;
+
+  /// No description provided for @routeBackHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Home'**
+  String get routeBackHome;
+
+  /// No description provided for @campusLinkWacTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'KMU Portal (WAC)'**
+  String get campusLinkWacTitle;
+
+  /// No description provided for @campusLinkWacSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Course selection, grades, leave & academic services'**
+  String get campusLinkWacSubtitle;
+
+  /// No description provided for @campusLinkElearningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'KMU E-Learning'**
+  String get campusLinkElearningTitle;
+
+  /// No description provided for @campusLinkElearningSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Course materials, assignments, quizzes & announcements'**
+  String get campusLinkElearningSubtitle;
+
+  /// No description provided for @irsAnswerConfirmPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer: {answer}'**
+  String irsAnswerConfirmPrefix(Object answer);
+
+  /// No description provided for @homeGuestUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Test User'**
+  String get homeGuestUser;
 }
 
 class _AppLocalizationsDelegate

@@ -443,7 +443,7 @@ Future<void> _showForgotPasswordDialog(
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            AppLocalizations.of(context).l10nAuto_ba6d93b2,
+                            AppLocalizations.of(context).resetPwSentHeadline,
                             style: theme.textTheme.titleMedium?.copyWith(
                               color: colorScheme.onTertiaryContainer,
                               fontWeight: FontWeight.w700,
@@ -513,13 +513,13 @@ Future<void> _showForgotPasswordDialog(
               ? [
                   FilledButton(
                     onPressed: () => Navigator.pop(ctx),
-                    child: Text(AppLocalizations.of(context).l10nAuto_640ef1a8),
+                    child: Text(AppLocalizations.of(context).commonDone),
                   ),
                 ]
               : [
                   TextButton(
                     onPressed: isSubmitting ? null : () => Navigator.pop(ctx),
-                    child: Text(AppLocalizations.of(context).l10nAuto_fb37b34d),
+                    child: Text(AppLocalizations.of(context).commonCancel),
                   ),
                   FilledButton(
                     onPressed: isSubmitting

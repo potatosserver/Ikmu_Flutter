@@ -858,7 +858,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
                               ),
                               tooltip: _isEditingUrl
                                   ? (AppLocalizations.of(context).l10nAuto_54614be2)
-                                  : (AppLocalizations.of(context).l10nAuto_b15b0520),
+                                  : (AppLocalizations.of(context).commonClose),
                               visualDensity: VisualDensity.compact,
                               onPressed: _isEditingUrl
                                   ? _stopEditingUrl
@@ -893,7 +893,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
                                 ),
                                 tooltip: isLoading
                                     ? (AppLocalizations.of(context).l10nAuto_2efa7673)
-                                    : (AppLocalizations.of(context).l10nAuto_b71299d0),
+                                    : (AppLocalizations.of(context).commonRefresh),
                                 visualDensity: VisualDensity.compact,
                                 onPressed: () {
                                   if (isLoading) {
@@ -1049,7 +1049,7 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
                                   ),
                                   tooltip: isLoading
                                       ? (AppLocalizations.of(context).l10nAuto_2efa7673)
-                                      : (AppLocalizations.of(context).l10nAuto_b71299d0),
+                                      : (AppLocalizations.of(context).commonRefresh),
                                   visualDensity: VisualDensity.compact,
                                   onPressed: () {
                                     if (isLoading) {

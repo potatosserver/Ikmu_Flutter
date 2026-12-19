@@ -85,19 +85,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeQuickActions => '快速功能';
 
   @override
-  String get homeActionCalendar => '行事曆';
-
-  @override
-  String get homeActionClassroom => '場地查詢';
-
-  @override
   String get homeActionLinks => '常用網站';
-
-  @override
-  String get homeActionSchedule => '我的課表';
-
-  @override
-  String get homeActionIrs => 'IRS 答題';
 
   @override
   String get homeActionNews => '最新消息';
@@ -107,9 +95,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get homeActionSettings => '系統設定';
-
-  @override
-  String get settingsTitle => '設定';
 
   @override
   String get settingsGroupAppearance => '外觀與語言';
@@ -122,9 +107,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsAboutApp => '關於 Ikmu Plus';
-
-  @override
-  String get settingsIrsBgOffShort => '未啟用';
 
   @override
   String get settingsIrsBgEmptyShort => '尚未選課';
@@ -144,9 +126,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsTheme => '主題模式';
-
-  @override
-  String get settingsThemeSystem => '系統預設';
 
   @override
   String get settingsThemeLight => '淺色模式';
@@ -233,9 +212,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsClearCacheEmpty => '目前沒有快取資料';
-
-  @override
-  String get settingsClearCacheConfirmTitle => '清除快取';
 
   @override
   String get settingsClearCacheConfirmBody =>
@@ -459,9 +435,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get scheduleExportFailed => '匯出課表圖片失敗';
 
   @override
-  String get calendarTitle => '行事曆';
-
-  @override
   String get calendarToday => '今天';
 
   @override
@@ -492,27 +465,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileStudentRole => '學生';
 
   @override
-  String get classroomTitle => '場地查詢';
-
-  @override
-  String get classroomSearchHint => '搜尋場地名稱、代號、建築…';
-
-  @override
   String get classroomAll => '全部';
-
-  @override
-  String get classroomListView => '列表檢視';
-
-  @override
-  String get classroomGridView => '網格檢視';
-
-  @override
-  String classroomCount(int count) {
-    return '共 $count 個場地';
-  }
-
-  @override
-  String get classroomEmptyTitle => '找不到符合的場地';
 
   @override
   String get irsTitle => 'IRS 答題系統';
@@ -632,9 +585,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get irsPaperFillRemoveQuestion => '減少一題';
 
   @override
-  String get irsPaperFillSubmitting => '送出中…';
-
-  @override
   String get irsPaperFillSubmitAuto => '送出連答（逾時將自動送出）';
 
   @override
@@ -735,12 +685,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupStepPermSubtitle => '為確保上課提醒與 IRS 即時題目通知能準時送達，建議先開啟以下權限。';
 
   @override
-  String get setupPermGranted => '已授權';
-
-  @override
-  String get setupPermAllow => '前往授權';
-
-  @override
   String get setupPermOptionalNote => '你也可以先略過，日後隨時都能在「設定 → 系統權限」中調整。';
 
   @override
@@ -749,9 +693,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get setupStepReminderSubtitle =>
       '依照你的課表自動排程提醒，所有項目之後皆可在「設定 → 上課提醒」修改。';
-
-  @override
-  String get setupStepIrsTitle => 'IRS 背景自動偵測';
 
   @override
   String get setupStepIrsSubtitle => '僅於所選課程的上課時段自動監聽老師發題並通知你，下課後自動停止。';
@@ -767,9 +708,6 @@ class AppLocalizationsZh extends AppLocalizations {
       '目前尚未取得 IRS 課程清單，你仍可先完成設定，之後隨時在「設定 → 背景自動偵測」中新增課程。';
 
   @override
-  String get setupSelectAll => '全選';
-
-  @override
   String get irsBgSearchHint => '搜尋課程名稱或授課老師…';
 
   @override
@@ -783,9 +721,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get welcomeFeatureSchedule => '個人課表';
-
-  @override
-  String get welcomeFeatureReminder => '上課提醒';
 
   @override
   String get welcomeFeatureIrs => 'IRS 即時監控';
@@ -870,9 +805,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mailFolderTrash => '垃圾桶';
-
-  @override
-  String get mailFilterAll => '全部';
 
   @override
   String get mailFilterUnread => '未讀';
@@ -1074,9 +1006,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mailSwipeToggleRead => '切換已讀／未讀';
 
   @override
-  String get mailSwipeDelete => '刪除';
-
-  @override
   String get mailSwipeToggleStar => '切換星號';
 
   @override
@@ -1084,9 +1013,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mailSwipeNone => '無動作';
-
-  @override
-  String get l10nAuto_eec39d58 => '掃描點名 QR Code';
 
   @override
   String get l10nAuto_15728c7c => '個人 QR Code';
@@ -1105,9 +1031,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get l10nAuto_74aec809 => '帳號資訊';
-
-  @override
-  String get l10nAuto_ebac29d3 => '姓名';
 
   @override
   String get l10nAuto_78c34204 => '學號 / 帳號';
@@ -1137,9 +1060,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get l10nAuto_9a476449 => '開啟個人網站';
 
   @override
-  String get l10nAuto_40148d71 => '關於 Ikmu Plus';
-
-  @override
   String get l10nAuto_8c2c017a => '封測指南';
 
   @override
@@ -1152,13 +1072,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get l10nAuto_1e21fe37 => '版本日誌';
 
   @override
-  String get l10nAuto_f5e8e4da => '功能、提醒與權限';
-
-  @override
   String get l10nAuto_1a5ed0ee => '智慧與輔助功能';
-
-  @override
-  String get l10nAuto_244503ab => '依課表智慧推薦課程';
 
   @override
   String get l10nAuto_8434919f => 'Exam Suite 輔助套件';
@@ -1170,19 +1084,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get l10nAuto_87050f4d => '密碼重設';
 
   @override
-  String get l10nAuto_ba6d93b2 => '已成功送出通知信！';
-
-  @override
   String get l10nAuto_26d1d318 => '職號／學號';
 
   @override
   String get l10nAuto_746bd0e9 => '請輸入職號或學號';
-
-  @override
-  String get l10nAuto_640ef1a8 => '完成';
-
-  @override
-  String get l10nAuto_fb37b34d => '取消';
 
   @override
   String get l10nAuto_8bd8c307 => '送出';
@@ -1221,9 +1126,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get l10nAuto_165fbcee => '教室';
 
   @override
-  String get l10nAuto_b15b0520 => '關閉';
-
-  @override
   String get l10nAuto_f951c6f9 => '精簡顯示今日課程與時間';
 
   @override
@@ -1254,33 +1156,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get l10nAuto_cd93d11d => 'yyyy 年 M 月 d 日 EEEE';
 
   @override
-  String get l10nUi_b04c170b => '關閉';
-
-  @override
-  String get l10nUi_edb07540 => '學生';
-
-  @override
-  String get l10nUi_9a96400e => '週一';
-
-  @override
-  String get l10nUi_a89f2f86 => '週二';
-
-  @override
-  String get l10nUi_a16fdaae => '週三';
-
-  @override
-  String get l10nUi_e316f399 => '週四';
-
-  @override
-  String get l10nUi_c1e2b7ec => '週五';
-
-  @override
-  String get l10nUi_fc8b19df => '週六';
-
-  @override
-  String get l10nUi_1171f581 => '週日';
-
-  @override
   String get l10nUi_ca5e8d48 => '還原至收件匣';
 
   @override
@@ -1288,9 +1163,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get l10nUi_0acb6831 => '已永久刪除信件';
-
-  @override
-  String get l10nUi_0bad9f02 => '以離線模式進入';
 
   @override
   String get l10nUi_43bd7c46 => '連線逾時';
@@ -1305,9 +1177,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get l10nUi_cd0c8358 => '目前無課程';
 
   @override
-  String get l10nUi_2775e30f => '請稍後再試或下拉重新整理';
-
-  @override
   String get l10nUi_4ed5f9a4 => '題目';
 
   @override
@@ -1315,9 +1184,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get l10nUi_6b078ba1 => '作答';
-
-  @override
-  String get l10nUi_029c0df6 => '設定';
 
   @override
   String get l10nAuto_ed170098 => '於 E-Learning 注入 Exam Suite 面板';
@@ -1576,9 +1442,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get l10nAuto_893e616b => '最新消息';
-
-  @override
   String get l10nAuto_a7d60b55 => '搜尋公告標題...';
 
   @override
@@ -1592,9 +1455,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get l10nAuto_34741383 => '我的收藏';
-
-  @override
-  String get l10nAuto_740d9f23 => '重試';
 
   @override
   String get l10nAuto_3d3798de => '目前沒有公告資料';
@@ -1669,9 +1529,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get l10nAuto_aa52605b => '新增';
 
   @override
-  String get l10nAuto_d4e2108e => '常用網站';
-
-  @override
   String get l10nAuto_c5742048 => '新增網站';
 
   @override
@@ -1743,9 +1600,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get l10nAuto_2efa7673 => '停止';
 
   @override
-  String get l10nAuto_b71299d0 => '重新整理';
-
-  @override
   String get l10nAuto_6d6aba0d => '搜尋或輸入網址';
 
   @override
@@ -1759,12 +1613,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get l10nAuto_0fc95715 => '複製網址';
-
-  @override
-  String get l10nAuto_de84e25e => '隱私權政策';
-
-  @override
-  String get l10nAuto_3bb26f48 => '服務條款';
 
   @override
   String get l10nAuto_99a6d0f3 => '無法從 GitHub 載入文件';
@@ -1816,12 +1664,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get l10nUi_299874e1 => '事件 ID';
 
   @override
-  String get l10nUi_55ad5a36 => 'IRS 答題';
-
-  @override
-  String get l10nUi_3d2b6505 => '重試';
-
-  @override
   String get l10nUi_5a5b17da => '無課表時段';
 
   @override
@@ -1839,15 +1681,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get l10nUi_df360c78 => '取消星號';
-
-  @override
-  String get l10nUi_68f36b6c => '移至收件匣';
-
-  @override
-  String get l10nUi_b4aa94cd => '立即清空垃圾桶';
-
-  @override
-  String get l10nUi_625fb26b => '取消';
 
   @override
   String get l10nUi_363f6fc5 => '永久清空';
@@ -1884,12 +1717,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String l10nUi_f4035317(Object p0) {
     return '載入詳情失敗：$p0';
   }
-
-  @override
-  String get l10nUi_31e5ab4f => '答對';
-
-  @override
-  String get l10nUi_59ef4c9f => '答錯';
 
   @override
   String get l10nUi_d5ff8264 => '查看子題圖片';
@@ -1947,9 +1774,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get l10nUi_a2fd3dfe => '或輸入自訂答案';
 
   @override
-  String get l10nUi_6b600408 => '送出';
-
-  @override
   String get l10nUi_8ebb8847 => '請輸入答案';
 
   @override
@@ -1967,9 +1791,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get l10nUi_a505c442 => '尚未授權通知權限，背景偵測到新題目時將無法發出通知提醒';
 
   @override
-  String get l10nUi_d2692ff2 => '全選';
-
-  @override
   String get l10nUi_3336f4b0 => '搜尋課程名稱或授課老師...';
 
   @override
@@ -1977,15 +1798,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get l10nUi_ed5edd9b => '今日課表（小）';
-
-  @override
-  String get l10nUi_469db73c => '首頁';
-
-  @override
-  String get l10nUi_ab172850 => '校園信箱';
-
-  @override
-  String get l10nUi_4c722a9c => '課表';
 
   @override
   String get l10nUi_59dadf9f => '問卷不存在';
@@ -2021,4 +1833,166 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get irsExamAnswersSent => '試卷答案已發送';
+
+  @override
+  String get irsNotClassTimeTitle => '非上課時間';
+
+  @override
+  String get irsNotClassTimeSubtitle => '請於上課時間再重新連線。';
+
+  @override
+  String get irsRecheck => '重新檢查';
+
+  @override
+  String irsScoreLabel(Object myScore, Object totalScore) {
+    return '得分：$myScore / $totalScore';
+  }
+
+  @override
+  String get irsNotAnswered => '未作答';
+
+  @override
+  String get irsAnswerNotReleased => '尚未公佈';
+
+  @override
+  String get irsCorrect => '答對';
+
+  @override
+  String get irsWrong => '答錯';
+
+  @override
+  String irsMyAnswerPrefix(Object answer) {
+    return '我的答案：$answer';
+  }
+
+  @override
+  String irsExamDetailTitle(Object count) {
+    return '試卷詳情 (共 $count 小題)';
+  }
+
+  @override
+  String get irsStdAnswerNotReleased => '尚未公佈標準答案';
+
+  @override
+  String get irsCorrectAnswer => '正確答案';
+
+  @override
+  String get irsMyAnswer => '我的答案';
+
+  @override
+  String irsStdAnswerPrefix(Object answer) {
+    return '標準答案：$answer';
+  }
+
+  @override
+  String irsContainsImage(Object path) {
+    return '含圖片：$path';
+  }
+
+  @override
+  String get irsFillInBlank => '填空作答';
+
+  @override
+  String get irsImagePreview => '圖片預覽';
+
+  @override
+  String get irsImageLoadFailed => '無法載入圖片';
+
+  @override
+  String get irsRequiredField => '必填';
+
+  @override
+  String irsProgressLabel(Object current, Object total) {
+    return '進度：$current / $total';
+  }
+
+  @override
+  String get calendarTypeAssignment => '作業';
+
+  @override
+  String get calendarTypeMeeting => '會議';
+
+  @override
+  String get calendarTypeHoliday => '假期';
+
+  @override
+  String get calendarTypeEvent => '活動';
+
+  @override
+  String get calendarBasicInfo => '基本資訊';
+
+  @override
+  String get calendarTime => '時間';
+
+  @override
+  String get calendarLocation => '地點';
+
+  @override
+  String get calendarType => '類型';
+
+  @override
+  String get calendarAllDay => '全天事件';
+
+  @override
+  String get calendarYes => '是';
+
+  @override
+  String get calendarDescription => '詳細說明';
+
+  @override
+  String get calendarSystemInfo => '系統資訊';
+
+  @override
+  String get calendarSerialNo => '序號';
+
+  @override
+  String get calendarColorCode => '顏色代碼';
+
+  @override
+  String get mailDeselectAll => '取消全選';
+
+  @override
+  String get mailTrashBannerHint => '垃圾桶中的信件可開啟或選取後還原至收件匣。';
+
+  @override
+  String get mailEmptyTrashConfirm => '確定要永久刪除垃圾桶中的所有信件嗎？此動作無法復原。';
+
+  @override
+  String get mailEmptyTrashNow => '立即清空垃圾桶';
+
+  @override
+  String permNeedEnableTitle(Object permissionName) {
+    return '需要開啟$permissionName';
+  }
+
+  @override
+  String permNeedEnableBody(Object permissionName) {
+    return '您先前已拒絕此權限，系統無法再次彈出授權視窗。請前往應用程式設定手動開啟「$permissionName」，完成後返回即可生效。';
+  }
+
+  @override
+  String get routeLoadFailed => '頁面載入失敗';
+
+  @override
+  String get routeBackHome => '返回首頁';
+
+  @override
+  String get campusLinkWacTitle => '校務資訊系統（WAC）';
+
+  @override
+  String get campusLinkWacSubtitle => '選課、成績、請假與各項教務／學務整合系統';
+
+  @override
+  String get campusLinkElearningTitle => '數位學習平台';
+
+  @override
+  String get campusLinkElearningSubtitle => '課程教材、作業繳交、線上測驗與課程公告';
+
+  @override
+  String irsAnswerConfirmPrefix(Object answer) {
+    return '答案：$answer';
+  }
+
+  @override
+  String get homeGuestUser => '測試用戶';
 }

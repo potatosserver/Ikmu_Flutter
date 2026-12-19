@@ -7,6 +7,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../l10n/app_localizations.dart';
+
 import 'notification_service.dart';
 
 /// 權限請求結果分類
@@ -128,21 +130,21 @@ class AppPermissionService {
           size: 32,
           color: Theme.of(ctx).colorScheme.primary,
         ),
-        title: Text('需要開啟$permissionName'),
+        title: Text(AppLocalizations.of(ctx).permNeedEnableTitle(permissionName)),
         content: Text(
-          '您先前已拒絕此權限，系統無法再次彈出授權視窗。請前往應用程式設定手動開啟「$permissionName」，完成後返回即可生效。',
+          AppLocalizations.of(ctx).permNeedEnableBody(permissionName),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('稍後再說'),
+            child: Text(AppLocalizations.of(ctx).commonLater),
           ),
           FilledButton(
             onPressed: () async {
               Navigator.pop(ctx);
               await openSystemSettings();
             },
-            child: const Text('前往設定'),
+            child: Text(AppLocalizations.of(ctx).commonOpenSettings),
           ),
         ],
       ),
