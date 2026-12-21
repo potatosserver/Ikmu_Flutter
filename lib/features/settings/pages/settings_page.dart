@@ -17,6 +17,7 @@ import '../../../shared/widgets/google_play_icon.dart';
 import '../../../shared/widgets/setting_group_card.dart';
 import 'about_page.dart';
 import 'appearance_settings_page.dart';
+import 'language_selection_page.dart';
 import 'account_center_page.dart';
 import 'features_settings_page.dart';
 import '../../courses/pages/my_schedule_page.dart';
@@ -124,7 +125,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   icon: Icons.palette_outlined,
                   title: l10n.settingsTheme,
                   trailing: _buildValueChevron(_themeLabel(themeMode, l10n)),
-                  onTap: () => Navigator.of(context).push(
+                  onTap: () => Navigator.of(context, rootNavigator: true).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const AppearanceSettingsPage(),
                     ),
@@ -134,14 +135,18 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   icon: Icons.language_outlined,
                   title: l10n.settingsLanguage,
                   trailing: _buildValueChevron(_localeLabel(appLocale, l10n)),
-                  onTap: () => context.push(RoutePaths.settingsLanguage),
+                  onTap: () => Navigator.of(context, rootNavigator: true).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const LanguageSelectionPage(),
+                    ),
+                  ),
                 ),
                 _buildItem(
                   icon: Icons.tune_rounded,
                   title: AppLocalizations.of(context).l10nAuto_75bb0ced,
                   subtitle: AppLocalizations.of(context).l10nAuto_b64ca73b,
                   trailing: _buildValueChevron(null),
-                  onTap: () => Navigator.of(context).push(
+                  onTap: () => Navigator.of(context, rootNavigator: true).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const FeaturesSettingsPage(),
                     ),
@@ -159,7 +164,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   title: AppLocalizations.of(context).l10nAuto_83e113c3,
                   subtitle: AppLocalizations.of(context).l10nAuto_824b481f,
                   trailing: _buildValueChevron(null),
-                  onTap: () => Navigator.of(context).push(
+                  onTap: () => Navigator.of(context, rootNavigator: true).push(
                     MaterialPageRoute<void>(
                       builder: (_) => AccountCenterPage(
                         onResetPassword: (ctx) => _showResetPasswordDialog(
@@ -185,7 +190,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   icon: Icons.info_outline_rounded,
                   title: l10n.settingsAboutApp,
                   trailing: _buildValueChevron(_versionShort),
-                  onTap: () => Navigator.of(context).push(
+                  onTap: () => Navigator.of(context, rootNavigator: true).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const AboutPage(),
                     ),

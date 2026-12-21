@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'calendar_models.dart';
@@ -9,95 +9,75 @@ part of 'calendar_models.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-CalendarEventType _$CalendarEventTypeFromJson(Map<String, dynamic> json) {
-  return _CalendarEventType.fromJson(json);
-}
 
 /// @nodoc
 mixin _$CalendarEventType {
-  String get code => throw _privateConstructorUsedError;
-  String get name => throw _privateConstructorUsedError;
-  String get color => throw _privateConstructorUsedError;
-  String get icon => throw _privateConstructorUsedError;
+  String get code;
+  String get name;
+  String get color;
+  String get icon;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $CalendarEventTypeCopyWith<CalendarEventType> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $CalendarEventTypeCopyWith<$Res> {
-  factory $CalendarEventTypeCopyWith(
-          CalendarEventType value, $Res Function(CalendarEventType) then) =
-      _$CalendarEventTypeCopyWithImpl<$Res, CalendarEventType>;
-  @useResult
-  $Res call({String code, String name, String color, String icon});
-}
-
-/// @nodoc
-class _$CalendarEventTypeCopyWithImpl<$Res, $Val extends CalendarEventType>
-    implements $CalendarEventTypeCopyWith<$Res> {
-  _$CalendarEventTypeCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of CalendarEventType
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $CalendarEventTypeCopyWith<CalendarEventType> get copyWith =>
+      _$CalendarEventTypeCopyWithImpl<CalendarEventType>(
+          this as CalendarEventType, _$identity);
+
+  /// Serializes this CalendarEventType to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? code = null,
-    Object? name = null,
-    Object? color = null,
-    Object? icon = null,
-  }) {
-    return _then(_value.copyWith(
-      code: null == code
-          ? _value.code
-          : code // ignore: cast_nullable_to_non_nullable
-              as String,
-      name: null == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
-              as String,
-      color: null == color
-          ? _value.color
-          : color // ignore: cast_nullable_to_non_nullable
-              as String,
-      icon: null == icon
-          ? _value.icon
-          : icon // ignore: cast_nullable_to_non_nullable
-              as String,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as CalendarEventType;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is CalendarEventType &&
+            (identical(other.code, _this.code) || other.code == _this.code) &&
+            (identical(other.name, _this.name) || other.name == _this.name) &&
+            (identical(other.color, _this.color) ||
+                other.color == _this.color) &&
+            (identical(other.icon, _this.icon) || other.icon == _this.icon));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as CalendarEventType;
+    return Object.hash(
+        runtimeType, _this.code, _this.name, _this.color, _this.icon);
+  }
+
+  @override
+  String toString() {
+    final _this = this as CalendarEventType;
+    return 'CalendarEventType(code: ${_this.code}, name: ${_this.name}, color: ${_this.color}, icon: ${_this.icon})';
   }
 }
 
 /// @nodoc
-abstract class _$$CalendarEventTypeImplCopyWith<$Res>
-    implements $CalendarEventTypeCopyWith<$Res> {
-  factory _$$CalendarEventTypeImplCopyWith(_$CalendarEventTypeImpl value,
-          $Res Function(_$CalendarEventTypeImpl) then) =
-      __$$CalendarEventTypeImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $CalendarEventTypeCopyWith<$Res> {
+  factory $CalendarEventTypeCopyWith(
+          CalendarEventType value, $Res Function(CalendarEventType) _then) =
+      _$CalendarEventTypeCopyWithImpl;
   @useResult
   $Res call({String code, String name, String color, String icon});
 }
 
 /// @nodoc
-class __$$CalendarEventTypeImplCopyWithImpl<$Res>
-    extends _$CalendarEventTypeCopyWithImpl<$Res, _$CalendarEventTypeImpl>
-    implements _$$CalendarEventTypeImplCopyWith<$Res> {
-  __$$CalendarEventTypeImplCopyWithImpl(_$CalendarEventTypeImpl _value,
-      $Res Function(_$CalendarEventTypeImpl) _then)
-      : super(_value, _then);
+class _$CalendarEventTypeCopyWithImpl<$Res>
+    implements $CalendarEventTypeCopyWith<$Res> {
+  _$CalendarEventTypeCopyWithImpl(this._self, this._then);
 
+  final CalendarEventType _self;
+  final $Res Function(CalendarEventType) _then;
+
+  /// Create a copy of CalendarEventType
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -106,38 +86,197 @@ class __$$CalendarEventTypeImplCopyWithImpl<$Res>
     Object? color = null,
     Object? icon = null,
   }) {
-    return _then(_$CalendarEventTypeImpl(
+    return _then(CalendarEventType(
       code: null == code
-          ? _value.code
+          ? _self.code
           : code // ignore: cast_nullable_to_non_nullable
               as String,
       name: null == name
-          ? _value.name
+          ? _self.name
           : name // ignore: cast_nullable_to_non_nullable
               as String,
       color: null == color
-          ? _value.color
+          ? _self.color
           : color // ignore: cast_nullable_to_non_nullable
               as String,
       icon: null == icon
-          ? _value.icon
+          ? _self.icon
           : icon // ignore: cast_nullable_to_non_nullable
               as String,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [CalendarEventType].
+extension CalendarEventTypePatterns on CalendarEventType {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_CalendarEventType value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _CalendarEventType() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_CalendarEventType value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _CalendarEventType():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_CalendarEventType value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _CalendarEventType() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(String code, String name, String color, String icon)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _CalendarEventType() when $default != null:
+        return $default(_that.code, _that.name, _that.color, _that.icon);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(String code, String name, String color, String icon)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _CalendarEventType():
+        return $default(_that.code, _that.name, _that.color, _that.icon);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(String code, String name, String color, String icon)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _CalendarEventType() when $default != null:
+        return $default(_that.code, _that.name, _that.color, _that.icon);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$CalendarEventTypeImpl implements _CalendarEventType {
-  const _$CalendarEventTypeImpl(
+class _CalendarEventType implements CalendarEventType {
+  const _CalendarEventType(
       {required this.code,
       required this.name,
       required this.color,
       this.icon = ''});
-
-  factory _$CalendarEventTypeImpl.fromJson(Map<String, dynamic> json) =>
-      _$$CalendarEventTypeImplFromJson(json);
+  factory _CalendarEventType.fromJson(Map<String, dynamic> json) =>
+      _$CalendarEventTypeFromJson(json);
 
   @override
   final String code;
@@ -149,175 +288,168 @@ class _$CalendarEventTypeImpl implements _CalendarEventType {
   @JsonKey()
   final String icon;
 
+  /// Create a copy of CalendarEventType
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'CalendarEventType(code: $code, name: $name, color: $color, icon: $icon)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$CalendarEventTypeCopyWith<_CalendarEventType> get copyWith =>
+      __$CalendarEventTypeCopyWithImpl<_CalendarEventType>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$CalendarEventTypeToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$CalendarEventTypeImpl &&
+            other is _CalendarEventType &&
             (identical(other.code, code) || other.code == code) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.color, color) || other.color == color) &&
             (identical(other.icon, icon) || other.icon == icon));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, code, name, color, icon);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$CalendarEventTypeImplCopyWith<_$CalendarEventTypeImpl> get copyWith =>
-      __$$CalendarEventTypeImplCopyWithImpl<_$CalendarEventTypeImpl>(
-          this, _$identity);
+  int get hashCode {
+    return Object.hash(runtimeType, code, name, color, icon);
+  }
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$CalendarEventTypeImplToJson(
-      this,
-    );
+  String toString() {
+    return 'CalendarEventType(code: $code, name: $name, color: $color, icon: $icon)';
   }
 }
 
-abstract class _CalendarEventType implements CalendarEventType {
-  const factory _CalendarEventType(
-      {required final String code,
-      required final String name,
-      required final String color,
-      final String icon}) = _$CalendarEventTypeImpl;
+/// @nodoc
+abstract mixin class _$CalendarEventTypeCopyWith<$Res>
+    implements $CalendarEventTypeCopyWith<$Res> {
+  factory _$CalendarEventTypeCopyWith(
+          _CalendarEventType value, $Res Function(_CalendarEventType) _then) =
+      __$CalendarEventTypeCopyWithImpl;
+  @override
+  @useResult
+  $Res call({String code, String name, String color, String icon});
+}
 
-  factory _CalendarEventType.fromJson(Map<String, dynamic> json) =
-      _$CalendarEventTypeImpl.fromJson;
+/// @nodoc
+class __$CalendarEventTypeCopyWithImpl<$Res>
+    implements _$CalendarEventTypeCopyWith<$Res> {
+  __$CalendarEventTypeCopyWithImpl(this._self, this._then);
 
+  final _CalendarEventType _self;
+  final $Res Function(_CalendarEventType) _then;
+
+  /// Create a copy of CalendarEventType
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String get code;
-  @override
-  String get name;
-  @override
-  String get color;
-  @override
-  String get icon;
-  @override
-  @JsonKey(ignore: true)
-  _$$CalendarEventTypeImplCopyWith<_$CalendarEventTypeImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? code = null,
+    Object? name = null,
+    Object? color = null,
+    Object? icon = null,
+  }) {
+    return _then(_CalendarEventType(
+      code: null == code
+          ? _self.code
+          : code // ignore: cast_nullable_to_non_nullable
+              as String,
+      name: null == name
+          ? _self.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String,
+      color: null == color
+          ? _self.color
+          : color // ignore: cast_nullable_to_non_nullable
+              as String,
+      icon: null == icon
+          ? _self.icon
+          : icon // ignore: cast_nullable_to_non_nullable
+              as String,
+    ));
+  }
 }
 
 /// @nodoc
 mixin _$CalendarState {
-  CalendarView get currentView => throw _privateConstructorUsedError;
-  DateTime? get currentMonth =>
-      throw _privateConstructorUsedError; // 月檢視：當前月份 (第一天)
-  DateTime? get currentWeekStart =>
-      throw _privateConstructorUsedError; // 週檢視：週起始日 (週日)
-  DateTime? get currentDay => throw _privateConstructorUsedError; // 日檢視：當前日期
-  Map<String, List<CalendarEvent>> get eventsCache =>
-      throw _privateConstructorUsedError; // dateStr -> events
-  Map<String, int> get cacheTimestamps =>
-      throw _privateConstructorUsedError; // dateStr -> timestamp
-  bool get isLoading => throw _privateConstructorUsedError;
-  String? get error => throw _privateConstructorUsedError;
-  bool get isOffline => throw _privateConstructorUsedError;
+  CalendarView get currentView;
+  DateTime? get currentMonth;
+  DateTime? get currentWeekStart;
+  DateTime? get currentDay;
+  Map<String, List<CalendarEvent>> get eventsCache;
+  Map<String, int> get cacheTimestamps;
+  bool get isLoading;
+  String? get error;
+  bool get isOffline;
 
-  @JsonKey(ignore: true)
-  $CalendarStateCopyWith<CalendarState> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $CalendarStateCopyWith<$Res> {
-  factory $CalendarStateCopyWith(
-          CalendarState value, $Res Function(CalendarState) then) =
-      _$CalendarStateCopyWithImpl<$Res, CalendarState>;
-  @useResult
-  $Res call(
-      {CalendarView currentView,
-      DateTime? currentMonth,
-      DateTime? currentWeekStart,
-      DateTime? currentDay,
-      Map<String, List<CalendarEvent>> eventsCache,
-      Map<String, int> cacheTimestamps,
-      bool isLoading,
-      String? error,
-      bool isOffline});
-}
-
-/// @nodoc
-class _$CalendarStateCopyWithImpl<$Res, $Val extends CalendarState>
-    implements $CalendarStateCopyWith<$Res> {
-  _$CalendarStateCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of CalendarState
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $CalendarStateCopyWith<CalendarState> get copyWith =>
+      _$CalendarStateCopyWithImpl<CalendarState>(
+          this as CalendarState, _$identity);
+
   @override
-  $Res call({
-    Object? currentView = null,
-    Object? currentMonth = freezed,
-    Object? currentWeekStart = freezed,
-    Object? currentDay = freezed,
-    Object? eventsCache = null,
-    Object? cacheTimestamps = null,
-    Object? isLoading = null,
-    Object? error = freezed,
-    Object? isOffline = null,
-  }) {
-    return _then(_value.copyWith(
-      currentView: null == currentView
-          ? _value.currentView
-          : currentView // ignore: cast_nullable_to_non_nullable
-              as CalendarView,
-      currentMonth: freezed == currentMonth
-          ? _value.currentMonth
-          : currentMonth // ignore: cast_nullable_to_non_nullable
-              as DateTime?,
-      currentWeekStart: freezed == currentWeekStart
-          ? _value.currentWeekStart
-          : currentWeekStart // ignore: cast_nullable_to_non_nullable
-              as DateTime?,
-      currentDay: freezed == currentDay
-          ? _value.currentDay
-          : currentDay // ignore: cast_nullable_to_non_nullable
-              as DateTime?,
-      eventsCache: null == eventsCache
-          ? _value.eventsCache
-          : eventsCache // ignore: cast_nullable_to_non_nullable
-              as Map<String, List<CalendarEvent>>,
-      cacheTimestamps: null == cacheTimestamps
-          ? _value.cacheTimestamps
-          : cacheTimestamps // ignore: cast_nullable_to_non_nullable
-              as Map<String, int>,
-      isLoading: null == isLoading
-          ? _value.isLoading
-          : isLoading // ignore: cast_nullable_to_non_nullable
-              as bool,
-      error: freezed == error
-          ? _value.error
-          : error // ignore: cast_nullable_to_non_nullable
-              as String?,
-      isOffline: null == isOffline
-          ? _value.isOffline
-          : isOffline // ignore: cast_nullable_to_non_nullable
-              as bool,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as CalendarState;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is CalendarState &&
+            (identical(other.currentView, _this.currentView) ||
+                other.currentView == _this.currentView) &&
+            (identical(other.currentMonth, _this.currentMonth) ||
+                other.currentMonth == _this.currentMonth) &&
+            (identical(other.currentWeekStart, _this.currentWeekStart) ||
+                other.currentWeekStart == _this.currentWeekStart) &&
+            (identical(other.currentDay, _this.currentDay) ||
+                other.currentDay == _this.currentDay) &&
+            const DeepCollectionEquality()
+                .equals(other.eventsCache, _this.eventsCache) &&
+            const DeepCollectionEquality()
+                .equals(other.cacheTimestamps, _this.cacheTimestamps) &&
+            (identical(other.isLoading, _this.isLoading) ||
+                other.isLoading == _this.isLoading) &&
+            (identical(other.error, _this.error) ||
+                other.error == _this.error) &&
+            (identical(other.isOffline, _this.isOffline) ||
+                other.isOffline == _this.isOffline));
+  }
+
+  @override
+  int get hashCode {
+    final _this = this as CalendarState;
+    return Object.hash(
+        runtimeType,
+        _this.currentView,
+        _this.currentMonth,
+        _this.currentWeekStart,
+        _this.currentDay,
+        const DeepCollectionEquality().hash(_this.eventsCache),
+        const DeepCollectionEquality().hash(_this.cacheTimestamps),
+        _this.isLoading,
+        _this.error,
+        _this.isOffline);
+  }
+
+  @override
+  String toString() {
+    final _this = this as CalendarState;
+    return 'CalendarState(currentView: ${_this.currentView}, currentMonth: ${_this.currentMonth}, currentWeekStart: ${_this.currentWeekStart}, currentDay: ${_this.currentDay}, eventsCache: ${_this.eventsCache}, cacheTimestamps: ${_this.cacheTimestamps}, isLoading: ${_this.isLoading}, error: ${_this.error}, isOffline: ${_this.isOffline})';
   }
 }
 
 /// @nodoc
-abstract class _$$CalendarStateImplCopyWith<$Res>
-    implements $CalendarStateCopyWith<$Res> {
-  factory _$$CalendarStateImplCopyWith(
-          _$CalendarStateImpl value, $Res Function(_$CalendarStateImpl) then) =
-      __$$CalendarStateImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $CalendarStateCopyWith<$Res> {
+  factory $CalendarStateCopyWith(
+          CalendarState value, $Res Function(CalendarState) _then) =
+      _$CalendarStateCopyWithImpl;
   @useResult
   $Res call(
       {CalendarView currentView,
@@ -332,13 +464,15 @@ abstract class _$$CalendarStateImplCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$CalendarStateImplCopyWithImpl<$Res>
-    extends _$CalendarStateCopyWithImpl<$Res, _$CalendarStateImpl>
-    implements _$$CalendarStateImplCopyWith<$Res> {
-  __$$CalendarStateImplCopyWithImpl(
-      _$CalendarStateImpl _value, $Res Function(_$CalendarStateImpl) _then)
-      : super(_value, _then);
+class _$CalendarStateCopyWithImpl<$Res>
+    implements $CalendarStateCopyWith<$Res> {
+  _$CalendarStateCopyWithImpl(this._self, this._then);
 
+  final CalendarState _self;
+  final $Res Function(CalendarState) _then;
+
+  /// Create a copy of CalendarState
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -352,57 +486,271 @@ class __$$CalendarStateImplCopyWithImpl<$Res>
     Object? error = freezed,
     Object? isOffline = null,
   }) {
-    return _then(_$CalendarStateImpl(
+    return _then(CalendarState(
       currentView: null == currentView
-          ? _value.currentView
+          ? _self.currentView
           : currentView // ignore: cast_nullable_to_non_nullable
               as CalendarView,
       currentMonth: freezed == currentMonth
-          ? _value.currentMonth
+          ? _self.currentMonth
           : currentMonth // ignore: cast_nullable_to_non_nullable
               as DateTime?,
       currentWeekStart: freezed == currentWeekStart
-          ? _value.currentWeekStart
+          ? _self.currentWeekStart
           : currentWeekStart // ignore: cast_nullable_to_non_nullable
               as DateTime?,
       currentDay: freezed == currentDay
-          ? _value.currentDay
+          ? _self.currentDay
           : currentDay // ignore: cast_nullable_to_non_nullable
               as DateTime?,
       eventsCache: null == eventsCache
-          ? _value._eventsCache
+          ? _self.eventsCache
           : eventsCache // ignore: cast_nullable_to_non_nullable
               as Map<String, List<CalendarEvent>>,
       cacheTimestamps: null == cacheTimestamps
-          ? _value._cacheTimestamps
+          ? _self.cacheTimestamps
           : cacheTimestamps // ignore: cast_nullable_to_non_nullable
               as Map<String, int>,
       isLoading: null == isLoading
-          ? _value.isLoading
+          ? _self.isLoading
           : isLoading // ignore: cast_nullable_to_non_nullable
               as bool,
       error: freezed == error
-          ? _value.error
+          ? _self.error
           : error // ignore: cast_nullable_to_non_nullable
               as String?,
       isOffline: null == isOffline
-          ? _value.isOffline
+          ? _self.isOffline
           : isOffline // ignore: cast_nullable_to_non_nullable
               as bool,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [CalendarState].
+extension CalendarStatePatterns on CalendarState {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_CalendarState value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _CalendarState() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_CalendarState value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _CalendarState():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_CalendarState value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _CalendarState() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            CalendarView currentView,
+            DateTime? currentMonth,
+            DateTime? currentWeekStart,
+            DateTime? currentDay,
+            Map<String, List<CalendarEvent>> eventsCache,
+            Map<String, int> cacheTimestamps,
+            bool isLoading,
+            String? error,
+            bool isOffline)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _CalendarState() when $default != null:
+        return $default(
+            _that.currentView,
+            _that.currentMonth,
+            _that.currentWeekStart,
+            _that.currentDay,
+            _that.eventsCache,
+            _that.cacheTimestamps,
+            _that.isLoading,
+            _that.error,
+            _that.isOffline);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            CalendarView currentView,
+            DateTime? currentMonth,
+            DateTime? currentWeekStart,
+            DateTime? currentDay,
+            Map<String, List<CalendarEvent>> eventsCache,
+            Map<String, int> cacheTimestamps,
+            bool isLoading,
+            String? error,
+            bool isOffline)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _CalendarState():
+        return $default(
+            _that.currentView,
+            _that.currentMonth,
+            _that.currentWeekStart,
+            _that.currentDay,
+            _that.eventsCache,
+            _that.cacheTimestamps,
+            _that.isLoading,
+            _that.error,
+            _that.isOffline);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            CalendarView currentView,
+            DateTime? currentMonth,
+            DateTime? currentWeekStart,
+            DateTime? currentDay,
+            Map<String, List<CalendarEvent>> eventsCache,
+            Map<String, int> cacheTimestamps,
+            bool isLoading,
+            String? error,
+            bool isOffline)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _CalendarState() when $default != null:
+        return $default(
+            _that.currentView,
+            _that.currentMonth,
+            _that.currentWeekStart,
+            _that.currentDay,
+            _that.eventsCache,
+            _that.cacheTimestamps,
+            _that.isLoading,
+            _that.error,
+            _that.isOffline);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 
-class _$CalendarStateImpl implements _CalendarState {
-  const _$CalendarStateImpl(
+class _CalendarState implements CalendarState {
+  const _CalendarState(
       {this.currentView = CalendarView.month,
       this.currentMonth,
       this.currentWeekStart,
       this.currentDay,
-      final Map<String, List<CalendarEvent>> eventsCache = const {},
-      final Map<String, int> cacheTimestamps = const {},
+      Map<String, List<CalendarEvent>> eventsCache = const {},
+      Map<String, int> cacheTimestamps = const {},
       this.isLoading = false,
       this.error,
       this.isOffline = false})
@@ -414,15 +762,11 @@ class _$CalendarStateImpl implements _CalendarState {
   final CalendarView currentView;
   @override
   final DateTime? currentMonth;
-// 月檢視：當前月份 (第一天)
   @override
   final DateTime? currentWeekStart;
-// 週檢視：週起始日 (週日)
   @override
   final DateTime? currentDay;
-// 日檢視：當前日期
   final Map<String, List<CalendarEvent>> _eventsCache;
-// 日檢視：當前日期
   @override
   @JsonKey()
   Map<String, List<CalendarEvent>> get eventsCache {
@@ -431,9 +775,7 @@ class _$CalendarStateImpl implements _CalendarState {
     return EqualUnmodifiableMapView(_eventsCache);
   }
 
-// dateStr -> events
   final Map<String, int> _cacheTimestamps;
-// dateStr -> events
   @override
   @JsonKey()
   Map<String, int> get cacheTimestamps {
@@ -442,7 +784,6 @@ class _$CalendarStateImpl implements _CalendarState {
     return EqualUnmodifiableMapView(_cacheTimestamps);
   }
 
-// dateStr -> timestamp
   @override
   @JsonKey()
   final bool isLoading;
@@ -452,16 +793,19 @@ class _$CalendarStateImpl implements _CalendarState {
   @JsonKey()
   final bool isOffline;
 
+  /// Create a copy of CalendarState
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'CalendarState(currentView: $currentView, currentMonth: $currentMonth, currentWeekStart: $currentWeekStart, currentDay: $currentDay, eventsCache: $eventsCache, cacheTimestamps: $cacheTimestamps, isLoading: $isLoading, error: $error, isOffline: $isOffline)';
-  }
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$CalendarStateCopyWith<_CalendarState> get copyWith =>
+      __$CalendarStateCopyWithImpl<_CalendarState>(this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$CalendarStateImpl &&
+            other is _CalendarState &&
             (identical(other.currentView, currentView) ||
                 other.currentView == currentView) &&
             (identical(other.currentMonth, currentMonth) ||
@@ -471,9 +815,9 @@ class _$CalendarStateImpl implements _CalendarState {
             (identical(other.currentDay, currentDay) ||
                 other.currentDay == currentDay) &&
             const DeepCollectionEquality()
-                .equals(other._eventsCache, _eventsCache) &&
+                .equals(other.eventsCache, _eventsCache) &&
             const DeepCollectionEquality()
-                .equals(other._cacheTimestamps, _cacheTimestamps) &&
+                .equals(other.cacheTimestamps, _cacheTimestamps) &&
             (identical(other.isLoading, isLoading) ||
                 other.isLoading == isLoading) &&
             (identical(other.error, error) || other.error == error) &&
@@ -482,143 +826,174 @@ class _$CalendarStateImpl implements _CalendarState {
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      currentView,
-      currentMonth,
-      currentWeekStart,
-      currentDay,
-      const DeepCollectionEquality().hash(_eventsCache),
-      const DeepCollectionEquality().hash(_cacheTimestamps),
-      isLoading,
-      error,
-      isOffline);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$CalendarStateImplCopyWith<_$CalendarStateImpl> get copyWith =>
-      __$$CalendarStateImplCopyWithImpl<_$CalendarStateImpl>(this, _$identity);
-}
-
-abstract class _CalendarState implements CalendarState {
-  const factory _CalendarState(
-      {final CalendarView currentView,
-      final DateTime? currentMonth,
-      final DateTime? currentWeekStart,
-      final DateTime? currentDay,
-      final Map<String, List<CalendarEvent>> eventsCache,
-      final Map<String, int> cacheTimestamps,
-      final bool isLoading,
-      final String? error,
-      final bool isOffline}) = _$CalendarStateImpl;
+  int get hashCode {
+    return Object.hash(
+        runtimeType,
+        currentView,
+        currentMonth,
+        currentWeekStart,
+        currentDay,
+        const DeepCollectionEquality().hash(_eventsCache),
+        const DeepCollectionEquality().hash(_cacheTimestamps),
+        isLoading,
+        error,
+        isOffline);
+  }
 
   @override
-  CalendarView get currentView;
-  @override
-  DateTime? get currentMonth;
-  @override // 月檢視：當前月份 (第一天)
-  DateTime? get currentWeekStart;
-  @override // 週檢視：週起始日 (週日)
-  DateTime? get currentDay;
-  @override // 日檢視：當前日期
-  Map<String, List<CalendarEvent>> get eventsCache;
-  @override // dateStr -> events
-  Map<String, int> get cacheTimestamps;
-  @override // dateStr -> timestamp
-  bool get isLoading;
-  @override
-  String? get error;
-  @override
-  bool get isOffline;
-  @override
-  @JsonKey(ignore: true)
-  _$$CalendarStateImplCopyWith<_$CalendarStateImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-CalendarMonthResponse _$CalendarMonthResponseFromJson(
-    Map<String, dynamic> json) {
-  return _CalendarMonthResponse.fromJson(json);
-}
-
-/// @nodoc
-mixin _$CalendarMonthResponse {
-  bool get success => throw _privateConstructorUsedError;
-  String get message => throw _privateConstructorUsedError;
-  Map<String, dynamic>? get data => throw _privateConstructorUsedError;
-
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $CalendarMonthResponseCopyWith<CalendarMonthResponse> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $CalendarMonthResponseCopyWith<$Res> {
-  factory $CalendarMonthResponseCopyWith(CalendarMonthResponse value,
-          $Res Function(CalendarMonthResponse) then) =
-      _$CalendarMonthResponseCopyWithImpl<$Res, CalendarMonthResponse>;
-  @useResult
-  $Res call({bool success, String message, Map<String, dynamic>? data});
-}
-
-/// @nodoc
-class _$CalendarMonthResponseCopyWithImpl<$Res,
-        $Val extends CalendarMonthResponse>
-    implements $CalendarMonthResponseCopyWith<$Res> {
-  _$CalendarMonthResponseCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? success = null,
-    Object? message = null,
-    Object? data = freezed,
-  }) {
-    return _then(_value.copyWith(
-      success: null == success
-          ? _value.success
-          : success // ignore: cast_nullable_to_non_nullable
-              as bool,
-      message: null == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String,
-      data: freezed == data
-          ? _value.data
-          : data // ignore: cast_nullable_to_non_nullable
-              as Map<String, dynamic>?,
-    ) as $Val);
+  String toString() {
+    return 'CalendarState(currentView: $currentView, currentMonth: $currentMonth, currentWeekStart: $currentWeekStart, currentDay: $currentDay, eventsCache: $eventsCache, cacheTimestamps: $cacheTimestamps, isLoading: $isLoading, error: $error, isOffline: $isOffline)';
   }
 }
 
 /// @nodoc
-abstract class _$$CalendarMonthResponseImplCopyWith<$Res>
-    implements $CalendarMonthResponseCopyWith<$Res> {
-  factory _$$CalendarMonthResponseImplCopyWith(
-          _$CalendarMonthResponseImpl value,
-          $Res Function(_$CalendarMonthResponseImpl) then) =
-      __$$CalendarMonthResponseImplCopyWithImpl<$Res>;
+abstract mixin class _$CalendarStateCopyWith<$Res>
+    implements $CalendarStateCopyWith<$Res> {
+  factory _$CalendarStateCopyWith(
+          _CalendarState value, $Res Function(_CalendarState) _then) =
+      __$CalendarStateCopyWithImpl;
   @override
+  @useResult
+  $Res call(
+      {CalendarView currentView,
+      DateTime? currentMonth,
+      DateTime? currentWeekStart,
+      DateTime? currentDay,
+      Map<String, List<CalendarEvent>> eventsCache,
+      Map<String, int> cacheTimestamps,
+      bool isLoading,
+      String? error,
+      bool isOffline});
+}
+
+/// @nodoc
+class __$CalendarStateCopyWithImpl<$Res>
+    implements _$CalendarStateCopyWith<$Res> {
+  __$CalendarStateCopyWithImpl(this._self, this._then);
+
+  final _CalendarState _self;
+  final $Res Function(_CalendarState) _then;
+
+  /// Create a copy of CalendarState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? currentView = null,
+    Object? currentMonth = freezed,
+    Object? currentWeekStart = freezed,
+    Object? currentDay = freezed,
+    Object? eventsCache = null,
+    Object? cacheTimestamps = null,
+    Object? isLoading = null,
+    Object? error = freezed,
+    Object? isOffline = null,
+  }) {
+    return _then(_CalendarState(
+      currentView: null == currentView
+          ? _self.currentView
+          : currentView // ignore: cast_nullable_to_non_nullable
+              as CalendarView,
+      currentMonth: freezed == currentMonth
+          ? _self.currentMonth
+          : currentMonth // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      currentWeekStart: freezed == currentWeekStart
+          ? _self.currentWeekStart
+          : currentWeekStart // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      currentDay: freezed == currentDay
+          ? _self.currentDay
+          : currentDay // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      eventsCache: null == eventsCache
+          ? _self._eventsCache
+          : eventsCache // ignore: cast_nullable_to_non_nullable
+              as Map<String, List<CalendarEvent>>,
+      cacheTimestamps: null == cacheTimestamps
+          ? _self._cacheTimestamps
+          : cacheTimestamps // ignore: cast_nullable_to_non_nullable
+              as Map<String, int>,
+      isLoading: null == isLoading
+          ? _self.isLoading
+          : isLoading // ignore: cast_nullable_to_non_nullable
+              as bool,
+      error: freezed == error
+          ? _self.error
+          : error // ignore: cast_nullable_to_non_nullable
+              as String?,
+      isOffline: null == isOffline
+          ? _self.isOffline
+          : isOffline // ignore: cast_nullable_to_non_nullable
+              as bool,
+    ));
+  }
+}
+
+/// @nodoc
+mixin _$CalendarMonthResponse {
+  bool get success;
+  String get message;
+  Map<String, dynamic>? get data;
+
+  /// Create a copy of CalendarMonthResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $CalendarMonthResponseCopyWith<CalendarMonthResponse> get copyWith =>
+      _$CalendarMonthResponseCopyWithImpl<CalendarMonthResponse>(
+          this as CalendarMonthResponse, _$identity);
+
+  /// Serializes this CalendarMonthResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
+  @override
+  bool operator ==(Object other) {
+    final _this = this as CalendarMonthResponse;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is CalendarMonthResponse &&
+            (identical(other.success, _this.success) ||
+                other.success == _this.success) &&
+            (identical(other.message, _this.message) ||
+                other.message == _this.message) &&
+            const DeepCollectionEquality().equals(other.data, _this.data));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as CalendarMonthResponse;
+    return Object.hash(runtimeType, _this.success, _this.message,
+        const DeepCollectionEquality().hash(_this.data));
+  }
+
+  @override
+  String toString() {
+    final _this = this as CalendarMonthResponse;
+    return 'CalendarMonthResponse(success: ${_this.success}, message: ${_this.message}, data: ${_this.data})';
+  }
+}
+
+/// @nodoc
+abstract mixin class $CalendarMonthResponseCopyWith<$Res> {
+  factory $CalendarMonthResponseCopyWith(CalendarMonthResponse value,
+          $Res Function(CalendarMonthResponse) _then) =
+      _$CalendarMonthResponseCopyWithImpl;
   @useResult
   $Res call({bool success, String message, Map<String, dynamic>? data});
 }
 
 /// @nodoc
-class __$$CalendarMonthResponseImplCopyWithImpl<$Res>
-    extends _$CalendarMonthResponseCopyWithImpl<$Res,
-        _$CalendarMonthResponseImpl>
-    implements _$$CalendarMonthResponseImplCopyWith<$Res> {
-  __$$CalendarMonthResponseImplCopyWithImpl(_$CalendarMonthResponseImpl _value,
-      $Res Function(_$CalendarMonthResponseImpl) _then)
-      : super(_value, _then);
+class _$CalendarMonthResponseCopyWithImpl<$Res>
+    implements $CalendarMonthResponseCopyWith<$Res> {
+  _$CalendarMonthResponseCopyWithImpl(this._self, this._then);
 
+  final CalendarMonthResponse _self;
+  final $Res Function(CalendarMonthResponse) _then;
+
+  /// Create a copy of CalendarMonthResponse
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -626,34 +1001,193 @@ class __$$CalendarMonthResponseImplCopyWithImpl<$Res>
     Object? message = null,
     Object? data = freezed,
   }) {
-    return _then(_$CalendarMonthResponseImpl(
+    return _then(CalendarMonthResponse(
       success: null == success
-          ? _value.success
+          ? _self.success
           : success // ignore: cast_nullable_to_non_nullable
               as bool,
       message: null == message
-          ? _value.message
+          ? _self.message
           : message // ignore: cast_nullable_to_non_nullable
               as String,
       data: freezed == data
-          ? _value._data
+          ? _self.data
           : data // ignore: cast_nullable_to_non_nullable
               as Map<String, dynamic>?,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [CalendarMonthResponse].
+extension CalendarMonthResponsePatterns on CalendarMonthResponse {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_CalendarMonthResponse value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _CalendarMonthResponse() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_CalendarMonthResponse value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _CalendarMonthResponse():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_CalendarMonthResponse value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _CalendarMonthResponse() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(bool success, String message, Map<String, dynamic>? data)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _CalendarMonthResponse() when $default != null:
+        return $default(_that.success, _that.message, _that.data);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(bool success, String message, Map<String, dynamic>? data)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _CalendarMonthResponse():
+        return $default(_that.success, _that.message, _that.data);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(bool success, String message, Map<String, dynamic>? data)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _CalendarMonthResponse() when $default != null:
+        return $default(_that.success, _that.message, _that.data);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$CalendarMonthResponseImpl implements _CalendarMonthResponse {
-  const _$CalendarMonthResponseImpl(
+class _CalendarMonthResponse implements CalendarMonthResponse {
+  const _CalendarMonthResponse(
       {required this.success,
       required this.message,
-      final Map<String, dynamic>? data})
+      Map<String, dynamic>? data})
       : _data = data;
-
-  factory _$CalendarMonthResponseImpl.fromJson(Map<String, dynamic> json) =>
-      _$$CalendarMonthResponseImplFromJson(json);
+  factory _CalendarMonthResponse.fromJson(Map<String, dynamic> json) =>
+      _$CalendarMonthResponseFromJson(json);
 
   @override
   final bool success;
@@ -669,142 +1203,156 @@ class _$CalendarMonthResponseImpl implements _CalendarMonthResponse {
     return EqualUnmodifiableMapView(value);
   }
 
+  /// Create a copy of CalendarMonthResponse
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'CalendarMonthResponse(success: $success, message: $message, data: $data)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$CalendarMonthResponseCopyWith<_CalendarMonthResponse> get copyWith =>
+      __$CalendarMonthResponseCopyWithImpl<_CalendarMonthResponse>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$CalendarMonthResponseToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$CalendarMonthResponseImpl &&
+            other is _CalendarMonthResponse &&
             (identical(other.success, success) || other.success == success) &&
             (identical(other.message, message) || other.message == message) &&
-            const DeepCollectionEquality().equals(other._data, _data));
+            const DeepCollectionEquality().equals(other.data, _data));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, success, message,
-      const DeepCollectionEquality().hash(_data));
+  int get hashCode {
+    return Object.hash(runtimeType, success, message,
+        const DeepCollectionEquality().hash(_data));
+  }
 
-  @JsonKey(ignore: true)
+  @override
+  String toString() {
+    return 'CalendarMonthResponse(success: $success, message: $message, data: $data)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$CalendarMonthResponseCopyWith<$Res>
+    implements $CalendarMonthResponseCopyWith<$Res> {
+  factory _$CalendarMonthResponseCopyWith(_CalendarMonthResponse value,
+          $Res Function(_CalendarMonthResponse) _then) =
+      __$CalendarMonthResponseCopyWithImpl;
+  @override
+  @useResult
+  $Res call({bool success, String message, Map<String, dynamic>? data});
+}
+
+/// @nodoc
+class __$CalendarMonthResponseCopyWithImpl<$Res>
+    implements _$CalendarMonthResponseCopyWith<$Res> {
+  __$CalendarMonthResponseCopyWithImpl(this._self, this._then);
+
+  final _CalendarMonthResponse _self;
+  final $Res Function(_CalendarMonthResponse) _then;
+
+  /// Create a copy of CalendarMonthResponse
+  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  _$$CalendarMonthResponseImplCopyWith<_$CalendarMonthResponseImpl>
-      get copyWith => __$$CalendarMonthResponseImplCopyWithImpl<
-          _$CalendarMonthResponseImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$CalendarMonthResponseImplToJson(
-      this,
-    );
+  $Res call({
+    Object? success = null,
+    Object? message = null,
+    Object? data = freezed,
+  }) {
+    return _then(_CalendarMonthResponse(
+      success: null == success
+          ? _self.success
+          : success // ignore: cast_nullable_to_non_nullable
+              as bool,
+      message: null == message
+          ? _self.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+      data: freezed == data
+          ? _self._data
+          : data // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>?,
+    ));
   }
-}
-
-abstract class _CalendarMonthResponse implements CalendarMonthResponse {
-  const factory _CalendarMonthResponse(
-      {required final bool success,
-      required final String message,
-      final Map<String, dynamic>? data}) = _$CalendarMonthResponseImpl;
-
-  factory _CalendarMonthResponse.fromJson(Map<String, dynamic> json) =
-      _$CalendarMonthResponseImpl.fromJson;
-
-  @override
-  bool get success;
-  @override
-  String get message;
-  @override
-  Map<String, dynamic>? get data;
-  @override
-  @JsonKey(ignore: true)
-  _$$CalendarMonthResponseImplCopyWith<_$CalendarMonthResponseImpl>
-      get copyWith => throw _privateConstructorUsedError;
-}
-
-EventDetailData _$EventDetailDataFromJson(Map<String, dynamic> json) {
-  return _EventDetailData.fromJson(json);
 }
 
 /// @nodoc
 mixin _$EventDetailData {
-  CalendarEvent get event => throw _privateConstructorUsedError;
-  String get dateStr => throw _privateConstructorUsedError;
-  List<CalendarEvent> get allDayEvents => throw _privateConstructorUsedError;
+  CalendarEvent get event;
+  String get dateStr;
+  List<CalendarEvent> get allDayEvents;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $EventDetailDataCopyWith<EventDetailData> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $EventDetailDataCopyWith<$Res> {
-  factory $EventDetailDataCopyWith(
-          EventDetailData value, $Res Function(EventDetailData) then) =
-      _$EventDetailDataCopyWithImpl<$Res, EventDetailData>;
-  @useResult
-  $Res call(
-      {CalendarEvent event, String dateStr, List<CalendarEvent> allDayEvents});
-}
-
-/// @nodoc
-class _$EventDetailDataCopyWithImpl<$Res, $Val extends EventDetailData>
-    implements $EventDetailDataCopyWith<$Res> {
-  _$EventDetailDataCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of EventDetailData
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $EventDetailDataCopyWith<EventDetailData> get copyWith =>
+      _$EventDetailDataCopyWithImpl<EventDetailData>(
+          this as EventDetailData, _$identity);
+
+  /// Serializes this EventDetailData to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? event = null,
-    Object? dateStr = null,
-    Object? allDayEvents = null,
-  }) {
-    return _then(_value.copyWith(
-      event: null == event
-          ? _value.event
-          : event // ignore: cast_nullable_to_non_nullable
-              as CalendarEvent,
-      dateStr: null == dateStr
-          ? _value.dateStr
-          : dateStr // ignore: cast_nullable_to_non_nullable
-              as String,
-      allDayEvents: null == allDayEvents
-          ? _value.allDayEvents
-          : allDayEvents // ignore: cast_nullable_to_non_nullable
-              as List<CalendarEvent>,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as EventDetailData;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is EventDetailData &&
+            (identical(other.event, _this.event) ||
+                other.event == _this.event) &&
+            (identical(other.dateStr, _this.dateStr) ||
+                other.dateStr == _this.dateStr) &&
+            const DeepCollectionEquality()
+                .equals(other.allDayEvents, _this.allDayEvents));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as EventDetailData;
+    return Object.hash(runtimeType, _this.event, _this.dateStr,
+        const DeepCollectionEquality().hash(_this.allDayEvents));
+  }
+
+  @override
+  String toString() {
+    final _this = this as EventDetailData;
+    return 'EventDetailData(event: ${_this.event}, dateStr: ${_this.dateStr}, allDayEvents: ${_this.allDayEvents})';
   }
 }
 
 /// @nodoc
-abstract class _$$EventDetailDataImplCopyWith<$Res>
-    implements $EventDetailDataCopyWith<$Res> {
-  factory _$$EventDetailDataImplCopyWith(_$EventDetailDataImpl value,
-          $Res Function(_$EventDetailDataImpl) then) =
-      __$$EventDetailDataImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $EventDetailDataCopyWith<$Res> {
+  factory $EventDetailDataCopyWith(
+          EventDetailData value, $Res Function(EventDetailData) _then) =
+      _$EventDetailDataCopyWithImpl;
   @useResult
   $Res call(
       {CalendarEvent event, String dateStr, List<CalendarEvent> allDayEvents});
 }
 
 /// @nodoc
-class __$$EventDetailDataImplCopyWithImpl<$Res>
-    extends _$EventDetailDataCopyWithImpl<$Res, _$EventDetailDataImpl>
-    implements _$$EventDetailDataImplCopyWith<$Res> {
-  __$$EventDetailDataImplCopyWithImpl(
-      _$EventDetailDataImpl _value, $Res Function(_$EventDetailDataImpl) _then)
-      : super(_value, _then);
+class _$EventDetailDataCopyWithImpl<$Res>
+    implements $EventDetailDataCopyWith<$Res> {
+  _$EventDetailDataCopyWithImpl(this._self, this._then);
 
+  final EventDetailData _self;
+  final $Res Function(EventDetailData) _then;
+
+  /// Create a copy of EventDetailData
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -812,34 +1360,196 @@ class __$$EventDetailDataImplCopyWithImpl<$Res>
     Object? dateStr = null,
     Object? allDayEvents = null,
   }) {
-    return _then(_$EventDetailDataImpl(
+    return _then(EventDetailData(
       event: null == event
-          ? _value.event
+          ? _self.event
           : event // ignore: cast_nullable_to_non_nullable
               as CalendarEvent,
       dateStr: null == dateStr
-          ? _value.dateStr
+          ? _self.dateStr
           : dateStr // ignore: cast_nullable_to_non_nullable
               as String,
       allDayEvents: null == allDayEvents
-          ? _value._allDayEvents
+          ? _self.allDayEvents
           : allDayEvents // ignore: cast_nullable_to_non_nullable
               as List<CalendarEvent>,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [EventDetailData].
+extension EventDetailDataPatterns on EventDetailData {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_EventDetailData value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _EventDetailData() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_EventDetailData value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _EventDetailData():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_EventDetailData value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _EventDetailData() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(CalendarEvent event, String dateStr,
+            List<CalendarEvent> allDayEvents)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _EventDetailData() when $default != null:
+        return $default(_that.event, _that.dateStr, _that.allDayEvents);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(CalendarEvent event, String dateStr,
+            List<CalendarEvent> allDayEvents)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _EventDetailData():
+        return $default(_that.event, _that.dateStr, _that.allDayEvents);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(CalendarEvent event, String dateStr,
+            List<CalendarEvent> allDayEvents)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _EventDetailData() when $default != null:
+        return $default(_that.event, _that.dateStr, _that.allDayEvents);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$EventDetailDataImpl implements _EventDetailData {
-  const _$EventDetailDataImpl(
+class _EventDetailData implements EventDetailData {
+  const _EventDetailData(
       {required this.event,
       required this.dateStr,
-      required final List<CalendarEvent> allDayEvents})
+      required List<CalendarEvent> allDayEvents})
       : _allDayEvents = allDayEvents;
-
-  factory _$EventDetailDataImpl.fromJson(Map<String, dynamic> json) =>
-      _$$EventDetailDataImplFromJson(json);
+  factory _EventDetailData.fromJson(Map<String, dynamic> json) =>
+      _$EventDetailDataFromJson(json);
 
   @override
   final CalendarEvent event;
@@ -853,59 +1563,89 @@ class _$EventDetailDataImpl implements _EventDetailData {
     return EqualUnmodifiableListView(_allDayEvents);
   }
 
+  /// Create a copy of EventDetailData
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'EventDetailData(event: $event, dateStr: $dateStr, allDayEvents: $allDayEvents)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$EventDetailDataCopyWith<_EventDetailData> get copyWith =>
+      __$EventDetailDataCopyWithImpl<_EventDetailData>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$EventDetailDataToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$EventDetailDataImpl &&
+            other is _EventDetailData &&
             (identical(other.event, event) || other.event == event) &&
             (identical(other.dateStr, dateStr) || other.dateStr == dateStr) &&
             const DeepCollectionEquality()
-                .equals(other._allDayEvents, _allDayEvents));
+                .equals(other.allDayEvents, _allDayEvents));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, event, dateStr,
-      const DeepCollectionEquality().hash(_allDayEvents));
+  int get hashCode {
+    return Object.hash(runtimeType, event, dateStr,
+        const DeepCollectionEquality().hash(_allDayEvents));
+  }
 
-  @JsonKey(ignore: true)
+  @override
+  String toString() {
+    return 'EventDetailData(event: $event, dateStr: $dateStr, allDayEvents: $allDayEvents)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$EventDetailDataCopyWith<$Res>
+    implements $EventDetailDataCopyWith<$Res> {
+  factory _$EventDetailDataCopyWith(
+          _EventDetailData value, $Res Function(_EventDetailData) _then) =
+      __$EventDetailDataCopyWithImpl;
+  @override
+  @useResult
+  $Res call(
+      {CalendarEvent event, String dateStr, List<CalendarEvent> allDayEvents});
+}
+
+/// @nodoc
+class __$EventDetailDataCopyWithImpl<$Res>
+    implements _$EventDetailDataCopyWith<$Res> {
+  __$EventDetailDataCopyWithImpl(this._self, this._then);
+
+  final _EventDetailData _self;
+  final $Res Function(_EventDetailData) _then;
+
+  /// Create a copy of EventDetailData
+  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  _$$EventDetailDataImplCopyWith<_$EventDetailDataImpl> get copyWith =>
-      __$$EventDetailDataImplCopyWithImpl<_$EventDetailDataImpl>(
-          this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$EventDetailDataImplToJson(
-      this,
-    );
+  $Res call({
+    Object? event = null,
+    Object? dateStr = null,
+    Object? allDayEvents = null,
+  }) {
+    return _then(_EventDetailData(
+      event: null == event
+          ? _self.event
+          : event // ignore: cast_nullable_to_non_nullable
+              as CalendarEvent,
+      dateStr: null == dateStr
+          ? _self.dateStr
+          : dateStr // ignore: cast_nullable_to_non_nullable
+              as String,
+      allDayEvents: null == allDayEvents
+          ? _self._allDayEvents
+          : allDayEvents // ignore: cast_nullable_to_non_nullable
+              as List<CalendarEvent>,
+    ));
   }
 }
 
-abstract class _EventDetailData implements EventDetailData {
-  const factory _EventDetailData(
-      {required final CalendarEvent event,
-      required final String dateStr,
-      required final List<CalendarEvent> allDayEvents}) = _$EventDetailDataImpl;
-
-  factory _EventDetailData.fromJson(Map<String, dynamic> json) =
-      _$EventDetailDataImpl.fromJson;
-
-  @override
-  CalendarEvent get event;
-  @override
-  String get dateStr;
-  @override
-  List<CalendarEvent> get allDayEvents;
-  @override
-  @JsonKey(ignore: true)
-  _$$EventDetailDataImplCopyWith<_$EventDetailDataImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
+// dart format on

@@ -470,7 +470,7 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
       currentUserCredentialsProvider.select((c) => c?['userId']),
     );
     final isOfflineBypass = ref.watch(
-      authControllerProvider.select((s) => s.isOfflineBypass),
+      isOfflineBypassProvider,
     );
     _isFetching = false;
     if ((userId == null || userId.isEmpty) && !isOfflineBypass) {
@@ -555,7 +555,7 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
         }
       }
 
-      if (ref.read(authControllerProvider).isOfflineBypass) {
+      if (ref.read(isOfflineBypassProvider)) {
         state = state.copyWith(isLoading: false, isRefreshing: false);
         return;
       }

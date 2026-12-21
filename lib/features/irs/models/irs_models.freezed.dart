@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'irs_models.dart';
@@ -9,129 +9,91 @@ part of 'irs_models.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-IrsQuestionnaire _$IrsQuestionnaireFromJson(Map<String, dynamic> json) {
-  return _IrsQuestionnaire.fromJson(json);
-}
 
 /// @nodoc
 mixin _$IrsQuestionnaire {
-  String get id => throw _privateConstructorUsedError;
-  String get title => throw _privateConstructorUsedError;
-  String get description => throw _privateConstructorUsedError;
-  String get startTime => throw _privateConstructorUsedError;
-  String get endTime => throw _privateConstructorUsedError;
-  bool get isActive => throw _privateConstructorUsedError;
-  int get questionCount => throw _privateConstructorUsedError;
-  String? get category => throw _privateConstructorUsedError;
-  String? get targetAudience => throw _privateConstructorUsedError;
-  bool get isSubmitted => throw _privateConstructorUsedError;
+  String get id;
+  String get title;
+  String get description;
+  String get startTime;
+  String get endTime;
+  bool get isActive;
+  int get questionCount;
+  String? get category;
+  String? get targetAudience;
+  bool get isSubmitted;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $IrsQuestionnaireCopyWith<IrsQuestionnaire> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $IrsQuestionnaireCopyWith<$Res> {
-  factory $IrsQuestionnaireCopyWith(
-          IrsQuestionnaire value, $Res Function(IrsQuestionnaire) then) =
-      _$IrsQuestionnaireCopyWithImpl<$Res, IrsQuestionnaire>;
-  @useResult
-  $Res call(
-      {String id,
-      String title,
-      String description,
-      String startTime,
-      String endTime,
-      bool isActive,
-      int questionCount,
-      String? category,
-      String? targetAudience,
-      bool isSubmitted});
-}
-
-/// @nodoc
-class _$IrsQuestionnaireCopyWithImpl<$Res, $Val extends IrsQuestionnaire>
-    implements $IrsQuestionnaireCopyWith<$Res> {
-  _$IrsQuestionnaireCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of IrsQuestionnaire
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $IrsQuestionnaireCopyWith<IrsQuestionnaire> get copyWith =>
+      _$IrsQuestionnaireCopyWithImpl<IrsQuestionnaire>(
+          this as IrsQuestionnaire, _$identity);
+
+  /// Serializes this IrsQuestionnaire to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? id = null,
-    Object? title = null,
-    Object? description = null,
-    Object? startTime = null,
-    Object? endTime = null,
-    Object? isActive = null,
-    Object? questionCount = null,
-    Object? category = freezed,
-    Object? targetAudience = freezed,
-    Object? isSubmitted = null,
-  }) {
-    return _then(_value.copyWith(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      title: null == title
-          ? _value.title
-          : title // ignore: cast_nullable_to_non_nullable
-              as String,
-      description: null == description
-          ? _value.description
-          : description // ignore: cast_nullable_to_non_nullable
-              as String,
-      startTime: null == startTime
-          ? _value.startTime
-          : startTime // ignore: cast_nullable_to_non_nullable
-              as String,
-      endTime: null == endTime
-          ? _value.endTime
-          : endTime // ignore: cast_nullable_to_non_nullable
-              as String,
-      isActive: null == isActive
-          ? _value.isActive
-          : isActive // ignore: cast_nullable_to_non_nullable
-              as bool,
-      questionCount: null == questionCount
-          ? _value.questionCount
-          : questionCount // ignore: cast_nullable_to_non_nullable
-              as int,
-      category: freezed == category
-          ? _value.category
-          : category // ignore: cast_nullable_to_non_nullable
-              as String?,
-      targetAudience: freezed == targetAudience
-          ? _value.targetAudience
-          : targetAudience // ignore: cast_nullable_to_non_nullable
-              as String?,
-      isSubmitted: null == isSubmitted
-          ? _value.isSubmitted
-          : isSubmitted // ignore: cast_nullable_to_non_nullable
-              as bool,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as IrsQuestionnaire;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is IrsQuestionnaire &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            (identical(other.title, _this.title) ||
+                other.title == _this.title) &&
+            (identical(other.description, _this.description) ||
+                other.description == _this.description) &&
+            (identical(other.startTime, _this.startTime) ||
+                other.startTime == _this.startTime) &&
+            (identical(other.endTime, _this.endTime) ||
+                other.endTime == _this.endTime) &&
+            (identical(other.isActive, _this.isActive) ||
+                other.isActive == _this.isActive) &&
+            (identical(other.questionCount, _this.questionCount) ||
+                other.questionCount == _this.questionCount) &&
+            (identical(other.category, _this.category) ||
+                other.category == _this.category) &&
+            (identical(other.targetAudience, _this.targetAudience) ||
+                other.targetAudience == _this.targetAudience) &&
+            (identical(other.isSubmitted, _this.isSubmitted) ||
+                other.isSubmitted == _this.isSubmitted));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as IrsQuestionnaire;
+    return Object.hash(
+        runtimeType,
+        _this.id,
+        _this.title,
+        _this.description,
+        _this.startTime,
+        _this.endTime,
+        _this.isActive,
+        _this.questionCount,
+        _this.category,
+        _this.targetAudience,
+        _this.isSubmitted);
+  }
+
+  @override
+  String toString() {
+    final _this = this as IrsQuestionnaire;
+    return 'IrsQuestionnaire(id: ${_this.id}, title: ${_this.title}, description: ${_this.description}, startTime: ${_this.startTime}, endTime: ${_this.endTime}, isActive: ${_this.isActive}, questionCount: ${_this.questionCount}, category: ${_this.category}, targetAudience: ${_this.targetAudience}, isSubmitted: ${_this.isSubmitted})';
   }
 }
 
 /// @nodoc
-abstract class _$$IrsQuestionnaireImplCopyWith<$Res>
-    implements $IrsQuestionnaireCopyWith<$Res> {
-  factory _$$IrsQuestionnaireImplCopyWith(_$IrsQuestionnaireImpl value,
-          $Res Function(_$IrsQuestionnaireImpl) then) =
-      __$$IrsQuestionnaireImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $IrsQuestionnaireCopyWith<$Res> {
+  factory $IrsQuestionnaireCopyWith(
+          IrsQuestionnaire value, $Res Function(IrsQuestionnaire) _then) =
+      _$IrsQuestionnaireCopyWithImpl;
   @useResult
   $Res call(
       {String id,
@@ -147,13 +109,15 @@ abstract class _$$IrsQuestionnaireImplCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$IrsQuestionnaireImplCopyWithImpl<$Res>
-    extends _$IrsQuestionnaireCopyWithImpl<$Res, _$IrsQuestionnaireImpl>
-    implements _$$IrsQuestionnaireImplCopyWith<$Res> {
-  __$$IrsQuestionnaireImplCopyWithImpl(_$IrsQuestionnaireImpl _value,
-      $Res Function(_$IrsQuestionnaireImpl) _then)
-      : super(_value, _then);
+class _$IrsQuestionnaireCopyWithImpl<$Res>
+    implements $IrsQuestionnaireCopyWith<$Res> {
+  _$IrsQuestionnaireCopyWithImpl(this._self, this._then);
 
+  final IrsQuestionnaire _self;
+  final $Res Function(IrsQuestionnaire) _then;
+
+  /// Create a copy of IrsQuestionnaire
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -168,55 +132,275 @@ class __$$IrsQuestionnaireImplCopyWithImpl<$Res>
     Object? targetAudience = freezed,
     Object? isSubmitted = null,
   }) {
-    return _then(_$IrsQuestionnaireImpl(
+    return _then(IrsQuestionnaire(
       id: null == id
-          ? _value.id
+          ? _self.id
           : id // ignore: cast_nullable_to_non_nullable
               as String,
       title: null == title
-          ? _value.title
+          ? _self.title
           : title // ignore: cast_nullable_to_non_nullable
               as String,
       description: null == description
-          ? _value.description
+          ? _self.description
           : description // ignore: cast_nullable_to_non_nullable
               as String,
       startTime: null == startTime
-          ? _value.startTime
+          ? _self.startTime
           : startTime // ignore: cast_nullable_to_non_nullable
               as String,
       endTime: null == endTime
-          ? _value.endTime
+          ? _self.endTime
           : endTime // ignore: cast_nullable_to_non_nullable
               as String,
       isActive: null == isActive
-          ? _value.isActive
+          ? _self.isActive
           : isActive // ignore: cast_nullable_to_non_nullable
               as bool,
       questionCount: null == questionCount
-          ? _value.questionCount
+          ? _self.questionCount
           : questionCount // ignore: cast_nullable_to_non_nullable
               as int,
       category: freezed == category
-          ? _value.category
+          ? _self.category
           : category // ignore: cast_nullable_to_non_nullable
               as String?,
       targetAudience: freezed == targetAudience
-          ? _value.targetAudience
+          ? _self.targetAudience
           : targetAudience // ignore: cast_nullable_to_non_nullable
               as String?,
       isSubmitted: null == isSubmitted
-          ? _value.isSubmitted
+          ? _self.isSubmitted
           : isSubmitted // ignore: cast_nullable_to_non_nullable
               as bool,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [IrsQuestionnaire].
+extension IrsQuestionnairePatterns on IrsQuestionnaire {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_IrsQuestionnaire value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsQuestionnaire() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_IrsQuestionnaire value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsQuestionnaire():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_IrsQuestionnaire value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsQuestionnaire() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            String id,
+            String title,
+            String description,
+            String startTime,
+            String endTime,
+            bool isActive,
+            int questionCount,
+            String? category,
+            String? targetAudience,
+            bool isSubmitted)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsQuestionnaire() when $default != null:
+        return $default(
+            _that.id,
+            _that.title,
+            _that.description,
+            _that.startTime,
+            _that.endTime,
+            _that.isActive,
+            _that.questionCount,
+            _that.category,
+            _that.targetAudience,
+            _that.isSubmitted);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            String id,
+            String title,
+            String description,
+            String startTime,
+            String endTime,
+            bool isActive,
+            int questionCount,
+            String? category,
+            String? targetAudience,
+            bool isSubmitted)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsQuestionnaire():
+        return $default(
+            _that.id,
+            _that.title,
+            _that.description,
+            _that.startTime,
+            _that.endTime,
+            _that.isActive,
+            _that.questionCount,
+            _that.category,
+            _that.targetAudience,
+            _that.isSubmitted);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            String id,
+            String title,
+            String description,
+            String startTime,
+            String endTime,
+            bool isActive,
+            int questionCount,
+            String? category,
+            String? targetAudience,
+            bool isSubmitted)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsQuestionnaire() when $default != null:
+        return $default(
+            _that.id,
+            _that.title,
+            _that.description,
+            _that.startTime,
+            _that.endTime,
+            _that.isActive,
+            _that.questionCount,
+            _that.category,
+            _that.targetAudience,
+            _that.isSubmitted);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$IrsQuestionnaireImpl implements _IrsQuestionnaire {
-  const _$IrsQuestionnaireImpl(
+class _IrsQuestionnaire implements IrsQuestionnaire {
+  const _IrsQuestionnaire(
       {required this.id,
       required this.title,
       required this.description,
@@ -227,9 +411,8 @@ class _$IrsQuestionnaireImpl implements _IrsQuestionnaire {
       this.category,
       this.targetAudience,
       this.isSubmitted = false});
-
-  factory _$IrsQuestionnaireImpl.fromJson(Map<String, dynamic> json) =>
-      _$$IrsQuestionnaireImplFromJson(json);
+  factory _IrsQuestionnaire.fromJson(Map<String, dynamic> json) =>
+      _$IrsQuestionnaireFromJson(json);
 
   @override
   final String id;
@@ -253,16 +436,26 @@ class _$IrsQuestionnaireImpl implements _IrsQuestionnaire {
   @JsonKey()
   final bool isSubmitted;
 
+  /// Create a copy of IrsQuestionnaire
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'IrsQuestionnaire(id: $id, title: $title, description: $description, startTime: $startTime, endTime: $endTime, isActive: $isActive, questionCount: $questionCount, category: $category, targetAudience: $targetAudience, isSubmitted: $isSubmitted)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$IrsQuestionnaireCopyWith<_IrsQuestionnaire> get copyWith =>
+      __$IrsQuestionnaireCopyWithImpl<_IrsQuestionnaire>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$IrsQuestionnaireToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$IrsQuestionnaireImpl &&
+            other is _IrsQuestionnaire &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.title, title) || other.title == title) &&
             (identical(other.description, description) ||
@@ -282,189 +475,184 @@ class _$IrsQuestionnaireImpl implements _IrsQuestionnaire {
                 other.isSubmitted == isSubmitted));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      id,
-      title,
-      description,
-      startTime,
-      endTime,
-      isActive,
-      questionCount,
-      category,
-      targetAudience,
-      isSubmitted);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$IrsQuestionnaireImplCopyWith<_$IrsQuestionnaireImpl> get copyWith =>
-      __$$IrsQuestionnaireImplCopyWithImpl<_$IrsQuestionnaireImpl>(
-          this, _$identity);
+  int get hashCode {
+    return Object.hash(runtimeType, id, title, description, startTime, endTime,
+        isActive, questionCount, category, targetAudience, isSubmitted);
+  }
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$IrsQuestionnaireImplToJson(
-      this,
-    );
+  String toString() {
+    return 'IrsQuestionnaire(id: $id, title: $title, description: $description, startTime: $startTime, endTime: $endTime, isActive: $isActive, questionCount: $questionCount, category: $category, targetAudience: $targetAudience, isSubmitted: $isSubmitted)';
   }
 }
 
-abstract class _IrsQuestionnaire implements IrsQuestionnaire {
-  const factory _IrsQuestionnaire(
-      {required final String id,
-      required final String title,
-      required final String description,
-      required final String startTime,
-      required final String endTime,
-      required final bool isActive,
-      required final int questionCount,
-      final String? category,
-      final String? targetAudience,
-      final bool isSubmitted}) = _$IrsQuestionnaireImpl;
-
-  factory _IrsQuestionnaire.fromJson(Map<String, dynamic> json) =
-      _$IrsQuestionnaireImpl.fromJson;
-
+/// @nodoc
+abstract mixin class _$IrsQuestionnaireCopyWith<$Res>
+    implements $IrsQuestionnaireCopyWith<$Res> {
+  factory _$IrsQuestionnaireCopyWith(
+          _IrsQuestionnaire value, $Res Function(_IrsQuestionnaire) _then) =
+      __$IrsQuestionnaireCopyWithImpl;
   @override
-  String get id;
-  @override
-  String get title;
-  @override
-  String get description;
-  @override
-  String get startTime;
-  @override
-  String get endTime;
-  @override
-  bool get isActive;
-  @override
-  int get questionCount;
-  @override
-  String? get category;
-  @override
-  String? get targetAudience;
-  @override
-  bool get isSubmitted;
-  @override
-  @JsonKey(ignore: true)
-  _$$IrsQuestionnaireImplCopyWith<_$IrsQuestionnaireImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+  @useResult
+  $Res call(
+      {String id,
+      String title,
+      String description,
+      String startTime,
+      String endTime,
+      bool isActive,
+      int questionCount,
+      String? category,
+      String? targetAudience,
+      bool isSubmitted});
 }
 
-IrsQuestion _$IrsQuestionFromJson(Map<String, dynamic> json) {
-  return _IrsQuestion.fromJson(json);
+/// @nodoc
+class __$IrsQuestionnaireCopyWithImpl<$Res>
+    implements _$IrsQuestionnaireCopyWith<$Res> {
+  __$IrsQuestionnaireCopyWithImpl(this._self, this._then);
+
+  final _IrsQuestionnaire _self;
+  final $Res Function(_IrsQuestionnaire) _then;
+
+  /// Create a copy of IrsQuestionnaire
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? id = null,
+    Object? title = null,
+    Object? description = null,
+    Object? startTime = null,
+    Object? endTime = null,
+    Object? isActive = null,
+    Object? questionCount = null,
+    Object? category = freezed,
+    Object? targetAudience = freezed,
+    Object? isSubmitted = null,
+  }) {
+    return _then(_IrsQuestionnaire(
+      id: null == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      title: null == title
+          ? _self.title
+          : title // ignore: cast_nullable_to_non_nullable
+              as String,
+      description: null == description
+          ? _self.description
+          : description // ignore: cast_nullable_to_non_nullable
+              as String,
+      startTime: null == startTime
+          ? _self.startTime
+          : startTime // ignore: cast_nullable_to_non_nullable
+              as String,
+      endTime: null == endTime
+          ? _self.endTime
+          : endTime // ignore: cast_nullable_to_non_nullable
+              as String,
+      isActive: null == isActive
+          ? _self.isActive
+          : isActive // ignore: cast_nullable_to_non_nullable
+              as bool,
+      questionCount: null == questionCount
+          ? _self.questionCount
+          : questionCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      category: freezed == category
+          ? _self.category
+          : category // ignore: cast_nullable_to_non_nullable
+              as String?,
+      targetAudience: freezed == targetAudience
+          ? _self.targetAudience
+          : targetAudience // ignore: cast_nullable_to_non_nullable
+              as String?,
+      isSubmitted: null == isSubmitted
+          ? _self.isSubmitted
+          : isSubmitted // ignore: cast_nullable_to_non_nullable
+              as bool,
+    ));
+  }
 }
 
 /// @nodoc
 mixin _$IrsQuestion {
-  String get id => throw _privateConstructorUsedError;
-  String get questionnaireId => throw _privateConstructorUsedError;
-  int get sequence => throw _privateConstructorUsedError;
-  String get content => throw _privateConstructorUsedError;
-  IrsQuestionType get type => throw _privateConstructorUsedError;
-  List<IrsOption> get options => throw _privateConstructorUsedError;
-  bool get isRequired => throw _privateConstructorUsedError;
-  String? get description => throw _privateConstructorUsedError;
-  int? get maxSelections => throw _privateConstructorUsedError;
+  String get id;
+  String get questionnaireId;
+  int get sequence;
+  String get content;
+  IrsQuestionType get type;
+  List<IrsOption> get options;
+  bool get isRequired;
+  String? get description;
+  int? get maxSelections;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $IrsQuestionCopyWith<IrsQuestion> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $IrsQuestionCopyWith<$Res> {
-  factory $IrsQuestionCopyWith(
-          IrsQuestion value, $Res Function(IrsQuestion) then) =
-      _$IrsQuestionCopyWithImpl<$Res, IrsQuestion>;
-  @useResult
-  $Res call(
-      {String id,
-      String questionnaireId,
-      int sequence,
-      String content,
-      IrsQuestionType type,
-      List<IrsOption> options,
-      bool isRequired,
-      String? description,
-      int? maxSelections});
-}
-
-/// @nodoc
-class _$IrsQuestionCopyWithImpl<$Res, $Val extends IrsQuestion>
-    implements $IrsQuestionCopyWith<$Res> {
-  _$IrsQuestionCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of IrsQuestion
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $IrsQuestionCopyWith<IrsQuestion> get copyWith =>
+      _$IrsQuestionCopyWithImpl<IrsQuestion>(this as IrsQuestion, _$identity);
+
+  /// Serializes this IrsQuestion to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? id = null,
-    Object? questionnaireId = null,
-    Object? sequence = null,
-    Object? content = null,
-    Object? type = null,
-    Object? options = null,
-    Object? isRequired = null,
-    Object? description = freezed,
-    Object? maxSelections = freezed,
-  }) {
-    return _then(_value.copyWith(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      questionnaireId: null == questionnaireId
-          ? _value.questionnaireId
-          : questionnaireId // ignore: cast_nullable_to_non_nullable
-              as String,
-      sequence: null == sequence
-          ? _value.sequence
-          : sequence // ignore: cast_nullable_to_non_nullable
-              as int,
-      content: null == content
-          ? _value.content
-          : content // ignore: cast_nullable_to_non_nullable
-              as String,
-      type: null == type
-          ? _value.type
-          : type // ignore: cast_nullable_to_non_nullable
-              as IrsQuestionType,
-      options: null == options
-          ? _value.options
-          : options // ignore: cast_nullable_to_non_nullable
-              as List<IrsOption>,
-      isRequired: null == isRequired
-          ? _value.isRequired
-          : isRequired // ignore: cast_nullable_to_non_nullable
-              as bool,
-      description: freezed == description
-          ? _value.description
-          : description // ignore: cast_nullable_to_non_nullable
-              as String?,
-      maxSelections: freezed == maxSelections
-          ? _value.maxSelections
-          : maxSelections // ignore: cast_nullable_to_non_nullable
-              as int?,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as IrsQuestion;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is IrsQuestion &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            (identical(other.questionnaireId, _this.questionnaireId) ||
+                other.questionnaireId == _this.questionnaireId) &&
+            (identical(other.sequence, _this.sequence) ||
+                other.sequence == _this.sequence) &&
+            (identical(other.content, _this.content) ||
+                other.content == _this.content) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            const DeepCollectionEquality()
+                .equals(other.options, _this.options) &&
+            (identical(other.isRequired, _this.isRequired) ||
+                other.isRequired == _this.isRequired) &&
+            (identical(other.description, _this.description) ||
+                other.description == _this.description) &&
+            (identical(other.maxSelections, _this.maxSelections) ||
+                other.maxSelections == _this.maxSelections));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as IrsQuestion;
+    return Object.hash(
+        runtimeType,
+        _this.id,
+        _this.questionnaireId,
+        _this.sequence,
+        _this.content,
+        _this.type,
+        const DeepCollectionEquality().hash(_this.options),
+        _this.isRequired,
+        _this.description,
+        _this.maxSelections);
+  }
+
+  @override
+  String toString() {
+    final _this = this as IrsQuestion;
+    return 'IrsQuestion(id: ${_this.id}, questionnaireId: ${_this.questionnaireId}, sequence: ${_this.sequence}, content: ${_this.content}, type: ${_this.type}, options: ${_this.options}, isRequired: ${_this.isRequired}, description: ${_this.description}, maxSelections: ${_this.maxSelections})';
   }
 }
 
 /// @nodoc
-abstract class _$$IrsQuestionImplCopyWith<$Res>
-    implements $IrsQuestionCopyWith<$Res> {
-  factory _$$IrsQuestionImplCopyWith(
-          _$IrsQuestionImpl value, $Res Function(_$IrsQuestionImpl) then) =
-      __$$IrsQuestionImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $IrsQuestionCopyWith<$Res> {
+  factory $IrsQuestionCopyWith(
+          IrsQuestion value, $Res Function(IrsQuestion) _then) =
+      _$IrsQuestionCopyWithImpl;
   @useResult
   $Res call(
       {String id,
@@ -479,13 +667,14 @@ abstract class _$$IrsQuestionImplCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$IrsQuestionImplCopyWithImpl<$Res>
-    extends _$IrsQuestionCopyWithImpl<$Res, _$IrsQuestionImpl>
-    implements _$$IrsQuestionImplCopyWith<$Res> {
-  __$$IrsQuestionImplCopyWithImpl(
-      _$IrsQuestionImpl _value, $Res Function(_$IrsQuestionImpl) _then)
-      : super(_value, _then);
+class _$IrsQuestionCopyWithImpl<$Res> implements $IrsQuestionCopyWith<$Res> {
+  _$IrsQuestionCopyWithImpl(this._self, this._then);
 
+  final IrsQuestion _self;
+  final $Res Function(IrsQuestion) _then;
+
+  /// Create a copy of IrsQuestion
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -499,64 +688,277 @@ class __$$IrsQuestionImplCopyWithImpl<$Res>
     Object? description = freezed,
     Object? maxSelections = freezed,
   }) {
-    return _then(_$IrsQuestionImpl(
+    return _then(IrsQuestion(
       id: null == id
-          ? _value.id
+          ? _self.id
           : id // ignore: cast_nullable_to_non_nullable
               as String,
       questionnaireId: null == questionnaireId
-          ? _value.questionnaireId
+          ? _self.questionnaireId
           : questionnaireId // ignore: cast_nullable_to_non_nullable
               as String,
       sequence: null == sequence
-          ? _value.sequence
+          ? _self.sequence
           : sequence // ignore: cast_nullable_to_non_nullable
               as int,
       content: null == content
-          ? _value.content
+          ? _self.content
           : content // ignore: cast_nullable_to_non_nullable
               as String,
       type: null == type
-          ? _value.type
+          ? _self.type
           : type // ignore: cast_nullable_to_non_nullable
               as IrsQuestionType,
       options: null == options
-          ? _value._options
+          ? _self.options
           : options // ignore: cast_nullable_to_non_nullable
               as List<IrsOption>,
       isRequired: null == isRequired
-          ? _value.isRequired
+          ? _self.isRequired
           : isRequired // ignore: cast_nullable_to_non_nullable
               as bool,
       description: freezed == description
-          ? _value.description
+          ? _self.description
           : description // ignore: cast_nullable_to_non_nullable
               as String?,
       maxSelections: freezed == maxSelections
-          ? _value.maxSelections
+          ? _self.maxSelections
           : maxSelections // ignore: cast_nullable_to_non_nullable
               as int?,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [IrsQuestion].
+extension IrsQuestionPatterns on IrsQuestion {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_IrsQuestion value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsQuestion() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_IrsQuestion value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsQuestion():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_IrsQuestion value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsQuestion() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            String id,
+            String questionnaireId,
+            int sequence,
+            String content,
+            IrsQuestionType type,
+            List<IrsOption> options,
+            bool isRequired,
+            String? description,
+            int? maxSelections)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsQuestion() when $default != null:
+        return $default(
+            _that.id,
+            _that.questionnaireId,
+            _that.sequence,
+            _that.content,
+            _that.type,
+            _that.options,
+            _that.isRequired,
+            _that.description,
+            _that.maxSelections);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            String id,
+            String questionnaireId,
+            int sequence,
+            String content,
+            IrsQuestionType type,
+            List<IrsOption> options,
+            bool isRequired,
+            String? description,
+            int? maxSelections)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsQuestion():
+        return $default(
+            _that.id,
+            _that.questionnaireId,
+            _that.sequence,
+            _that.content,
+            _that.type,
+            _that.options,
+            _that.isRequired,
+            _that.description,
+            _that.maxSelections);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            String id,
+            String questionnaireId,
+            int sequence,
+            String content,
+            IrsQuestionType type,
+            List<IrsOption> options,
+            bool isRequired,
+            String? description,
+            int? maxSelections)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsQuestion() when $default != null:
+        return $default(
+            _that.id,
+            _that.questionnaireId,
+            _that.sequence,
+            _that.content,
+            _that.type,
+            _that.options,
+            _that.isRequired,
+            _that.description,
+            _that.maxSelections);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$IrsQuestionImpl implements _IrsQuestion {
-  const _$IrsQuestionImpl(
+class _IrsQuestion implements IrsQuestion {
+  const _IrsQuestion(
       {required this.id,
       required this.questionnaireId,
       required this.sequence,
       required this.content,
       required this.type,
-      required final List<IrsOption> options,
+      required List<IrsOption> options,
       required this.isRequired,
       this.description,
       this.maxSelections})
       : _options = options;
-
-  factory _$IrsQuestionImpl.fromJson(Map<String, dynamic> json) =>
-      _$$IrsQuestionImplFromJson(json);
+  factory _IrsQuestion.fromJson(Map<String, dynamic> json) =>
+      _$IrsQuestionFromJson(json);
 
   @override
   final String id;
@@ -583,16 +985,26 @@ class _$IrsQuestionImpl implements _IrsQuestion {
   @override
   final int? maxSelections;
 
+  /// Create a copy of IrsQuestion
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'IrsQuestion(id: $id, questionnaireId: $questionnaireId, sequence: $sequence, content: $content, type: $type, options: $options, isRequired: $isRequired, description: $description, maxSelections: $maxSelections)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$IrsQuestionCopyWith<_IrsQuestion> get copyWith =>
+      __$IrsQuestionCopyWithImpl<_IrsQuestion>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$IrsQuestionToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$IrsQuestionImpl &&
+            other is _IrsQuestion &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.questionnaireId, questionnaireId) ||
                 other.questionnaireId == questionnaireId) &&
@@ -600,7 +1012,7 @@ class _$IrsQuestionImpl implements _IrsQuestion {
                 other.sequence == sequence) &&
             (identical(other.content, content) || other.content == content) &&
             (identical(other.type, type) || other.type == type) &&
-            const DeepCollectionEquality().equals(other._options, _options) &&
+            const DeepCollectionEquality().equals(other.options, _options) &&
             (identical(other.isRequired, isRequired) ||
                 other.isRequired == isRequired) &&
             (identical(other.description, description) ||
@@ -609,181 +1021,358 @@ class _$IrsQuestionImpl implements _IrsQuestion {
                 other.maxSelections == maxSelections));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      id,
-      questionnaireId,
-      sequence,
-      content,
-      type,
-      const DeepCollectionEquality().hash(_options),
-      isRequired,
-      description,
-      maxSelections);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$IrsQuestionImplCopyWith<_$IrsQuestionImpl> get copyWith =>
-      __$$IrsQuestionImplCopyWithImpl<_$IrsQuestionImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$IrsQuestionImplToJson(
-      this,
-    );
+  int get hashCode {
+    return Object.hash(
+        runtimeType,
+        id,
+        questionnaireId,
+        sequence,
+        content,
+        type,
+        const DeepCollectionEquality().hash(_options),
+        isRequired,
+        description,
+        maxSelections);
   }
-}
-
-abstract class _IrsQuestion implements IrsQuestion {
-  const factory _IrsQuestion(
-      {required final String id,
-      required final String questionnaireId,
-      required final int sequence,
-      required final String content,
-      required final IrsQuestionType type,
-      required final List<IrsOption> options,
-      required final bool isRequired,
-      final String? description,
-      final int? maxSelections}) = _$IrsQuestionImpl;
-
-  factory _IrsQuestion.fromJson(Map<String, dynamic> json) =
-      _$IrsQuestionImpl.fromJson;
 
   @override
-  String get id;
-  @override
-  String get questionnaireId;
-  @override
-  int get sequence;
-  @override
-  String get content;
-  @override
-  IrsQuestionType get type;
-  @override
-  List<IrsOption> get options;
-  @override
-  bool get isRequired;
-  @override
-  String? get description;
-  @override
-  int? get maxSelections;
-  @override
-  @JsonKey(ignore: true)
-  _$$IrsQuestionImplCopyWith<_$IrsQuestionImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-IrsOption _$IrsOptionFromJson(Map<String, dynamic> json) {
-  return _IrsOption.fromJson(json);
-}
-
-/// @nodoc
-mixin _$IrsOption {
-  String get id => throw _privateConstructorUsedError;
-  String get content => throw _privateConstructorUsedError;
-  int? get score => throw _privateConstructorUsedError;
-
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $IrsOptionCopyWith<IrsOption> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $IrsOptionCopyWith<$Res> {
-  factory $IrsOptionCopyWith(IrsOption value, $Res Function(IrsOption) then) =
-      _$IrsOptionCopyWithImpl<$Res, IrsOption>;
-  @useResult
-  $Res call({String id, String content, int? score});
-}
-
-/// @nodoc
-class _$IrsOptionCopyWithImpl<$Res, $Val extends IrsOption>
-    implements $IrsOptionCopyWith<$Res> {
-  _$IrsOptionCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = null,
-    Object? content = null,
-    Object? score = freezed,
-  }) {
-    return _then(_value.copyWith(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      content: null == content
-          ? _value.content
-          : content // ignore: cast_nullable_to_non_nullable
-              as String,
-      score: freezed == score
-          ? _value.score
-          : score // ignore: cast_nullable_to_non_nullable
-              as int?,
-    ) as $Val);
+  String toString() {
+    return 'IrsQuestion(id: $id, questionnaireId: $questionnaireId, sequence: $sequence, content: $content, type: $type, options: $options, isRequired: $isRequired, description: $description, maxSelections: $maxSelections)';
   }
 }
 
 /// @nodoc
-abstract class _$$IrsOptionImplCopyWith<$Res>
-    implements $IrsOptionCopyWith<$Res> {
-  factory _$$IrsOptionImplCopyWith(
-          _$IrsOptionImpl value, $Res Function(_$IrsOptionImpl) then) =
-      __$$IrsOptionImplCopyWithImpl<$Res>;
+abstract mixin class _$IrsQuestionCopyWith<$Res>
+    implements $IrsQuestionCopyWith<$Res> {
+  factory _$IrsQuestionCopyWith(
+          _IrsQuestion value, $Res Function(_IrsQuestion) _then) =
+      __$IrsQuestionCopyWithImpl;
   @override
   @useResult
-  $Res call({String id, String content, int? score});
+  $Res call(
+      {String id,
+      String questionnaireId,
+      int sequence,
+      String content,
+      IrsQuestionType type,
+      List<IrsOption> options,
+      bool isRequired,
+      String? description,
+      int? maxSelections});
 }
 
 /// @nodoc
-class __$$IrsOptionImplCopyWithImpl<$Res>
-    extends _$IrsOptionCopyWithImpl<$Res, _$IrsOptionImpl>
-    implements _$$IrsOptionImplCopyWith<$Res> {
-  __$$IrsOptionImplCopyWithImpl(
-      _$IrsOptionImpl _value, $Res Function(_$IrsOptionImpl) _then)
-      : super(_value, _then);
+class __$IrsQuestionCopyWithImpl<$Res> implements _$IrsQuestionCopyWith<$Res> {
+  __$IrsQuestionCopyWithImpl(this._self, this._then);
 
-  @pragma('vm:prefer-inline')
+  final _IrsQuestion _self;
+  final $Res Function(_IrsQuestion) _then;
+
+  /// Create a copy of IrsQuestion
+  /// with the given fields replaced by the non-null parameter values.
   @override
+  @pragma('vm:prefer-inline')
   $Res call({
     Object? id = null,
+    Object? questionnaireId = null,
+    Object? sequence = null,
     Object? content = null,
-    Object? score = freezed,
+    Object? type = null,
+    Object? options = null,
+    Object? isRequired = null,
+    Object? description = freezed,
+    Object? maxSelections = freezed,
   }) {
-    return _then(_$IrsOptionImpl(
+    return _then(_IrsQuestion(
       id: null == id
-          ? _value.id
+          ? _self.id
           : id // ignore: cast_nullable_to_non_nullable
               as String,
+      questionnaireId: null == questionnaireId
+          ? _self.questionnaireId
+          : questionnaireId // ignore: cast_nullable_to_non_nullable
+              as String,
+      sequence: null == sequence
+          ? _self.sequence
+          : sequence // ignore: cast_nullable_to_non_nullable
+              as int,
       content: null == content
-          ? _value.content
+          ? _self.content
           : content // ignore: cast_nullable_to_non_nullable
               as String,
-      score: freezed == score
-          ? _value.score
-          : score // ignore: cast_nullable_to_non_nullable
+      type: null == type
+          ? _self.type
+          : type // ignore: cast_nullable_to_non_nullable
+              as IrsQuestionType,
+      options: null == options
+          ? _self._options
+          : options // ignore: cast_nullable_to_non_nullable
+              as List<IrsOption>,
+      isRequired: null == isRequired
+          ? _self.isRequired
+          : isRequired // ignore: cast_nullable_to_non_nullable
+              as bool,
+      description: freezed == description
+          ? _self.description
+          : description // ignore: cast_nullable_to_non_nullable
+              as String?,
+      maxSelections: freezed == maxSelections
+          ? _self.maxSelections
+          : maxSelections // ignore: cast_nullable_to_non_nullable
               as int?,
     ));
   }
 }
 
 /// @nodoc
-@JsonSerializable()
-class _$IrsOptionImpl implements _IrsOption {
-  const _$IrsOptionImpl({required this.id, required this.content, this.score});
+mixin _$IrsOption {
+  String get id;
+  String get content;
+  int? get score;
 
-  factory _$IrsOptionImpl.fromJson(Map<String, dynamic> json) =>
-      _$$IrsOptionImplFromJson(json);
+  /// Create a copy of IrsOption
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $IrsOptionCopyWith<IrsOption> get copyWith =>
+      _$IrsOptionCopyWithImpl<IrsOption>(this as IrsOption, _$identity);
+
+  /// Serializes this IrsOption to a JSON map.
+  Map<String, dynamic> toJson();
+
+  @override
+  bool operator ==(Object other) {
+    final _this = this as IrsOption;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is IrsOption &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            (identical(other.content, _this.content) ||
+                other.content == _this.content) &&
+            (identical(other.score, _this.score) ||
+                other.score == _this.score));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as IrsOption;
+    return Object.hash(runtimeType, _this.id, _this.content, _this.score);
+  }
+
+  @override
+  String toString() {
+    final _this = this as IrsOption;
+    return 'IrsOption(id: ${_this.id}, content: ${_this.content}, score: ${_this.score})';
+  }
+}
+
+/// @nodoc
+abstract mixin class $IrsOptionCopyWith<$Res> {
+  factory $IrsOptionCopyWith(IrsOption value, $Res Function(IrsOption) _then) =
+      _$IrsOptionCopyWithImpl;
+  @useResult
+  $Res call({String id, String content, int? score});
+}
+
+/// @nodoc
+class _$IrsOptionCopyWithImpl<$Res> implements $IrsOptionCopyWith<$Res> {
+  _$IrsOptionCopyWithImpl(this._self, this._then);
+
+  final IrsOption _self;
+  final $Res Function(IrsOption) _then;
+
+  /// Create a copy of IrsOption
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? content = null,
+    Object? score = freezed,
+  }) {
+    return _then(IrsOption(
+      id: null == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      content: null == content
+          ? _self.content
+          : content // ignore: cast_nullable_to_non_nullable
+              as String,
+      score: freezed == score
+          ? _self.score
+          : score // ignore: cast_nullable_to_non_nullable
+              as int?,
+    ));
+  }
+}
+
+/// Adds pattern-matching-related methods to [IrsOption].
+extension IrsOptionPatterns on IrsOption {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_IrsOption value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsOption() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_IrsOption value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsOption():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_IrsOption value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsOption() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(String id, String content, int? score)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsOption() when $default != null:
+        return $default(_that.id, _that.content, _that.score);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(String id, String content, int? score) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsOption():
+        return $default(_that.id, _that.content, _that.score);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(String id, String content, int? score)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsOption() when $default != null:
+        return $default(_that.id, _that.content, _that.score);
+      case _:
+        return null;
+    }
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _IrsOption implements IrsOption {
+  const _IrsOption({required this.id, required this.content, this.score});
+  factory _IrsOption.fromJson(Map<String, dynamic> json) =>
+      _$IrsOptionFromJson(json);
 
   @override
   final String id;
@@ -792,139 +1381,152 @@ class _$IrsOptionImpl implements _IrsOption {
   @override
   final int? score;
 
+  /// Create a copy of IrsOption
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'IrsOption(id: $id, content: $content, score: $score)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$IrsOptionCopyWith<_IrsOption> get copyWith =>
+      __$IrsOptionCopyWithImpl<_IrsOption>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$IrsOptionToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$IrsOptionImpl &&
+            other is _IrsOption &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.content, content) || other.content == content) &&
             (identical(other.score, score) || other.score == score));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, id, content, score);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$IrsOptionImplCopyWith<_$IrsOptionImpl> get copyWith =>
-      __$$IrsOptionImplCopyWithImpl<_$IrsOptionImpl>(this, _$identity);
+  int get hashCode {
+    return Object.hash(runtimeType, id, content, score);
+  }
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$IrsOptionImplToJson(
-      this,
-    );
+  String toString() {
+    return 'IrsOption(id: $id, content: $content, score: $score)';
   }
 }
 
-abstract class _IrsOption implements IrsOption {
-  const factory _IrsOption(
-      {required final String id,
-      required final String content,
-      final int? score}) = _$IrsOptionImpl;
-
-  factory _IrsOption.fromJson(Map<String, dynamic> json) =
-      _$IrsOptionImpl.fromJson;
-
+/// @nodoc
+abstract mixin class _$IrsOptionCopyWith<$Res>
+    implements $IrsOptionCopyWith<$Res> {
+  factory _$IrsOptionCopyWith(
+          _IrsOption value, $Res Function(_IrsOption) _then) =
+      __$IrsOptionCopyWithImpl;
   @override
-  String get id;
-  @override
-  String get content;
-  @override
-  int? get score;
-  @override
-  @JsonKey(ignore: true)
-  _$$IrsOptionImplCopyWith<_$IrsOptionImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+  @useResult
+  $Res call({String id, String content, int? score});
 }
 
-IrsSubmissionRequest _$IrsSubmissionRequestFromJson(Map<String, dynamic> json) {
-  return _IrsSubmissionRequest.fromJson(json);
+/// @nodoc
+class __$IrsOptionCopyWithImpl<$Res> implements _$IrsOptionCopyWith<$Res> {
+  __$IrsOptionCopyWithImpl(this._self, this._then);
+
+  final _IrsOption _self;
+  final $Res Function(_IrsOption) _then;
+
+  /// Create a copy of IrsOption
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? id = null,
+    Object? content = null,
+    Object? score = freezed,
+  }) {
+    return _then(_IrsOption(
+      id: null == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      content: null == content
+          ? _self.content
+          : content // ignore: cast_nullable_to_non_nullable
+              as String,
+      score: freezed == score
+          ? _self.score
+          : score // ignore: cast_nullable_to_non_nullable
+              as int?,
+    ));
+  }
 }
 
 /// @nodoc
 mixin _$IrsSubmissionRequest {
-  String get questionnaireId => throw _privateConstructorUsedError;
-  List<IrsAnswer> get answers => throw _privateConstructorUsedError;
-  String? get userId => throw _privateConstructorUsedError;
+  String get questionnaireId;
+  List<IrsAnswer> get answers;
+  String? get userId;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $IrsSubmissionRequestCopyWith<IrsSubmissionRequest> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $IrsSubmissionRequestCopyWith<$Res> {
-  factory $IrsSubmissionRequestCopyWith(IrsSubmissionRequest value,
-          $Res Function(IrsSubmissionRequest) then) =
-      _$IrsSubmissionRequestCopyWithImpl<$Res, IrsSubmissionRequest>;
-  @useResult
-  $Res call({String questionnaireId, List<IrsAnswer> answers, String? userId});
-}
-
-/// @nodoc
-class _$IrsSubmissionRequestCopyWithImpl<$Res,
-        $Val extends IrsSubmissionRequest>
-    implements $IrsSubmissionRequestCopyWith<$Res> {
-  _$IrsSubmissionRequestCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of IrsSubmissionRequest
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $IrsSubmissionRequestCopyWith<IrsSubmissionRequest> get copyWith =>
+      _$IrsSubmissionRequestCopyWithImpl<IrsSubmissionRequest>(
+          this as IrsSubmissionRequest, _$identity);
+
+  /// Serializes this IrsSubmissionRequest to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? questionnaireId = null,
-    Object? answers = null,
-    Object? userId = freezed,
-  }) {
-    return _then(_value.copyWith(
-      questionnaireId: null == questionnaireId
-          ? _value.questionnaireId
-          : questionnaireId // ignore: cast_nullable_to_non_nullable
-              as String,
-      answers: null == answers
-          ? _value.answers
-          : answers // ignore: cast_nullable_to_non_nullable
-              as List<IrsAnswer>,
-      userId: freezed == userId
-          ? _value.userId
-          : userId // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as IrsSubmissionRequest;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is IrsSubmissionRequest &&
+            (identical(other.questionnaireId, _this.questionnaireId) ||
+                other.questionnaireId == _this.questionnaireId) &&
+            const DeepCollectionEquality()
+                .equals(other.answers, _this.answers) &&
+            (identical(other.userId, _this.userId) ||
+                other.userId == _this.userId));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as IrsSubmissionRequest;
+    return Object.hash(runtimeType, _this.questionnaireId,
+        const DeepCollectionEquality().hash(_this.answers), _this.userId);
+  }
+
+  @override
+  String toString() {
+    final _this = this as IrsSubmissionRequest;
+    return 'IrsSubmissionRequest(questionnaireId: ${_this.questionnaireId}, answers: ${_this.answers}, userId: ${_this.userId})';
   }
 }
 
 /// @nodoc
-abstract class _$$IrsSubmissionRequestImplCopyWith<$Res>
-    implements $IrsSubmissionRequestCopyWith<$Res> {
-  factory _$$IrsSubmissionRequestImplCopyWith(_$IrsSubmissionRequestImpl value,
-          $Res Function(_$IrsSubmissionRequestImpl) then) =
-      __$$IrsSubmissionRequestImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $IrsSubmissionRequestCopyWith<$Res> {
+  factory $IrsSubmissionRequestCopyWith(IrsSubmissionRequest value,
+          $Res Function(IrsSubmissionRequest) _then) =
+      _$IrsSubmissionRequestCopyWithImpl;
   @useResult
   $Res call({String questionnaireId, List<IrsAnswer> answers, String? userId});
 }
 
 /// @nodoc
-class __$$IrsSubmissionRequestImplCopyWithImpl<$Res>
-    extends _$IrsSubmissionRequestCopyWithImpl<$Res, _$IrsSubmissionRequestImpl>
-    implements _$$IrsSubmissionRequestImplCopyWith<$Res> {
-  __$$IrsSubmissionRequestImplCopyWithImpl(_$IrsSubmissionRequestImpl _value,
-      $Res Function(_$IrsSubmissionRequestImpl) _then)
-      : super(_value, _then);
+class _$IrsSubmissionRequestCopyWithImpl<$Res>
+    implements $IrsSubmissionRequestCopyWith<$Res> {
+  _$IrsSubmissionRequestCopyWithImpl(this._self, this._then);
 
+  final IrsSubmissionRequest _self;
+  final $Res Function(IrsSubmissionRequest) _then;
+
+  /// Create a copy of IrsSubmissionRequest
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -932,34 +1534,196 @@ class __$$IrsSubmissionRequestImplCopyWithImpl<$Res>
     Object? answers = null,
     Object? userId = freezed,
   }) {
-    return _then(_$IrsSubmissionRequestImpl(
+    return _then(IrsSubmissionRequest(
       questionnaireId: null == questionnaireId
-          ? _value.questionnaireId
+          ? _self.questionnaireId
           : questionnaireId // ignore: cast_nullable_to_non_nullable
               as String,
       answers: null == answers
-          ? _value._answers
+          ? _self.answers
           : answers // ignore: cast_nullable_to_non_nullable
               as List<IrsAnswer>,
       userId: freezed == userId
-          ? _value.userId
+          ? _self.userId
           : userId // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [IrsSubmissionRequest].
+extension IrsSubmissionRequestPatterns on IrsSubmissionRequest {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_IrsSubmissionRequest value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubmissionRequest() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_IrsSubmissionRequest value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubmissionRequest():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_IrsSubmissionRequest value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubmissionRequest() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            String questionnaireId, List<IrsAnswer> answers, String? userId)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubmissionRequest() when $default != null:
+        return $default(_that.questionnaireId, _that.answers, _that.userId);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            String questionnaireId, List<IrsAnswer> answers, String? userId)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubmissionRequest():
+        return $default(_that.questionnaireId, _that.answers, _that.userId);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            String questionnaireId, List<IrsAnswer> answers, String? userId)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubmissionRequest() when $default != null:
+        return $default(_that.questionnaireId, _that.answers, _that.userId);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$IrsSubmissionRequestImpl implements _IrsSubmissionRequest {
-  const _$IrsSubmissionRequestImpl(
+class _IrsSubmissionRequest implements IrsSubmissionRequest {
+  const _IrsSubmissionRequest(
       {required this.questionnaireId,
-      required final List<IrsAnswer> answers,
+      required List<IrsAnswer> answers,
       this.userId})
       : _answers = answers;
-
-  factory _$IrsSubmissionRequestImpl.fromJson(Map<String, dynamic> json) =>
-      _$$IrsSubmissionRequestImplFromJson(json);
+  factory _IrsSubmissionRequest.fromJson(Map<String, dynamic> json) =>
+      _$IrsSubmissionRequestFromJson(json);
 
   @override
   final String questionnaireId;
@@ -974,176 +1738,350 @@ class _$IrsSubmissionRequestImpl implements _IrsSubmissionRequest {
   @override
   final String? userId;
 
+  /// Create a copy of IrsSubmissionRequest
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'IrsSubmissionRequest(questionnaireId: $questionnaireId, answers: $answers, userId: $userId)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$IrsSubmissionRequestCopyWith<_IrsSubmissionRequest> get copyWith =>
+      __$IrsSubmissionRequestCopyWithImpl<_IrsSubmissionRequest>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$IrsSubmissionRequestToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$IrsSubmissionRequestImpl &&
+            other is _IrsSubmissionRequest &&
             (identical(other.questionnaireId, questionnaireId) ||
                 other.questionnaireId == questionnaireId) &&
-            const DeepCollectionEquality().equals(other._answers, _answers) &&
+            const DeepCollectionEquality().equals(other.answers, _answers) &&
             (identical(other.userId, userId) || other.userId == userId));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, questionnaireId,
-      const DeepCollectionEquality().hash(_answers), userId);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$IrsSubmissionRequestImplCopyWith<_$IrsSubmissionRequestImpl>
-      get copyWith =>
-          __$$IrsSubmissionRequestImplCopyWithImpl<_$IrsSubmissionRequestImpl>(
-              this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$IrsSubmissionRequestImplToJson(
-      this,
-    );
+  int get hashCode {
+    return Object.hash(runtimeType, questionnaireId,
+        const DeepCollectionEquality().hash(_answers), userId);
   }
-}
-
-abstract class _IrsSubmissionRequest implements IrsSubmissionRequest {
-  const factory _IrsSubmissionRequest(
-      {required final String questionnaireId,
-      required final List<IrsAnswer> answers,
-      final String? userId}) = _$IrsSubmissionRequestImpl;
-
-  factory _IrsSubmissionRequest.fromJson(Map<String, dynamic> json) =
-      _$IrsSubmissionRequestImpl.fromJson;
 
   @override
-  String get questionnaireId;
-  @override
-  List<IrsAnswer> get answers;
-  @override
-  String? get userId;
-  @override
-  @JsonKey(ignore: true)
-  _$$IrsSubmissionRequestImplCopyWith<_$IrsSubmissionRequestImpl>
-      get copyWith => throw _privateConstructorUsedError;
-}
-
-IrsAnswer _$IrsAnswerFromJson(Map<String, dynamic> json) {
-  return _IrsAnswer.fromJson(json);
-}
-
-/// @nodoc
-mixin _$IrsAnswer {
-  String get questionId => throw _privateConstructorUsedError;
-  List<String> get optionIds => throw _privateConstructorUsedError;
-  String? get textAnswer => throw _privateConstructorUsedError;
-
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $IrsAnswerCopyWith<IrsAnswer> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $IrsAnswerCopyWith<$Res> {
-  factory $IrsAnswerCopyWith(IrsAnswer value, $Res Function(IrsAnswer) then) =
-      _$IrsAnswerCopyWithImpl<$Res, IrsAnswer>;
-  @useResult
-  $Res call({String questionId, List<String> optionIds, String? textAnswer});
-}
-
-/// @nodoc
-class _$IrsAnswerCopyWithImpl<$Res, $Val extends IrsAnswer>
-    implements $IrsAnswerCopyWith<$Res> {
-  _$IrsAnswerCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? questionId = null,
-    Object? optionIds = null,
-    Object? textAnswer = freezed,
-  }) {
-    return _then(_value.copyWith(
-      questionId: null == questionId
-          ? _value.questionId
-          : questionId // ignore: cast_nullable_to_non_nullable
-              as String,
-      optionIds: null == optionIds
-          ? _value.optionIds
-          : optionIds // ignore: cast_nullable_to_non_nullable
-              as List<String>,
-      textAnswer: freezed == textAnswer
-          ? _value.textAnswer
-          : textAnswer // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
+  String toString() {
+    return 'IrsSubmissionRequest(questionnaireId: $questionnaireId, answers: $answers, userId: $userId)';
   }
 }
 
 /// @nodoc
-abstract class _$$IrsAnswerImplCopyWith<$Res>
-    implements $IrsAnswerCopyWith<$Res> {
-  factory _$$IrsAnswerImplCopyWith(
-          _$IrsAnswerImpl value, $Res Function(_$IrsAnswerImpl) then) =
-      __$$IrsAnswerImplCopyWithImpl<$Res>;
+abstract mixin class _$IrsSubmissionRequestCopyWith<$Res>
+    implements $IrsSubmissionRequestCopyWith<$Res> {
+  factory _$IrsSubmissionRequestCopyWith(_IrsSubmissionRequest value,
+          $Res Function(_IrsSubmissionRequest) _then) =
+      __$IrsSubmissionRequestCopyWithImpl;
   @override
   @useResult
-  $Res call({String questionId, List<String> optionIds, String? textAnswer});
+  $Res call({String questionnaireId, List<IrsAnswer> answers, String? userId});
 }
 
 /// @nodoc
-class __$$IrsAnswerImplCopyWithImpl<$Res>
-    extends _$IrsAnswerCopyWithImpl<$Res, _$IrsAnswerImpl>
-    implements _$$IrsAnswerImplCopyWith<$Res> {
-  __$$IrsAnswerImplCopyWithImpl(
-      _$IrsAnswerImpl _value, $Res Function(_$IrsAnswerImpl) _then)
-      : super(_value, _then);
+class __$IrsSubmissionRequestCopyWithImpl<$Res>
+    implements _$IrsSubmissionRequestCopyWith<$Res> {
+  __$IrsSubmissionRequestCopyWithImpl(this._self, this._then);
 
-  @pragma('vm:prefer-inline')
+  final _IrsSubmissionRequest _self;
+  final $Res Function(_IrsSubmissionRequest) _then;
+
+  /// Create a copy of IrsSubmissionRequest
+  /// with the given fields replaced by the non-null parameter values.
   @override
+  @pragma('vm:prefer-inline')
   $Res call({
-    Object? questionId = null,
-    Object? optionIds = null,
-    Object? textAnswer = freezed,
+    Object? questionnaireId = null,
+    Object? answers = null,
+    Object? userId = freezed,
   }) {
-    return _then(_$IrsAnswerImpl(
-      questionId: null == questionId
-          ? _value.questionId
-          : questionId // ignore: cast_nullable_to_non_nullable
+    return _then(_IrsSubmissionRequest(
+      questionnaireId: null == questionnaireId
+          ? _self.questionnaireId
+          : questionnaireId // ignore: cast_nullable_to_non_nullable
               as String,
-      optionIds: null == optionIds
-          ? _value._optionIds
-          : optionIds // ignore: cast_nullable_to_non_nullable
-              as List<String>,
-      textAnswer: freezed == textAnswer
-          ? _value.textAnswer
-          : textAnswer // ignore: cast_nullable_to_non_nullable
+      answers: null == answers
+          ? _self._answers
+          : answers // ignore: cast_nullable_to_non_nullable
+              as List<IrsAnswer>,
+      userId: freezed == userId
+          ? _self.userId
+          : userId // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }
 }
 
 /// @nodoc
+mixin _$IrsAnswer {
+  String get questionId;
+  List<String> get optionIds;
+  String? get textAnswer;
+
+  /// Create a copy of IrsAnswer
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $IrsAnswerCopyWith<IrsAnswer> get copyWith =>
+      _$IrsAnswerCopyWithImpl<IrsAnswer>(this as IrsAnswer, _$identity);
+
+  /// Serializes this IrsAnswer to a JSON map.
+  Map<String, dynamic> toJson();
+
+  @override
+  bool operator ==(Object other) {
+    final _this = this as IrsAnswer;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is IrsAnswer &&
+            (identical(other.questionId, _this.questionId) ||
+                other.questionId == _this.questionId) &&
+            const DeepCollectionEquality()
+                .equals(other.optionIds, _this.optionIds) &&
+            (identical(other.textAnswer, _this.textAnswer) ||
+                other.textAnswer == _this.textAnswer));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as IrsAnswer;
+    return Object.hash(runtimeType, _this.questionId,
+        const DeepCollectionEquality().hash(_this.optionIds), _this.textAnswer);
+  }
+
+  @override
+  String toString() {
+    final _this = this as IrsAnswer;
+    return 'IrsAnswer(questionId: ${_this.questionId}, optionIds: ${_this.optionIds}, textAnswer: ${_this.textAnswer})';
+  }
+}
+
+/// @nodoc
+abstract mixin class $IrsAnswerCopyWith<$Res> {
+  factory $IrsAnswerCopyWith(IrsAnswer value, $Res Function(IrsAnswer) _then) =
+      _$IrsAnswerCopyWithImpl;
+  @useResult
+  $Res call({String questionId, List<String> optionIds, String? textAnswer});
+}
+
+/// @nodoc
+class _$IrsAnswerCopyWithImpl<$Res> implements $IrsAnswerCopyWith<$Res> {
+  _$IrsAnswerCopyWithImpl(this._self, this._then);
+
+  final IrsAnswer _self;
+  final $Res Function(IrsAnswer) _then;
+
+  /// Create a copy of IrsAnswer
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? questionId = null,
+    Object? optionIds = null,
+    Object? textAnswer = freezed,
+  }) {
+    return _then(IrsAnswer(
+      questionId: null == questionId
+          ? _self.questionId
+          : questionId // ignore: cast_nullable_to_non_nullable
+              as String,
+      optionIds: null == optionIds
+          ? _self.optionIds
+          : optionIds // ignore: cast_nullable_to_non_nullable
+              as List<String>,
+      textAnswer: freezed == textAnswer
+          ? _self.textAnswer
+          : textAnswer // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
+}
+
+/// Adds pattern-matching-related methods to [IrsAnswer].
+extension IrsAnswerPatterns on IrsAnswer {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_IrsAnswer value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsAnswer() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_IrsAnswer value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsAnswer():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_IrsAnswer value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsAnswer() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            String questionId, List<String> optionIds, String? textAnswer)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsAnswer() when $default != null:
+        return $default(_that.questionId, _that.optionIds, _that.textAnswer);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            String questionId, List<String> optionIds, String? textAnswer)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsAnswer():
+        return $default(_that.questionId, _that.optionIds, _that.textAnswer);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            String questionId, List<String> optionIds, String? textAnswer)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsAnswer() when $default != null:
+        return $default(_that.questionId, _that.optionIds, _that.textAnswer);
+      case _:
+        return null;
+    }
+  }
+}
+
+/// @nodoc
 @JsonSerializable()
-class _$IrsAnswerImpl implements _IrsAnswer {
-  const _$IrsAnswerImpl(
+class _IrsAnswer implements IrsAnswer {
+  const _IrsAnswer(
       {required this.questionId,
-      required final List<String> optionIds,
+      required List<String> optionIds,
       this.textAnswer})
       : _optionIds = optionIds;
-
-  factory _$IrsAnswerImpl.fromJson(Map<String, dynamic> json) =>
-      _$$IrsAnswerImplFromJson(json);
+  factory _IrsAnswer.fromJson(Map<String, dynamic> json) =>
+      _$IrsAnswerFromJson(json);
 
   @override
   final String questionId;
@@ -1158,152 +2096,159 @@ class _$IrsAnswerImpl implements _IrsAnswer {
   @override
   final String? textAnswer;
 
+  /// Create a copy of IrsAnswer
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'IrsAnswer(questionId: $questionId, optionIds: $optionIds, textAnswer: $textAnswer)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$IrsAnswerCopyWith<_IrsAnswer> get copyWith =>
+      __$IrsAnswerCopyWithImpl<_IrsAnswer>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$IrsAnswerToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$IrsAnswerImpl &&
+            other is _IrsAnswer &&
             (identical(other.questionId, questionId) ||
                 other.questionId == questionId) &&
             const DeepCollectionEquality()
-                .equals(other._optionIds, _optionIds) &&
+                .equals(other.optionIds, _optionIds) &&
             (identical(other.textAnswer, textAnswer) ||
                 other.textAnswer == textAnswer));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, questionId,
-      const DeepCollectionEquality().hash(_optionIds), textAnswer);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$IrsAnswerImplCopyWith<_$IrsAnswerImpl> get copyWith =>
-      __$$IrsAnswerImplCopyWithImpl<_$IrsAnswerImpl>(this, _$identity);
+  int get hashCode {
+    return Object.hash(runtimeType, questionId,
+        const DeepCollectionEquality().hash(_optionIds), textAnswer);
+  }
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$IrsAnswerImplToJson(
-      this,
-    );
+  String toString() {
+    return 'IrsAnswer(questionId: $questionId, optionIds: $optionIds, textAnswer: $textAnswer)';
   }
 }
 
-abstract class _IrsAnswer implements IrsAnswer {
-  const factory _IrsAnswer(
-      {required final String questionId,
-      required final List<String> optionIds,
-      final String? textAnswer}) = _$IrsAnswerImpl;
-
-  factory _IrsAnswer.fromJson(Map<String, dynamic> json) =
-      _$IrsAnswerImpl.fromJson;
-
+/// @nodoc
+abstract mixin class _$IrsAnswerCopyWith<$Res>
+    implements $IrsAnswerCopyWith<$Res> {
+  factory _$IrsAnswerCopyWith(
+          _IrsAnswer value, $Res Function(_IrsAnswer) _then) =
+      __$IrsAnswerCopyWithImpl;
   @override
-  String get questionId;
-  @override
-  List<String> get optionIds;
-  @override
-  String? get textAnswer;
-  @override
-  @JsonKey(ignore: true)
-  _$$IrsAnswerImplCopyWith<_$IrsAnswerImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+  @useResult
+  $Res call({String questionId, List<String> optionIds, String? textAnswer});
 }
 
-IrsSubmissionResponse _$IrsSubmissionResponseFromJson(
-    Map<String, dynamic> json) {
-  return _IrsSubmissionResponse.fromJson(json);
+/// @nodoc
+class __$IrsAnswerCopyWithImpl<$Res> implements _$IrsAnswerCopyWith<$Res> {
+  __$IrsAnswerCopyWithImpl(this._self, this._then);
+
+  final _IrsAnswer _self;
+  final $Res Function(_IrsAnswer) _then;
+
+  /// Create a copy of IrsAnswer
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? questionId = null,
+    Object? optionIds = null,
+    Object? textAnswer = freezed,
+  }) {
+    return _then(_IrsAnswer(
+      questionId: null == questionId
+          ? _self.questionId
+          : questionId // ignore: cast_nullable_to_non_nullable
+              as String,
+      optionIds: null == optionIds
+          ? _self._optionIds
+          : optionIds // ignore: cast_nullable_to_non_nullable
+              as List<String>,
+      textAnswer: freezed == textAnswer
+          ? _self.textAnswer
+          : textAnswer // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
 }
 
 /// @nodoc
 mixin _$IrsSubmissionResponse {
-  bool get success => throw _privateConstructorUsedError;
-  String get message => throw _privateConstructorUsedError;
-  String? get submissionId => throw _privateConstructorUsedError;
-  int get score => throw _privateConstructorUsedError;
+  bool get success;
+  String get message;
+  String? get submissionId;
+  int get score;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $IrsSubmissionResponseCopyWith<IrsSubmissionResponse> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $IrsSubmissionResponseCopyWith<$Res> {
-  factory $IrsSubmissionResponseCopyWith(IrsSubmissionResponse value,
-          $Res Function(IrsSubmissionResponse) then) =
-      _$IrsSubmissionResponseCopyWithImpl<$Res, IrsSubmissionResponse>;
-  @useResult
-  $Res call({bool success, String message, String? submissionId, int score});
-}
-
-/// @nodoc
-class _$IrsSubmissionResponseCopyWithImpl<$Res,
-        $Val extends IrsSubmissionResponse>
-    implements $IrsSubmissionResponseCopyWith<$Res> {
-  _$IrsSubmissionResponseCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of IrsSubmissionResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $IrsSubmissionResponseCopyWith<IrsSubmissionResponse> get copyWith =>
+      _$IrsSubmissionResponseCopyWithImpl<IrsSubmissionResponse>(
+          this as IrsSubmissionResponse, _$identity);
+
+  /// Serializes this IrsSubmissionResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? success = null,
-    Object? message = null,
-    Object? submissionId = freezed,
-    Object? score = null,
-  }) {
-    return _then(_value.copyWith(
-      success: null == success
-          ? _value.success
-          : success // ignore: cast_nullable_to_non_nullable
-              as bool,
-      message: null == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String,
-      submissionId: freezed == submissionId
-          ? _value.submissionId
-          : submissionId // ignore: cast_nullable_to_non_nullable
-              as String?,
-      score: null == score
-          ? _value.score
-          : score // ignore: cast_nullable_to_non_nullable
-              as int,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as IrsSubmissionResponse;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is IrsSubmissionResponse &&
+            (identical(other.success, _this.success) ||
+                other.success == _this.success) &&
+            (identical(other.message, _this.message) ||
+                other.message == _this.message) &&
+            (identical(other.submissionId, _this.submissionId) ||
+                other.submissionId == _this.submissionId) &&
+            (identical(other.score, _this.score) ||
+                other.score == _this.score));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as IrsSubmissionResponse;
+    return Object.hash(runtimeType, _this.success, _this.message,
+        _this.submissionId, _this.score);
+  }
+
+  @override
+  String toString() {
+    final _this = this as IrsSubmissionResponse;
+    return 'IrsSubmissionResponse(success: ${_this.success}, message: ${_this.message}, submissionId: ${_this.submissionId}, score: ${_this.score})';
   }
 }
 
 /// @nodoc
-abstract class _$$IrsSubmissionResponseImplCopyWith<$Res>
-    implements $IrsSubmissionResponseCopyWith<$Res> {
-  factory _$$IrsSubmissionResponseImplCopyWith(
-          _$IrsSubmissionResponseImpl value,
-          $Res Function(_$IrsSubmissionResponseImpl) then) =
-      __$$IrsSubmissionResponseImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $IrsSubmissionResponseCopyWith<$Res> {
+  factory $IrsSubmissionResponseCopyWith(IrsSubmissionResponse value,
+          $Res Function(IrsSubmissionResponse) _then) =
+      _$IrsSubmissionResponseCopyWithImpl;
   @useResult
   $Res call({bool success, String message, String? submissionId, int score});
 }
 
 /// @nodoc
-class __$$IrsSubmissionResponseImplCopyWithImpl<$Res>
-    extends _$IrsSubmissionResponseCopyWithImpl<$Res,
-        _$IrsSubmissionResponseImpl>
-    implements _$$IrsSubmissionResponseImplCopyWith<$Res> {
-  __$$IrsSubmissionResponseImplCopyWithImpl(_$IrsSubmissionResponseImpl _value,
-      $Res Function(_$IrsSubmissionResponseImpl) _then)
-      : super(_value, _then);
+class _$IrsSubmissionResponseCopyWithImpl<$Res>
+    implements $IrsSubmissionResponseCopyWith<$Res> {
+  _$IrsSubmissionResponseCopyWithImpl(this._self, this._then);
 
+  final IrsSubmissionResponse _self;
+  final $Res Function(IrsSubmissionResponse) _then;
+
+  /// Create a copy of IrsSubmissionResponse
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1312,38 +2257,203 @@ class __$$IrsSubmissionResponseImplCopyWithImpl<$Res>
     Object? submissionId = freezed,
     Object? score = null,
   }) {
-    return _then(_$IrsSubmissionResponseImpl(
+    return _then(IrsSubmissionResponse(
       success: null == success
-          ? _value.success
+          ? _self.success
           : success // ignore: cast_nullable_to_non_nullable
               as bool,
       message: null == message
-          ? _value.message
+          ? _self.message
           : message // ignore: cast_nullable_to_non_nullable
               as String,
       submissionId: freezed == submissionId
-          ? _value.submissionId
+          ? _self.submissionId
           : submissionId // ignore: cast_nullable_to_non_nullable
               as String?,
       score: null == score
-          ? _value.score
+          ? _self.score
           : score // ignore: cast_nullable_to_non_nullable
               as int,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [IrsSubmissionResponse].
+extension IrsSubmissionResponsePatterns on IrsSubmissionResponse {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_IrsSubmissionResponse value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubmissionResponse() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_IrsSubmissionResponse value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubmissionResponse():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_IrsSubmissionResponse value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubmissionResponse() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            bool success, String message, String? submissionId, int score)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubmissionResponse() when $default != null:
+        return $default(
+            _that.success, _that.message, _that.submissionId, _that.score);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            bool success, String message, String? submissionId, int score)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubmissionResponse():
+        return $default(
+            _that.success, _that.message, _that.submissionId, _that.score);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            bool success, String message, String? submissionId, int score)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubmissionResponse() when $default != null:
+        return $default(
+            _that.success, _that.message, _that.submissionId, _that.score);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$IrsSubmissionResponseImpl implements _IrsSubmissionResponse {
-  const _$IrsSubmissionResponseImpl(
+class _IrsSubmissionResponse implements IrsSubmissionResponse {
+  const _IrsSubmissionResponse(
       {required this.success,
       required this.message,
       this.submissionId,
       this.score = 0});
-
-  factory _$IrsSubmissionResponseImpl.fromJson(Map<String, dynamic> json) =>
-      _$$IrsSubmissionResponseImplFromJson(json);
+  factory _IrsSubmissionResponse.fromJson(Map<String, dynamic> json) =>
+      _$IrsSubmissionResponseFromJson(json);
 
   @override
   final bool success;
@@ -1355,16 +2465,27 @@ class _$IrsSubmissionResponseImpl implements _IrsSubmissionResponse {
   @JsonKey()
   final int score;
 
+  /// Create a copy of IrsSubmissionResponse
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'IrsSubmissionResponse(success: $success, message: $message, submissionId: $submissionId, score: $score)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$IrsSubmissionResponseCopyWith<_IrsSubmissionResponse> get copyWith =>
+      __$IrsSubmissionResponseCopyWithImpl<_IrsSubmissionResponse>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$IrsSubmissionResponseToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$IrsSubmissionResponseImpl &&
+            other is _IrsSubmissionResponse &&
             (identical(other.success, success) || other.success == success) &&
             (identical(other.message, message) || other.message == message) &&
             (identical(other.submissionId, submissionId) ||
@@ -1372,168 +2493,332 @@ class _$IrsSubmissionResponseImpl implements _IrsSubmissionResponse {
             (identical(other.score, score) || other.score == score));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, success, message, submissionId, score);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$IrsSubmissionResponseImplCopyWith<_$IrsSubmissionResponseImpl>
-      get copyWith => __$$IrsSubmissionResponseImplCopyWithImpl<
-          _$IrsSubmissionResponseImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$IrsSubmissionResponseImplToJson(
-      this,
-    );
-  }
-}
-
-abstract class _IrsSubmissionResponse implements IrsSubmissionResponse {
-  const factory _IrsSubmissionResponse(
-      {required final bool success,
-      required final String message,
-      final String? submissionId,
-      final int score}) = _$IrsSubmissionResponseImpl;
-
-  factory _IrsSubmissionResponse.fromJson(Map<String, dynamic> json) =
-      _$IrsSubmissionResponseImpl.fromJson;
-
-  @override
-  bool get success;
-  @override
-  String get message;
-  @override
-  String? get submissionId;
-  @override
-  int get score;
-  @override
-  @JsonKey(ignore: true)
-  _$$IrsSubmissionResponseImplCopyWith<_$IrsSubmissionResponseImpl>
-      get copyWith => throw _privateConstructorUsedError;
-}
-
-IrsQuestionnaireDetail _$IrsQuestionnaireDetailFromJson(
-    Map<String, dynamic> json) {
-  return _IrsQuestionnaireDetail.fromJson(json);
-}
-
-/// @nodoc
-mixin _$IrsQuestionnaireDetail {
-  IrsQuestionnaire get questionnaire => throw _privateConstructorUsedError;
-  List<IrsQuestion> get questions => throw _privateConstructorUsedError;
-
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $IrsQuestionnaireDetailCopyWith<IrsQuestionnaireDetail> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $IrsQuestionnaireDetailCopyWith<$Res> {
-  factory $IrsQuestionnaireDetailCopyWith(IrsQuestionnaireDetail value,
-          $Res Function(IrsQuestionnaireDetail) then) =
-      _$IrsQuestionnaireDetailCopyWithImpl<$Res, IrsQuestionnaireDetail>;
-  @useResult
-  $Res call({IrsQuestionnaire questionnaire, List<IrsQuestion> questions});
-
-  $IrsQuestionnaireCopyWith<$Res> get questionnaire;
-}
-
-/// @nodoc
-class _$IrsQuestionnaireDetailCopyWithImpl<$Res,
-        $Val extends IrsQuestionnaireDetail>
-    implements $IrsQuestionnaireDetailCopyWith<$Res> {
-  _$IrsQuestionnaireDetailCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? questionnaire = null,
-    Object? questions = null,
-  }) {
-    return _then(_value.copyWith(
-      questionnaire: null == questionnaire
-          ? _value.questionnaire
-          : questionnaire // ignore: cast_nullable_to_non_nullable
-              as IrsQuestionnaire,
-      questions: null == questions
-          ? _value.questions
-          : questions // ignore: cast_nullable_to_non_nullable
-              as List<IrsQuestion>,
-    ) as $Val);
+  int get hashCode {
+    return Object.hash(runtimeType, success, message, submissionId, score);
   }
 
   @override
-  @pragma('vm:prefer-inline')
-  $IrsQuestionnaireCopyWith<$Res> get questionnaire {
-    return $IrsQuestionnaireCopyWith<$Res>(_value.questionnaire, (value) {
-      return _then(_value.copyWith(questionnaire: value) as $Val);
-    });
+  String toString() {
+    return 'IrsSubmissionResponse(success: $success, message: $message, submissionId: $submissionId, score: $score)';
   }
 }
 
 /// @nodoc
-abstract class _$$IrsQuestionnaireDetailImplCopyWith<$Res>
-    implements $IrsQuestionnaireDetailCopyWith<$Res> {
-  factory _$$IrsQuestionnaireDetailImplCopyWith(
-          _$IrsQuestionnaireDetailImpl value,
-          $Res Function(_$IrsQuestionnaireDetailImpl) then) =
-      __$$IrsQuestionnaireDetailImplCopyWithImpl<$Res>;
+abstract mixin class _$IrsSubmissionResponseCopyWith<$Res>
+    implements $IrsSubmissionResponseCopyWith<$Res> {
+  factory _$IrsSubmissionResponseCopyWith(_IrsSubmissionResponse value,
+          $Res Function(_IrsSubmissionResponse) _then) =
+      __$IrsSubmissionResponseCopyWithImpl;
   @override
   @useResult
-  $Res call({IrsQuestionnaire questionnaire, List<IrsQuestion> questions});
-
-  @override
-  $IrsQuestionnaireCopyWith<$Res> get questionnaire;
+  $Res call({bool success, String message, String? submissionId, int score});
 }
 
 /// @nodoc
-class __$$IrsQuestionnaireDetailImplCopyWithImpl<$Res>
-    extends _$IrsQuestionnaireDetailCopyWithImpl<$Res,
-        _$IrsQuestionnaireDetailImpl>
-    implements _$$IrsQuestionnaireDetailImplCopyWith<$Res> {
-  __$$IrsQuestionnaireDetailImplCopyWithImpl(
-      _$IrsQuestionnaireDetailImpl _value,
-      $Res Function(_$IrsQuestionnaireDetailImpl) _then)
-      : super(_value, _then);
+class __$IrsSubmissionResponseCopyWithImpl<$Res>
+    implements _$IrsSubmissionResponseCopyWith<$Res> {
+  __$IrsSubmissionResponseCopyWithImpl(this._self, this._then);
 
-  @pragma('vm:prefer-inline')
+  final _IrsSubmissionResponse _self;
+  final $Res Function(_IrsSubmissionResponse) _then;
+
+  /// Create a copy of IrsSubmissionResponse
+  /// with the given fields replaced by the non-null parameter values.
   @override
+  @pragma('vm:prefer-inline')
   $Res call({
-    Object? questionnaire = null,
-    Object? questions = null,
+    Object? success = null,
+    Object? message = null,
+    Object? submissionId = freezed,
+    Object? score = null,
   }) {
-    return _then(_$IrsQuestionnaireDetailImpl(
-      questionnaire: null == questionnaire
-          ? _value.questionnaire
-          : questionnaire // ignore: cast_nullable_to_non_nullable
-              as IrsQuestionnaire,
-      questions: null == questions
-          ? _value._questions
-          : questions // ignore: cast_nullable_to_non_nullable
-              as List<IrsQuestion>,
+    return _then(_IrsSubmissionResponse(
+      success: null == success
+          ? _self.success
+          : success // ignore: cast_nullable_to_non_nullable
+              as bool,
+      message: null == message
+          ? _self.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+      submissionId: freezed == submissionId
+          ? _self.submissionId
+          : submissionId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      score: null == score
+          ? _self.score
+          : score // ignore: cast_nullable_to_non_nullable
+              as int,
     ));
   }
 }
 
 /// @nodoc
-@JsonSerializable()
-class _$IrsQuestionnaireDetailImpl implements _IrsQuestionnaireDetail {
-  const _$IrsQuestionnaireDetailImpl(
-      {required this.questionnaire, required final List<IrsQuestion> questions})
-      : _questions = questions;
+mixin _$IrsQuestionnaireDetail {
+  IrsQuestionnaire get questionnaire;
+  List<IrsQuestion> get questions;
 
-  factory _$IrsQuestionnaireDetailImpl.fromJson(Map<String, dynamic> json) =>
-      _$$IrsQuestionnaireDetailImplFromJson(json);
+  /// Create a copy of IrsQuestionnaireDetail
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $IrsQuestionnaireDetailCopyWith<IrsQuestionnaireDetail> get copyWith =>
+      _$IrsQuestionnaireDetailCopyWithImpl<IrsQuestionnaireDetail>(
+          this as IrsQuestionnaireDetail, _$identity);
+
+  /// Serializes this IrsQuestionnaireDetail to a JSON map.
+  Map<String, dynamic> toJson();
+
+  @override
+  bool operator ==(Object other) {
+    final _this = this as IrsQuestionnaireDetail;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is IrsQuestionnaireDetail &&
+            (identical(other.questionnaire, _this.questionnaire) ||
+                other.questionnaire == _this.questionnaire) &&
+            const DeepCollectionEquality()
+                .equals(other.questions, _this.questions));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as IrsQuestionnaireDetail;
+    return Object.hash(runtimeType, _this.questionnaire,
+        const DeepCollectionEquality().hash(_this.questions));
+  }
+
+  @override
+  String toString() {
+    final _this = this as IrsQuestionnaireDetail;
+    return 'IrsQuestionnaireDetail(questionnaire: ${_this.questionnaire}, questions: ${_this.questions})';
+  }
+}
+
+/// @nodoc
+abstract mixin class $IrsQuestionnaireDetailCopyWith<$Res> {
+  factory $IrsQuestionnaireDetailCopyWith(IrsQuestionnaireDetail value,
+          $Res Function(IrsQuestionnaireDetail) _then) =
+      _$IrsQuestionnaireDetailCopyWithImpl;
+  @useResult
+  $Res call({IrsQuestionnaire questionnaire, List<IrsQuestion> questions});
+
+  $IrsQuestionnaireCopyWith<$Res> get questionnaire;
+}
+
+/// @nodoc
+class _$IrsQuestionnaireDetailCopyWithImpl<$Res>
+    implements $IrsQuestionnaireDetailCopyWith<$Res> {
+  _$IrsQuestionnaireDetailCopyWithImpl(this._self, this._then);
+
+  final IrsQuestionnaireDetail _self;
+  final $Res Function(IrsQuestionnaireDetail) _then;
+
+  /// Create a copy of IrsQuestionnaireDetail
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? questionnaire = null,
+    Object? questions = null,
+  }) {
+    return _then(IrsQuestionnaireDetail(
+      questionnaire: null == questionnaire
+          ? _self.questionnaire
+          : questionnaire // ignore: cast_nullable_to_non_nullable
+              as IrsQuestionnaire,
+      questions: null == questions
+          ? _self.questions
+          : questions // ignore: cast_nullable_to_non_nullable
+              as List<IrsQuestion>,
+    ));
+  }
+
+  /// Create a copy of IrsQuestionnaireDetail
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $IrsQuestionnaireCopyWith<$Res> get questionnaire {
+    return $IrsQuestionnaireCopyWith<$Res>(_self.questionnaire, (value) {
+      return _then(_self.copyWith(questionnaire: value));
+    });
+  }
+}
+
+/// Adds pattern-matching-related methods to [IrsQuestionnaireDetail].
+extension IrsQuestionnaireDetailPatterns on IrsQuestionnaireDetail {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_IrsQuestionnaireDetail value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsQuestionnaireDetail() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_IrsQuestionnaireDetail value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsQuestionnaireDetail():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_IrsQuestionnaireDetail value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsQuestionnaireDetail() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            IrsQuestionnaire questionnaire, List<IrsQuestion> questions)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsQuestionnaireDetail() when $default != null:
+        return $default(_that.questionnaire, _that.questions);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            IrsQuestionnaire questionnaire, List<IrsQuestion> questions)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsQuestionnaireDetail():
+        return $default(_that.questionnaire, _that.questions);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            IrsQuestionnaire questionnaire, List<IrsQuestion> questions)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsQuestionnaireDetail() when $default != null:
+        return $default(_that.questionnaire, _that.questions);
+      case _:
+        return null;
+    }
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _IrsQuestionnaireDetail implements IrsQuestionnaireDetail {
+  const _IrsQuestionnaireDetail(
+      {required this.questionnaire, required List<IrsQuestion> questions})
+      : _questions = questions;
+  factory _IrsQuestionnaireDetail.fromJson(Map<String, dynamic> json) =>
+      _$IrsQuestionnaireDetailFromJson(json);
 
   @override
   final IrsQuestionnaire questionnaire;
@@ -1545,100 +2830,213 @@ class _$IrsQuestionnaireDetailImpl implements _IrsQuestionnaireDetail {
     return EqualUnmodifiableListView(_questions);
   }
 
+  /// Create a copy of IrsQuestionnaireDetail
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'IrsQuestionnaireDetail(questionnaire: $questionnaire, questions: $questions)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$IrsQuestionnaireDetailCopyWith<_IrsQuestionnaireDetail> get copyWith =>
+      __$IrsQuestionnaireDetailCopyWithImpl<_IrsQuestionnaireDetail>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$IrsQuestionnaireDetailToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$IrsQuestionnaireDetailImpl &&
+            other is _IrsQuestionnaireDetail &&
             (identical(other.questionnaire, questionnaire) ||
                 other.questionnaire == questionnaire) &&
-            const DeepCollectionEquality()
-                .equals(other._questions, _questions));
+            const DeepCollectionEquality().equals(other.questions, _questions));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, questionnaire,
-      const DeepCollectionEquality().hash(_questions));
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$IrsQuestionnaireDetailImplCopyWith<_$IrsQuestionnaireDetailImpl>
-      get copyWith => __$$IrsQuestionnaireDetailImplCopyWithImpl<
-          _$IrsQuestionnaireDetailImpl>(this, _$identity);
+  int get hashCode {
+    return Object.hash(runtimeType, questionnaire,
+        const DeepCollectionEquality().hash(_questions));
+  }
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$IrsQuestionnaireDetailImplToJson(
-      this,
-    );
+  String toString() {
+    return 'IrsQuestionnaireDetail(questionnaire: $questionnaire, questions: $questions)';
   }
 }
 
-abstract class _IrsQuestionnaireDetail implements IrsQuestionnaireDetail {
-  const factory _IrsQuestionnaireDetail(
-          {required final IrsQuestionnaire questionnaire,
-          required final List<IrsQuestion> questions}) =
-      _$IrsQuestionnaireDetailImpl;
+/// @nodoc
+abstract mixin class _$IrsQuestionnaireDetailCopyWith<$Res>
+    implements $IrsQuestionnaireDetailCopyWith<$Res> {
+  factory _$IrsQuestionnaireDetailCopyWith(_IrsQuestionnaireDetail value,
+          $Res Function(_IrsQuestionnaireDetail) _then) =
+      __$IrsQuestionnaireDetailCopyWithImpl;
+  @override
+  @useResult
+  $Res call({IrsQuestionnaire questionnaire, List<IrsQuestion> questions});
 
-  factory _IrsQuestionnaireDetail.fromJson(Map<String, dynamic> json) =
-      _$IrsQuestionnaireDetailImpl.fromJson;
+  @override
+  $IrsQuestionnaireCopyWith<$Res> get questionnaire;
+}
 
+/// @nodoc
+class __$IrsQuestionnaireDetailCopyWithImpl<$Res>
+    implements _$IrsQuestionnaireDetailCopyWith<$Res> {
+  __$IrsQuestionnaireDetailCopyWithImpl(this._self, this._then);
+
+  final _IrsQuestionnaireDetail _self;
+  final $Res Function(_IrsQuestionnaireDetail) _then;
+
+  /// Create a copy of IrsQuestionnaireDetail
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  IrsQuestionnaire get questionnaire;
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? questionnaire = null,
+    Object? questions = null,
+  }) {
+    return _then(_IrsQuestionnaireDetail(
+      questionnaire: null == questionnaire
+          ? _self.questionnaire
+          : questionnaire // ignore: cast_nullable_to_non_nullable
+              as IrsQuestionnaire,
+      questions: null == questions
+          ? _self._questions
+          : questions // ignore: cast_nullable_to_non_nullable
+              as List<IrsQuestion>,
+    ));
+  }
+
+  /// Create a copy of IrsQuestionnaireDetail
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  List<IrsQuestion> get questions;
-  @override
-  @JsonKey(ignore: true)
-  _$$IrsQuestionnaireDetailImplCopyWith<_$IrsQuestionnaireDetailImpl>
-      get copyWith => throw _privateConstructorUsedError;
+  @pragma('vm:prefer-inline')
+  $IrsQuestionnaireCopyWith<$Res> get questionnaire {
+    return $IrsQuestionnaireCopyWith<$Res>(_self.questionnaire, (value) {
+      return _then(_self.copyWith(questionnaire: value));
+    });
+  }
 }
 
 /// @nodoc
 mixin _$IrsState {
-  List<IrsQuestionnaire> get questionnaires =>
-      throw _privateConstructorUsedError;
-  IrsQuestionnaireDetail? get currentQuestionnaire =>
-      throw _privateConstructorUsedError;
-  bool get isLoading => throw _privateConstructorUsedError;
-  bool get isSubmitting => throw _privateConstructorUsedError;
-  String? get error => throw _privateConstructorUsedError;
-  int get currentQuestionIndex => throw _privateConstructorUsedError;
-  Map<String, List<String>> get userAnswers =>
-      throw _privateConstructorUsedError;
-  Map<String, String> get userTextAnswers =>
-      throw _privateConstructorUsedError; // 學生歷史記錄
-  List<IrsStudentClass> get studentClasses =>
-      throw _privateConstructorUsedError;
-  List<IrsAnswerRecord> get answerRecords => throw _privateConstructorUsedError;
-  List<IrsAnswerRecord> get askRecords => throw _privateConstructorUsedError;
-  int get historyTab => throw _privateConstructorUsedError;
-  String? get selectedCourseId =>
-      throw _privateConstructorUsedError; // IRS 即時答題 & 詳情
-  List<IrsStudentClass> get currentClasses =>
-      throw _privateConstructorUsedError;
-  List<IrsRealtimeTeacher> get availableTeachers =>
-      throw _privateConstructorUsedError;
-  IrsExamDetail? get examDetail => throw _privateConstructorUsedError;
-  bool get isLoadingHistory => throw _privateConstructorUsedError;
-  bool get isLoadingExamDetail => throw _privateConstructorUsedError;
-  String? get historyError => throw _privateConstructorUsedError;
+  List<IrsQuestionnaire> get questionnaires;
+  IrsQuestionnaireDetail? get currentQuestionnaire;
+  bool get isLoading;
+  bool get isSubmitting;
+  String? get error;
+  int get currentQuestionIndex;
+  Map<String, List<String>> get userAnswers;
+  Map<String, String> get userTextAnswers;
+  List<IrsStudentClass> get studentClasses;
+  List<IrsAnswerRecord> get answerRecords;
+  List<IrsAnswerRecord> get askRecords;
+  int get historyTab;
+  String? get selectedCourseId;
+  List<IrsStudentClass> get currentClasses;
+  List<IrsRealtimeTeacher> get availableTeachers;
+  IrsExamDetail? get examDetail;
+  bool get isLoadingHistory;
+  bool get isLoadingExamDetail;
+  String? get historyError;
 
-  @JsonKey(ignore: true)
+  /// Create a copy of IrsState
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
   $IrsStateCopyWith<IrsState> get copyWith =>
-      throw _privateConstructorUsedError;
+      _$IrsStateCopyWithImpl<IrsState>(this as IrsState, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    final _this = this as IrsState;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is IrsState &&
+            const DeepCollectionEquality()
+                .equals(other.questionnaires, _this.questionnaires) &&
+            (identical(
+                    other.currentQuestionnaire, _this.currentQuestionnaire) ||
+                other.currentQuestionnaire == _this.currentQuestionnaire) &&
+            (identical(other.isLoading, _this.isLoading) ||
+                other.isLoading == _this.isLoading) &&
+            (identical(other.isSubmitting, _this.isSubmitting) ||
+                other.isSubmitting == _this.isSubmitting) &&
+            (identical(other.error, _this.error) ||
+                other.error == _this.error) &&
+            (identical(
+                    other.currentQuestionIndex, _this.currentQuestionIndex) ||
+                other.currentQuestionIndex == _this.currentQuestionIndex) &&
+            const DeepCollectionEquality()
+                .equals(other.userAnswers, _this.userAnswers) &&
+            const DeepCollectionEquality()
+                .equals(other.userTextAnswers, _this.userTextAnswers) &&
+            const DeepCollectionEquality()
+                .equals(other.studentClasses, _this.studentClasses) &&
+            const DeepCollectionEquality()
+                .equals(other.answerRecords, _this.answerRecords) &&
+            const DeepCollectionEquality()
+                .equals(other.askRecords, _this.askRecords) &&
+            (identical(other.historyTab, _this.historyTab) ||
+                other.historyTab == _this.historyTab) &&
+            (identical(other.selectedCourseId, _this.selectedCourseId) ||
+                other.selectedCourseId == _this.selectedCourseId) &&
+            const DeepCollectionEquality()
+                .equals(other.currentClasses, _this.currentClasses) &&
+            const DeepCollectionEquality()
+                .equals(other.availableTeachers, _this.availableTeachers) &&
+            (identical(other.examDetail, _this.examDetail) ||
+                other.examDetail == _this.examDetail) &&
+            (identical(other.isLoadingHistory, _this.isLoadingHistory) ||
+                other.isLoadingHistory == _this.isLoadingHistory) &&
+            (identical(other.isLoadingExamDetail, _this.isLoadingExamDetail) ||
+                other.isLoadingExamDetail == _this.isLoadingExamDetail) &&
+            (identical(other.historyError, _this.historyError) ||
+                other.historyError == _this.historyError));
+  }
+
+  @override
+  int get hashCode {
+    final _this = this as IrsState;
+    return Object.hashAll([
+      runtimeType,
+      const DeepCollectionEquality().hash(_this.questionnaires),
+      _this.currentQuestionnaire,
+      _this.isLoading,
+      _this.isSubmitting,
+      _this.error,
+      _this.currentQuestionIndex,
+      const DeepCollectionEquality().hash(_this.userAnswers),
+      const DeepCollectionEquality().hash(_this.userTextAnswers),
+      const DeepCollectionEquality().hash(_this.studentClasses),
+      const DeepCollectionEquality().hash(_this.answerRecords),
+      const DeepCollectionEquality().hash(_this.askRecords),
+      _this.historyTab,
+      _this.selectedCourseId,
+      const DeepCollectionEquality().hash(_this.currentClasses),
+      const DeepCollectionEquality().hash(_this.availableTeachers),
+      _this.examDetail,
+      _this.isLoadingHistory,
+      _this.isLoadingExamDetail,
+      _this.historyError
+    ]);
+  }
+
+  @override
+  String toString() {
+    final _this = this as IrsState;
+    return 'IrsState(questionnaires: ${_this.questionnaires}, currentQuestionnaire: ${_this.currentQuestionnaire}, isLoading: ${_this.isLoading}, isSubmitting: ${_this.isSubmitting}, error: ${_this.error}, currentQuestionIndex: ${_this.currentQuestionIndex}, userAnswers: ${_this.userAnswers}, userTextAnswers: ${_this.userTextAnswers}, studentClasses: ${_this.studentClasses}, answerRecords: ${_this.answerRecords}, askRecords: ${_this.askRecords}, historyTab: ${_this.historyTab}, selectedCourseId: ${_this.selectedCourseId}, currentClasses: ${_this.currentClasses}, availableTeachers: ${_this.availableTeachers}, examDetail: ${_this.examDetail}, isLoadingHistory: ${_this.isLoadingHistory}, isLoadingExamDetail: ${_this.isLoadingExamDetail}, historyError: ${_this.historyError})';
+  }
 }
 
 /// @nodoc
-abstract class $IrsStateCopyWith<$Res> {
-  factory $IrsStateCopyWith(IrsState value, $Res Function(IrsState) then) =
-      _$IrsStateCopyWithImpl<$Res, IrsState>;
+abstract mixin class $IrsStateCopyWith<$Res> {
+  factory $IrsStateCopyWith(IrsState value, $Res Function(IrsState) _then) =
+      _$IrsStateCopyWithImpl;
   @useResult
   $Res call(
       {List<IrsQuestionnaire> questionnaires,
@@ -1666,15 +3064,14 @@ abstract class $IrsStateCopyWith<$Res> {
 }
 
 /// @nodoc
-class _$IrsStateCopyWithImpl<$Res, $Val extends IrsState>
-    implements $IrsStateCopyWith<$Res> {
-  _$IrsStateCopyWithImpl(this._value, this._then);
+class _$IrsStateCopyWithImpl<$Res> implements $IrsStateCopyWith<$Res> {
+  _$IrsStateCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final IrsState _self;
+  final $Res Function(IrsState) _then;
 
+  /// Create a copy of IrsState
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1698,278 +3095,409 @@ class _$IrsStateCopyWithImpl<$Res, $Val extends IrsState>
     Object? isLoadingExamDetail = null,
     Object? historyError = freezed,
   }) {
-    return _then(_value.copyWith(
+    return _then(IrsState(
       questionnaires: null == questionnaires
-          ? _value.questionnaires
+          ? _self.questionnaires
           : questionnaires // ignore: cast_nullable_to_non_nullable
               as List<IrsQuestionnaire>,
       currentQuestionnaire: freezed == currentQuestionnaire
-          ? _value.currentQuestionnaire
+          ? _self.currentQuestionnaire
           : currentQuestionnaire // ignore: cast_nullable_to_non_nullable
               as IrsQuestionnaireDetail?,
       isLoading: null == isLoading
-          ? _value.isLoading
+          ? _self.isLoading
           : isLoading // ignore: cast_nullable_to_non_nullable
               as bool,
       isSubmitting: null == isSubmitting
-          ? _value.isSubmitting
+          ? _self.isSubmitting
           : isSubmitting // ignore: cast_nullable_to_non_nullable
               as bool,
       error: freezed == error
-          ? _value.error
+          ? _self.error
           : error // ignore: cast_nullable_to_non_nullable
               as String?,
       currentQuestionIndex: null == currentQuestionIndex
-          ? _value.currentQuestionIndex
+          ? _self.currentQuestionIndex
           : currentQuestionIndex // ignore: cast_nullable_to_non_nullable
               as int,
       userAnswers: null == userAnswers
-          ? _value.userAnswers
+          ? _self.userAnswers
           : userAnswers // ignore: cast_nullable_to_non_nullable
               as Map<String, List<String>>,
       userTextAnswers: null == userTextAnswers
-          ? _value.userTextAnswers
+          ? _self.userTextAnswers
           : userTextAnswers // ignore: cast_nullable_to_non_nullable
               as Map<String, String>,
       studentClasses: null == studentClasses
-          ? _value.studentClasses
+          ? _self.studentClasses
           : studentClasses // ignore: cast_nullable_to_non_nullable
               as List<IrsStudentClass>,
       answerRecords: null == answerRecords
-          ? _value.answerRecords
+          ? _self.answerRecords
           : answerRecords // ignore: cast_nullable_to_non_nullable
               as List<IrsAnswerRecord>,
       askRecords: null == askRecords
-          ? _value.askRecords
+          ? _self.askRecords
           : askRecords // ignore: cast_nullable_to_non_nullable
               as List<IrsAnswerRecord>,
       historyTab: null == historyTab
-          ? _value.historyTab
+          ? _self.historyTab
           : historyTab // ignore: cast_nullable_to_non_nullable
               as int,
       selectedCourseId: freezed == selectedCourseId
-          ? _value.selectedCourseId
+          ? _self.selectedCourseId
           : selectedCourseId // ignore: cast_nullable_to_non_nullable
               as String?,
       currentClasses: null == currentClasses
-          ? _value.currentClasses
+          ? _self.currentClasses
           : currentClasses // ignore: cast_nullable_to_non_nullable
               as List<IrsStudentClass>,
       availableTeachers: null == availableTeachers
-          ? _value.availableTeachers
+          ? _self.availableTeachers
           : availableTeachers // ignore: cast_nullable_to_non_nullable
               as List<IrsRealtimeTeacher>,
       examDetail: freezed == examDetail
-          ? _value.examDetail
+          ? _self.examDetail
           : examDetail // ignore: cast_nullable_to_non_nullable
               as IrsExamDetail?,
       isLoadingHistory: null == isLoadingHistory
-          ? _value.isLoadingHistory
+          ? _self.isLoadingHistory
           : isLoadingHistory // ignore: cast_nullable_to_non_nullable
               as bool,
       isLoadingExamDetail: null == isLoadingExamDetail
-          ? _value.isLoadingExamDetail
+          ? _self.isLoadingExamDetail
           : isLoadingExamDetail // ignore: cast_nullable_to_non_nullable
               as bool,
       historyError: freezed == historyError
-          ? _value.historyError
-          : historyError // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
-  }
-
-  @override
-  @pragma('vm:prefer-inline')
-  $IrsQuestionnaireDetailCopyWith<$Res>? get currentQuestionnaire {
-    if (_value.currentQuestionnaire == null) {
-      return null;
-    }
-
-    return $IrsQuestionnaireDetailCopyWith<$Res>(_value.currentQuestionnaire!,
-        (value) {
-      return _then(_value.copyWith(currentQuestionnaire: value) as $Val);
-    });
-  }
-
-  @override
-  @pragma('vm:prefer-inline')
-  $IrsExamDetailCopyWith<$Res>? get examDetail {
-    if (_value.examDetail == null) {
-      return null;
-    }
-
-    return $IrsExamDetailCopyWith<$Res>(_value.examDetail!, (value) {
-      return _then(_value.copyWith(examDetail: value) as $Val);
-    });
-  }
-}
-
-/// @nodoc
-abstract class _$$IrsStateImplCopyWith<$Res>
-    implements $IrsStateCopyWith<$Res> {
-  factory _$$IrsStateImplCopyWith(
-          _$IrsStateImpl value, $Res Function(_$IrsStateImpl) then) =
-      __$$IrsStateImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call(
-      {List<IrsQuestionnaire> questionnaires,
-      IrsQuestionnaireDetail? currentQuestionnaire,
-      bool isLoading,
-      bool isSubmitting,
-      String? error,
-      int currentQuestionIndex,
-      Map<String, List<String>> userAnswers,
-      Map<String, String> userTextAnswers,
-      List<IrsStudentClass> studentClasses,
-      List<IrsAnswerRecord> answerRecords,
-      List<IrsAnswerRecord> askRecords,
-      int historyTab,
-      String? selectedCourseId,
-      List<IrsStudentClass> currentClasses,
-      List<IrsRealtimeTeacher> availableTeachers,
-      IrsExamDetail? examDetail,
-      bool isLoadingHistory,
-      bool isLoadingExamDetail,
-      String? historyError});
-
-  @override
-  $IrsQuestionnaireDetailCopyWith<$Res>? get currentQuestionnaire;
-  @override
-  $IrsExamDetailCopyWith<$Res>? get examDetail;
-}
-
-/// @nodoc
-class __$$IrsStateImplCopyWithImpl<$Res>
-    extends _$IrsStateCopyWithImpl<$Res, _$IrsStateImpl>
-    implements _$$IrsStateImplCopyWith<$Res> {
-  __$$IrsStateImplCopyWithImpl(
-      _$IrsStateImpl _value, $Res Function(_$IrsStateImpl) _then)
-      : super(_value, _then);
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? questionnaires = null,
-    Object? currentQuestionnaire = freezed,
-    Object? isLoading = null,
-    Object? isSubmitting = null,
-    Object? error = freezed,
-    Object? currentQuestionIndex = null,
-    Object? userAnswers = null,
-    Object? userTextAnswers = null,
-    Object? studentClasses = null,
-    Object? answerRecords = null,
-    Object? askRecords = null,
-    Object? historyTab = null,
-    Object? selectedCourseId = freezed,
-    Object? currentClasses = null,
-    Object? availableTeachers = null,
-    Object? examDetail = freezed,
-    Object? isLoadingHistory = null,
-    Object? isLoadingExamDetail = null,
-    Object? historyError = freezed,
-  }) {
-    return _then(_$IrsStateImpl(
-      questionnaires: null == questionnaires
-          ? _value._questionnaires
-          : questionnaires // ignore: cast_nullable_to_non_nullable
-              as List<IrsQuestionnaire>,
-      currentQuestionnaire: freezed == currentQuestionnaire
-          ? _value.currentQuestionnaire
-          : currentQuestionnaire // ignore: cast_nullable_to_non_nullable
-              as IrsQuestionnaireDetail?,
-      isLoading: null == isLoading
-          ? _value.isLoading
-          : isLoading // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isSubmitting: null == isSubmitting
-          ? _value.isSubmitting
-          : isSubmitting // ignore: cast_nullable_to_non_nullable
-              as bool,
-      error: freezed == error
-          ? _value.error
-          : error // ignore: cast_nullable_to_non_nullable
-              as String?,
-      currentQuestionIndex: null == currentQuestionIndex
-          ? _value.currentQuestionIndex
-          : currentQuestionIndex // ignore: cast_nullable_to_non_nullable
-              as int,
-      userAnswers: null == userAnswers
-          ? _value._userAnswers
-          : userAnswers // ignore: cast_nullable_to_non_nullable
-              as Map<String, List<String>>,
-      userTextAnswers: null == userTextAnswers
-          ? _value._userTextAnswers
-          : userTextAnswers // ignore: cast_nullable_to_non_nullable
-              as Map<String, String>,
-      studentClasses: null == studentClasses
-          ? _value._studentClasses
-          : studentClasses // ignore: cast_nullable_to_non_nullable
-              as List<IrsStudentClass>,
-      answerRecords: null == answerRecords
-          ? _value._answerRecords
-          : answerRecords // ignore: cast_nullable_to_non_nullable
-              as List<IrsAnswerRecord>,
-      askRecords: null == askRecords
-          ? _value._askRecords
-          : askRecords // ignore: cast_nullable_to_non_nullable
-              as List<IrsAnswerRecord>,
-      historyTab: null == historyTab
-          ? _value.historyTab
-          : historyTab // ignore: cast_nullable_to_non_nullable
-              as int,
-      selectedCourseId: freezed == selectedCourseId
-          ? _value.selectedCourseId
-          : selectedCourseId // ignore: cast_nullable_to_non_nullable
-              as String?,
-      currentClasses: null == currentClasses
-          ? _value._currentClasses
-          : currentClasses // ignore: cast_nullable_to_non_nullable
-              as List<IrsStudentClass>,
-      availableTeachers: null == availableTeachers
-          ? _value._availableTeachers
-          : availableTeachers // ignore: cast_nullable_to_non_nullable
-              as List<IrsRealtimeTeacher>,
-      examDetail: freezed == examDetail
-          ? _value.examDetail
-          : examDetail // ignore: cast_nullable_to_non_nullable
-              as IrsExamDetail?,
-      isLoadingHistory: null == isLoadingHistory
-          ? _value.isLoadingHistory
-          : isLoadingHistory // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isLoadingExamDetail: null == isLoadingExamDetail
-          ? _value.isLoadingExamDetail
-          : isLoadingExamDetail // ignore: cast_nullable_to_non_nullable
-              as bool,
-      historyError: freezed == historyError
-          ? _value.historyError
+          ? _self.historyError
           : historyError // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }
+
+  /// Create a copy of IrsState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $IrsQuestionnaireDetailCopyWith<$Res>? get currentQuestionnaire {
+    if (_self.currentQuestionnaire == null) {
+      return null;
+    }
+
+    return $IrsQuestionnaireDetailCopyWith<$Res>(_self.currentQuestionnaire!,
+        (value) {
+      return _then(_self.copyWith(currentQuestionnaire: value));
+    });
+  }
+
+  /// Create a copy of IrsState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $IrsExamDetailCopyWith<$Res>? get examDetail {
+    if (_self.examDetail == null) {
+      return null;
+    }
+
+    return $IrsExamDetailCopyWith<$Res>(_self.examDetail!, (value) {
+      return _then(_self.copyWith(examDetail: value));
+    });
+  }
+}
+
+/// Adds pattern-matching-related methods to [IrsState].
+extension IrsStatePatterns on IrsState {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_IrsState value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsState() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_IrsState value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsState():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_IrsState value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsState() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            List<IrsQuestionnaire> questionnaires,
+            IrsQuestionnaireDetail? currentQuestionnaire,
+            bool isLoading,
+            bool isSubmitting,
+            String? error,
+            int currentQuestionIndex,
+            Map<String, List<String>> userAnswers,
+            Map<String, String> userTextAnswers,
+            List<IrsStudentClass> studentClasses,
+            List<IrsAnswerRecord> answerRecords,
+            List<IrsAnswerRecord> askRecords,
+            int historyTab,
+            String? selectedCourseId,
+            List<IrsStudentClass> currentClasses,
+            List<IrsRealtimeTeacher> availableTeachers,
+            IrsExamDetail? examDetail,
+            bool isLoadingHistory,
+            bool isLoadingExamDetail,
+            String? historyError)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsState() when $default != null:
+        return $default(
+            _that.questionnaires,
+            _that.currentQuestionnaire,
+            _that.isLoading,
+            _that.isSubmitting,
+            _that.error,
+            _that.currentQuestionIndex,
+            _that.userAnswers,
+            _that.userTextAnswers,
+            _that.studentClasses,
+            _that.answerRecords,
+            _that.askRecords,
+            _that.historyTab,
+            _that.selectedCourseId,
+            _that.currentClasses,
+            _that.availableTeachers,
+            _that.examDetail,
+            _that.isLoadingHistory,
+            _that.isLoadingExamDetail,
+            _that.historyError);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            List<IrsQuestionnaire> questionnaires,
+            IrsQuestionnaireDetail? currentQuestionnaire,
+            bool isLoading,
+            bool isSubmitting,
+            String? error,
+            int currentQuestionIndex,
+            Map<String, List<String>> userAnswers,
+            Map<String, String> userTextAnswers,
+            List<IrsStudentClass> studentClasses,
+            List<IrsAnswerRecord> answerRecords,
+            List<IrsAnswerRecord> askRecords,
+            int historyTab,
+            String? selectedCourseId,
+            List<IrsStudentClass> currentClasses,
+            List<IrsRealtimeTeacher> availableTeachers,
+            IrsExamDetail? examDetail,
+            bool isLoadingHistory,
+            bool isLoadingExamDetail,
+            String? historyError)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsState():
+        return $default(
+            _that.questionnaires,
+            _that.currentQuestionnaire,
+            _that.isLoading,
+            _that.isSubmitting,
+            _that.error,
+            _that.currentQuestionIndex,
+            _that.userAnswers,
+            _that.userTextAnswers,
+            _that.studentClasses,
+            _that.answerRecords,
+            _that.askRecords,
+            _that.historyTab,
+            _that.selectedCourseId,
+            _that.currentClasses,
+            _that.availableTeachers,
+            _that.examDetail,
+            _that.isLoadingHistory,
+            _that.isLoadingExamDetail,
+            _that.historyError);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            List<IrsQuestionnaire> questionnaires,
+            IrsQuestionnaireDetail? currentQuestionnaire,
+            bool isLoading,
+            bool isSubmitting,
+            String? error,
+            int currentQuestionIndex,
+            Map<String, List<String>> userAnswers,
+            Map<String, String> userTextAnswers,
+            List<IrsStudentClass> studentClasses,
+            List<IrsAnswerRecord> answerRecords,
+            List<IrsAnswerRecord> askRecords,
+            int historyTab,
+            String? selectedCourseId,
+            List<IrsStudentClass> currentClasses,
+            List<IrsRealtimeTeacher> availableTeachers,
+            IrsExamDetail? examDetail,
+            bool isLoadingHistory,
+            bool isLoadingExamDetail,
+            String? historyError)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsState() when $default != null:
+        return $default(
+            _that.questionnaires,
+            _that.currentQuestionnaire,
+            _that.isLoading,
+            _that.isSubmitting,
+            _that.error,
+            _that.currentQuestionIndex,
+            _that.userAnswers,
+            _that.userTextAnswers,
+            _that.studentClasses,
+            _that.answerRecords,
+            _that.askRecords,
+            _that.historyTab,
+            _that.selectedCourseId,
+            _that.currentClasses,
+            _that.availableTeachers,
+            _that.examDetail,
+            _that.isLoadingHistory,
+            _that.isLoadingExamDetail,
+            _that.historyError);
+      case _:
+        return null;
+    }
+  }
 }
 
 /// @nodoc
 
-class _$IrsStateImpl implements _IrsState {
-  const _$IrsStateImpl(
-      {final List<IrsQuestionnaire> questionnaires = const [],
+class _IrsState implements IrsState {
+  const _IrsState(
+      {List<IrsQuestionnaire> questionnaires = const [],
       this.currentQuestionnaire,
       this.isLoading = false,
       this.isSubmitting = false,
       this.error,
       this.currentQuestionIndex = 0,
-      final Map<String, List<String>> userAnswers = const {},
-      final Map<String, String> userTextAnswers = const {},
-      final List<IrsStudentClass> studentClasses = const [],
-      final List<IrsAnswerRecord> answerRecords = const [],
-      final List<IrsAnswerRecord> askRecords = const [],
+      Map<String, List<String>> userAnswers = const {},
+      Map<String, String> userTextAnswers = const {},
+      List<IrsStudentClass> studentClasses = const [],
+      List<IrsAnswerRecord> answerRecords = const [],
+      List<IrsAnswerRecord> askRecords = const [],
       this.historyTab = 0,
       this.selectedCourseId,
-      final List<IrsStudentClass> currentClasses = const [],
-      final List<IrsRealtimeTeacher> availableTeachers = const [],
+      List<IrsStudentClass> currentClasses = const [],
+      List<IrsRealtimeTeacher> availableTeachers = const [],
       this.examDetail,
       this.isLoadingHistory = false,
       this.isLoadingExamDetail = false,
@@ -2023,9 +3551,7 @@ class _$IrsStateImpl implements _IrsState {
     return EqualUnmodifiableMapView(_userTextAnswers);
   }
 
-// 學生歷史記錄
   final List<IrsStudentClass> _studentClasses;
-// 學生歷史記錄
   @override
   @JsonKey()
   List<IrsStudentClass> get studentClasses {
@@ -2057,9 +3583,7 @@ class _$IrsStateImpl implements _IrsState {
   final int historyTab;
   @override
   final String? selectedCourseId;
-// IRS 即時答題 & 詳情
   final List<IrsStudentClass> _currentClasses;
-// IRS 即時答題 & 詳情
   @override
   @JsonKey()
   List<IrsStudentClass> get currentClasses {
@@ -2089,18 +3613,21 @@ class _$IrsStateImpl implements _IrsState {
   @override
   final String? historyError;
 
+  /// Create a copy of IrsState
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'IrsState(questionnaires: $questionnaires, currentQuestionnaire: $currentQuestionnaire, isLoading: $isLoading, isSubmitting: $isSubmitting, error: $error, currentQuestionIndex: $currentQuestionIndex, userAnswers: $userAnswers, userTextAnswers: $userTextAnswers, studentClasses: $studentClasses, answerRecords: $answerRecords, askRecords: $askRecords, historyTab: $historyTab, selectedCourseId: $selectedCourseId, currentClasses: $currentClasses, availableTeachers: $availableTeachers, examDetail: $examDetail, isLoadingHistory: $isLoadingHistory, isLoadingExamDetail: $isLoadingExamDetail, historyError: $historyError)';
-  }
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$IrsStateCopyWith<_IrsState> get copyWith =>
+      __$IrsStateCopyWithImpl<_IrsState>(this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$IrsStateImpl &&
+            other is _IrsState &&
             const DeepCollectionEquality()
-                .equals(other._questionnaires, _questionnaires) &&
+                .equals(other.questionnaires, _questionnaires) &&
             (identical(other.currentQuestionnaire, currentQuestionnaire) ||
                 other.currentQuestionnaire == currentQuestionnaire) &&
             (identical(other.isLoading, isLoading) ||
@@ -2111,23 +3638,23 @@ class _$IrsStateImpl implements _IrsState {
             (identical(other.currentQuestionIndex, currentQuestionIndex) ||
                 other.currentQuestionIndex == currentQuestionIndex) &&
             const DeepCollectionEquality()
-                .equals(other._userAnswers, _userAnswers) &&
+                .equals(other.userAnswers, _userAnswers) &&
             const DeepCollectionEquality()
-                .equals(other._userTextAnswers, _userTextAnswers) &&
+                .equals(other.userTextAnswers, _userTextAnswers) &&
             const DeepCollectionEquality()
-                .equals(other._studentClasses, _studentClasses) &&
+                .equals(other.studentClasses, _studentClasses) &&
             const DeepCollectionEquality()
-                .equals(other._answerRecords, _answerRecords) &&
+                .equals(other.answerRecords, _answerRecords) &&
             const DeepCollectionEquality()
-                .equals(other._askRecords, _askRecords) &&
+                .equals(other.askRecords, _askRecords) &&
             (identical(other.historyTab, historyTab) ||
                 other.historyTab == historyTab) &&
             (identical(other.selectedCourseId, selectedCourseId) ||
                 other.selectedCourseId == selectedCourseId) &&
             const DeepCollectionEquality()
-                .equals(other._currentClasses, _currentClasses) &&
+                .equals(other.currentClasses, _currentClasses) &&
             const DeepCollectionEquality()
-                .equals(other._availableTeachers, _availableTeachers) &&
+                .equals(other.availableTeachers, _availableTeachers) &&
             (identical(other.examDetail, examDetail) ||
                 other.examDetail == examDetail) &&
             (identical(other.isLoadingHistory, isLoadingHistory) ||
@@ -2139,104 +3666,211 @@ class _$IrsStateImpl implements _IrsState {
   }
 
   @override
-  int get hashCode => Object.hashAll([
-        runtimeType,
-        const DeepCollectionEquality().hash(_questionnaires),
-        currentQuestionnaire,
-        isLoading,
-        isSubmitting,
-        error,
-        currentQuestionIndex,
-        const DeepCollectionEquality().hash(_userAnswers),
-        const DeepCollectionEquality().hash(_userTextAnswers),
-        const DeepCollectionEquality().hash(_studentClasses),
-        const DeepCollectionEquality().hash(_answerRecords),
-        const DeepCollectionEquality().hash(_askRecords),
-        historyTab,
-        selectedCourseId,
-        const DeepCollectionEquality().hash(_currentClasses),
-        const DeepCollectionEquality().hash(_availableTeachers),
-        examDetail,
-        isLoadingHistory,
-        isLoadingExamDetail,
-        historyError
-      ]);
+  int get hashCode {
+    return Object.hashAll([
+      runtimeType,
+      const DeepCollectionEquality().hash(_questionnaires),
+      currentQuestionnaire,
+      isLoading,
+      isSubmitting,
+      error,
+      currentQuestionIndex,
+      const DeepCollectionEquality().hash(_userAnswers),
+      const DeepCollectionEquality().hash(_userTextAnswers),
+      const DeepCollectionEquality().hash(_studentClasses),
+      const DeepCollectionEquality().hash(_answerRecords),
+      const DeepCollectionEquality().hash(_askRecords),
+      historyTab,
+      selectedCourseId,
+      const DeepCollectionEquality().hash(_currentClasses),
+      const DeepCollectionEquality().hash(_availableTeachers),
+      examDetail,
+      isLoadingHistory,
+      isLoadingExamDetail,
+      historyError
+    ]);
+  }
 
-  @JsonKey(ignore: true)
+  @override
+  String toString() {
+    return 'IrsState(questionnaires: $questionnaires, currentQuestionnaire: $currentQuestionnaire, isLoading: $isLoading, isSubmitting: $isSubmitting, error: $error, currentQuestionIndex: $currentQuestionIndex, userAnswers: $userAnswers, userTextAnswers: $userTextAnswers, studentClasses: $studentClasses, answerRecords: $answerRecords, askRecords: $askRecords, historyTab: $historyTab, selectedCourseId: $selectedCourseId, currentClasses: $currentClasses, availableTeachers: $availableTeachers, examDetail: $examDetail, isLoadingHistory: $isLoadingHistory, isLoadingExamDetail: $isLoadingExamDetail, historyError: $historyError)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$IrsStateCopyWith<$Res>
+    implements $IrsStateCopyWith<$Res> {
+  factory _$IrsStateCopyWith(_IrsState value, $Res Function(_IrsState) _then) =
+      __$IrsStateCopyWithImpl;
+  @override
+  @useResult
+  $Res call(
+      {List<IrsQuestionnaire> questionnaires,
+      IrsQuestionnaireDetail? currentQuestionnaire,
+      bool isLoading,
+      bool isSubmitting,
+      String? error,
+      int currentQuestionIndex,
+      Map<String, List<String>> userAnswers,
+      Map<String, String> userTextAnswers,
+      List<IrsStudentClass> studentClasses,
+      List<IrsAnswerRecord> answerRecords,
+      List<IrsAnswerRecord> askRecords,
+      int historyTab,
+      String? selectedCourseId,
+      List<IrsStudentClass> currentClasses,
+      List<IrsRealtimeTeacher> availableTeachers,
+      IrsExamDetail? examDetail,
+      bool isLoadingHistory,
+      bool isLoadingExamDetail,
+      String? historyError});
+
+  @override
+  $IrsQuestionnaireDetailCopyWith<$Res>? get currentQuestionnaire;
+  @override
+  $IrsExamDetailCopyWith<$Res>? get examDetail;
+}
+
+/// @nodoc
+class __$IrsStateCopyWithImpl<$Res> implements _$IrsStateCopyWith<$Res> {
+  __$IrsStateCopyWithImpl(this._self, this._then);
+
+  final _IrsState _self;
+  final $Res Function(_IrsState) _then;
+
+  /// Create a copy of IrsState
+  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  _$$IrsStateImplCopyWith<_$IrsStateImpl> get copyWith =>
-      __$$IrsStateImplCopyWithImpl<_$IrsStateImpl>(this, _$identity);
-}
+  $Res call({
+    Object? questionnaires = null,
+    Object? currentQuestionnaire = freezed,
+    Object? isLoading = null,
+    Object? isSubmitting = null,
+    Object? error = freezed,
+    Object? currentQuestionIndex = null,
+    Object? userAnswers = null,
+    Object? userTextAnswers = null,
+    Object? studentClasses = null,
+    Object? answerRecords = null,
+    Object? askRecords = null,
+    Object? historyTab = null,
+    Object? selectedCourseId = freezed,
+    Object? currentClasses = null,
+    Object? availableTeachers = null,
+    Object? examDetail = freezed,
+    Object? isLoadingHistory = null,
+    Object? isLoadingExamDetail = null,
+    Object? historyError = freezed,
+  }) {
+    return _then(_IrsState(
+      questionnaires: null == questionnaires
+          ? _self._questionnaires
+          : questionnaires // ignore: cast_nullable_to_non_nullable
+              as List<IrsQuestionnaire>,
+      currentQuestionnaire: freezed == currentQuestionnaire
+          ? _self.currentQuestionnaire
+          : currentQuestionnaire // ignore: cast_nullable_to_non_nullable
+              as IrsQuestionnaireDetail?,
+      isLoading: null == isLoading
+          ? _self.isLoading
+          : isLoading // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isSubmitting: null == isSubmitting
+          ? _self.isSubmitting
+          : isSubmitting // ignore: cast_nullable_to_non_nullable
+              as bool,
+      error: freezed == error
+          ? _self.error
+          : error // ignore: cast_nullable_to_non_nullable
+              as String?,
+      currentQuestionIndex: null == currentQuestionIndex
+          ? _self.currentQuestionIndex
+          : currentQuestionIndex // ignore: cast_nullable_to_non_nullable
+              as int,
+      userAnswers: null == userAnswers
+          ? _self._userAnswers
+          : userAnswers // ignore: cast_nullable_to_non_nullable
+              as Map<String, List<String>>,
+      userTextAnswers: null == userTextAnswers
+          ? _self._userTextAnswers
+          : userTextAnswers // ignore: cast_nullable_to_non_nullable
+              as Map<String, String>,
+      studentClasses: null == studentClasses
+          ? _self._studentClasses
+          : studentClasses // ignore: cast_nullable_to_non_nullable
+              as List<IrsStudentClass>,
+      answerRecords: null == answerRecords
+          ? _self._answerRecords
+          : answerRecords // ignore: cast_nullable_to_non_nullable
+              as List<IrsAnswerRecord>,
+      askRecords: null == askRecords
+          ? _self._askRecords
+          : askRecords // ignore: cast_nullable_to_non_nullable
+              as List<IrsAnswerRecord>,
+      historyTab: null == historyTab
+          ? _self.historyTab
+          : historyTab // ignore: cast_nullable_to_non_nullable
+              as int,
+      selectedCourseId: freezed == selectedCourseId
+          ? _self.selectedCourseId
+          : selectedCourseId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      currentClasses: null == currentClasses
+          ? _self._currentClasses
+          : currentClasses // ignore: cast_nullable_to_non_nullable
+              as List<IrsStudentClass>,
+      availableTeachers: null == availableTeachers
+          ? _self._availableTeachers
+          : availableTeachers // ignore: cast_nullable_to_non_nullable
+              as List<IrsRealtimeTeacher>,
+      examDetail: freezed == examDetail
+          ? _self.examDetail
+          : examDetail // ignore: cast_nullable_to_non_nullable
+              as IrsExamDetail?,
+      isLoadingHistory: null == isLoadingHistory
+          ? _self.isLoadingHistory
+          : isLoadingHistory // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isLoadingExamDetail: null == isLoadingExamDetail
+          ? _self.isLoadingExamDetail
+          : isLoadingExamDetail // ignore: cast_nullable_to_non_nullable
+              as bool,
+      historyError: freezed == historyError
+          ? _self.historyError
+          : historyError // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
 
-abstract class _IrsState implements IrsState {
-  const factory _IrsState(
-      {final List<IrsQuestionnaire> questionnaires,
-      final IrsQuestionnaireDetail? currentQuestionnaire,
-      final bool isLoading,
-      final bool isSubmitting,
-      final String? error,
-      final int currentQuestionIndex,
-      final Map<String, List<String>> userAnswers,
-      final Map<String, String> userTextAnswers,
-      final List<IrsStudentClass> studentClasses,
-      final List<IrsAnswerRecord> answerRecords,
-      final List<IrsAnswerRecord> askRecords,
-      final int historyTab,
-      final String? selectedCourseId,
-      final List<IrsStudentClass> currentClasses,
-      final List<IrsRealtimeTeacher> availableTeachers,
-      final IrsExamDetail? examDetail,
-      final bool isLoadingHistory,
-      final bool isLoadingExamDetail,
-      final String? historyError}) = _$IrsStateImpl;
+  /// Create a copy of IrsState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $IrsQuestionnaireDetailCopyWith<$Res>? get currentQuestionnaire {
+    if (_self.currentQuestionnaire == null) {
+      return null;
+    }
 
-  @override
-  List<IrsQuestionnaire> get questionnaires;
-  @override
-  IrsQuestionnaireDetail? get currentQuestionnaire;
-  @override
-  bool get isLoading;
-  @override
-  bool get isSubmitting;
-  @override
-  String? get error;
-  @override
-  int get currentQuestionIndex;
-  @override
-  Map<String, List<String>> get userAnswers;
-  @override
-  Map<String, String> get userTextAnswers;
-  @override // 學生歷史記錄
-  List<IrsStudentClass> get studentClasses;
-  @override
-  List<IrsAnswerRecord> get answerRecords;
-  @override
-  List<IrsAnswerRecord> get askRecords;
-  @override
-  int get historyTab;
-  @override
-  String? get selectedCourseId;
-  @override // IRS 即時答題 & 詳情
-  List<IrsStudentClass> get currentClasses;
-  @override
-  List<IrsRealtimeTeacher> get availableTeachers;
-  @override
-  IrsExamDetail? get examDetail;
-  @override
-  bool get isLoadingHistory;
-  @override
-  bool get isLoadingExamDetail;
-  @override
-  String? get historyError;
-  @override
-  @JsonKey(ignore: true)
-  _$$IrsStateImplCopyWith<_$IrsStateImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
+    return $IrsQuestionnaireDetailCopyWith<$Res>(_self.currentQuestionnaire!,
+        (value) {
+      return _then(_self.copyWith(currentQuestionnaire: value));
+    });
+  }
 
-IrsStudentClass _$IrsStudentClassFromJson(Map<String, dynamic> json) {
-  return _IrsStudentClass.fromJson(json);
+  /// Create a copy of IrsState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $IrsExamDetailCopyWith<$Res>? get examDetail {
+    if (_self.examDetail == null) {
+      return null;
+    }
+
+    return $IrsExamDetailCopyWith<$Res>(_self.examDetail!, (value) {
+      return _then(_self.copyWith(examDetail: value));
+    });
+  }
 }
 
 /// @nodoc
@@ -2245,141 +3879,96 @@ mixin _$IrsStudentClass {
       name: 'classId',
       readValue: _readClassId,
       fromJson: _parseStringKeyOrEmpty)
-  String get id => throw _privateConstructorUsedError;
+  String get id;
   @JsonKey(
       name: 'className',
       readValue: _readClassName,
       fromJson: _parseStringKeyOrEmpty)
-  String get name => throw _privateConstructorUsedError;
+  String get name;
   @JsonKey(name: 'englishco', fromJson: _parseStringKey)
-  String? get englishName => throw _privateConstructorUsedError;
+  String? get englishName;
   @JsonKey(name: 'teafno', fromJson: _parseStringKey)
-  String? get teacherNo => throw _privateConstructorUsedError;
+  String? get teacherNo;
   @JsonKey(name: 'teafnam', fromJson: _parseStringKey)
-  String? get teacherName => throw _privateConstructorUsedError;
+  String? get teacherName;
   @JsonKey(name: 'seqno', fromJson: _parseStringKey)
-  String? get seqno => throw _privateConstructorUsedError;
+  String? get seqno;
   @JsonKey(name: 'classRoom', fromJson: _parseStringKey)
-  String? get classRoom => throw _privateConstructorUsedError;
+  String? get classRoom;
   @JsonKey(fromJson: _parseStringKey)
-  String? get startTime => throw _privateConstructorUsedError;
+  String? get startTime;
   @JsonKey(fromJson: _parseStringKey)
-  String? get endTime => throw _privateConstructorUsedError;
+  String? get endTime;
   @JsonKey(name: 'teacherList', fromJson: _parseRealtimeTeacherList)
-  List<IrsRealtimeTeacher> get teacherList =>
-      throw _privateConstructorUsedError;
+  List<IrsRealtimeTeacher> get teacherList;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $IrsStudentClassCopyWith<IrsStudentClass> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $IrsStudentClassCopyWith<$Res> {
-  factory $IrsStudentClassCopyWith(
-          IrsStudentClass value, $Res Function(IrsStudentClass) then) =
-      _$IrsStudentClassCopyWithImpl<$Res, IrsStudentClass>;
-  @useResult
-  $Res call(
-      {@JsonKey(
-          name: 'classId',
-          readValue: _readClassId,
-          fromJson: _parseStringKeyOrEmpty)
-      String id,
-      @JsonKey(
-          name: 'className',
-          readValue: _readClassName,
-          fromJson: _parseStringKeyOrEmpty)
-      String name,
-      @JsonKey(name: 'englishco', fromJson: _parseStringKey)
-      String? englishName,
-      @JsonKey(name: 'teafno', fromJson: _parseStringKey) String? teacherNo,
-      @JsonKey(name: 'teafnam', fromJson: _parseStringKey) String? teacherName,
-      @JsonKey(name: 'seqno', fromJson: _parseStringKey) String? seqno,
-      @JsonKey(name: 'classRoom', fromJson: _parseStringKey) String? classRoom,
-      @JsonKey(fromJson: _parseStringKey) String? startTime,
-      @JsonKey(fromJson: _parseStringKey) String? endTime,
-      @JsonKey(name: 'teacherList', fromJson: _parseRealtimeTeacherList)
-      List<IrsRealtimeTeacher> teacherList});
-}
-
-/// @nodoc
-class _$IrsStudentClassCopyWithImpl<$Res, $Val extends IrsStudentClass>
-    implements $IrsStudentClassCopyWith<$Res> {
-  _$IrsStudentClassCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of IrsStudentClass
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $IrsStudentClassCopyWith<IrsStudentClass> get copyWith =>
+      _$IrsStudentClassCopyWithImpl<IrsStudentClass>(
+          this as IrsStudentClass, _$identity);
+
+  /// Serializes this IrsStudentClass to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? id = null,
-    Object? name = null,
-    Object? englishName = freezed,
-    Object? teacherNo = freezed,
-    Object? teacherName = freezed,
-    Object? seqno = freezed,
-    Object? classRoom = freezed,
-    Object? startTime = freezed,
-    Object? endTime = freezed,
-    Object? teacherList = null,
-  }) {
-    return _then(_value.copyWith(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      name: null == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
-              as String,
-      englishName: freezed == englishName
-          ? _value.englishName
-          : englishName // ignore: cast_nullable_to_non_nullable
-              as String?,
-      teacherNo: freezed == teacherNo
-          ? _value.teacherNo
-          : teacherNo // ignore: cast_nullable_to_non_nullable
-              as String?,
-      teacherName: freezed == teacherName
-          ? _value.teacherName
-          : teacherName // ignore: cast_nullable_to_non_nullable
-              as String?,
-      seqno: freezed == seqno
-          ? _value.seqno
-          : seqno // ignore: cast_nullable_to_non_nullable
-              as String?,
-      classRoom: freezed == classRoom
-          ? _value.classRoom
-          : classRoom // ignore: cast_nullable_to_non_nullable
-              as String?,
-      startTime: freezed == startTime
-          ? _value.startTime
-          : startTime // ignore: cast_nullable_to_non_nullable
-              as String?,
-      endTime: freezed == endTime
-          ? _value.endTime
-          : endTime // ignore: cast_nullable_to_non_nullable
-              as String?,
-      teacherList: null == teacherList
-          ? _value.teacherList
-          : teacherList // ignore: cast_nullable_to_non_nullable
-              as List<IrsRealtimeTeacher>,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as IrsStudentClass;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is IrsStudentClass &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            (identical(other.name, _this.name) || other.name == _this.name) &&
+            (identical(other.englishName, _this.englishName) ||
+                other.englishName == _this.englishName) &&
+            (identical(other.teacherNo, _this.teacherNo) ||
+                other.teacherNo == _this.teacherNo) &&
+            (identical(other.teacherName, _this.teacherName) ||
+                other.teacherName == _this.teacherName) &&
+            (identical(other.seqno, _this.seqno) ||
+                other.seqno == _this.seqno) &&
+            (identical(other.classRoom, _this.classRoom) ||
+                other.classRoom == _this.classRoom) &&
+            (identical(other.startTime, _this.startTime) ||
+                other.startTime == _this.startTime) &&
+            (identical(other.endTime, _this.endTime) ||
+                other.endTime == _this.endTime) &&
+            const DeepCollectionEquality()
+                .equals(other.teacherList, _this.teacherList));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as IrsStudentClass;
+    return Object.hash(
+        runtimeType,
+        _this.id,
+        _this.name,
+        _this.englishName,
+        _this.teacherNo,
+        _this.teacherName,
+        _this.seqno,
+        _this.classRoom,
+        _this.startTime,
+        _this.endTime,
+        const DeepCollectionEquality().hash(_this.teacherList));
+  }
+
+  @override
+  String toString() {
+    final _this = this as IrsStudentClass;
+    return 'IrsStudentClass(id: ${_this.id}, name: ${_this.name}, englishName: ${_this.englishName}, teacherNo: ${_this.teacherNo}, teacherName: ${_this.teacherName}, seqno: ${_this.seqno}, classRoom: ${_this.classRoom}, startTime: ${_this.startTime}, endTime: ${_this.endTime}, teacherList: ${_this.teacherList})';
   }
 }
 
 /// @nodoc
-abstract class _$$IrsStudentClassImplCopyWith<$Res>
-    implements $IrsStudentClassCopyWith<$Res> {
-  factory _$$IrsStudentClassImplCopyWith(_$IrsStudentClassImpl value,
-          $Res Function(_$IrsStudentClassImpl) then) =
-      __$$IrsStudentClassImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $IrsStudentClassCopyWith<$Res> {
+  factory $IrsStudentClassCopyWith(
+          IrsStudentClass value, $Res Function(IrsStudentClass) _then) =
+      _$IrsStudentClassCopyWithImpl;
   @useResult
   $Res call(
       {@JsonKey(
@@ -2405,13 +3994,15 @@ abstract class _$$IrsStudentClassImplCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$IrsStudentClassImplCopyWithImpl<$Res>
-    extends _$IrsStudentClassCopyWithImpl<$Res, _$IrsStudentClassImpl>
-    implements _$$IrsStudentClassImplCopyWith<$Res> {
-  __$$IrsStudentClassImplCopyWithImpl(
-      _$IrsStudentClassImpl _value, $Res Function(_$IrsStudentClassImpl) _then)
-      : super(_value, _then);
+class _$IrsStudentClassCopyWithImpl<$Res>
+    implements $IrsStudentClassCopyWith<$Res> {
+  _$IrsStudentClassCopyWithImpl(this._self, this._then);
 
+  final IrsStudentClass _self;
+  final $Res Function(IrsStudentClass) _then;
+
+  /// Create a copy of IrsStudentClass
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -2426,55 +4017,314 @@ class __$$IrsStudentClassImplCopyWithImpl<$Res>
     Object? endTime = freezed,
     Object? teacherList = null,
   }) {
-    return _then(_$IrsStudentClassImpl(
+    return _then(IrsStudentClass(
       id: null == id
-          ? _value.id
+          ? _self.id
           : id // ignore: cast_nullable_to_non_nullable
               as String,
       name: null == name
-          ? _value.name
+          ? _self.name
           : name // ignore: cast_nullable_to_non_nullable
               as String,
       englishName: freezed == englishName
-          ? _value.englishName
+          ? _self.englishName
           : englishName // ignore: cast_nullable_to_non_nullable
               as String?,
       teacherNo: freezed == teacherNo
-          ? _value.teacherNo
+          ? _self.teacherNo
           : teacherNo // ignore: cast_nullable_to_non_nullable
               as String?,
       teacherName: freezed == teacherName
-          ? _value.teacherName
+          ? _self.teacherName
           : teacherName // ignore: cast_nullable_to_non_nullable
               as String?,
       seqno: freezed == seqno
-          ? _value.seqno
+          ? _self.seqno
           : seqno // ignore: cast_nullable_to_non_nullable
               as String?,
       classRoom: freezed == classRoom
-          ? _value.classRoom
+          ? _self.classRoom
           : classRoom // ignore: cast_nullable_to_non_nullable
               as String?,
       startTime: freezed == startTime
-          ? _value.startTime
+          ? _self.startTime
           : startTime // ignore: cast_nullable_to_non_nullable
               as String?,
       endTime: freezed == endTime
-          ? _value.endTime
+          ? _self.endTime
           : endTime // ignore: cast_nullable_to_non_nullable
               as String?,
       teacherList: null == teacherList
-          ? _value._teacherList
+          ? _self.teacherList
           : teacherList // ignore: cast_nullable_to_non_nullable
               as List<IrsRealtimeTeacher>,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [IrsStudentClass].
+extension IrsStudentClassPatterns on IrsStudentClass {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_IrsStudentClass value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsStudentClass() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_IrsStudentClass value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsStudentClass():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_IrsStudentClass value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsStudentClass() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            @JsonKey(
+                name: 'classId',
+                readValue: _readClassId,
+                fromJson: _parseStringKeyOrEmpty)
+            String id,
+            @JsonKey(
+                name: 'className',
+                readValue: _readClassName,
+                fromJson: _parseStringKeyOrEmpty)
+            String name,
+            @JsonKey(name: 'englishco', fromJson: _parseStringKey)
+            String? englishName,
+            @JsonKey(name: 'teafno', fromJson: _parseStringKey)
+            String? teacherNo,
+            @JsonKey(name: 'teafnam', fromJson: _parseStringKey)
+            String? teacherName,
+            @JsonKey(name: 'seqno', fromJson: _parseStringKey) String? seqno,
+            @JsonKey(name: 'classRoom', fromJson: _parseStringKey)
+            String? classRoom,
+            @JsonKey(fromJson: _parseStringKey) String? startTime,
+            @JsonKey(fromJson: _parseStringKey) String? endTime,
+            @JsonKey(name: 'teacherList', fromJson: _parseRealtimeTeacherList)
+            List<IrsRealtimeTeacher> teacherList)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsStudentClass() when $default != null:
+        return $default(
+            _that.id,
+            _that.name,
+            _that.englishName,
+            _that.teacherNo,
+            _that.teacherName,
+            _that.seqno,
+            _that.classRoom,
+            _that.startTime,
+            _that.endTime,
+            _that.teacherList);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            @JsonKey(
+                name: 'classId',
+                readValue: _readClassId,
+                fromJson: _parseStringKeyOrEmpty)
+            String id,
+            @JsonKey(
+                name: 'className',
+                readValue: _readClassName,
+                fromJson: _parseStringKeyOrEmpty)
+            String name,
+            @JsonKey(name: 'englishco', fromJson: _parseStringKey)
+            String? englishName,
+            @JsonKey(name: 'teafno', fromJson: _parseStringKey)
+            String? teacherNo,
+            @JsonKey(name: 'teafnam', fromJson: _parseStringKey)
+            String? teacherName,
+            @JsonKey(name: 'seqno', fromJson: _parseStringKey) String? seqno,
+            @JsonKey(name: 'classRoom', fromJson: _parseStringKey)
+            String? classRoom,
+            @JsonKey(fromJson: _parseStringKey) String? startTime,
+            @JsonKey(fromJson: _parseStringKey) String? endTime,
+            @JsonKey(name: 'teacherList', fromJson: _parseRealtimeTeacherList)
+            List<IrsRealtimeTeacher> teacherList)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsStudentClass():
+        return $default(
+            _that.id,
+            _that.name,
+            _that.englishName,
+            _that.teacherNo,
+            _that.teacherName,
+            _that.seqno,
+            _that.classRoom,
+            _that.startTime,
+            _that.endTime,
+            _that.teacherList);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            @JsonKey(
+                name: 'classId',
+                readValue: _readClassId,
+                fromJson: _parseStringKeyOrEmpty)
+            String id,
+            @JsonKey(
+                name: 'className',
+                readValue: _readClassName,
+                fromJson: _parseStringKeyOrEmpty)
+            String name,
+            @JsonKey(name: 'englishco', fromJson: _parseStringKey)
+            String? englishName,
+            @JsonKey(name: 'teafno', fromJson: _parseStringKey)
+            String? teacherNo,
+            @JsonKey(name: 'teafnam', fromJson: _parseStringKey)
+            String? teacherName,
+            @JsonKey(name: 'seqno', fromJson: _parseStringKey) String? seqno,
+            @JsonKey(name: 'classRoom', fromJson: _parseStringKey)
+            String? classRoom,
+            @JsonKey(fromJson: _parseStringKey) String? startTime,
+            @JsonKey(fromJson: _parseStringKey) String? endTime,
+            @JsonKey(name: 'teacherList', fromJson: _parseRealtimeTeacherList)
+            List<IrsRealtimeTeacher> teacherList)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsStudentClass() when $default != null:
+        return $default(
+            _that.id,
+            _that.name,
+            _that.englishName,
+            _that.teacherNo,
+            _that.teacherName,
+            _that.seqno,
+            _that.classRoom,
+            _that.startTime,
+            _that.endTime,
+            _that.teacherList);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$IrsStudentClassImpl extends _IrsStudentClass {
-  const _$IrsStudentClassImpl(
+class _IrsStudentClass extends IrsStudentClass {
+  const _IrsStudentClass(
       {@JsonKey(
           name: 'classId',
           readValue: _readClassId,
@@ -2493,12 +4343,11 @@ class _$IrsStudentClassImpl extends _IrsStudentClass {
       @JsonKey(fromJson: _parseStringKey) this.startTime,
       @JsonKey(fromJson: _parseStringKey) this.endTime,
       @JsonKey(name: 'teacherList', fromJson: _parseRealtimeTeacherList)
-      final List<IrsRealtimeTeacher> teacherList = const []})
+      List<IrsRealtimeTeacher> teacherList = const []})
       : _teacherList = teacherList,
         super._();
-
-  factory _$IrsStudentClassImpl.fromJson(Map<String, dynamic> json) =>
-      _$$IrsStudentClassImplFromJson(json);
+  factory _IrsStudentClass.fromJson(Map<String, dynamic> json) =>
+      _$IrsStudentClassFromJson(json);
 
   @override
   @JsonKey(
@@ -2542,16 +4391,26 @@ class _$IrsStudentClassImpl extends _IrsStudentClass {
     return EqualUnmodifiableListView(_teacherList);
   }
 
+  /// Create a copy of IrsStudentClass
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'IrsStudentClass(id: $id, name: $name, englishName: $englishName, teacherNo: $teacherNo, teacherName: $teacherName, seqno: $seqno, classRoom: $classRoom, startTime: $startTime, endTime: $endTime, teacherList: $teacherList)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$IrsStudentClassCopyWith<_IrsStudentClass> get copyWith =>
+      __$IrsStudentClassCopyWithImpl<_IrsStudentClass>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$IrsStudentClassToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$IrsStudentClassImpl &&
+            other is _IrsStudentClass &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.englishName, englishName) ||
@@ -2567,342 +4426,283 @@ class _$IrsStudentClassImpl extends _IrsStudentClass {
                 other.startTime == startTime) &&
             (identical(other.endTime, endTime) || other.endTime == endTime) &&
             const DeepCollectionEquality()
-                .equals(other._teacherList, _teacherList));
+                .equals(other.teacherList, _teacherList));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      id,
-      name,
-      englishName,
-      teacherNo,
-      teacherName,
-      seqno,
-      classRoom,
-      startTime,
-      endTime,
-      const DeepCollectionEquality().hash(_teacherList));
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$IrsStudentClassImplCopyWith<_$IrsStudentClassImpl> get copyWith =>
-      __$$IrsStudentClassImplCopyWithImpl<_$IrsStudentClassImpl>(
-          this, _$identity);
+  int get hashCode {
+    return Object.hash(
+        runtimeType,
+        id,
+        name,
+        englishName,
+        teacherNo,
+        teacherName,
+        seqno,
+        classRoom,
+        startTime,
+        endTime,
+        const DeepCollectionEquality().hash(_teacherList));
+  }
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$IrsStudentClassImplToJson(
-      this,
-    );
+  String toString() {
+    return 'IrsStudentClass(id: $id, name: $name, englishName: $englishName, teacherNo: $teacherNo, teacherName: $teacherName, seqno: $seqno, classRoom: $classRoom, startTime: $startTime, endTime: $endTime, teacherList: $teacherList)';
   }
 }
 
-abstract class _IrsStudentClass extends IrsStudentClass {
-  const factory _IrsStudentClass(
+/// @nodoc
+abstract mixin class _$IrsStudentClassCopyWith<$Res>
+    implements $IrsStudentClassCopyWith<$Res> {
+  factory _$IrsStudentClassCopyWith(
+          _IrsStudentClass value, $Res Function(_IrsStudentClass) _then) =
+      __$IrsStudentClassCopyWithImpl;
+  @override
+  @useResult
+  $Res call(
       {@JsonKey(
           name: 'classId',
           readValue: _readClassId,
           fromJson: _parseStringKeyOrEmpty)
-      final String id,
+      String id,
       @JsonKey(
           name: 'className',
           readValue: _readClassName,
           fromJson: _parseStringKeyOrEmpty)
-      final String name,
+      String name,
       @JsonKey(name: 'englishco', fromJson: _parseStringKey)
-      final String? englishName,
-      @JsonKey(name: 'teafno', fromJson: _parseStringKey)
-      final String? teacherNo,
-      @JsonKey(name: 'teafnam', fromJson: _parseStringKey)
-      final String? teacherName,
-      @JsonKey(name: 'seqno', fromJson: _parseStringKey) final String? seqno,
-      @JsonKey(name: 'classRoom', fromJson: _parseStringKey)
-      final String? classRoom,
-      @JsonKey(fromJson: _parseStringKey) final String? startTime,
-      @JsonKey(fromJson: _parseStringKey) final String? endTime,
+      String? englishName,
+      @JsonKey(name: 'teafno', fromJson: _parseStringKey) String? teacherNo,
+      @JsonKey(name: 'teafnam', fromJson: _parseStringKey) String? teacherName,
+      @JsonKey(name: 'seqno', fromJson: _parseStringKey) String? seqno,
+      @JsonKey(name: 'classRoom', fromJson: _parseStringKey) String? classRoom,
+      @JsonKey(fromJson: _parseStringKey) String? startTime,
+      @JsonKey(fromJson: _parseStringKey) String? endTime,
       @JsonKey(name: 'teacherList', fromJson: _parseRealtimeTeacherList)
-      final List<IrsRealtimeTeacher> teacherList}) = _$IrsStudentClassImpl;
-  const _IrsStudentClass._() : super._();
-
-  factory _IrsStudentClass.fromJson(Map<String, dynamic> json) =
-      _$IrsStudentClassImpl.fromJson;
-
-  @override
-  @JsonKey(
-      name: 'classId',
-      readValue: _readClassId,
-      fromJson: _parseStringKeyOrEmpty)
-  String get id;
-  @override
-  @JsonKey(
-      name: 'className',
-      readValue: _readClassName,
-      fromJson: _parseStringKeyOrEmpty)
-  String get name;
-  @override
-  @JsonKey(name: 'englishco', fromJson: _parseStringKey)
-  String? get englishName;
-  @override
-  @JsonKey(name: 'teafno', fromJson: _parseStringKey)
-  String? get teacherNo;
-  @override
-  @JsonKey(name: 'teafnam', fromJson: _parseStringKey)
-  String? get teacherName;
-  @override
-  @JsonKey(name: 'seqno', fromJson: _parseStringKey)
-  String? get seqno;
-  @override
-  @JsonKey(name: 'classRoom', fromJson: _parseStringKey)
-  String? get classRoom;
-  @override
-  @JsonKey(fromJson: _parseStringKey)
-  String? get startTime;
-  @override
-  @JsonKey(fromJson: _parseStringKey)
-  String? get endTime;
-  @override
-  @JsonKey(name: 'teacherList', fromJson: _parseRealtimeTeacherList)
-  List<IrsRealtimeTeacher> get teacherList;
-  @override
-  @JsonKey(ignore: true)
-  _$$IrsStudentClassImplCopyWith<_$IrsStudentClassImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+      List<IrsRealtimeTeacher> teacherList});
 }
 
-IrsAnswerRecord _$IrsAnswerRecordFromJson(Map<String, dynamic> json) {
-  return _IrsAnswerRecord.fromJson(json);
+/// @nodoc
+class __$IrsStudentClassCopyWithImpl<$Res>
+    implements _$IrsStudentClassCopyWith<$Res> {
+  __$IrsStudentClassCopyWithImpl(this._self, this._then);
+
+  final _IrsStudentClass _self;
+  final $Res Function(_IrsStudentClass) _then;
+
+  /// Create a copy of IrsStudentClass
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? id = null,
+    Object? name = null,
+    Object? englishName = freezed,
+    Object? teacherNo = freezed,
+    Object? teacherName = freezed,
+    Object? seqno = freezed,
+    Object? classRoom = freezed,
+    Object? startTime = freezed,
+    Object? endTime = freezed,
+    Object? teacherList = null,
+  }) {
+    return _then(_IrsStudentClass(
+      id: null == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      name: null == name
+          ? _self.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String,
+      englishName: freezed == englishName
+          ? _self.englishName
+          : englishName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      teacherNo: freezed == teacherNo
+          ? _self.teacherNo
+          : teacherNo // ignore: cast_nullable_to_non_nullable
+              as String?,
+      teacherName: freezed == teacherName
+          ? _self.teacherName
+          : teacherName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      seqno: freezed == seqno
+          ? _self.seqno
+          : seqno // ignore: cast_nullable_to_non_nullable
+              as String?,
+      classRoom: freezed == classRoom
+          ? _self.classRoom
+          : classRoom // ignore: cast_nullable_to_non_nullable
+              as String?,
+      startTime: freezed == startTime
+          ? _self.startTime
+          : startTime // ignore: cast_nullable_to_non_nullable
+              as String?,
+      endTime: freezed == endTime
+          ? _self.endTime
+          : endTime // ignore: cast_nullable_to_non_nullable
+              as String?,
+      teacherList: null == teacherList
+          ? _self._teacherList
+          : teacherList // ignore: cast_nullable_to_non_nullable
+              as List<IrsRealtimeTeacher>,
+    ));
+  }
 }
 
 /// @nodoc
 mixin _$IrsAnswerRecord {
   @JsonKey(name: 'myScore', fromJson: _parseIntKey)
-  int get myScore => throw _privateConstructorUsedError;
+  int get myScore;
   @JsonKey(name: 'totalScore', fromJson: _parseIntKey)
-  int get totalScore => throw _privateConstructorUsedError;
+  int get totalScore;
   @JsonKey(name: 'questionId', fromJson: _parseStringKey)
-  String? get questionId => throw _privateConstructorUsedError;
+  String? get questionId;
   @JsonKey(name: 'cono', fromJson: _parseStringKey)
-  String? get cono => throw _privateConstructorUsedError;
+  String? get cono;
   @JsonKey(name: 'courseName', fromJson: _parseStringKey)
-  String? get courseName => throw _privateConstructorUsedError;
+  String? get courseName;
   @JsonKey(name: 'questionType', fromJson: _parseStringKey)
-  String? get questionType => throw _privateConstructorUsedError;
+  String? get questionType;
   @JsonKey(name: 'description', fromJson: _parseStringKey)
-  String? get description => throw _privateConstructorUsedError;
+  String? get description;
   @JsonKey(name: 'ansTime', fromJson: _parseStringKey)
-  String? get ansTime => throw _privateConstructorUsedError;
+  String? get ansTime;
   @JsonKey(name: 'teafNam', fromJson: _parseStringKey)
-  String? get teafNam => throw _privateConstructorUsedError;
+  String? get teafNam;
   @JsonKey(name: 'teafEnam', fromJson: _parseStringKey)
-  String? get teafEnam => throw _privateConstructorUsedError;
+  String? get teafEnam;
   @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
-  String? get imgPath => throw _privateConstructorUsedError;
+  String? get imgPath;
   @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey)
-  String? get stdAnswer => throw _privateConstructorUsedError;
+  String? get stdAnswer;
   @JsonKey(name: 'myAnswer', fromJson: _parseStringKey)
-  String? get myAnswer => throw _privateConstructorUsedError;
+  String? get myAnswer;
   @JsonKey(name: 'correct', fromJson: _parseBoolKey)
-  bool? get correct => throw _privateConstructorUsedError;
+  bool? get correct;
   @JsonKey(name: 'hideAns', fromJson: _parseBoolKey)
-  bool? get hideAns => throw _privateConstructorUsedError;
+  bool? get hideAns;
   @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey)
-  String? get scoreDesc => throw _privateConstructorUsedError;
+  String? get scoreDesc;
   @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
-  List<IrsSubOption>? get optionList =>
-      throw _privateConstructorUsedError; // 提問記錄 (askList) 欄位
+  List<IrsSubOption>? get optionList;
   @JsonKey(name: 'pid', fromJson: _parseStringKey)
-  String? get pid => throw _privateConstructorUsedError;
+  String? get pid;
   @JsonKey(name: 'askTime', fromJson: _parseStringKey)
-  String? get askTime => throw _privateConstructorUsedError;
+  String? get askTime;
   @JsonKey(name: 'askDesc', fromJson: _parseStringKey)
-  String? get askDesc => throw _privateConstructorUsedError;
+  String? get askDesc;
   @JsonKey(name: 'replyContent', fromJson: _parseStringKey)
-  String? get replyContent => throw _privateConstructorUsedError;
+  String? get replyContent;
   @JsonKey(name: 'replied', fromJson: _parseBoolKey)
-  bool? get replied => throw _privateConstructorUsedError;
+  bool? get replied;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $IrsAnswerRecordCopyWith<IrsAnswerRecord> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $IrsAnswerRecordCopyWith<$Res> {
-  factory $IrsAnswerRecordCopyWith(
-          IrsAnswerRecord value, $Res Function(IrsAnswerRecord) then) =
-      _$IrsAnswerRecordCopyWithImpl<$Res, IrsAnswerRecord>;
-  @useResult
-  $Res call(
-      {@JsonKey(name: 'myScore', fromJson: _parseIntKey) int myScore,
-      @JsonKey(name: 'totalScore', fromJson: _parseIntKey) int totalScore,
-      @JsonKey(name: 'questionId', fromJson: _parseStringKey)
-      String? questionId,
-      @JsonKey(name: 'cono', fromJson: _parseStringKey) String? cono,
-      @JsonKey(name: 'courseName', fromJson: _parseStringKey)
-      String? courseName,
-      @JsonKey(name: 'questionType', fromJson: _parseStringKey)
-      String? questionType,
-      @JsonKey(name: 'description', fromJson: _parseStringKey)
-      String? description,
-      @JsonKey(name: 'ansTime', fromJson: _parseStringKey) String? ansTime,
-      @JsonKey(name: 'teafNam', fromJson: _parseStringKey) String? teafNam,
-      @JsonKey(name: 'teafEnam', fromJson: _parseStringKey) String? teafEnam,
-      @JsonKey(name: 'imgPath', fromJson: _parseStringKey) String? imgPath,
-      @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey) String? stdAnswer,
-      @JsonKey(name: 'myAnswer', fromJson: _parseStringKey) String? myAnswer,
-      @JsonKey(name: 'correct', fromJson: _parseBoolKey) bool? correct,
-      @JsonKey(name: 'hideAns', fromJson: _parseBoolKey) bool? hideAns,
-      @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey) String? scoreDesc,
-      @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
-      List<IrsSubOption>? optionList,
-      @JsonKey(name: 'pid', fromJson: _parseStringKey) String? pid,
-      @JsonKey(name: 'askTime', fromJson: _parseStringKey) String? askTime,
-      @JsonKey(name: 'askDesc', fromJson: _parseStringKey) String? askDesc,
-      @JsonKey(name: 'replyContent', fromJson: _parseStringKey)
-      String? replyContent,
-      @JsonKey(name: 'replied', fromJson: _parseBoolKey) bool? replied});
-}
-
-/// @nodoc
-class _$IrsAnswerRecordCopyWithImpl<$Res, $Val extends IrsAnswerRecord>
-    implements $IrsAnswerRecordCopyWith<$Res> {
-  _$IrsAnswerRecordCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of IrsAnswerRecord
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $IrsAnswerRecordCopyWith<IrsAnswerRecord> get copyWith =>
+      _$IrsAnswerRecordCopyWithImpl<IrsAnswerRecord>(
+          this as IrsAnswerRecord, _$identity);
+
+  /// Serializes this IrsAnswerRecord to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? myScore = null,
-    Object? totalScore = null,
-    Object? questionId = freezed,
-    Object? cono = freezed,
-    Object? courseName = freezed,
-    Object? questionType = freezed,
-    Object? description = freezed,
-    Object? ansTime = freezed,
-    Object? teafNam = freezed,
-    Object? teafEnam = freezed,
-    Object? imgPath = freezed,
-    Object? stdAnswer = freezed,
-    Object? myAnswer = freezed,
-    Object? correct = freezed,
-    Object? hideAns = freezed,
-    Object? scoreDesc = freezed,
-    Object? optionList = freezed,
-    Object? pid = freezed,
-    Object? askTime = freezed,
-    Object? askDesc = freezed,
-    Object? replyContent = freezed,
-    Object? replied = freezed,
-  }) {
-    return _then(_value.copyWith(
-      myScore: null == myScore
-          ? _value.myScore
-          : myScore // ignore: cast_nullable_to_non_nullable
-              as int,
-      totalScore: null == totalScore
-          ? _value.totalScore
-          : totalScore // ignore: cast_nullable_to_non_nullable
-              as int,
-      questionId: freezed == questionId
-          ? _value.questionId
-          : questionId // ignore: cast_nullable_to_non_nullable
-              as String?,
-      cono: freezed == cono
-          ? _value.cono
-          : cono // ignore: cast_nullable_to_non_nullable
-              as String?,
-      courseName: freezed == courseName
-          ? _value.courseName
-          : courseName // ignore: cast_nullable_to_non_nullable
-              as String?,
-      questionType: freezed == questionType
-          ? _value.questionType
-          : questionType // ignore: cast_nullable_to_non_nullable
-              as String?,
-      description: freezed == description
-          ? _value.description
-          : description // ignore: cast_nullable_to_non_nullable
-              as String?,
-      ansTime: freezed == ansTime
-          ? _value.ansTime
-          : ansTime // ignore: cast_nullable_to_non_nullable
-              as String?,
-      teafNam: freezed == teafNam
-          ? _value.teafNam
-          : teafNam // ignore: cast_nullable_to_non_nullable
-              as String?,
-      teafEnam: freezed == teafEnam
-          ? _value.teafEnam
-          : teafEnam // ignore: cast_nullable_to_non_nullable
-              as String?,
-      imgPath: freezed == imgPath
-          ? _value.imgPath
-          : imgPath // ignore: cast_nullable_to_non_nullable
-              as String?,
-      stdAnswer: freezed == stdAnswer
-          ? _value.stdAnswer
-          : stdAnswer // ignore: cast_nullable_to_non_nullable
-              as String?,
-      myAnswer: freezed == myAnswer
-          ? _value.myAnswer
-          : myAnswer // ignore: cast_nullable_to_non_nullable
-              as String?,
-      correct: freezed == correct
-          ? _value.correct
-          : correct // ignore: cast_nullable_to_non_nullable
-              as bool?,
-      hideAns: freezed == hideAns
-          ? _value.hideAns
-          : hideAns // ignore: cast_nullable_to_non_nullable
-              as bool?,
-      scoreDesc: freezed == scoreDesc
-          ? _value.scoreDesc
-          : scoreDesc // ignore: cast_nullable_to_non_nullable
-              as String?,
-      optionList: freezed == optionList
-          ? _value.optionList
-          : optionList // ignore: cast_nullable_to_non_nullable
-              as List<IrsSubOption>?,
-      pid: freezed == pid
-          ? _value.pid
-          : pid // ignore: cast_nullable_to_non_nullable
-              as String?,
-      askTime: freezed == askTime
-          ? _value.askTime
-          : askTime // ignore: cast_nullable_to_non_nullable
-              as String?,
-      askDesc: freezed == askDesc
-          ? _value.askDesc
-          : askDesc // ignore: cast_nullable_to_non_nullable
-              as String?,
-      replyContent: freezed == replyContent
-          ? _value.replyContent
-          : replyContent // ignore: cast_nullable_to_non_nullable
-              as String?,
-      replied: freezed == replied
-          ? _value.replied
-          : replied // ignore: cast_nullable_to_non_nullable
-              as bool?,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as IrsAnswerRecord;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is IrsAnswerRecord &&
+            (identical(other.myScore, _this.myScore) ||
+                other.myScore == _this.myScore) &&
+            (identical(other.totalScore, _this.totalScore) ||
+                other.totalScore == _this.totalScore) &&
+            (identical(other.questionId, _this.questionId) ||
+                other.questionId == _this.questionId) &&
+            (identical(other.cono, _this.cono) || other.cono == _this.cono) &&
+            (identical(other.courseName, _this.courseName) ||
+                other.courseName == _this.courseName) &&
+            (identical(other.questionType, _this.questionType) ||
+                other.questionType == _this.questionType) &&
+            (identical(other.description, _this.description) ||
+                other.description == _this.description) &&
+            (identical(other.ansTime, _this.ansTime) ||
+                other.ansTime == _this.ansTime) &&
+            (identical(other.teafNam, _this.teafNam) ||
+                other.teafNam == _this.teafNam) &&
+            (identical(other.teafEnam, _this.teafEnam) ||
+                other.teafEnam == _this.teafEnam) &&
+            (identical(other.imgPath, _this.imgPath) ||
+                other.imgPath == _this.imgPath) &&
+            (identical(other.stdAnswer, _this.stdAnswer) ||
+                other.stdAnswer == _this.stdAnswer) &&
+            (identical(other.myAnswer, _this.myAnswer) ||
+                other.myAnswer == _this.myAnswer) &&
+            (identical(other.correct, _this.correct) ||
+                other.correct == _this.correct) &&
+            (identical(other.hideAns, _this.hideAns) ||
+                other.hideAns == _this.hideAns) &&
+            (identical(other.scoreDesc, _this.scoreDesc) ||
+                other.scoreDesc == _this.scoreDesc) &&
+            const DeepCollectionEquality()
+                .equals(other.optionList, _this.optionList) &&
+            (identical(other.pid, _this.pid) || other.pid == _this.pid) &&
+            (identical(other.askTime, _this.askTime) ||
+                other.askTime == _this.askTime) &&
+            (identical(other.askDesc, _this.askDesc) ||
+                other.askDesc == _this.askDesc) &&
+            (identical(other.replyContent, _this.replyContent) ||
+                other.replyContent == _this.replyContent) &&
+            (identical(other.replied, _this.replied) ||
+                other.replied == _this.replied));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as IrsAnswerRecord;
+    return Object.hashAll([
+      runtimeType,
+      _this.myScore,
+      _this.totalScore,
+      _this.questionId,
+      _this.cono,
+      _this.courseName,
+      _this.questionType,
+      _this.description,
+      _this.ansTime,
+      _this.teafNam,
+      _this.teafEnam,
+      _this.imgPath,
+      _this.stdAnswer,
+      _this.myAnswer,
+      _this.correct,
+      _this.hideAns,
+      _this.scoreDesc,
+      const DeepCollectionEquality().hash(_this.optionList),
+      _this.pid,
+      _this.askTime,
+      _this.askDesc,
+      _this.replyContent,
+      _this.replied
+    ]);
+  }
+
+  @override
+  String toString() {
+    final _this = this as IrsAnswerRecord;
+    return 'IrsAnswerRecord(myScore: ${_this.myScore}, totalScore: ${_this.totalScore}, questionId: ${_this.questionId}, cono: ${_this.cono}, courseName: ${_this.courseName}, questionType: ${_this.questionType}, description: ${_this.description}, ansTime: ${_this.ansTime}, teafNam: ${_this.teafNam}, teafEnam: ${_this.teafEnam}, imgPath: ${_this.imgPath}, stdAnswer: ${_this.stdAnswer}, myAnswer: ${_this.myAnswer}, correct: ${_this.correct}, hideAns: ${_this.hideAns}, scoreDesc: ${_this.scoreDesc}, optionList: ${_this.optionList}, pid: ${_this.pid}, askTime: ${_this.askTime}, askDesc: ${_this.askDesc}, replyContent: ${_this.replyContent}, replied: ${_this.replied})';
   }
 }
 
 /// @nodoc
-abstract class _$$IrsAnswerRecordImplCopyWith<$Res>
-    implements $IrsAnswerRecordCopyWith<$Res> {
-  factory _$$IrsAnswerRecordImplCopyWith(_$IrsAnswerRecordImpl value,
-          $Res Function(_$IrsAnswerRecordImpl) then) =
-      __$$IrsAnswerRecordImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $IrsAnswerRecordCopyWith<$Res> {
+  factory $IrsAnswerRecordCopyWith(
+          IrsAnswerRecord value, $Res Function(IrsAnswerRecord) _then) =
+      _$IrsAnswerRecordCopyWithImpl;
   @useResult
   $Res call(
       {@JsonKey(name: 'myScore', fromJson: _parseIntKey) int myScore,
@@ -2936,13 +4736,15 @@ abstract class _$$IrsAnswerRecordImplCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$IrsAnswerRecordImplCopyWithImpl<$Res>
-    extends _$IrsAnswerRecordCopyWithImpl<$Res, _$IrsAnswerRecordImpl>
-    implements _$$IrsAnswerRecordImplCopyWith<$Res> {
-  __$$IrsAnswerRecordImplCopyWithImpl(
-      _$IrsAnswerRecordImpl _value, $Res Function(_$IrsAnswerRecordImpl) _then)
-      : super(_value, _then);
+class _$IrsAnswerRecordCopyWithImpl<$Res>
+    implements $IrsAnswerRecordCopyWith<$Res> {
+  _$IrsAnswerRecordCopyWithImpl(this._self, this._then);
 
+  final IrsAnswerRecord _self;
+  final $Res Function(IrsAnswerRecord) _then;
+
+  /// Create a copy of IrsAnswerRecord
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -2969,103 +4771,440 @@ class __$$IrsAnswerRecordImplCopyWithImpl<$Res>
     Object? replyContent = freezed,
     Object? replied = freezed,
   }) {
-    return _then(_$IrsAnswerRecordImpl(
+    return _then(IrsAnswerRecord(
       myScore: null == myScore
-          ? _value.myScore
+          ? _self.myScore
           : myScore // ignore: cast_nullable_to_non_nullable
               as int,
       totalScore: null == totalScore
-          ? _value.totalScore
+          ? _self.totalScore
           : totalScore // ignore: cast_nullable_to_non_nullable
               as int,
       questionId: freezed == questionId
-          ? _value.questionId
+          ? _self.questionId
           : questionId // ignore: cast_nullable_to_non_nullable
               as String?,
       cono: freezed == cono
-          ? _value.cono
+          ? _self.cono
           : cono // ignore: cast_nullable_to_non_nullable
               as String?,
       courseName: freezed == courseName
-          ? _value.courseName
+          ? _self.courseName
           : courseName // ignore: cast_nullable_to_non_nullable
               as String?,
       questionType: freezed == questionType
-          ? _value.questionType
+          ? _self.questionType
           : questionType // ignore: cast_nullable_to_non_nullable
               as String?,
       description: freezed == description
-          ? _value.description
+          ? _self.description
           : description // ignore: cast_nullable_to_non_nullable
               as String?,
       ansTime: freezed == ansTime
-          ? _value.ansTime
+          ? _self.ansTime
           : ansTime // ignore: cast_nullable_to_non_nullable
               as String?,
       teafNam: freezed == teafNam
-          ? _value.teafNam
+          ? _self.teafNam
           : teafNam // ignore: cast_nullable_to_non_nullable
               as String?,
       teafEnam: freezed == teafEnam
-          ? _value.teafEnam
+          ? _self.teafEnam
           : teafEnam // ignore: cast_nullable_to_non_nullable
               as String?,
       imgPath: freezed == imgPath
-          ? _value.imgPath
+          ? _self.imgPath
           : imgPath // ignore: cast_nullable_to_non_nullable
               as String?,
       stdAnswer: freezed == stdAnswer
-          ? _value.stdAnswer
+          ? _self.stdAnswer
           : stdAnswer // ignore: cast_nullable_to_non_nullable
               as String?,
       myAnswer: freezed == myAnswer
-          ? _value.myAnswer
+          ? _self.myAnswer
           : myAnswer // ignore: cast_nullable_to_non_nullable
               as String?,
       correct: freezed == correct
-          ? _value.correct
+          ? _self.correct
           : correct // ignore: cast_nullable_to_non_nullable
               as bool?,
       hideAns: freezed == hideAns
-          ? _value.hideAns
+          ? _self.hideAns
           : hideAns // ignore: cast_nullable_to_non_nullable
               as bool?,
       scoreDesc: freezed == scoreDesc
-          ? _value.scoreDesc
+          ? _self.scoreDesc
           : scoreDesc // ignore: cast_nullable_to_non_nullable
               as String?,
       optionList: freezed == optionList
-          ? _value._optionList
+          ? _self.optionList
           : optionList // ignore: cast_nullable_to_non_nullable
               as List<IrsSubOption>?,
       pid: freezed == pid
-          ? _value.pid
+          ? _self.pid
           : pid // ignore: cast_nullable_to_non_nullable
               as String?,
       askTime: freezed == askTime
-          ? _value.askTime
+          ? _self.askTime
           : askTime // ignore: cast_nullable_to_non_nullable
               as String?,
       askDesc: freezed == askDesc
-          ? _value.askDesc
+          ? _self.askDesc
           : askDesc // ignore: cast_nullable_to_non_nullable
               as String?,
       replyContent: freezed == replyContent
-          ? _value.replyContent
+          ? _self.replyContent
           : replyContent // ignore: cast_nullable_to_non_nullable
               as String?,
       replied: freezed == replied
-          ? _value.replied
+          ? _self.replied
           : replied // ignore: cast_nullable_to_non_nullable
               as bool?,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [IrsAnswerRecord].
+extension IrsAnswerRecordPatterns on IrsAnswerRecord {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_IrsAnswerRecord value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsAnswerRecord() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_IrsAnswerRecord value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsAnswerRecord():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_IrsAnswerRecord value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsAnswerRecord() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            @JsonKey(name: 'myScore', fromJson: _parseIntKey) int myScore,
+            @JsonKey(name: 'totalScore', fromJson: _parseIntKey) int totalScore,
+            @JsonKey(name: 'questionId', fromJson: _parseStringKey)
+            String? questionId,
+            @JsonKey(name: 'cono', fromJson: _parseStringKey) String? cono,
+            @JsonKey(name: 'courseName', fromJson: _parseStringKey)
+            String? courseName,
+            @JsonKey(name: 'questionType', fromJson: _parseStringKey)
+            String? questionType,
+            @JsonKey(name: 'description', fromJson: _parseStringKey)
+            String? description,
+            @JsonKey(name: 'ansTime', fromJson: _parseStringKey)
+            String? ansTime,
+            @JsonKey(name: 'teafNam', fromJson: _parseStringKey)
+            String? teafNam,
+            @JsonKey(name: 'teafEnam', fromJson: _parseStringKey)
+            String? teafEnam,
+            @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
+            String? imgPath,
+            @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey)
+            String? stdAnswer,
+            @JsonKey(name: 'myAnswer', fromJson: _parseStringKey)
+            String? myAnswer,
+            @JsonKey(name: 'correct', fromJson: _parseBoolKey) bool? correct,
+            @JsonKey(name: 'hideAns', fromJson: _parseBoolKey) bool? hideAns,
+            @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey)
+            String? scoreDesc,
+            @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
+            List<IrsSubOption>? optionList,
+            @JsonKey(name: 'pid', fromJson: _parseStringKey) String? pid,
+            @JsonKey(name: 'askTime', fromJson: _parseStringKey)
+            String? askTime,
+            @JsonKey(name: 'askDesc', fromJson: _parseStringKey)
+            String? askDesc,
+            @JsonKey(name: 'replyContent', fromJson: _parseStringKey)
+            String? replyContent,
+            @JsonKey(name: 'replied', fromJson: _parseBoolKey) bool? replied)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsAnswerRecord() when $default != null:
+        return $default(
+            _that.myScore,
+            _that.totalScore,
+            _that.questionId,
+            _that.cono,
+            _that.courseName,
+            _that.questionType,
+            _that.description,
+            _that.ansTime,
+            _that.teafNam,
+            _that.teafEnam,
+            _that.imgPath,
+            _that.stdAnswer,
+            _that.myAnswer,
+            _that.correct,
+            _that.hideAns,
+            _that.scoreDesc,
+            _that.optionList,
+            _that.pid,
+            _that.askTime,
+            _that.askDesc,
+            _that.replyContent,
+            _that.replied);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            @JsonKey(name: 'myScore', fromJson: _parseIntKey) int myScore,
+            @JsonKey(name: 'totalScore', fromJson: _parseIntKey) int totalScore,
+            @JsonKey(name: 'questionId', fromJson: _parseStringKey)
+            String? questionId,
+            @JsonKey(name: 'cono', fromJson: _parseStringKey) String? cono,
+            @JsonKey(name: 'courseName', fromJson: _parseStringKey)
+            String? courseName,
+            @JsonKey(name: 'questionType', fromJson: _parseStringKey)
+            String? questionType,
+            @JsonKey(name: 'description', fromJson: _parseStringKey)
+            String? description,
+            @JsonKey(name: 'ansTime', fromJson: _parseStringKey)
+            String? ansTime,
+            @JsonKey(name: 'teafNam', fromJson: _parseStringKey)
+            String? teafNam,
+            @JsonKey(name: 'teafEnam', fromJson: _parseStringKey)
+            String? teafEnam,
+            @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
+            String? imgPath,
+            @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey)
+            String? stdAnswer,
+            @JsonKey(name: 'myAnswer', fromJson: _parseStringKey)
+            String? myAnswer,
+            @JsonKey(name: 'correct', fromJson: _parseBoolKey) bool? correct,
+            @JsonKey(name: 'hideAns', fromJson: _parseBoolKey) bool? hideAns,
+            @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey)
+            String? scoreDesc,
+            @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
+            List<IrsSubOption>? optionList,
+            @JsonKey(name: 'pid', fromJson: _parseStringKey) String? pid,
+            @JsonKey(name: 'askTime', fromJson: _parseStringKey)
+            String? askTime,
+            @JsonKey(name: 'askDesc', fromJson: _parseStringKey)
+            String? askDesc,
+            @JsonKey(name: 'replyContent', fromJson: _parseStringKey)
+            String? replyContent,
+            @JsonKey(name: 'replied', fromJson: _parseBoolKey) bool? replied)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsAnswerRecord():
+        return $default(
+            _that.myScore,
+            _that.totalScore,
+            _that.questionId,
+            _that.cono,
+            _that.courseName,
+            _that.questionType,
+            _that.description,
+            _that.ansTime,
+            _that.teafNam,
+            _that.teafEnam,
+            _that.imgPath,
+            _that.stdAnswer,
+            _that.myAnswer,
+            _that.correct,
+            _that.hideAns,
+            _that.scoreDesc,
+            _that.optionList,
+            _that.pid,
+            _that.askTime,
+            _that.askDesc,
+            _that.replyContent,
+            _that.replied);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            @JsonKey(name: 'myScore', fromJson: _parseIntKey) int myScore,
+            @JsonKey(name: 'totalScore', fromJson: _parseIntKey) int totalScore,
+            @JsonKey(name: 'questionId', fromJson: _parseStringKey)
+            String? questionId,
+            @JsonKey(name: 'cono', fromJson: _parseStringKey) String? cono,
+            @JsonKey(name: 'courseName', fromJson: _parseStringKey)
+            String? courseName,
+            @JsonKey(name: 'questionType', fromJson: _parseStringKey)
+            String? questionType,
+            @JsonKey(name: 'description', fromJson: _parseStringKey)
+            String? description,
+            @JsonKey(name: 'ansTime', fromJson: _parseStringKey)
+            String? ansTime,
+            @JsonKey(name: 'teafNam', fromJson: _parseStringKey)
+            String? teafNam,
+            @JsonKey(name: 'teafEnam', fromJson: _parseStringKey)
+            String? teafEnam,
+            @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
+            String? imgPath,
+            @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey)
+            String? stdAnswer,
+            @JsonKey(name: 'myAnswer', fromJson: _parseStringKey)
+            String? myAnswer,
+            @JsonKey(name: 'correct', fromJson: _parseBoolKey) bool? correct,
+            @JsonKey(name: 'hideAns', fromJson: _parseBoolKey) bool? hideAns,
+            @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey)
+            String? scoreDesc,
+            @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
+            List<IrsSubOption>? optionList,
+            @JsonKey(name: 'pid', fromJson: _parseStringKey) String? pid,
+            @JsonKey(name: 'askTime', fromJson: _parseStringKey)
+            String? askTime,
+            @JsonKey(name: 'askDesc', fromJson: _parseStringKey)
+            String? askDesc,
+            @JsonKey(name: 'replyContent', fromJson: _parseStringKey)
+            String? replyContent,
+            @JsonKey(name: 'replied', fromJson: _parseBoolKey) bool? replied)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsAnswerRecord() when $default != null:
+        return $default(
+            _that.myScore,
+            _that.totalScore,
+            _that.questionId,
+            _that.cono,
+            _that.courseName,
+            _that.questionType,
+            _that.description,
+            _that.ansTime,
+            _that.teafNam,
+            _that.teafEnam,
+            _that.imgPath,
+            _that.stdAnswer,
+            _that.myAnswer,
+            _that.correct,
+            _that.hideAns,
+            _that.scoreDesc,
+            _that.optionList,
+            _that.pid,
+            _that.askTime,
+            _that.askDesc,
+            _that.replyContent,
+            _that.replied);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$IrsAnswerRecordImpl extends _IrsAnswerRecord {
-  const _$IrsAnswerRecordImpl(
+class _IrsAnswerRecord extends IrsAnswerRecord {
+  const _IrsAnswerRecord(
       {@JsonKey(name: 'myScore', fromJson: _parseIntKey) this.myScore = 0,
       @JsonKey(name: 'totalScore', fromJson: _parseIntKey) this.totalScore = 0,
       @JsonKey(name: 'questionId', fromJson: _parseStringKey) this.questionId,
@@ -3084,7 +5223,7 @@ class _$IrsAnswerRecordImpl extends _IrsAnswerRecord {
       @JsonKey(name: 'hideAns', fromJson: _parseBoolKey) this.hideAns,
       @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey) this.scoreDesc,
       @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
-      final List<IrsSubOption>? optionList,
+      List<IrsSubOption>? optionList,
       @JsonKey(name: 'pid', fromJson: _parseStringKey) this.pid,
       @JsonKey(name: 'askTime', fromJson: _parseStringKey) this.askTime,
       @JsonKey(name: 'askDesc', fromJson: _parseStringKey) this.askDesc,
@@ -3093,9 +5232,8 @@ class _$IrsAnswerRecordImpl extends _IrsAnswerRecord {
       @JsonKey(name: 'replied', fromJson: _parseBoolKey) this.replied})
       : _optionList = optionList,
         super._();
-
-  factory _$IrsAnswerRecordImpl.fromJson(Map<String, dynamic> json) =>
-      _$$IrsAnswerRecordImplFromJson(json);
+  factory _IrsAnswerRecord.fromJson(Map<String, dynamic> json) =>
+      _$IrsAnswerRecordFromJson(json);
 
   @override
   @JsonKey(name: 'myScore', fromJson: _parseIntKey)
@@ -3156,7 +5294,6 @@ class _$IrsAnswerRecordImpl extends _IrsAnswerRecord {
     return EqualUnmodifiableListView(value);
   }
 
-// 提問記錄 (askList) 欄位
   @override
   @JsonKey(name: 'pid', fromJson: _parseStringKey)
   final String? pid;
@@ -3173,16 +5310,26 @@ class _$IrsAnswerRecordImpl extends _IrsAnswerRecord {
   @JsonKey(name: 'replied', fromJson: _parseBoolKey)
   final bool? replied;
 
+  /// Create a copy of IrsAnswerRecord
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'IrsAnswerRecord(myScore: $myScore, totalScore: $totalScore, questionId: $questionId, cono: $cono, courseName: $courseName, questionType: $questionType, description: $description, ansTime: $ansTime, teafNam: $teafNam, teafEnam: $teafEnam, imgPath: $imgPath, stdAnswer: $stdAnswer, myAnswer: $myAnswer, correct: $correct, hideAns: $hideAns, scoreDesc: $scoreDesc, optionList: $optionList, pid: $pid, askTime: $askTime, askDesc: $askDesc, replyContent: $replyContent, replied: $replied)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$IrsAnswerRecordCopyWith<_IrsAnswerRecord> get copyWith =>
+      __$IrsAnswerRecordCopyWithImpl<_IrsAnswerRecord>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$IrsAnswerRecordToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$IrsAnswerRecordImpl &&
+            other is _IrsAnswerRecord &&
             (identical(other.myScore, myScore) || other.myScore == myScore) &&
             (identical(other.totalScore, totalScore) ||
                 other.totalScore == totalScore) &&
@@ -3209,7 +5356,7 @@ class _$IrsAnswerRecordImpl extends _IrsAnswerRecord {
             (identical(other.scoreDesc, scoreDesc) ||
                 other.scoreDesc == scoreDesc) &&
             const DeepCollectionEquality()
-                .equals(other._optionList, _optionList) &&
+                .equals(other.optionList, _optionList) &&
             (identical(other.pid, pid) || other.pid == pid) &&
             (identical(other.askTime, askTime) || other.askTime == askTime) &&
             (identical(other.askDesc, askDesc) || other.askDesc == askDesc) &&
@@ -3218,291 +5365,297 @@ class _$IrsAnswerRecordImpl extends _IrsAnswerRecord {
             (identical(other.replied, replied) || other.replied == replied));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hashAll([
-        runtimeType,
-        myScore,
-        totalScore,
-        questionId,
-        cono,
-        courseName,
-        questionType,
-        description,
-        ansTime,
-        teafNam,
-        teafEnam,
-        imgPath,
-        stdAnswer,
-        myAnswer,
-        correct,
-        hideAns,
-        scoreDesc,
-        const DeepCollectionEquality().hash(_optionList),
-        pid,
-        askTime,
-        askDesc,
-        replyContent,
-        replied
-      ]);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$IrsAnswerRecordImplCopyWith<_$IrsAnswerRecordImpl> get copyWith =>
-      __$$IrsAnswerRecordImplCopyWithImpl<_$IrsAnswerRecordImpl>(
-          this, _$identity);
+  int get hashCode {
+    return Object.hashAll([
+      runtimeType,
+      myScore,
+      totalScore,
+      questionId,
+      cono,
+      courseName,
+      questionType,
+      description,
+      ansTime,
+      teafNam,
+      teafEnam,
+      imgPath,
+      stdAnswer,
+      myAnswer,
+      correct,
+      hideAns,
+      scoreDesc,
+      const DeepCollectionEquality().hash(_optionList),
+      pid,
+      askTime,
+      askDesc,
+      replyContent,
+      replied
+    ]);
+  }
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$IrsAnswerRecordImplToJson(
-      this,
-    );
+  String toString() {
+    return 'IrsAnswerRecord(myScore: $myScore, totalScore: $totalScore, questionId: $questionId, cono: $cono, courseName: $courseName, questionType: $questionType, description: $description, ansTime: $ansTime, teafNam: $teafNam, teafEnam: $teafEnam, imgPath: $imgPath, stdAnswer: $stdAnswer, myAnswer: $myAnswer, correct: $correct, hideAns: $hideAns, scoreDesc: $scoreDesc, optionList: $optionList, pid: $pid, askTime: $askTime, askDesc: $askDesc, replyContent: $replyContent, replied: $replied)';
   }
 }
 
-abstract class _IrsAnswerRecord extends IrsAnswerRecord {
-  const factory _IrsAnswerRecord(
-      {@JsonKey(name: 'myScore', fromJson: _parseIntKey) final int myScore,
-      @JsonKey(name: 'totalScore', fromJson: _parseIntKey) final int totalScore,
+/// @nodoc
+abstract mixin class _$IrsAnswerRecordCopyWith<$Res>
+    implements $IrsAnswerRecordCopyWith<$Res> {
+  factory _$IrsAnswerRecordCopyWith(
+          _IrsAnswerRecord value, $Res Function(_IrsAnswerRecord) _then) =
+      __$IrsAnswerRecordCopyWithImpl;
+  @override
+  @useResult
+  $Res call(
+      {@JsonKey(name: 'myScore', fromJson: _parseIntKey) int myScore,
+      @JsonKey(name: 'totalScore', fromJson: _parseIntKey) int totalScore,
       @JsonKey(name: 'questionId', fromJson: _parseStringKey)
-      final String? questionId,
-      @JsonKey(name: 'cono', fromJson: _parseStringKey) final String? cono,
+      String? questionId,
+      @JsonKey(name: 'cono', fromJson: _parseStringKey) String? cono,
       @JsonKey(name: 'courseName', fromJson: _parseStringKey)
-      final String? courseName,
+      String? courseName,
       @JsonKey(name: 'questionType', fromJson: _parseStringKey)
-      final String? questionType,
+      String? questionType,
       @JsonKey(name: 'description', fromJson: _parseStringKey)
-      final String? description,
-      @JsonKey(name: 'ansTime', fromJson: _parseStringKey)
-      final String? ansTime,
-      @JsonKey(name: 'teafNam', fromJson: _parseStringKey)
-      final String? teafNam,
-      @JsonKey(name: 'teafEnam', fromJson: _parseStringKey)
-      final String? teafEnam,
-      @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
-      final String? imgPath,
-      @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey)
-      final String? stdAnswer,
-      @JsonKey(name: 'myAnswer', fromJson: _parseStringKey)
-      final String? myAnswer,
-      @JsonKey(name: 'correct', fromJson: _parseBoolKey) final bool? correct,
-      @JsonKey(name: 'hideAns', fromJson: _parseBoolKey) final bool? hideAns,
-      @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey)
-      final String? scoreDesc,
+      String? description,
+      @JsonKey(name: 'ansTime', fromJson: _parseStringKey) String? ansTime,
+      @JsonKey(name: 'teafNam', fromJson: _parseStringKey) String? teafNam,
+      @JsonKey(name: 'teafEnam', fromJson: _parseStringKey) String? teafEnam,
+      @JsonKey(name: 'imgPath', fromJson: _parseStringKey) String? imgPath,
+      @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey) String? stdAnswer,
+      @JsonKey(name: 'myAnswer', fromJson: _parseStringKey) String? myAnswer,
+      @JsonKey(name: 'correct', fromJson: _parseBoolKey) bool? correct,
+      @JsonKey(name: 'hideAns', fromJson: _parseBoolKey) bool? hideAns,
+      @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey) String? scoreDesc,
       @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
-      final List<IrsSubOption>? optionList,
-      @JsonKey(name: 'pid', fromJson: _parseStringKey) final String? pid,
-      @JsonKey(name: 'askTime', fromJson: _parseStringKey)
-      final String? askTime,
-      @JsonKey(name: 'askDesc', fromJson: _parseStringKey)
-      final String? askDesc,
+      List<IrsSubOption>? optionList,
+      @JsonKey(name: 'pid', fromJson: _parseStringKey) String? pid,
+      @JsonKey(name: 'askTime', fromJson: _parseStringKey) String? askTime,
+      @JsonKey(name: 'askDesc', fromJson: _parseStringKey) String? askDesc,
       @JsonKey(name: 'replyContent', fromJson: _parseStringKey)
-      final String? replyContent,
-      @JsonKey(name: 'replied', fromJson: _parseBoolKey)
-      final bool? replied}) = _$IrsAnswerRecordImpl;
-  const _IrsAnswerRecord._() : super._();
-
-  factory _IrsAnswerRecord.fromJson(Map<String, dynamic> json) =
-      _$IrsAnswerRecordImpl.fromJson;
-
-  @override
-  @JsonKey(name: 'myScore', fromJson: _parseIntKey)
-  int get myScore;
-  @override
-  @JsonKey(name: 'totalScore', fromJson: _parseIntKey)
-  int get totalScore;
-  @override
-  @JsonKey(name: 'questionId', fromJson: _parseStringKey)
-  String? get questionId;
-  @override
-  @JsonKey(name: 'cono', fromJson: _parseStringKey)
-  String? get cono;
-  @override
-  @JsonKey(name: 'courseName', fromJson: _parseStringKey)
-  String? get courseName;
-  @override
-  @JsonKey(name: 'questionType', fromJson: _parseStringKey)
-  String? get questionType;
-  @override
-  @JsonKey(name: 'description', fromJson: _parseStringKey)
-  String? get description;
-  @override
-  @JsonKey(name: 'ansTime', fromJson: _parseStringKey)
-  String? get ansTime;
-  @override
-  @JsonKey(name: 'teafNam', fromJson: _parseStringKey)
-  String? get teafNam;
-  @override
-  @JsonKey(name: 'teafEnam', fromJson: _parseStringKey)
-  String? get teafEnam;
-  @override
-  @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
-  String? get imgPath;
-  @override
-  @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey)
-  String? get stdAnswer;
-  @override
-  @JsonKey(name: 'myAnswer', fromJson: _parseStringKey)
-  String? get myAnswer;
-  @override
-  @JsonKey(name: 'correct', fromJson: _parseBoolKey)
-  bool? get correct;
-  @override
-  @JsonKey(name: 'hideAns', fromJson: _parseBoolKey)
-  bool? get hideAns;
-  @override
-  @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey)
-  String? get scoreDesc;
-  @override
-  @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
-  List<IrsSubOption>? get optionList;
-  @override // 提問記錄 (askList) 欄位
-  @JsonKey(name: 'pid', fromJson: _parseStringKey)
-  String? get pid;
-  @override
-  @JsonKey(name: 'askTime', fromJson: _parseStringKey)
-  String? get askTime;
-  @override
-  @JsonKey(name: 'askDesc', fromJson: _parseStringKey)
-  String? get askDesc;
-  @override
-  @JsonKey(name: 'replyContent', fromJson: _parseStringKey)
-  String? get replyContent;
-  @override
-  @JsonKey(name: 'replied', fromJson: _parseBoolKey)
-  bool? get replied;
-  @override
-  @JsonKey(ignore: true)
-  _$$IrsAnswerRecordImplCopyWith<_$IrsAnswerRecordImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+      String? replyContent,
+      @JsonKey(name: 'replied', fromJson: _parseBoolKey) bool? replied});
 }
 
-IrsExamDetail _$IrsExamDetailFromJson(Map<String, dynamic> json) {
-  return _IrsExamDetail.fromJson(json);
+/// @nodoc
+class __$IrsAnswerRecordCopyWithImpl<$Res>
+    implements _$IrsAnswerRecordCopyWith<$Res> {
+  __$IrsAnswerRecordCopyWithImpl(this._self, this._then);
+
+  final _IrsAnswerRecord _self;
+  final $Res Function(_IrsAnswerRecord) _then;
+
+  /// Create a copy of IrsAnswerRecord
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? myScore = null,
+    Object? totalScore = null,
+    Object? questionId = freezed,
+    Object? cono = freezed,
+    Object? courseName = freezed,
+    Object? questionType = freezed,
+    Object? description = freezed,
+    Object? ansTime = freezed,
+    Object? teafNam = freezed,
+    Object? teafEnam = freezed,
+    Object? imgPath = freezed,
+    Object? stdAnswer = freezed,
+    Object? myAnswer = freezed,
+    Object? correct = freezed,
+    Object? hideAns = freezed,
+    Object? scoreDesc = freezed,
+    Object? optionList = freezed,
+    Object? pid = freezed,
+    Object? askTime = freezed,
+    Object? askDesc = freezed,
+    Object? replyContent = freezed,
+    Object? replied = freezed,
+  }) {
+    return _then(_IrsAnswerRecord(
+      myScore: null == myScore
+          ? _self.myScore
+          : myScore // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalScore: null == totalScore
+          ? _self.totalScore
+          : totalScore // ignore: cast_nullable_to_non_nullable
+              as int,
+      questionId: freezed == questionId
+          ? _self.questionId
+          : questionId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      cono: freezed == cono
+          ? _self.cono
+          : cono // ignore: cast_nullable_to_non_nullable
+              as String?,
+      courseName: freezed == courseName
+          ? _self.courseName
+          : courseName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      questionType: freezed == questionType
+          ? _self.questionType
+          : questionType // ignore: cast_nullable_to_non_nullable
+              as String?,
+      description: freezed == description
+          ? _self.description
+          : description // ignore: cast_nullable_to_non_nullable
+              as String?,
+      ansTime: freezed == ansTime
+          ? _self.ansTime
+          : ansTime // ignore: cast_nullable_to_non_nullable
+              as String?,
+      teafNam: freezed == teafNam
+          ? _self.teafNam
+          : teafNam // ignore: cast_nullable_to_non_nullable
+              as String?,
+      teafEnam: freezed == teafEnam
+          ? _self.teafEnam
+          : teafEnam // ignore: cast_nullable_to_non_nullable
+              as String?,
+      imgPath: freezed == imgPath
+          ? _self.imgPath
+          : imgPath // ignore: cast_nullable_to_non_nullable
+              as String?,
+      stdAnswer: freezed == stdAnswer
+          ? _self.stdAnswer
+          : stdAnswer // ignore: cast_nullable_to_non_nullable
+              as String?,
+      myAnswer: freezed == myAnswer
+          ? _self.myAnswer
+          : myAnswer // ignore: cast_nullable_to_non_nullable
+              as String?,
+      correct: freezed == correct
+          ? _self.correct
+          : correct // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      hideAns: freezed == hideAns
+          ? _self.hideAns
+          : hideAns // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      scoreDesc: freezed == scoreDesc
+          ? _self.scoreDesc
+          : scoreDesc // ignore: cast_nullable_to_non_nullable
+              as String?,
+      optionList: freezed == optionList
+          ? _self._optionList
+          : optionList // ignore: cast_nullable_to_non_nullable
+              as List<IrsSubOption>?,
+      pid: freezed == pid
+          ? _self.pid
+          : pid // ignore: cast_nullable_to_non_nullable
+              as String?,
+      askTime: freezed == askTime
+          ? _self.askTime
+          : askTime // ignore: cast_nullable_to_non_nullable
+              as String?,
+      askDesc: freezed == askDesc
+          ? _self.askDesc
+          : askDesc // ignore: cast_nullable_to_non_nullable
+              as String?,
+      replyContent: freezed == replyContent
+          ? _self.replyContent
+          : replyContent // ignore: cast_nullable_to_non_nullable
+              as String?,
+      replied: freezed == replied
+          ? _self.replied
+          : replied // ignore: cast_nullable_to_non_nullable
+              as bool?,
+    ));
+  }
 }
 
 /// @nodoc
 mixin _$IrsExamDetail {
   @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
-  String get description => throw _privateConstructorUsedError;
+  String get description;
   @JsonKey(name: 'teacherno', fromJson: _parseStringKeyOrEmpty)
-  String get teacherno => throw _privateConstructorUsedError;
+  String get teacherno;
   @JsonKey(name: 'teafNam', fromJson: _parseStringKeyOrEmpty)
-  String get teafNam => throw _privateConstructorUsedError;
+  String get teafNam;
   @JsonKey(name: 'teafEnam', fromJson: _parseStringKey)
-  String? get teafEnam => throw _privateConstructorUsedError;
+  String? get teafEnam;
   @JsonKey(name: 'ansTime', fromJson: _parseStringKeyOrEmpty)
-  String get ansTime => throw _privateConstructorUsedError;
+  String get ansTime;
   @JsonKey(name: 'totalScore', fromJson: _parseIntKey)
-  int get totalScore => throw _privateConstructorUsedError;
+  int get totalScore;
   @JsonKey(name: 'myScore', fromJson: _parseIntKey)
-  int get myScore => throw _privateConstructorUsedError;
+  int get myScore;
   @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
-  bool get hideAns => throw _privateConstructorUsedError;
+  bool get hideAns;
   @JsonKey(name: 'subquList', fromJson: _parseSubQuestionList)
-  List<IrsSubQuestion> get subquList => throw _privateConstructorUsedError;
+  List<IrsSubQuestion> get subquList;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $IrsExamDetailCopyWith<IrsExamDetail> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $IrsExamDetailCopyWith<$Res> {
-  factory $IrsExamDetailCopyWith(
-          IrsExamDetail value, $Res Function(IrsExamDetail) then) =
-      _$IrsExamDetailCopyWithImpl<$Res, IrsExamDetail>;
-  @useResult
-  $Res call(
-      {@JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
-      String description,
-      @JsonKey(name: 'teacherno', fromJson: _parseStringKeyOrEmpty)
-      String teacherno,
-      @JsonKey(name: 'teafNam', fromJson: _parseStringKeyOrEmpty)
-      String teafNam,
-      @JsonKey(name: 'teafEnam', fromJson: _parseStringKey) String? teafEnam,
-      @JsonKey(name: 'ansTime', fromJson: _parseStringKeyOrEmpty)
-      String ansTime,
-      @JsonKey(name: 'totalScore', fromJson: _parseIntKey) int totalScore,
-      @JsonKey(name: 'myScore', fromJson: _parseIntKey) int myScore,
-      @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse) bool hideAns,
-      @JsonKey(name: 'subquList', fromJson: _parseSubQuestionList)
-      List<IrsSubQuestion> subquList});
-}
-
-/// @nodoc
-class _$IrsExamDetailCopyWithImpl<$Res, $Val extends IrsExamDetail>
-    implements $IrsExamDetailCopyWith<$Res> {
-  _$IrsExamDetailCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of IrsExamDetail
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $IrsExamDetailCopyWith<IrsExamDetail> get copyWith =>
+      _$IrsExamDetailCopyWithImpl<IrsExamDetail>(
+          this as IrsExamDetail, _$identity);
+
+  /// Serializes this IrsExamDetail to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? description = null,
-    Object? teacherno = null,
-    Object? teafNam = null,
-    Object? teafEnam = freezed,
-    Object? ansTime = null,
-    Object? totalScore = null,
-    Object? myScore = null,
-    Object? hideAns = null,
-    Object? subquList = null,
-  }) {
-    return _then(_value.copyWith(
-      description: null == description
-          ? _value.description
-          : description // ignore: cast_nullable_to_non_nullable
-              as String,
-      teacherno: null == teacherno
-          ? _value.teacherno
-          : teacherno // ignore: cast_nullable_to_non_nullable
-              as String,
-      teafNam: null == teafNam
-          ? _value.teafNam
-          : teafNam // ignore: cast_nullable_to_non_nullable
-              as String,
-      teafEnam: freezed == teafEnam
-          ? _value.teafEnam
-          : teafEnam // ignore: cast_nullable_to_non_nullable
-              as String?,
-      ansTime: null == ansTime
-          ? _value.ansTime
-          : ansTime // ignore: cast_nullable_to_non_nullable
-              as String,
-      totalScore: null == totalScore
-          ? _value.totalScore
-          : totalScore // ignore: cast_nullable_to_non_nullable
-              as int,
-      myScore: null == myScore
-          ? _value.myScore
-          : myScore // ignore: cast_nullable_to_non_nullable
-              as int,
-      hideAns: null == hideAns
-          ? _value.hideAns
-          : hideAns // ignore: cast_nullable_to_non_nullable
-              as bool,
-      subquList: null == subquList
-          ? _value.subquList
-          : subquList // ignore: cast_nullable_to_non_nullable
-              as List<IrsSubQuestion>,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as IrsExamDetail;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is IrsExamDetail &&
+            (identical(other.description, _this.description) ||
+                other.description == _this.description) &&
+            (identical(other.teacherno, _this.teacherno) ||
+                other.teacherno == _this.teacherno) &&
+            (identical(other.teafNam, _this.teafNam) ||
+                other.teafNam == _this.teafNam) &&
+            (identical(other.teafEnam, _this.teafEnam) ||
+                other.teafEnam == _this.teafEnam) &&
+            (identical(other.ansTime, _this.ansTime) ||
+                other.ansTime == _this.ansTime) &&
+            (identical(other.totalScore, _this.totalScore) ||
+                other.totalScore == _this.totalScore) &&
+            (identical(other.myScore, _this.myScore) ||
+                other.myScore == _this.myScore) &&
+            (identical(other.hideAns, _this.hideAns) ||
+                other.hideAns == _this.hideAns) &&
+            const DeepCollectionEquality()
+                .equals(other.subquList, _this.subquList));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as IrsExamDetail;
+    return Object.hash(
+        runtimeType,
+        _this.description,
+        _this.teacherno,
+        _this.teafNam,
+        _this.teafEnam,
+        _this.ansTime,
+        _this.totalScore,
+        _this.myScore,
+        _this.hideAns,
+        const DeepCollectionEquality().hash(_this.subquList));
+  }
+
+  @override
+  String toString() {
+    final _this = this as IrsExamDetail;
+    return 'IrsExamDetail(description: ${_this.description}, teacherno: ${_this.teacherno}, teafNam: ${_this.teafNam}, teafEnam: ${_this.teafEnam}, ansTime: ${_this.ansTime}, totalScore: ${_this.totalScore}, myScore: ${_this.myScore}, hideAns: ${_this.hideAns}, subquList: ${_this.subquList})';
   }
 }
 
 /// @nodoc
-abstract class _$$IrsExamDetailImplCopyWith<$Res>
-    implements $IrsExamDetailCopyWith<$Res> {
-  factory _$$IrsExamDetailImplCopyWith(
-          _$IrsExamDetailImpl value, $Res Function(_$IrsExamDetailImpl) then) =
-      __$$IrsExamDetailImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $IrsExamDetailCopyWith<$Res> {
+  factory $IrsExamDetailCopyWith(
+          IrsExamDetail value, $Res Function(IrsExamDetail) _then) =
+      _$IrsExamDetailCopyWithImpl;
   @useResult
   $Res call(
       {@JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
@@ -3522,13 +5675,15 @@ abstract class _$$IrsExamDetailImplCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$IrsExamDetailImplCopyWithImpl<$Res>
-    extends _$IrsExamDetailCopyWithImpl<$Res, _$IrsExamDetailImpl>
-    implements _$$IrsExamDetailImplCopyWith<$Res> {
-  __$$IrsExamDetailImplCopyWithImpl(
-      _$IrsExamDetailImpl _value, $Res Function(_$IrsExamDetailImpl) _then)
-      : super(_value, _then);
+class _$IrsExamDetailCopyWithImpl<$Res>
+    implements $IrsExamDetailCopyWith<$Res> {
+  _$IrsExamDetailCopyWithImpl(this._self, this._then);
 
+  final IrsExamDetail _self;
+  final $Res Function(IrsExamDetail) _then;
+
+  /// Create a copy of IrsExamDetail
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -3542,51 +5697,286 @@ class __$$IrsExamDetailImplCopyWithImpl<$Res>
     Object? hideAns = null,
     Object? subquList = null,
   }) {
-    return _then(_$IrsExamDetailImpl(
+    return _then(IrsExamDetail(
       description: null == description
-          ? _value.description
+          ? _self.description
           : description // ignore: cast_nullable_to_non_nullable
               as String,
       teacherno: null == teacherno
-          ? _value.teacherno
+          ? _self.teacherno
           : teacherno // ignore: cast_nullable_to_non_nullable
               as String,
       teafNam: null == teafNam
-          ? _value.teafNam
+          ? _self.teafNam
           : teafNam // ignore: cast_nullable_to_non_nullable
               as String,
       teafEnam: freezed == teafEnam
-          ? _value.teafEnam
+          ? _self.teafEnam
           : teafEnam // ignore: cast_nullable_to_non_nullable
               as String?,
       ansTime: null == ansTime
-          ? _value.ansTime
+          ? _self.ansTime
           : ansTime // ignore: cast_nullable_to_non_nullable
               as String,
       totalScore: null == totalScore
-          ? _value.totalScore
+          ? _self.totalScore
           : totalScore // ignore: cast_nullable_to_non_nullable
               as int,
       myScore: null == myScore
-          ? _value.myScore
+          ? _self.myScore
           : myScore // ignore: cast_nullable_to_non_nullable
               as int,
       hideAns: null == hideAns
-          ? _value.hideAns
+          ? _self.hideAns
           : hideAns // ignore: cast_nullable_to_non_nullable
               as bool,
       subquList: null == subquList
-          ? _value._subquList
+          ? _self.subquList
           : subquList // ignore: cast_nullable_to_non_nullable
               as List<IrsSubQuestion>,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [IrsExamDetail].
+extension IrsExamDetailPatterns on IrsExamDetail {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_IrsExamDetail value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsExamDetail() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_IrsExamDetail value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsExamDetail():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_IrsExamDetail value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsExamDetail() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
+            String description,
+            @JsonKey(name: 'teacherno', fromJson: _parseStringKeyOrEmpty)
+            String teacherno,
+            @JsonKey(name: 'teafNam', fromJson: _parseStringKeyOrEmpty)
+            String teafNam,
+            @JsonKey(name: 'teafEnam', fromJson: _parseStringKey)
+            String? teafEnam,
+            @JsonKey(name: 'ansTime', fromJson: _parseStringKeyOrEmpty)
+            String ansTime,
+            @JsonKey(name: 'totalScore', fromJson: _parseIntKey) int totalScore,
+            @JsonKey(name: 'myScore', fromJson: _parseIntKey) int myScore,
+            @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
+            bool hideAns,
+            @JsonKey(name: 'subquList', fromJson: _parseSubQuestionList)
+            List<IrsSubQuestion> subquList)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsExamDetail() when $default != null:
+        return $default(
+            _that.description,
+            _that.teacherno,
+            _that.teafNam,
+            _that.teafEnam,
+            _that.ansTime,
+            _that.totalScore,
+            _that.myScore,
+            _that.hideAns,
+            _that.subquList);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
+            String description,
+            @JsonKey(name: 'teacherno', fromJson: _parseStringKeyOrEmpty)
+            String teacherno,
+            @JsonKey(name: 'teafNam', fromJson: _parseStringKeyOrEmpty)
+            String teafNam,
+            @JsonKey(name: 'teafEnam', fromJson: _parseStringKey)
+            String? teafEnam,
+            @JsonKey(name: 'ansTime', fromJson: _parseStringKeyOrEmpty)
+            String ansTime,
+            @JsonKey(name: 'totalScore', fromJson: _parseIntKey) int totalScore,
+            @JsonKey(name: 'myScore', fromJson: _parseIntKey) int myScore,
+            @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
+            bool hideAns,
+            @JsonKey(name: 'subquList', fromJson: _parseSubQuestionList)
+            List<IrsSubQuestion> subquList)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsExamDetail():
+        return $default(
+            _that.description,
+            _that.teacherno,
+            _that.teafNam,
+            _that.teafEnam,
+            _that.ansTime,
+            _that.totalScore,
+            _that.myScore,
+            _that.hideAns,
+            _that.subquList);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
+            String description,
+            @JsonKey(name: 'teacherno', fromJson: _parseStringKeyOrEmpty)
+            String teacherno,
+            @JsonKey(name: 'teafNam', fromJson: _parseStringKeyOrEmpty)
+            String teafNam,
+            @JsonKey(name: 'teafEnam', fromJson: _parseStringKey)
+            String? teafEnam,
+            @JsonKey(name: 'ansTime', fromJson: _parseStringKeyOrEmpty)
+            String ansTime,
+            @JsonKey(name: 'totalScore', fromJson: _parseIntKey) int totalScore,
+            @JsonKey(name: 'myScore', fromJson: _parseIntKey) int myScore,
+            @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
+            bool hideAns,
+            @JsonKey(name: 'subquList', fromJson: _parseSubQuestionList)
+            List<IrsSubQuestion> subquList)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsExamDetail() when $default != null:
+        return $default(
+            _that.description,
+            _that.teacherno,
+            _that.teafNam,
+            _that.teafEnam,
+            _that.ansTime,
+            _that.totalScore,
+            _that.myScore,
+            _that.hideAns,
+            _that.subquList);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$IrsExamDetailImpl extends _IrsExamDetail {
-  const _$IrsExamDetailImpl(
+class _IrsExamDetail extends IrsExamDetail {
+  const _IrsExamDetail(
       {@JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
       this.description = '',
       @JsonKey(name: 'teacherno', fromJson: _parseStringKeyOrEmpty)
@@ -3601,12 +5991,11 @@ class _$IrsExamDetailImpl extends _IrsExamDetail {
       @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
       this.hideAns = false,
       @JsonKey(name: 'subquList', fromJson: _parseSubQuestionList)
-      final List<IrsSubQuestion> subquList = const []})
+      List<IrsSubQuestion> subquList = const []})
       : _subquList = subquList,
         super._();
-
-  factory _$IrsExamDetailImpl.fromJson(Map<String, dynamic> json) =>
-      _$$IrsExamDetailImplFromJson(json);
+  factory _IrsExamDetail.fromJson(Map<String, dynamic> json) =>
+      _$IrsExamDetailFromJson(json);
 
   @override
   @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
@@ -3641,16 +6030,26 @@ class _$IrsExamDetailImpl extends _IrsExamDetail {
     return EqualUnmodifiableListView(_subquList);
   }
 
+  /// Create a copy of IrsExamDetail
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'IrsExamDetail(description: $description, teacherno: $teacherno, teafNam: $teafNam, teafEnam: $teafEnam, ansTime: $ansTime, totalScore: $totalScore, myScore: $myScore, hideAns: $hideAns, subquList: $subquList)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$IrsExamDetailCopyWith<_IrsExamDetail> get copyWith =>
+      __$IrsExamDetailCopyWithImpl<_IrsExamDetail>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$IrsExamDetailToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$IrsExamDetailImpl &&
+            other is _IrsExamDetail &&
             (identical(other.description, description) ||
                 other.description == description) &&
             (identical(other.teacherno, teacherno) ||
@@ -3663,233 +6062,217 @@ class _$IrsExamDetailImpl extends _IrsExamDetail {
                 other.totalScore == totalScore) &&
             (identical(other.myScore, myScore) || other.myScore == myScore) &&
             (identical(other.hideAns, hideAns) || other.hideAns == hideAns) &&
-            const DeepCollectionEquality()
-                .equals(other._subquList, _subquList));
+            const DeepCollectionEquality().equals(other.subquList, _subquList));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      description,
-      teacherno,
-      teafNam,
-      teafEnam,
-      ansTime,
-      totalScore,
-      myScore,
-      hideAns,
-      const DeepCollectionEquality().hash(_subquList));
+  int get hashCode {
+    return Object.hash(
+        runtimeType,
+        description,
+        teacherno,
+        teafNam,
+        teafEnam,
+        ansTime,
+        totalScore,
+        myScore,
+        hideAns,
+        const DeepCollectionEquality().hash(_subquList));
+  }
 
-  @JsonKey(ignore: true)
+  @override
+  String toString() {
+    return 'IrsExamDetail(description: $description, teacherno: $teacherno, teafNam: $teafNam, teafEnam: $teafEnam, ansTime: $ansTime, totalScore: $totalScore, myScore: $myScore, hideAns: $hideAns, subquList: $subquList)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$IrsExamDetailCopyWith<$Res>
+    implements $IrsExamDetailCopyWith<$Res> {
+  factory _$IrsExamDetailCopyWith(
+          _IrsExamDetail value, $Res Function(_IrsExamDetail) _then) =
+      __$IrsExamDetailCopyWithImpl;
+  @override
+  @useResult
+  $Res call(
+      {@JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
+      String description,
+      @JsonKey(name: 'teacherno', fromJson: _parseStringKeyOrEmpty)
+      String teacherno,
+      @JsonKey(name: 'teafNam', fromJson: _parseStringKeyOrEmpty)
+      String teafNam,
+      @JsonKey(name: 'teafEnam', fromJson: _parseStringKey) String? teafEnam,
+      @JsonKey(name: 'ansTime', fromJson: _parseStringKeyOrEmpty)
+      String ansTime,
+      @JsonKey(name: 'totalScore', fromJson: _parseIntKey) int totalScore,
+      @JsonKey(name: 'myScore', fromJson: _parseIntKey) int myScore,
+      @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse) bool hideAns,
+      @JsonKey(name: 'subquList', fromJson: _parseSubQuestionList)
+      List<IrsSubQuestion> subquList});
+}
+
+/// @nodoc
+class __$IrsExamDetailCopyWithImpl<$Res>
+    implements _$IrsExamDetailCopyWith<$Res> {
+  __$IrsExamDetailCopyWithImpl(this._self, this._then);
+
+  final _IrsExamDetail _self;
+  final $Res Function(_IrsExamDetail) _then;
+
+  /// Create a copy of IrsExamDetail
+  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  _$$IrsExamDetailImplCopyWith<_$IrsExamDetailImpl> get copyWith =>
-      __$$IrsExamDetailImplCopyWithImpl<_$IrsExamDetailImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$IrsExamDetailImplToJson(
-      this,
-    );
+  $Res call({
+    Object? description = null,
+    Object? teacherno = null,
+    Object? teafNam = null,
+    Object? teafEnam = freezed,
+    Object? ansTime = null,
+    Object? totalScore = null,
+    Object? myScore = null,
+    Object? hideAns = null,
+    Object? subquList = null,
+  }) {
+    return _then(_IrsExamDetail(
+      description: null == description
+          ? _self.description
+          : description // ignore: cast_nullable_to_non_nullable
+              as String,
+      teacherno: null == teacherno
+          ? _self.teacherno
+          : teacherno // ignore: cast_nullable_to_non_nullable
+              as String,
+      teafNam: null == teafNam
+          ? _self.teafNam
+          : teafNam // ignore: cast_nullable_to_non_nullable
+              as String,
+      teafEnam: freezed == teafEnam
+          ? _self.teafEnam
+          : teafEnam // ignore: cast_nullable_to_non_nullable
+              as String?,
+      ansTime: null == ansTime
+          ? _self.ansTime
+          : ansTime // ignore: cast_nullable_to_non_nullable
+              as String,
+      totalScore: null == totalScore
+          ? _self.totalScore
+          : totalScore // ignore: cast_nullable_to_non_nullable
+              as int,
+      myScore: null == myScore
+          ? _self.myScore
+          : myScore // ignore: cast_nullable_to_non_nullable
+              as int,
+      hideAns: null == hideAns
+          ? _self.hideAns
+          : hideAns // ignore: cast_nullable_to_non_nullable
+              as bool,
+      subquList: null == subquList
+          ? _self._subquList
+          : subquList // ignore: cast_nullable_to_non_nullable
+              as List<IrsSubQuestion>,
+    ));
   }
-}
-
-abstract class _IrsExamDetail extends IrsExamDetail {
-  const factory _IrsExamDetail(
-      {@JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
-      final String description,
-      @JsonKey(name: 'teacherno', fromJson: _parseStringKeyOrEmpty)
-      final String teacherno,
-      @JsonKey(name: 'teafNam', fromJson: _parseStringKeyOrEmpty)
-      final String teafNam,
-      @JsonKey(name: 'teafEnam', fromJson: _parseStringKey)
-      final String? teafEnam,
-      @JsonKey(name: 'ansTime', fromJson: _parseStringKeyOrEmpty)
-      final String ansTime,
-      @JsonKey(name: 'totalScore', fromJson: _parseIntKey) final int totalScore,
-      @JsonKey(name: 'myScore', fromJson: _parseIntKey) final int myScore,
-      @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
-      final bool hideAns,
-      @JsonKey(name: 'subquList', fromJson: _parseSubQuestionList)
-      final List<IrsSubQuestion> subquList}) = _$IrsExamDetailImpl;
-  const _IrsExamDetail._() : super._();
-
-  factory _IrsExamDetail.fromJson(Map<String, dynamic> json) =
-      _$IrsExamDetailImpl.fromJson;
-
-  @override
-  @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
-  String get description;
-  @override
-  @JsonKey(name: 'teacherno', fromJson: _parseStringKeyOrEmpty)
-  String get teacherno;
-  @override
-  @JsonKey(name: 'teafNam', fromJson: _parseStringKeyOrEmpty)
-  String get teafNam;
-  @override
-  @JsonKey(name: 'teafEnam', fromJson: _parseStringKey)
-  String? get teafEnam;
-  @override
-  @JsonKey(name: 'ansTime', fromJson: _parseStringKeyOrEmpty)
-  String get ansTime;
-  @override
-  @JsonKey(name: 'totalScore', fromJson: _parseIntKey)
-  int get totalScore;
-  @override
-  @JsonKey(name: 'myScore', fromJson: _parseIntKey)
-  int get myScore;
-  @override
-  @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
-  bool get hideAns;
-  @override
-  @JsonKey(name: 'subquList', fromJson: _parseSubQuestionList)
-  List<IrsSubQuestion> get subquList;
-  @override
-  @JsonKey(ignore: true)
-  _$$IrsExamDetailImplCopyWith<_$IrsExamDetailImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-IrsSubQuestion _$IrsSubQuestionFromJson(Map<String, dynamic> json) {
-  return _IrsSubQuestion.fromJson(json);
 }
 
 /// @nodoc
 mixin _$IrsSubQuestion {
   @JsonKey(name: 'questionId', fromJson: _parseStringKey)
-  String? get questionId => throw _privateConstructorUsedError;
+  String? get questionId;
   @JsonKey(name: 'questionType', fromJson: _parseIntKey)
-  int get questionType => throw _privateConstructorUsedError;
+  int get questionType;
   @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
-  String get description => throw _privateConstructorUsedError;
+  String get description;
   @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
-  List<IrsSubOption>? get optionList => throw _privateConstructorUsedError;
+  List<IrsSubOption>? get optionList;
   @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey)
-  String? get stdAnswer => throw _privateConstructorUsedError;
+  String? get stdAnswer;
   @JsonKey(name: 'myAnswer', fromJson: _parseStringKey)
-  String? get myAnswer => throw _privateConstructorUsedError;
+  String? get myAnswer;
   @JsonKey(name: 'score', fromJson: _parseNullableIntKey)
-  int? get score => throw _privateConstructorUsedError;
+  int? get score;
   @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
-  bool get correct => throw _privateConstructorUsedError;
+  bool get correct;
   @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
-  bool get hideAns => throw _privateConstructorUsedError;
+  bool get hideAns;
   @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey)
-  String? get scoreDesc => throw _privateConstructorUsedError;
+  String? get scoreDesc;
   @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
-  String? get imgPath => throw _privateConstructorUsedError;
+  String? get imgPath;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $IrsSubQuestionCopyWith<IrsSubQuestion> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $IrsSubQuestionCopyWith<$Res> {
-  factory $IrsSubQuestionCopyWith(
-          IrsSubQuestion value, $Res Function(IrsSubQuestion) then) =
-      _$IrsSubQuestionCopyWithImpl<$Res, IrsSubQuestion>;
-  @useResult
-  $Res call(
-      {@JsonKey(name: 'questionId', fromJson: _parseStringKey)
-      String? questionId,
-      @JsonKey(name: 'questionType', fromJson: _parseIntKey) int questionType,
-      @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
-      String description,
-      @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
-      List<IrsSubOption>? optionList,
-      @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey) String? stdAnswer,
-      @JsonKey(name: 'myAnswer', fromJson: _parseStringKey) String? myAnswer,
-      @JsonKey(name: 'score', fromJson: _parseNullableIntKey) int? score,
-      @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse) bool correct,
-      @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse) bool hideAns,
-      @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey) String? scoreDesc,
-      @JsonKey(name: 'imgPath', fromJson: _parseStringKey) String? imgPath});
-}
-
-/// @nodoc
-class _$IrsSubQuestionCopyWithImpl<$Res, $Val extends IrsSubQuestion>
-    implements $IrsSubQuestionCopyWith<$Res> {
-  _$IrsSubQuestionCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of IrsSubQuestion
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $IrsSubQuestionCopyWith<IrsSubQuestion> get copyWith =>
+      _$IrsSubQuestionCopyWithImpl<IrsSubQuestion>(
+          this as IrsSubQuestion, _$identity);
+
+  /// Serializes this IrsSubQuestion to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? questionId = freezed,
-    Object? questionType = null,
-    Object? description = null,
-    Object? optionList = freezed,
-    Object? stdAnswer = freezed,
-    Object? myAnswer = freezed,
-    Object? score = freezed,
-    Object? correct = null,
-    Object? hideAns = null,
-    Object? scoreDesc = freezed,
-    Object? imgPath = freezed,
-  }) {
-    return _then(_value.copyWith(
-      questionId: freezed == questionId
-          ? _value.questionId
-          : questionId // ignore: cast_nullable_to_non_nullable
-              as String?,
-      questionType: null == questionType
-          ? _value.questionType
-          : questionType // ignore: cast_nullable_to_non_nullable
-              as int,
-      description: null == description
-          ? _value.description
-          : description // ignore: cast_nullable_to_non_nullable
-              as String,
-      optionList: freezed == optionList
-          ? _value.optionList
-          : optionList // ignore: cast_nullable_to_non_nullable
-              as List<IrsSubOption>?,
-      stdAnswer: freezed == stdAnswer
-          ? _value.stdAnswer
-          : stdAnswer // ignore: cast_nullable_to_non_nullable
-              as String?,
-      myAnswer: freezed == myAnswer
-          ? _value.myAnswer
-          : myAnswer // ignore: cast_nullable_to_non_nullable
-              as String?,
-      score: freezed == score
-          ? _value.score
-          : score // ignore: cast_nullable_to_non_nullable
-              as int?,
-      correct: null == correct
-          ? _value.correct
-          : correct // ignore: cast_nullable_to_non_nullable
-              as bool,
-      hideAns: null == hideAns
-          ? _value.hideAns
-          : hideAns // ignore: cast_nullable_to_non_nullable
-              as bool,
-      scoreDesc: freezed == scoreDesc
-          ? _value.scoreDesc
-          : scoreDesc // ignore: cast_nullable_to_non_nullable
-              as String?,
-      imgPath: freezed == imgPath
-          ? _value.imgPath
-          : imgPath // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as IrsSubQuestion;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is IrsSubQuestion &&
+            (identical(other.questionId, _this.questionId) ||
+                other.questionId == _this.questionId) &&
+            (identical(other.questionType, _this.questionType) ||
+                other.questionType == _this.questionType) &&
+            (identical(other.description, _this.description) ||
+                other.description == _this.description) &&
+            const DeepCollectionEquality()
+                .equals(other.optionList, _this.optionList) &&
+            (identical(other.stdAnswer, _this.stdAnswer) ||
+                other.stdAnswer == _this.stdAnswer) &&
+            (identical(other.myAnswer, _this.myAnswer) ||
+                other.myAnswer == _this.myAnswer) &&
+            (identical(other.score, _this.score) ||
+                other.score == _this.score) &&
+            (identical(other.correct, _this.correct) ||
+                other.correct == _this.correct) &&
+            (identical(other.hideAns, _this.hideAns) ||
+                other.hideAns == _this.hideAns) &&
+            (identical(other.scoreDesc, _this.scoreDesc) ||
+                other.scoreDesc == _this.scoreDesc) &&
+            (identical(other.imgPath, _this.imgPath) ||
+                other.imgPath == _this.imgPath));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as IrsSubQuestion;
+    return Object.hash(
+        runtimeType,
+        _this.questionId,
+        _this.questionType,
+        _this.description,
+        const DeepCollectionEquality().hash(_this.optionList),
+        _this.stdAnswer,
+        _this.myAnswer,
+        _this.score,
+        _this.correct,
+        _this.hideAns,
+        _this.scoreDesc,
+        _this.imgPath);
+  }
+
+  @override
+  String toString() {
+    final _this = this as IrsSubQuestion;
+    return 'IrsSubQuestion(questionId: ${_this.questionId}, questionType: ${_this.questionType}, description: ${_this.description}, optionList: ${_this.optionList}, stdAnswer: ${_this.stdAnswer}, myAnswer: ${_this.myAnswer}, score: ${_this.score}, correct: ${_this.correct}, hideAns: ${_this.hideAns}, scoreDesc: ${_this.scoreDesc}, imgPath: ${_this.imgPath})';
   }
 }
 
 /// @nodoc
-abstract class _$$IrsSubQuestionImplCopyWith<$Res>
-    implements $IrsSubQuestionCopyWith<$Res> {
-  factory _$$IrsSubQuestionImplCopyWith(_$IrsSubQuestionImpl value,
-          $Res Function(_$IrsSubQuestionImpl) then) =
-      __$$IrsSubQuestionImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $IrsSubQuestionCopyWith<$Res> {
+  factory $IrsSubQuestionCopyWith(
+          IrsSubQuestion value, $Res Function(IrsSubQuestion) _then) =
+      _$IrsSubQuestionCopyWithImpl;
   @useResult
   $Res call(
       {@JsonKey(name: 'questionId', fromJson: _parseStringKey)
@@ -3909,13 +6292,15 @@ abstract class _$$IrsSubQuestionImplCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$IrsSubQuestionImplCopyWithImpl<$Res>
-    extends _$IrsSubQuestionCopyWithImpl<$Res, _$IrsSubQuestionImpl>
-    implements _$$IrsSubQuestionImplCopyWith<$Res> {
-  __$$IrsSubQuestionImplCopyWithImpl(
-      _$IrsSubQuestionImpl _value, $Res Function(_$IrsSubQuestionImpl) _then)
-      : super(_value, _then);
+class _$IrsSubQuestionCopyWithImpl<$Res>
+    implements $IrsSubQuestionCopyWith<$Res> {
+  _$IrsSubQuestionCopyWithImpl(this._self, this._then);
 
+  final IrsSubQuestion _self;
+  final $Res Function(IrsSubQuestion) _then;
+
+  /// Create a copy of IrsSubQuestion
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -3931,66 +6316,322 @@ class __$$IrsSubQuestionImplCopyWithImpl<$Res>
     Object? scoreDesc = freezed,
     Object? imgPath = freezed,
   }) {
-    return _then(_$IrsSubQuestionImpl(
+    return _then(IrsSubQuestion(
       questionId: freezed == questionId
-          ? _value.questionId
+          ? _self.questionId
           : questionId // ignore: cast_nullable_to_non_nullable
               as String?,
       questionType: null == questionType
-          ? _value.questionType
+          ? _self.questionType
           : questionType // ignore: cast_nullable_to_non_nullable
               as int,
       description: null == description
-          ? _value.description
+          ? _self.description
           : description // ignore: cast_nullable_to_non_nullable
               as String,
       optionList: freezed == optionList
-          ? _value._optionList
+          ? _self.optionList
           : optionList // ignore: cast_nullable_to_non_nullable
               as List<IrsSubOption>?,
       stdAnswer: freezed == stdAnswer
-          ? _value.stdAnswer
+          ? _self.stdAnswer
           : stdAnswer // ignore: cast_nullable_to_non_nullable
               as String?,
       myAnswer: freezed == myAnswer
-          ? _value.myAnswer
+          ? _self.myAnswer
           : myAnswer // ignore: cast_nullable_to_non_nullable
               as String?,
       score: freezed == score
-          ? _value.score
+          ? _self.score
           : score // ignore: cast_nullable_to_non_nullable
               as int?,
       correct: null == correct
-          ? _value.correct
+          ? _self.correct
           : correct // ignore: cast_nullable_to_non_nullable
               as bool,
       hideAns: null == hideAns
-          ? _value.hideAns
+          ? _self.hideAns
           : hideAns // ignore: cast_nullable_to_non_nullable
               as bool,
       scoreDesc: freezed == scoreDesc
-          ? _value.scoreDesc
+          ? _self.scoreDesc
           : scoreDesc // ignore: cast_nullable_to_non_nullable
               as String?,
       imgPath: freezed == imgPath
-          ? _value.imgPath
+          ? _self.imgPath
           : imgPath // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [IrsSubQuestion].
+extension IrsSubQuestionPatterns on IrsSubQuestion {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_IrsSubQuestion value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubQuestion() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_IrsSubQuestion value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubQuestion():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_IrsSubQuestion value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubQuestion() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            @JsonKey(name: 'questionId', fromJson: _parseStringKey)
+            String? questionId,
+            @JsonKey(name: 'questionType', fromJson: _parseIntKey)
+            int questionType,
+            @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
+            String description,
+            @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
+            List<IrsSubOption>? optionList,
+            @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey)
+            String? stdAnswer,
+            @JsonKey(name: 'myAnswer', fromJson: _parseStringKey)
+            String? myAnswer,
+            @JsonKey(name: 'score', fromJson: _parseNullableIntKey) int? score,
+            @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
+            bool correct,
+            @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
+            bool hideAns,
+            @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey)
+            String? scoreDesc,
+            @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
+            String? imgPath)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubQuestion() when $default != null:
+        return $default(
+            _that.questionId,
+            _that.questionType,
+            _that.description,
+            _that.optionList,
+            _that.stdAnswer,
+            _that.myAnswer,
+            _that.score,
+            _that.correct,
+            _that.hideAns,
+            _that.scoreDesc,
+            _that.imgPath);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            @JsonKey(name: 'questionId', fromJson: _parseStringKey)
+            String? questionId,
+            @JsonKey(name: 'questionType', fromJson: _parseIntKey)
+            int questionType,
+            @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
+            String description,
+            @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
+            List<IrsSubOption>? optionList,
+            @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey)
+            String? stdAnswer,
+            @JsonKey(name: 'myAnswer', fromJson: _parseStringKey)
+            String? myAnswer,
+            @JsonKey(name: 'score', fromJson: _parseNullableIntKey) int? score,
+            @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
+            bool correct,
+            @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
+            bool hideAns,
+            @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey)
+            String? scoreDesc,
+            @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
+            String? imgPath)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubQuestion():
+        return $default(
+            _that.questionId,
+            _that.questionType,
+            _that.description,
+            _that.optionList,
+            _that.stdAnswer,
+            _that.myAnswer,
+            _that.score,
+            _that.correct,
+            _that.hideAns,
+            _that.scoreDesc,
+            _that.imgPath);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            @JsonKey(name: 'questionId', fromJson: _parseStringKey)
+            String? questionId,
+            @JsonKey(name: 'questionType', fromJson: _parseIntKey)
+            int questionType,
+            @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
+            String description,
+            @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
+            List<IrsSubOption>? optionList,
+            @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey)
+            String? stdAnswer,
+            @JsonKey(name: 'myAnswer', fromJson: _parseStringKey)
+            String? myAnswer,
+            @JsonKey(name: 'score', fromJson: _parseNullableIntKey) int? score,
+            @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
+            bool correct,
+            @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
+            bool hideAns,
+            @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey)
+            String? scoreDesc,
+            @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
+            String? imgPath)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubQuestion() when $default != null:
+        return $default(
+            _that.questionId,
+            _that.questionType,
+            _that.description,
+            _that.optionList,
+            _that.stdAnswer,
+            _that.myAnswer,
+            _that.score,
+            _that.correct,
+            _that.hideAns,
+            _that.scoreDesc,
+            _that.imgPath);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$IrsSubQuestionImpl extends _IrsSubQuestion {
-  const _$IrsSubQuestionImpl(
+class _IrsSubQuestion extends IrsSubQuestion {
+  const _IrsSubQuestion(
       {@JsonKey(name: 'questionId', fromJson: _parseStringKey) this.questionId,
       @JsonKey(name: 'questionType', fromJson: _parseIntKey)
       this.questionType = 2,
       @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
       this.description = '',
       @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
-      final List<IrsSubOption>? optionList,
+      List<IrsSubOption>? optionList,
       @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey) this.stdAnswer,
       @JsonKey(name: 'myAnswer', fromJson: _parseStringKey) this.myAnswer,
       @JsonKey(name: 'score', fromJson: _parseNullableIntKey) this.score,
@@ -4002,9 +6643,8 @@ class _$IrsSubQuestionImpl extends _IrsSubQuestion {
       @JsonKey(name: 'imgPath', fromJson: _parseStringKey) this.imgPath})
       : _optionList = optionList,
         super._();
-
-  factory _$IrsSubQuestionImpl.fromJson(Map<String, dynamic> json) =>
-      _$$IrsSubQuestionImplFromJson(json);
+  factory _IrsSubQuestion.fromJson(Map<String, dynamic> json) =>
+      _$IrsSubQuestionFromJson(json);
 
   @override
   @JsonKey(name: 'questionId', fromJson: _parseStringKey)
@@ -4048,16 +6688,26 @@ class _$IrsSubQuestionImpl extends _IrsSubQuestion {
   @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
   final String? imgPath;
 
+  /// Create a copy of IrsSubQuestion
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'IrsSubQuestion(questionId: $questionId, questionType: $questionType, description: $description, optionList: $optionList, stdAnswer: $stdAnswer, myAnswer: $myAnswer, score: $score, correct: $correct, hideAns: $hideAns, scoreDesc: $scoreDesc, imgPath: $imgPath)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$IrsSubQuestionCopyWith<_IrsSubQuestion> get copyWith =>
+      __$IrsSubQuestionCopyWithImpl<_IrsSubQuestion>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$IrsSubQuestionToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$IrsSubQuestionImpl &&
+            other is _IrsSubQuestion &&
             (identical(other.questionId, questionId) ||
                 other.questionId == questionId) &&
             (identical(other.questionType, questionType) ||
@@ -4065,7 +6715,7 @@ class _$IrsSubQuestionImpl extends _IrsSubQuestion {
             (identical(other.description, description) ||
                 other.description == description) &&
             const DeepCollectionEquality()
-                .equals(other._optionList, _optionList) &&
+                .equals(other.optionList, _optionList) &&
             (identical(other.stdAnswer, stdAnswer) ||
                 other.stdAnswer == stdAnswer) &&
             (identical(other.myAnswer, myAnswer) ||
@@ -4078,176 +6728,182 @@ class _$IrsSubQuestionImpl extends _IrsSubQuestion {
             (identical(other.imgPath, imgPath) || other.imgPath == imgPath));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      questionId,
-      questionType,
-      description,
-      const DeepCollectionEquality().hash(_optionList),
-      stdAnswer,
-      myAnswer,
-      score,
-      correct,
-      hideAns,
-      scoreDesc,
-      imgPath);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$IrsSubQuestionImplCopyWith<_$IrsSubQuestionImpl> get copyWith =>
-      __$$IrsSubQuestionImplCopyWithImpl<_$IrsSubQuestionImpl>(
-          this, _$identity);
+  int get hashCode {
+    return Object.hash(
+        runtimeType,
+        questionId,
+        questionType,
+        description,
+        const DeepCollectionEquality().hash(_optionList),
+        stdAnswer,
+        myAnswer,
+        score,
+        correct,
+        hideAns,
+        scoreDesc,
+        imgPath);
+  }
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$IrsSubQuestionImplToJson(
-      this,
-    );
+  String toString() {
+    return 'IrsSubQuestion(questionId: $questionId, questionType: $questionType, description: $description, optionList: $optionList, stdAnswer: $stdAnswer, myAnswer: $myAnswer, score: $score, correct: $correct, hideAns: $hideAns, scoreDesc: $scoreDesc, imgPath: $imgPath)';
   }
 }
 
-abstract class _IrsSubQuestion extends IrsSubQuestion {
-  const factory _IrsSubQuestion(
+/// @nodoc
+abstract mixin class _$IrsSubQuestionCopyWith<$Res>
+    implements $IrsSubQuestionCopyWith<$Res> {
+  factory _$IrsSubQuestionCopyWith(
+          _IrsSubQuestion value, $Res Function(_IrsSubQuestion) _then) =
+      __$IrsSubQuestionCopyWithImpl;
+  @override
+  @useResult
+  $Res call(
       {@JsonKey(name: 'questionId', fromJson: _parseStringKey)
-      final String? questionId,
-      @JsonKey(name: 'questionType', fromJson: _parseIntKey)
-      final int questionType,
+      String? questionId,
+      @JsonKey(name: 'questionType', fromJson: _parseIntKey) int questionType,
       @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
-      final String description,
+      String description,
       @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
-      final List<IrsSubOption>? optionList,
-      @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey)
-      final String? stdAnswer,
-      @JsonKey(name: 'myAnswer', fromJson: _parseStringKey)
-      final String? myAnswer,
-      @JsonKey(name: 'score', fromJson: _parseNullableIntKey) final int? score,
-      @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
-      final bool correct,
-      @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
-      final bool hideAns,
-      @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey)
-      final String? scoreDesc,
-      @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
-      final String? imgPath}) = _$IrsSubQuestionImpl;
-  const _IrsSubQuestion._() : super._();
-
-  factory _IrsSubQuestion.fromJson(Map<String, dynamic> json) =
-      _$IrsSubQuestionImpl.fromJson;
-
-  @override
-  @JsonKey(name: 'questionId', fromJson: _parseStringKey)
-  String? get questionId;
-  @override
-  @JsonKey(name: 'questionType', fromJson: _parseIntKey)
-  int get questionType;
-  @override
-  @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
-  String get description;
-  @override
-  @JsonKey(name: 'optionList', fromJson: _parseSubOptionList)
-  List<IrsSubOption>? get optionList;
-  @override
-  @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey)
-  String? get stdAnswer;
-  @override
-  @JsonKey(name: 'myAnswer', fromJson: _parseStringKey)
-  String? get myAnswer;
-  @override
-  @JsonKey(name: 'score', fromJson: _parseNullableIntKey)
-  int? get score;
-  @override
-  @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
-  bool get correct;
-  @override
-  @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse)
-  bool get hideAns;
-  @override
-  @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey)
-  String? get scoreDesc;
-  @override
-  @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
-  String? get imgPath;
-  @override
-  @JsonKey(ignore: true)
-  _$$IrsSubQuestionImplCopyWith<_$IrsSubQuestionImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+      List<IrsSubOption>? optionList,
+      @JsonKey(name: 'stdAnswer', fromJson: _parseStringKey) String? stdAnswer,
+      @JsonKey(name: 'myAnswer', fromJson: _parseStringKey) String? myAnswer,
+      @JsonKey(name: 'score', fromJson: _parseNullableIntKey) int? score,
+      @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse) bool correct,
+      @JsonKey(name: 'hideAns', fromJson: _parseBoolKeyOrFalse) bool hideAns,
+      @JsonKey(name: 'scoreDesc', fromJson: _parseStringKey) String? scoreDesc,
+      @JsonKey(name: 'imgPath', fromJson: _parseStringKey) String? imgPath});
 }
 
-IrsSubOption _$IrsSubOptionFromJson(Map<String, dynamic> json) {
-  return _IrsSubOption.fromJson(json);
+/// @nodoc
+class __$IrsSubQuestionCopyWithImpl<$Res>
+    implements _$IrsSubQuestionCopyWith<$Res> {
+  __$IrsSubQuestionCopyWithImpl(this._self, this._then);
+
+  final _IrsSubQuestion _self;
+  final $Res Function(_IrsSubQuestion) _then;
+
+  /// Create a copy of IrsSubQuestion
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? questionId = freezed,
+    Object? questionType = null,
+    Object? description = null,
+    Object? optionList = freezed,
+    Object? stdAnswer = freezed,
+    Object? myAnswer = freezed,
+    Object? score = freezed,
+    Object? correct = null,
+    Object? hideAns = null,
+    Object? scoreDesc = freezed,
+    Object? imgPath = freezed,
+  }) {
+    return _then(_IrsSubQuestion(
+      questionId: freezed == questionId
+          ? _self.questionId
+          : questionId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      questionType: null == questionType
+          ? _self.questionType
+          : questionType // ignore: cast_nullable_to_non_nullable
+              as int,
+      description: null == description
+          ? _self.description
+          : description // ignore: cast_nullable_to_non_nullable
+              as String,
+      optionList: freezed == optionList
+          ? _self._optionList
+          : optionList // ignore: cast_nullable_to_non_nullable
+              as List<IrsSubOption>?,
+      stdAnswer: freezed == stdAnswer
+          ? _self.stdAnswer
+          : stdAnswer // ignore: cast_nullable_to_non_nullable
+              as String?,
+      myAnswer: freezed == myAnswer
+          ? _self.myAnswer
+          : myAnswer // ignore: cast_nullable_to_non_nullable
+              as String?,
+      score: freezed == score
+          ? _self.score
+          : score // ignore: cast_nullable_to_non_nullable
+              as int?,
+      correct: null == correct
+          ? _self.correct
+          : correct // ignore: cast_nullable_to_non_nullable
+              as bool,
+      hideAns: null == hideAns
+          ? _self.hideAns
+          : hideAns // ignore: cast_nullable_to_non_nullable
+              as bool,
+      scoreDesc: freezed == scoreDesc
+          ? _self.scoreDesc
+          : scoreDesc // ignore: cast_nullable_to_non_nullable
+              as String?,
+      imgPath: freezed == imgPath
+          ? _self.imgPath
+          : imgPath // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
 }
 
 /// @nodoc
 mixin _$IrsSubOption {
   @JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
-  String get optKey => throw _privateConstructorUsedError;
+  String get optKey;
   @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
-  String get optVal => throw _privateConstructorUsedError;
+  String get optVal;
   @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
-  bool get correct => throw _privateConstructorUsedError;
+  bool get correct;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $IrsSubOptionCopyWith<IrsSubOption> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $IrsSubOptionCopyWith<$Res> {
-  factory $IrsSubOptionCopyWith(
-          IrsSubOption value, $Res Function(IrsSubOption) then) =
-      _$IrsSubOptionCopyWithImpl<$Res, IrsSubOption>;
-  @useResult
-  $Res call(
-      {@JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty) String optKey,
-      @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty) String optVal,
-      @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse) bool correct});
-}
-
-/// @nodoc
-class _$IrsSubOptionCopyWithImpl<$Res, $Val extends IrsSubOption>
-    implements $IrsSubOptionCopyWith<$Res> {
-  _$IrsSubOptionCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of IrsSubOption
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $IrsSubOptionCopyWith<IrsSubOption> get copyWith =>
+      _$IrsSubOptionCopyWithImpl<IrsSubOption>(
+          this as IrsSubOption, _$identity);
+
+  /// Serializes this IrsSubOption to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? optKey = null,
-    Object? optVal = null,
-    Object? correct = null,
-  }) {
-    return _then(_value.copyWith(
-      optKey: null == optKey
-          ? _value.optKey
-          : optKey // ignore: cast_nullable_to_non_nullable
-              as String,
-      optVal: null == optVal
-          ? _value.optVal
-          : optVal // ignore: cast_nullable_to_non_nullable
-              as String,
-      correct: null == correct
-          ? _value.correct
-          : correct // ignore: cast_nullable_to_non_nullable
-              as bool,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as IrsSubOption;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is IrsSubOption &&
+            (identical(other.optKey, _this.optKey) ||
+                other.optKey == _this.optKey) &&
+            (identical(other.optVal, _this.optVal) ||
+                other.optVal == _this.optVal) &&
+            (identical(other.correct, _this.correct) ||
+                other.correct == _this.correct));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as IrsSubOption;
+    return Object.hash(runtimeType, _this.optKey, _this.optVal, _this.correct);
+  }
+
+  @override
+  String toString() {
+    final _this = this as IrsSubOption;
+    return 'IrsSubOption(optKey: ${_this.optKey}, optVal: ${_this.optVal}, correct: ${_this.correct})';
   }
 }
 
 /// @nodoc
-abstract class _$$IrsSubOptionImplCopyWith<$Res>
-    implements $IrsSubOptionCopyWith<$Res> {
-  factory _$$IrsSubOptionImplCopyWith(
-          _$IrsSubOptionImpl value, $Res Function(_$IrsSubOptionImpl) then) =
-      __$$IrsSubOptionImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $IrsSubOptionCopyWith<$Res> {
+  factory $IrsSubOptionCopyWith(
+          IrsSubOption value, $Res Function(IrsSubOption) _then) =
+      _$IrsSubOptionCopyWithImpl;
   @useResult
   $Res call(
       {@JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty) String optKey,
@@ -4256,13 +6912,14 @@ abstract class _$$IrsSubOptionImplCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$IrsSubOptionImplCopyWithImpl<$Res>
-    extends _$IrsSubOptionCopyWithImpl<$Res, _$IrsSubOptionImpl>
-    implements _$$IrsSubOptionImplCopyWith<$Res> {
-  __$$IrsSubOptionImplCopyWithImpl(
-      _$IrsSubOptionImpl _value, $Res Function(_$IrsSubOptionImpl) _then)
-      : super(_value, _then);
+class _$IrsSubOptionCopyWithImpl<$Res> implements $IrsSubOptionCopyWith<$Res> {
+  _$IrsSubOptionCopyWithImpl(this._self, this._then);
 
+  final IrsSubOption _self;
+  final $Res Function(IrsSubOption) _then;
+
+  /// Create a copy of IrsSubOption
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -4270,27 +6927,205 @@ class __$$IrsSubOptionImplCopyWithImpl<$Res>
     Object? optVal = null,
     Object? correct = null,
   }) {
-    return _then(_$IrsSubOptionImpl(
+    return _then(IrsSubOption(
       optKey: null == optKey
-          ? _value.optKey
+          ? _self.optKey
           : optKey // ignore: cast_nullable_to_non_nullable
               as String,
       optVal: null == optVal
-          ? _value.optVal
+          ? _self.optVal
           : optVal // ignore: cast_nullable_to_non_nullable
               as String,
       correct: null == correct
-          ? _value.correct
+          ? _self.correct
           : correct // ignore: cast_nullable_to_non_nullable
               as bool,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [IrsSubOption].
+extension IrsSubOptionPatterns on IrsSubOption {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_IrsSubOption value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubOption() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_IrsSubOption value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubOption():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_IrsSubOption value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubOption() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            @JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
+            String optKey,
+            @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
+            String optVal,
+            @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
+            bool correct)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubOption() when $default != null:
+        return $default(_that.optKey, _that.optVal, _that.correct);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            @JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
+            String optKey,
+            @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
+            String optVal,
+            @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
+            bool correct)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubOption():
+        return $default(_that.optKey, _that.optVal, _that.correct);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            @JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
+            String optKey,
+            @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
+            String optVal,
+            @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
+            bool correct)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsSubOption() when $default != null:
+        return $default(_that.optKey, _that.optVal, _that.correct);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$IrsSubOptionImpl extends _IrsSubOption {
-  const _$IrsSubOptionImpl(
+class _IrsSubOption extends IrsSubOption {
+  const _IrsSubOption(
       {@JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
       this.optKey = '',
       @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
@@ -4298,9 +7133,8 @@ class _$IrsSubOptionImpl extends _IrsSubOption {
       @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
       this.correct = false})
       : super._();
-
-  factory _$IrsSubOptionImpl.fromJson(Map<String, dynamic> json) =>
-      _$$IrsSubOptionImplFromJson(json);
+  factory _IrsSubOption.fromJson(Map<String, dynamic> json) =>
+      _$IrsSubOptionFromJson(json);
 
   @override
   @JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
@@ -4312,175 +7146,166 @@ class _$IrsSubOptionImpl extends _IrsSubOption {
   @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
   final bool correct;
 
+  /// Create a copy of IrsSubOption
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'IrsSubOption(optKey: $optKey, optVal: $optVal, correct: $correct)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$IrsSubOptionCopyWith<_IrsSubOption> get copyWith =>
+      __$IrsSubOptionCopyWithImpl<_IrsSubOption>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$IrsSubOptionToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$IrsSubOptionImpl &&
+            other is _IrsSubOption &&
             (identical(other.optKey, optKey) || other.optKey == optKey) &&
             (identical(other.optVal, optVal) || other.optVal == optVal) &&
             (identical(other.correct, correct) || other.correct == correct));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, optKey, optVal, correct);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$IrsSubOptionImplCopyWith<_$IrsSubOptionImpl> get copyWith =>
-      __$$IrsSubOptionImplCopyWithImpl<_$IrsSubOptionImpl>(this, _$identity);
+  int get hashCode {
+    return Object.hash(runtimeType, optKey, optVal, correct);
+  }
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$IrsSubOptionImplToJson(
-      this,
-    );
+  String toString() {
+    return 'IrsSubOption(optKey: $optKey, optVal: $optVal, correct: $correct)';
   }
 }
 
-abstract class _IrsSubOption extends IrsSubOption {
-  const factory _IrsSubOption(
-      {@JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
-      final String optKey,
-      @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
-      final String optVal,
-      @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
-      final bool correct}) = _$IrsSubOptionImpl;
-  const _IrsSubOption._() : super._();
-
-  factory _IrsSubOption.fromJson(Map<String, dynamic> json) =
-      _$IrsSubOptionImpl.fromJson;
-
+/// @nodoc
+abstract mixin class _$IrsSubOptionCopyWith<$Res>
+    implements $IrsSubOptionCopyWith<$Res> {
+  factory _$IrsSubOptionCopyWith(
+          _IrsSubOption value, $Res Function(_IrsSubOption) _then) =
+      __$IrsSubOptionCopyWithImpl;
   @override
-  @JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
-  String get optKey;
-  @override
-  @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
-  String get optVal;
-  @override
-  @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse)
-  bool get correct;
-  @override
-  @JsonKey(ignore: true)
-  _$$IrsSubOptionImplCopyWith<_$IrsSubOptionImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+  @useResult
+  $Res call(
+      {@JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty) String optKey,
+      @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty) String optVal,
+      @JsonKey(name: 'correct', fromJson: _parseBoolKeyOrFalse) bool correct});
 }
 
-IrsRealtimeSubQuestion _$IrsRealtimeSubQuestionFromJson(
-    Map<String, dynamic> json) {
-  return _IrsRealtimeSubQuestion.fromJson(json);
+/// @nodoc
+class __$IrsSubOptionCopyWithImpl<$Res>
+    implements _$IrsSubOptionCopyWith<$Res> {
+  __$IrsSubOptionCopyWithImpl(this._self, this._then);
+
+  final _IrsSubOption _self;
+  final $Res Function(_IrsSubOption) _then;
+
+  /// Create a copy of IrsSubOption
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? optKey = null,
+    Object? optVal = null,
+    Object? correct = null,
+  }) {
+    return _then(_IrsSubOption(
+      optKey: null == optKey
+          ? _self.optKey
+          : optKey // ignore: cast_nullable_to_non_nullable
+              as String,
+      optVal: null == optVal
+          ? _self.optVal
+          : optVal // ignore: cast_nullable_to_non_nullable
+              as String,
+      correct: null == correct
+          ? _self.correct
+          : correct // ignore: cast_nullable_to_non_nullable
+              as bool,
+    ));
+  }
 }
 
 /// @nodoc
 mixin _$IrsRealtimeSubQuestion {
   @JsonKey(name: 'subQuOrder', fromJson: _parseIntKey)
-  int get subQuOrder => throw _privateConstructorUsedError;
+  int get subQuOrder;
   @JsonKey(name: 'questionType', fromJson: _parseStringKeyOrEmpty)
-  String get questionType => throw _privateConstructorUsedError;
+  String get questionType;
   @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
-  String get description => throw _privateConstructorUsedError;
+  String get description;
   @JsonKey(
       name: 'optionList',
       readValue: _readRealtimeOptions,
       fromJson: _parseRealtimeOptionList)
-  List<IrsRealtimeOption> get options => throw _privateConstructorUsedError;
+  List<IrsRealtimeOption> get options;
   @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
-  String? get imgPath => throw _privateConstructorUsedError;
+  String? get imgPath;
   @JsonKey(name: 'imgFile', fromJson: _parseStringKey)
-  String? get imgFile => throw _privateConstructorUsedError;
+  String? get imgFile;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $IrsRealtimeSubQuestionCopyWith<IrsRealtimeSubQuestion> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $IrsRealtimeSubQuestionCopyWith<$Res> {
-  factory $IrsRealtimeSubQuestionCopyWith(IrsRealtimeSubQuestion value,
-          $Res Function(IrsRealtimeSubQuestion) then) =
-      _$IrsRealtimeSubQuestionCopyWithImpl<$Res, IrsRealtimeSubQuestion>;
-  @useResult
-  $Res call(
-      {@JsonKey(name: 'subQuOrder', fromJson: _parseIntKey) int subQuOrder,
-      @JsonKey(name: 'questionType', fromJson: _parseStringKeyOrEmpty)
-      String questionType,
-      @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
-      String description,
-      @JsonKey(
-          name: 'optionList',
-          readValue: _readRealtimeOptions,
-          fromJson: _parseRealtimeOptionList)
-      List<IrsRealtimeOption> options,
-      @JsonKey(name: 'imgPath', fromJson: _parseStringKey) String? imgPath,
-      @JsonKey(name: 'imgFile', fromJson: _parseStringKey) String? imgFile});
-}
-
-/// @nodoc
-class _$IrsRealtimeSubQuestionCopyWithImpl<$Res,
-        $Val extends IrsRealtimeSubQuestion>
-    implements $IrsRealtimeSubQuestionCopyWith<$Res> {
-  _$IrsRealtimeSubQuestionCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of IrsRealtimeSubQuestion
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $IrsRealtimeSubQuestionCopyWith<IrsRealtimeSubQuestion> get copyWith =>
+      _$IrsRealtimeSubQuestionCopyWithImpl<IrsRealtimeSubQuestion>(
+          this as IrsRealtimeSubQuestion, _$identity);
+
+  /// Serializes this IrsRealtimeSubQuestion to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? subQuOrder = null,
-    Object? questionType = null,
-    Object? description = null,
-    Object? options = null,
-    Object? imgPath = freezed,
-    Object? imgFile = freezed,
-  }) {
-    return _then(_value.copyWith(
-      subQuOrder: null == subQuOrder
-          ? _value.subQuOrder
-          : subQuOrder // ignore: cast_nullable_to_non_nullable
-              as int,
-      questionType: null == questionType
-          ? _value.questionType
-          : questionType // ignore: cast_nullable_to_non_nullable
-              as String,
-      description: null == description
-          ? _value.description
-          : description // ignore: cast_nullable_to_non_nullable
-              as String,
-      options: null == options
-          ? _value.options
-          : options // ignore: cast_nullable_to_non_nullable
-              as List<IrsRealtimeOption>,
-      imgPath: freezed == imgPath
-          ? _value.imgPath
-          : imgPath // ignore: cast_nullable_to_non_nullable
-              as String?,
-      imgFile: freezed == imgFile
-          ? _value.imgFile
-          : imgFile // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as IrsRealtimeSubQuestion;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is IrsRealtimeSubQuestion &&
+            (identical(other.subQuOrder, _this.subQuOrder) ||
+                other.subQuOrder == _this.subQuOrder) &&
+            (identical(other.questionType, _this.questionType) ||
+                other.questionType == _this.questionType) &&
+            (identical(other.description, _this.description) ||
+                other.description == _this.description) &&
+            const DeepCollectionEquality()
+                .equals(other.options, _this.options) &&
+            (identical(other.imgPath, _this.imgPath) ||
+                other.imgPath == _this.imgPath) &&
+            (identical(other.imgFile, _this.imgFile) ||
+                other.imgFile == _this.imgFile));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as IrsRealtimeSubQuestion;
+    return Object.hash(
+        runtimeType,
+        _this.subQuOrder,
+        _this.questionType,
+        _this.description,
+        const DeepCollectionEquality().hash(_this.options),
+        _this.imgPath,
+        _this.imgFile);
+  }
+
+  @override
+  String toString() {
+    final _this = this as IrsRealtimeSubQuestion;
+    return 'IrsRealtimeSubQuestion(subQuOrder: ${_this.subQuOrder}, questionType: ${_this.questionType}, description: ${_this.description}, options: ${_this.options}, imgPath: ${_this.imgPath}, imgFile: ${_this.imgFile})';
   }
 }
 
 /// @nodoc
-abstract class _$$IrsRealtimeSubQuestionImplCopyWith<$Res>
-    implements $IrsRealtimeSubQuestionCopyWith<$Res> {
-  factory _$$IrsRealtimeSubQuestionImplCopyWith(
-          _$IrsRealtimeSubQuestionImpl value,
-          $Res Function(_$IrsRealtimeSubQuestionImpl) then) =
-      __$$IrsRealtimeSubQuestionImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $IrsRealtimeSubQuestionCopyWith<$Res> {
+  factory $IrsRealtimeSubQuestionCopyWith(IrsRealtimeSubQuestion value,
+          $Res Function(IrsRealtimeSubQuestion) _then) =
+      _$IrsRealtimeSubQuestionCopyWithImpl;
   @useResult
   $Res call(
       {@JsonKey(name: 'subQuOrder', fromJson: _parseIntKey) int subQuOrder,
@@ -4498,15 +7323,15 @@ abstract class _$$IrsRealtimeSubQuestionImplCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$IrsRealtimeSubQuestionImplCopyWithImpl<$Res>
-    extends _$IrsRealtimeSubQuestionCopyWithImpl<$Res,
-        _$IrsRealtimeSubQuestionImpl>
-    implements _$$IrsRealtimeSubQuestionImplCopyWith<$Res> {
-  __$$IrsRealtimeSubQuestionImplCopyWithImpl(
-      _$IrsRealtimeSubQuestionImpl _value,
-      $Res Function(_$IrsRealtimeSubQuestionImpl) _then)
-      : super(_value, _then);
+class _$IrsRealtimeSubQuestionCopyWithImpl<$Res>
+    implements $IrsRealtimeSubQuestionCopyWith<$Res> {
+  _$IrsRealtimeSubQuestionCopyWithImpl(this._self, this._then);
 
+  final IrsRealtimeSubQuestion _self;
+  final $Res Function(IrsRealtimeSubQuestion) _then;
+
+  /// Create a copy of IrsRealtimeSubQuestion
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -4517,39 +7342,244 @@ class __$$IrsRealtimeSubQuestionImplCopyWithImpl<$Res>
     Object? imgPath = freezed,
     Object? imgFile = freezed,
   }) {
-    return _then(_$IrsRealtimeSubQuestionImpl(
+    return _then(IrsRealtimeSubQuestion(
       subQuOrder: null == subQuOrder
-          ? _value.subQuOrder
+          ? _self.subQuOrder
           : subQuOrder // ignore: cast_nullable_to_non_nullable
               as int,
       questionType: null == questionType
-          ? _value.questionType
+          ? _self.questionType
           : questionType // ignore: cast_nullable_to_non_nullable
               as String,
       description: null == description
-          ? _value.description
+          ? _self.description
           : description // ignore: cast_nullable_to_non_nullable
               as String,
       options: null == options
-          ? _value._options
+          ? _self.options
           : options // ignore: cast_nullable_to_non_nullable
               as List<IrsRealtimeOption>,
       imgPath: freezed == imgPath
-          ? _value.imgPath
+          ? _self.imgPath
           : imgPath // ignore: cast_nullable_to_non_nullable
               as String?,
       imgFile: freezed == imgFile
-          ? _value.imgFile
+          ? _self.imgFile
           : imgFile // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [IrsRealtimeSubQuestion].
+extension IrsRealtimeSubQuestionPatterns on IrsRealtimeSubQuestion {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_IrsRealtimeSubQuestion value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeSubQuestion() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_IrsRealtimeSubQuestion value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeSubQuestion():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_IrsRealtimeSubQuestion value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeSubQuestion() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            @JsonKey(name: 'subQuOrder', fromJson: _parseIntKey) int subQuOrder,
+            @JsonKey(name: 'questionType', fromJson: _parseStringKeyOrEmpty)
+            String questionType,
+            @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
+            String description,
+            @JsonKey(
+                name: 'optionList',
+                readValue: _readRealtimeOptions,
+                fromJson: _parseRealtimeOptionList)
+            List<IrsRealtimeOption> options,
+            @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
+            String? imgPath,
+            @JsonKey(name: 'imgFile', fromJson: _parseStringKey)
+            String? imgFile)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeSubQuestion() when $default != null:
+        return $default(_that.subQuOrder, _that.questionType, _that.description,
+            _that.options, _that.imgPath, _that.imgFile);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            @JsonKey(name: 'subQuOrder', fromJson: _parseIntKey) int subQuOrder,
+            @JsonKey(name: 'questionType', fromJson: _parseStringKeyOrEmpty)
+            String questionType,
+            @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
+            String description,
+            @JsonKey(
+                name: 'optionList',
+                readValue: _readRealtimeOptions,
+                fromJson: _parseRealtimeOptionList)
+            List<IrsRealtimeOption> options,
+            @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
+            String? imgPath,
+            @JsonKey(name: 'imgFile', fromJson: _parseStringKey)
+            String? imgFile)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeSubQuestion():
+        return $default(_that.subQuOrder, _that.questionType, _that.description,
+            _that.options, _that.imgPath, _that.imgFile);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            @JsonKey(name: 'subQuOrder', fromJson: _parseIntKey) int subQuOrder,
+            @JsonKey(name: 'questionType', fromJson: _parseStringKeyOrEmpty)
+            String questionType,
+            @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
+            String description,
+            @JsonKey(
+                name: 'optionList',
+                readValue: _readRealtimeOptions,
+                fromJson: _parseRealtimeOptionList)
+            List<IrsRealtimeOption> options,
+            @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
+            String? imgPath,
+            @JsonKey(name: 'imgFile', fromJson: _parseStringKey)
+            String? imgFile)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeSubQuestion() when $default != null:
+        return $default(_that.subQuOrder, _that.questionType, _that.description,
+            _that.options, _that.imgPath, _that.imgFile);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$IrsRealtimeSubQuestionImpl extends _IrsRealtimeSubQuestion {
-  const _$IrsRealtimeSubQuestionImpl(
+class _IrsRealtimeSubQuestion extends IrsRealtimeSubQuestion {
+  const _IrsRealtimeSubQuestion(
       {@JsonKey(name: 'subQuOrder', fromJson: _parseIntKey) this.subQuOrder = 0,
       @JsonKey(name: 'questionType', fromJson: _parseStringKeyOrEmpty)
       this.questionType = '2',
@@ -4559,14 +7589,13 @@ class _$IrsRealtimeSubQuestionImpl extends _IrsRealtimeSubQuestion {
           name: 'optionList',
           readValue: _readRealtimeOptions,
           fromJson: _parseRealtimeOptionList)
-      final List<IrsRealtimeOption> options = const [],
+      List<IrsRealtimeOption> options = const [],
       @JsonKey(name: 'imgPath', fromJson: _parseStringKey) this.imgPath,
       @JsonKey(name: 'imgFile', fromJson: _parseStringKey) this.imgFile})
       : _options = options,
         super._();
-
-  factory _$IrsRealtimeSubQuestionImpl.fromJson(Map<String, dynamic> json) =>
-      _$$IrsRealtimeSubQuestionImplFromJson(json);
+  factory _IrsRealtimeSubQuestion.fromJson(Map<String, dynamic> json) =>
+      _$IrsRealtimeSubQuestionFromJson(json);
 
   @override
   @JsonKey(name: 'subQuOrder', fromJson: _parseIntKey)
@@ -4596,104 +7625,121 @@ class _$IrsRealtimeSubQuestionImpl extends _IrsRealtimeSubQuestion {
   @JsonKey(name: 'imgFile', fromJson: _parseStringKey)
   final String? imgFile;
 
+  /// Create a copy of IrsRealtimeSubQuestion
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'IrsRealtimeSubQuestion(subQuOrder: $subQuOrder, questionType: $questionType, description: $description, options: $options, imgPath: $imgPath, imgFile: $imgFile)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$IrsRealtimeSubQuestionCopyWith<_IrsRealtimeSubQuestion> get copyWith =>
+      __$IrsRealtimeSubQuestionCopyWithImpl<_IrsRealtimeSubQuestion>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$IrsRealtimeSubQuestionToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$IrsRealtimeSubQuestionImpl &&
+            other is _IrsRealtimeSubQuestion &&
             (identical(other.subQuOrder, subQuOrder) ||
                 other.subQuOrder == subQuOrder) &&
             (identical(other.questionType, questionType) ||
                 other.questionType == questionType) &&
             (identical(other.description, description) ||
                 other.description == description) &&
-            const DeepCollectionEquality().equals(other._options, _options) &&
+            const DeepCollectionEquality().equals(other.options, _options) &&
             (identical(other.imgPath, imgPath) || other.imgPath == imgPath) &&
             (identical(other.imgFile, imgFile) || other.imgFile == imgFile));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      subQuOrder,
-      questionType,
-      description,
-      const DeepCollectionEquality().hash(_options),
-      imgPath,
-      imgFile);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$IrsRealtimeSubQuestionImplCopyWith<_$IrsRealtimeSubQuestionImpl>
-      get copyWith => __$$IrsRealtimeSubQuestionImplCopyWithImpl<
-          _$IrsRealtimeSubQuestionImpl>(this, _$identity);
+  int get hashCode {
+    return Object.hash(runtimeType, subQuOrder, questionType, description,
+        const DeepCollectionEquality().hash(_options), imgPath, imgFile);
+  }
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$IrsRealtimeSubQuestionImplToJson(
-      this,
-    );
+  String toString() {
+    return 'IrsRealtimeSubQuestion(subQuOrder: $subQuOrder, questionType: $questionType, description: $description, options: $options, imgPath: $imgPath, imgFile: $imgFile)';
   }
 }
 
-abstract class _IrsRealtimeSubQuestion extends IrsRealtimeSubQuestion {
-  const factory _IrsRealtimeSubQuestion(
-      {@JsonKey(name: 'subQuOrder', fromJson: _parseIntKey)
-      final int subQuOrder,
+/// @nodoc
+abstract mixin class _$IrsRealtimeSubQuestionCopyWith<$Res>
+    implements $IrsRealtimeSubQuestionCopyWith<$Res> {
+  factory _$IrsRealtimeSubQuestionCopyWith(_IrsRealtimeSubQuestion value,
+          $Res Function(_IrsRealtimeSubQuestion) _then) =
+      __$IrsRealtimeSubQuestionCopyWithImpl;
+  @override
+  @useResult
+  $Res call(
+      {@JsonKey(name: 'subQuOrder', fromJson: _parseIntKey) int subQuOrder,
       @JsonKey(name: 'questionType', fromJson: _parseStringKeyOrEmpty)
-      final String questionType,
+      String questionType,
       @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
-      final String description,
+      String description,
       @JsonKey(
           name: 'optionList',
           readValue: _readRealtimeOptions,
           fromJson: _parseRealtimeOptionList)
-      final List<IrsRealtimeOption> options,
-      @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
-      final String? imgPath,
-      @JsonKey(name: 'imgFile', fromJson: _parseStringKey)
-      final String? imgFile}) = _$IrsRealtimeSubQuestionImpl;
-  const _IrsRealtimeSubQuestion._() : super._();
-
-  factory _IrsRealtimeSubQuestion.fromJson(Map<String, dynamic> json) =
-      _$IrsRealtimeSubQuestionImpl.fromJson;
-
-  @override
-  @JsonKey(name: 'subQuOrder', fromJson: _parseIntKey)
-  int get subQuOrder;
-  @override
-  @JsonKey(name: 'questionType', fromJson: _parseStringKeyOrEmpty)
-  String get questionType;
-  @override
-  @JsonKey(name: 'description', fromJson: _parseStringKeyOrEmpty)
-  String get description;
-  @override
-  @JsonKey(
-      name: 'optionList',
-      readValue: _readRealtimeOptions,
-      fromJson: _parseRealtimeOptionList)
-  List<IrsRealtimeOption> get options;
-  @override
-  @JsonKey(name: 'imgPath', fromJson: _parseStringKey)
-  String? get imgPath;
-  @override
-  @JsonKey(name: 'imgFile', fromJson: _parseStringKey)
-  String? get imgFile;
-  @override
-  @JsonKey(ignore: true)
-  _$$IrsRealtimeSubQuestionImplCopyWith<_$IrsRealtimeSubQuestionImpl>
-      get copyWith => throw _privateConstructorUsedError;
+      List<IrsRealtimeOption> options,
+      @JsonKey(name: 'imgPath', fromJson: _parseStringKey) String? imgPath,
+      @JsonKey(name: 'imgFile', fromJson: _parseStringKey) String? imgFile});
 }
 
-IrsRealtimeQuestion _$IrsRealtimeQuestionFromJson(Map<String, dynamic> json) {
-  return _IrsRealtimeQuestion.fromJson(json);
+/// @nodoc
+class __$IrsRealtimeSubQuestionCopyWithImpl<$Res>
+    implements _$IrsRealtimeSubQuestionCopyWith<$Res> {
+  __$IrsRealtimeSubQuestionCopyWithImpl(this._self, this._then);
+
+  final _IrsRealtimeSubQuestion _self;
+  final $Res Function(_IrsRealtimeSubQuestion) _then;
+
+  /// Create a copy of IrsRealtimeSubQuestion
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? subQuOrder = null,
+    Object? questionType = null,
+    Object? description = null,
+    Object? options = null,
+    Object? imgPath = freezed,
+    Object? imgFile = freezed,
+  }) {
+    return _then(_IrsRealtimeSubQuestion(
+      subQuOrder: null == subQuOrder
+          ? _self.subQuOrder
+          : subQuOrder // ignore: cast_nullable_to_non_nullable
+              as int,
+      questionType: null == questionType
+          ? _self.questionType
+          : questionType // ignore: cast_nullable_to_non_nullable
+              as String,
+      description: null == description
+          ? _self.description
+          : description // ignore: cast_nullable_to_non_nullable
+              as String,
+      options: null == options
+          ? _self._options
+          : options // ignore: cast_nullable_to_non_nullable
+              as List<IrsRealtimeOption>,
+      imgPath: freezed == imgPath
+          ? _self.imgPath
+          : imgPath // ignore: cast_nullable_to_non_nullable
+              as String?,
+      imgFile: freezed == imgFile
+          ? _self.imgFile
+          : imgFile // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
 }
 
 /// @nodoc
@@ -4702,175 +7748,113 @@ mixin _$IrsRealtimeQuestion {
       name: 'questionId',
       readValue: _readRealtimeQuestionId,
       fromJson: _parseStringKeyOrEmpty)
-  String get id => throw _privateConstructorUsedError;
+  String get id;
   @JsonKey(
       name: 'description',
       readValue: _readRealtimeContent,
       fromJson: _parseStringKeyOrEmpty)
-  String get content => throw _privateConstructorUsedError;
+  String get content;
   @JsonKey(name: 'questionType', fromJson: _parseIntKey)
-  int get type => throw _privateConstructorUsedError;
+  int get type;
   @JsonKey(
       name: 'optionList',
       readValue: _readRealtimeOptions,
       fromJson: _parseRealtimeOptionList)
-  List<IrsRealtimeOption> get options => throw _privateConstructorUsedError;
+  List<IrsRealtimeOption> get options;
   @JsonKey(name: 'secno', fromJson: _parseStringKeyOrEmpty)
-  String get secno => throw _privateConstructorUsedError;
+  String get secno;
   @JsonKey(
       name: 'endTime',
       readValue: _readRealtimeAnswerTime,
       fromJson: _parseStringKeyOrEmpty)
-  String get answerTime => throw _privateConstructorUsedError;
+  String get answerTime;
   @JsonKey(
       name: 'imgPath',
       readValue: _readRealtimeImagePath,
       fromJson: _parseStringKey)
-  String? get imagePath => throw _privateConstructorUsedError;
+  String? get imagePath;
   @JsonKey(name: 'imgFile', fromJson: _parseStringKey)
-  String? get imgFile => throw _privateConstructorUsedError;
+  String? get imgFile;
   @JsonKey(
       name: 'subQuList',
       readValue: _readRealtimeSubQuestions,
       fromJson: _parseRealtimeSubQuestionList)
-  List<IrsRealtimeSubQuestion> get subQuestions =>
-      throw _privateConstructorUsedError;
+  List<IrsRealtimeSubQuestion> get subQuestions;
   @JsonKey(name: 'seqList', fromJson: _parseStringKey)
-  String? get seqList => throw _privateConstructorUsedError;
+  String? get seqList;
   @JsonKey(name: 'period', fromJson: _parseIntKey)
-  int get period => throw _privateConstructorUsedError;
+  int get period;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $IrsRealtimeQuestionCopyWith<IrsRealtimeQuestion> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $IrsRealtimeQuestionCopyWith<$Res> {
-  factory $IrsRealtimeQuestionCopyWith(
-          IrsRealtimeQuestion value, $Res Function(IrsRealtimeQuestion) then) =
-      _$IrsRealtimeQuestionCopyWithImpl<$Res, IrsRealtimeQuestion>;
-  @useResult
-  $Res call(
-      {@JsonKey(
-          name: 'questionId',
-          readValue: _readRealtimeQuestionId,
-          fromJson: _parseStringKeyOrEmpty)
-      String id,
-      @JsonKey(
-          name: 'description',
-          readValue: _readRealtimeContent,
-          fromJson: _parseStringKeyOrEmpty)
-      String content,
-      @JsonKey(name: 'questionType', fromJson: _parseIntKey) int type,
-      @JsonKey(
-          name: 'optionList',
-          readValue: _readRealtimeOptions,
-          fromJson: _parseRealtimeOptionList)
-      List<IrsRealtimeOption> options,
-      @JsonKey(name: 'secno', fromJson: _parseStringKeyOrEmpty) String secno,
-      @JsonKey(
-          name: 'endTime',
-          readValue: _readRealtimeAnswerTime,
-          fromJson: _parseStringKeyOrEmpty)
-      String answerTime,
-      @JsonKey(
-          name: 'imgPath',
-          readValue: _readRealtimeImagePath,
-          fromJson: _parseStringKey)
-      String? imagePath,
-      @JsonKey(name: 'imgFile', fromJson: _parseStringKey) String? imgFile,
-      @JsonKey(
-          name: 'subQuList',
-          readValue: _readRealtimeSubQuestions,
-          fromJson: _parseRealtimeSubQuestionList)
-      List<IrsRealtimeSubQuestion> subQuestions,
-      @JsonKey(name: 'seqList', fromJson: _parseStringKey) String? seqList,
-      @JsonKey(name: 'period', fromJson: _parseIntKey) int period});
-}
-
-/// @nodoc
-class _$IrsRealtimeQuestionCopyWithImpl<$Res, $Val extends IrsRealtimeQuestion>
-    implements $IrsRealtimeQuestionCopyWith<$Res> {
-  _$IrsRealtimeQuestionCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of IrsRealtimeQuestion
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $IrsRealtimeQuestionCopyWith<IrsRealtimeQuestion> get copyWith =>
+      _$IrsRealtimeQuestionCopyWithImpl<IrsRealtimeQuestion>(
+          this as IrsRealtimeQuestion, _$identity);
+
+  /// Serializes this IrsRealtimeQuestion to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? id = null,
-    Object? content = null,
-    Object? type = null,
-    Object? options = null,
-    Object? secno = null,
-    Object? answerTime = null,
-    Object? imagePath = freezed,
-    Object? imgFile = freezed,
-    Object? subQuestions = null,
-    Object? seqList = freezed,
-    Object? period = null,
-  }) {
-    return _then(_value.copyWith(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      content: null == content
-          ? _value.content
-          : content // ignore: cast_nullable_to_non_nullable
-              as String,
-      type: null == type
-          ? _value.type
-          : type // ignore: cast_nullable_to_non_nullable
-              as int,
-      options: null == options
-          ? _value.options
-          : options // ignore: cast_nullable_to_non_nullable
-              as List<IrsRealtimeOption>,
-      secno: null == secno
-          ? _value.secno
-          : secno // ignore: cast_nullable_to_non_nullable
-              as String,
-      answerTime: null == answerTime
-          ? _value.answerTime
-          : answerTime // ignore: cast_nullable_to_non_nullable
-              as String,
-      imagePath: freezed == imagePath
-          ? _value.imagePath
-          : imagePath // ignore: cast_nullable_to_non_nullable
-              as String?,
-      imgFile: freezed == imgFile
-          ? _value.imgFile
-          : imgFile // ignore: cast_nullable_to_non_nullable
-              as String?,
-      subQuestions: null == subQuestions
-          ? _value.subQuestions
-          : subQuestions // ignore: cast_nullable_to_non_nullable
-              as List<IrsRealtimeSubQuestion>,
-      seqList: freezed == seqList
-          ? _value.seqList
-          : seqList // ignore: cast_nullable_to_non_nullable
-              as String?,
-      period: null == period
-          ? _value.period
-          : period // ignore: cast_nullable_to_non_nullable
-              as int,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as IrsRealtimeQuestion;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is IrsRealtimeQuestion &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            (identical(other.content, _this.content) ||
+                other.content == _this.content) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            const DeepCollectionEquality()
+                .equals(other.options, _this.options) &&
+            (identical(other.secno, _this.secno) ||
+                other.secno == _this.secno) &&
+            (identical(other.answerTime, _this.answerTime) ||
+                other.answerTime == _this.answerTime) &&
+            (identical(other.imagePath, _this.imagePath) ||
+                other.imagePath == _this.imagePath) &&
+            (identical(other.imgFile, _this.imgFile) ||
+                other.imgFile == _this.imgFile) &&
+            const DeepCollectionEquality()
+                .equals(other.subQuestions, _this.subQuestions) &&
+            (identical(other.seqList, _this.seqList) ||
+                other.seqList == _this.seqList) &&
+            (identical(other.period, _this.period) ||
+                other.period == _this.period));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as IrsRealtimeQuestion;
+    return Object.hash(
+        runtimeType,
+        _this.id,
+        _this.content,
+        _this.type,
+        const DeepCollectionEquality().hash(_this.options),
+        _this.secno,
+        _this.answerTime,
+        _this.imagePath,
+        _this.imgFile,
+        const DeepCollectionEquality().hash(_this.subQuestions),
+        _this.seqList,
+        _this.period);
+  }
+
+  @override
+  String toString() {
+    final _this = this as IrsRealtimeQuestion;
+    return 'IrsRealtimeQuestion(id: ${_this.id}, content: ${_this.content}, type: ${_this.type}, options: ${_this.options}, secno: ${_this.secno}, answerTime: ${_this.answerTime}, imagePath: ${_this.imagePath}, imgFile: ${_this.imgFile}, subQuestions: ${_this.subQuestions}, seqList: ${_this.seqList}, period: ${_this.period})';
   }
 }
 
 /// @nodoc
-abstract class _$$IrsRealtimeQuestionImplCopyWith<$Res>
-    implements $IrsRealtimeQuestionCopyWith<$Res> {
-  factory _$$IrsRealtimeQuestionImplCopyWith(_$IrsRealtimeQuestionImpl value,
-          $Res Function(_$IrsRealtimeQuestionImpl) then) =
-      __$$IrsRealtimeQuestionImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $IrsRealtimeQuestionCopyWith<$Res> {
+  factory $IrsRealtimeQuestionCopyWith(
+          IrsRealtimeQuestion value, $Res Function(IrsRealtimeQuestion) _then) =
+      _$IrsRealtimeQuestionCopyWithImpl;
   @useResult
   $Res call(
       {@JsonKey(
@@ -4911,13 +7895,15 @@ abstract class _$$IrsRealtimeQuestionImplCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$IrsRealtimeQuestionImplCopyWithImpl<$Res>
-    extends _$IrsRealtimeQuestionCopyWithImpl<$Res, _$IrsRealtimeQuestionImpl>
-    implements _$$IrsRealtimeQuestionImplCopyWith<$Res> {
-  __$$IrsRealtimeQuestionImplCopyWithImpl(_$IrsRealtimeQuestionImpl _value,
-      $Res Function(_$IrsRealtimeQuestionImpl) _then)
-      : super(_value, _then);
+class _$IrsRealtimeQuestionCopyWithImpl<$Res>
+    implements $IrsRealtimeQuestionCopyWith<$Res> {
+  _$IrsRealtimeQuestionCopyWithImpl(this._self, this._then);
 
+  final IrsRealtimeQuestion _self;
+  final $Res Function(IrsRealtimeQuestion) _then;
+
+  /// Create a copy of IrsRealtimeQuestion
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -4933,59 +7919,366 @@ class __$$IrsRealtimeQuestionImplCopyWithImpl<$Res>
     Object? seqList = freezed,
     Object? period = null,
   }) {
-    return _then(_$IrsRealtimeQuestionImpl(
+    return _then(IrsRealtimeQuestion(
       id: null == id
-          ? _value.id
+          ? _self.id
           : id // ignore: cast_nullable_to_non_nullable
               as String,
       content: null == content
-          ? _value.content
+          ? _self.content
           : content // ignore: cast_nullable_to_non_nullable
               as String,
       type: null == type
-          ? _value.type
+          ? _self.type
           : type // ignore: cast_nullable_to_non_nullable
               as int,
       options: null == options
-          ? _value._options
+          ? _self.options
           : options // ignore: cast_nullable_to_non_nullable
               as List<IrsRealtimeOption>,
       secno: null == secno
-          ? _value.secno
+          ? _self.secno
           : secno // ignore: cast_nullable_to_non_nullable
               as String,
       answerTime: null == answerTime
-          ? _value.answerTime
+          ? _self.answerTime
           : answerTime // ignore: cast_nullable_to_non_nullable
               as String,
       imagePath: freezed == imagePath
-          ? _value.imagePath
+          ? _self.imagePath
           : imagePath // ignore: cast_nullable_to_non_nullable
               as String?,
       imgFile: freezed == imgFile
-          ? _value.imgFile
+          ? _self.imgFile
           : imgFile // ignore: cast_nullable_to_non_nullable
               as String?,
       subQuestions: null == subQuestions
-          ? _value._subQuestions
+          ? _self.subQuestions
           : subQuestions // ignore: cast_nullable_to_non_nullable
               as List<IrsRealtimeSubQuestion>,
       seqList: freezed == seqList
-          ? _value.seqList
+          ? _self.seqList
           : seqList // ignore: cast_nullable_to_non_nullable
               as String?,
       period: null == period
-          ? _value.period
+          ? _self.period
           : period // ignore: cast_nullable_to_non_nullable
               as int,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [IrsRealtimeQuestion].
+extension IrsRealtimeQuestionPatterns on IrsRealtimeQuestion {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_IrsRealtimeQuestion value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeQuestion() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_IrsRealtimeQuestion value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeQuestion():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_IrsRealtimeQuestion value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeQuestion() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            @JsonKey(
+                name: 'questionId',
+                readValue: _readRealtimeQuestionId,
+                fromJson: _parseStringKeyOrEmpty)
+            String id,
+            @JsonKey(
+                name: 'description',
+                readValue: _readRealtimeContent,
+                fromJson: _parseStringKeyOrEmpty)
+            String content,
+            @JsonKey(name: 'questionType', fromJson: _parseIntKey) int type,
+            @JsonKey(
+                name: 'optionList',
+                readValue: _readRealtimeOptions,
+                fromJson: _parseRealtimeOptionList)
+            List<IrsRealtimeOption> options,
+            @JsonKey(name: 'secno', fromJson: _parseStringKeyOrEmpty)
+            String secno,
+            @JsonKey(
+                name: 'endTime',
+                readValue: _readRealtimeAnswerTime,
+                fromJson: _parseStringKeyOrEmpty)
+            String answerTime,
+            @JsonKey(
+                name: 'imgPath',
+                readValue: _readRealtimeImagePath,
+                fromJson: _parseStringKey)
+            String? imagePath,
+            @JsonKey(name: 'imgFile', fromJson: _parseStringKey)
+            String? imgFile,
+            @JsonKey(
+                name: 'subQuList',
+                readValue: _readRealtimeSubQuestions,
+                fromJson: _parseRealtimeSubQuestionList)
+            List<IrsRealtimeSubQuestion> subQuestions,
+            @JsonKey(name: 'seqList', fromJson: _parseStringKey)
+            String? seqList,
+            @JsonKey(name: 'period', fromJson: _parseIntKey) int period)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeQuestion() when $default != null:
+        return $default(
+            _that.id,
+            _that.content,
+            _that.type,
+            _that.options,
+            _that.secno,
+            _that.answerTime,
+            _that.imagePath,
+            _that.imgFile,
+            _that.subQuestions,
+            _that.seqList,
+            _that.period);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            @JsonKey(
+                name: 'questionId',
+                readValue: _readRealtimeQuestionId,
+                fromJson: _parseStringKeyOrEmpty)
+            String id,
+            @JsonKey(
+                name: 'description',
+                readValue: _readRealtimeContent,
+                fromJson: _parseStringKeyOrEmpty)
+            String content,
+            @JsonKey(name: 'questionType', fromJson: _parseIntKey) int type,
+            @JsonKey(
+                name: 'optionList',
+                readValue: _readRealtimeOptions,
+                fromJson: _parseRealtimeOptionList)
+            List<IrsRealtimeOption> options,
+            @JsonKey(name: 'secno', fromJson: _parseStringKeyOrEmpty)
+            String secno,
+            @JsonKey(
+                name: 'endTime',
+                readValue: _readRealtimeAnswerTime,
+                fromJson: _parseStringKeyOrEmpty)
+            String answerTime,
+            @JsonKey(
+                name: 'imgPath',
+                readValue: _readRealtimeImagePath,
+                fromJson: _parseStringKey)
+            String? imagePath,
+            @JsonKey(name: 'imgFile', fromJson: _parseStringKey)
+            String? imgFile,
+            @JsonKey(
+                name: 'subQuList',
+                readValue: _readRealtimeSubQuestions,
+                fromJson: _parseRealtimeSubQuestionList)
+            List<IrsRealtimeSubQuestion> subQuestions,
+            @JsonKey(name: 'seqList', fromJson: _parseStringKey)
+            String? seqList,
+            @JsonKey(name: 'period', fromJson: _parseIntKey) int period)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeQuestion():
+        return $default(
+            _that.id,
+            _that.content,
+            _that.type,
+            _that.options,
+            _that.secno,
+            _that.answerTime,
+            _that.imagePath,
+            _that.imgFile,
+            _that.subQuestions,
+            _that.seqList,
+            _that.period);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            @JsonKey(
+                name: 'questionId',
+                readValue: _readRealtimeQuestionId,
+                fromJson: _parseStringKeyOrEmpty)
+            String id,
+            @JsonKey(
+                name: 'description',
+                readValue: _readRealtimeContent,
+                fromJson: _parseStringKeyOrEmpty)
+            String content,
+            @JsonKey(name: 'questionType', fromJson: _parseIntKey) int type,
+            @JsonKey(
+                name: 'optionList',
+                readValue: _readRealtimeOptions,
+                fromJson: _parseRealtimeOptionList)
+            List<IrsRealtimeOption> options,
+            @JsonKey(name: 'secno', fromJson: _parseStringKeyOrEmpty)
+            String secno,
+            @JsonKey(
+                name: 'endTime',
+                readValue: _readRealtimeAnswerTime,
+                fromJson: _parseStringKeyOrEmpty)
+            String answerTime,
+            @JsonKey(
+                name: 'imgPath',
+                readValue: _readRealtimeImagePath,
+                fromJson: _parseStringKey)
+            String? imagePath,
+            @JsonKey(name: 'imgFile', fromJson: _parseStringKey)
+            String? imgFile,
+            @JsonKey(
+                name: 'subQuList',
+                readValue: _readRealtimeSubQuestions,
+                fromJson: _parseRealtimeSubQuestionList)
+            List<IrsRealtimeSubQuestion> subQuestions,
+            @JsonKey(name: 'seqList', fromJson: _parseStringKey)
+            String? seqList,
+            @JsonKey(name: 'period', fromJson: _parseIntKey) int period)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeQuestion() when $default != null:
+        return $default(
+            _that.id,
+            _that.content,
+            _that.type,
+            _that.options,
+            _that.secno,
+            _that.answerTime,
+            _that.imagePath,
+            _that.imgFile,
+            _that.subQuestions,
+            _that.seqList,
+            _that.period);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$IrsRealtimeQuestionImpl extends _IrsRealtimeQuestion {
-  const _$IrsRealtimeQuestionImpl(
+class _IrsRealtimeQuestion extends IrsRealtimeQuestion {
+  const _IrsRealtimeQuestion(
       {@JsonKey(
           name: 'questionId',
           readValue: _readRealtimeQuestionId,
@@ -5001,7 +8294,7 @@ class _$IrsRealtimeQuestionImpl extends _IrsRealtimeQuestion {
           name: 'optionList',
           readValue: _readRealtimeOptions,
           fromJson: _parseRealtimeOptionList)
-      final List<IrsRealtimeOption> options = const [],
+      List<IrsRealtimeOption> options = const [],
       @JsonKey(name: 'secno', fromJson: _parseStringKeyOrEmpty) this.secno = '',
       @JsonKey(
           name: 'endTime',
@@ -5018,15 +8311,14 @@ class _$IrsRealtimeQuestionImpl extends _IrsRealtimeQuestion {
           name: 'subQuList',
           readValue: _readRealtimeSubQuestions,
           fromJson: _parseRealtimeSubQuestionList)
-      final List<IrsRealtimeSubQuestion> subQuestions = const [],
+      List<IrsRealtimeSubQuestion> subQuestions = const [],
       @JsonKey(name: 'seqList', fromJson: _parseStringKey) this.seqList,
       @JsonKey(name: 'period', fromJson: _parseIntKey) this.period = 0})
       : _options = options,
         _subQuestions = subQuestions,
         super._();
-
-  factory _$IrsRealtimeQuestionImpl.fromJson(Map<String, dynamic> json) =>
-      _$$IrsRealtimeQuestionImplFromJson(json);
+  factory _IrsRealtimeQuestion.fromJson(Map<String, dynamic> json) =>
+      _$IrsRealtimeQuestionFromJson(json);
 
   @override
   @JsonKey(
@@ -5092,20 +8384,31 @@ class _$IrsRealtimeQuestionImpl extends _IrsRealtimeQuestion {
   @JsonKey(name: 'period', fromJson: _parseIntKey)
   final int period;
 
+  /// Create a copy of IrsRealtimeQuestion
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'IrsRealtimeQuestion(id: $id, content: $content, type: $type, options: $options, secno: $secno, answerTime: $answerTime, imagePath: $imagePath, imgFile: $imgFile, subQuestions: $subQuestions, seqList: $seqList, period: $period)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$IrsRealtimeQuestionCopyWith<_IrsRealtimeQuestion> get copyWith =>
+      __$IrsRealtimeQuestionCopyWithImpl<_IrsRealtimeQuestion>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$IrsRealtimeQuestionToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$IrsRealtimeQuestionImpl &&
+            other is _IrsRealtimeQuestion &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.content, content) || other.content == content) &&
             (identical(other.type, type) || other.type == type) &&
-            const DeepCollectionEquality().equals(other._options, _options) &&
+            const DeepCollectionEquality().equals(other.options, _options) &&
             (identical(other.secno, secno) || other.secno == secno) &&
             (identical(other.answerTime, answerTime) ||
                 other.answerTime == answerTime) &&
@@ -5113,209 +8416,203 @@ class _$IrsRealtimeQuestionImpl extends _IrsRealtimeQuestion {
                 other.imagePath == imagePath) &&
             (identical(other.imgFile, imgFile) || other.imgFile == imgFile) &&
             const DeepCollectionEquality()
-                .equals(other._subQuestions, _subQuestions) &&
+                .equals(other.subQuestions, _subQuestions) &&
             (identical(other.seqList, seqList) || other.seqList == seqList) &&
             (identical(other.period, period) || other.period == period));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      id,
-      content,
-      type,
-      const DeepCollectionEquality().hash(_options),
-      secno,
-      answerTime,
-      imagePath,
-      imgFile,
-      const DeepCollectionEquality().hash(_subQuestions),
-      seqList,
-      period);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$IrsRealtimeQuestionImplCopyWith<_$IrsRealtimeQuestionImpl> get copyWith =>
-      __$$IrsRealtimeQuestionImplCopyWithImpl<_$IrsRealtimeQuestionImpl>(
-          this, _$identity);
+  int get hashCode {
+    return Object.hash(
+        runtimeType,
+        id,
+        content,
+        type,
+        const DeepCollectionEquality().hash(_options),
+        secno,
+        answerTime,
+        imagePath,
+        imgFile,
+        const DeepCollectionEquality().hash(_subQuestions),
+        seqList,
+        period);
+  }
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$IrsRealtimeQuestionImplToJson(
-      this,
-    );
+  String toString() {
+    return 'IrsRealtimeQuestion(id: $id, content: $content, type: $type, options: $options, secno: $secno, answerTime: $answerTime, imagePath: $imagePath, imgFile: $imgFile, subQuestions: $subQuestions, seqList: $seqList, period: $period)';
   }
 }
 
-abstract class _IrsRealtimeQuestion extends IrsRealtimeQuestion {
-  const factory _IrsRealtimeQuestion(
-          {@JsonKey(
-              name: 'questionId',
-              readValue: _readRealtimeQuestionId,
-              fromJson: _parseStringKeyOrEmpty)
-          final String id,
-          @JsonKey(
-              name: 'description',
-              readValue: _readRealtimeContent,
-              fromJson: _parseStringKeyOrEmpty)
-          final String content,
-          @JsonKey(name: 'questionType', fromJson: _parseIntKey) final int type,
-          @JsonKey(
-              name: 'optionList',
-              readValue: _readRealtimeOptions,
-              fromJson: _parseRealtimeOptionList)
-          final List<IrsRealtimeOption> options,
-          @JsonKey(name: 'secno', fromJson: _parseStringKeyOrEmpty)
-          final String secno,
-          @JsonKey(
-              name: 'endTime',
-              readValue: _readRealtimeAnswerTime,
-              fromJson: _parseStringKeyOrEmpty)
-          final String answerTime,
-          @JsonKey(
-              name: 'imgPath',
-              readValue: _readRealtimeImagePath,
-              fromJson: _parseStringKey)
-          final String? imagePath,
-          @JsonKey(name: 'imgFile', fromJson: _parseStringKey)
-          final String? imgFile,
-          @JsonKey(
-              name: 'subQuList',
-              readValue: _readRealtimeSubQuestions,
-              fromJson: _parseRealtimeSubQuestionList)
-          final List<IrsRealtimeSubQuestion> subQuestions,
-          @JsonKey(name: 'seqList', fromJson: _parseStringKey)
-          final String? seqList,
-          @JsonKey(name: 'period', fromJson: _parseIntKey) final int period}) =
-      _$IrsRealtimeQuestionImpl;
-  const _IrsRealtimeQuestion._() : super._();
-
-  factory _IrsRealtimeQuestion.fromJson(Map<String, dynamic> json) =
-      _$IrsRealtimeQuestionImpl.fromJson;
-
+/// @nodoc
+abstract mixin class _$IrsRealtimeQuestionCopyWith<$Res>
+    implements $IrsRealtimeQuestionCopyWith<$Res> {
+  factory _$IrsRealtimeQuestionCopyWith(_IrsRealtimeQuestion value,
+          $Res Function(_IrsRealtimeQuestion) _then) =
+      __$IrsRealtimeQuestionCopyWithImpl;
   @override
-  @JsonKey(
-      name: 'questionId',
-      readValue: _readRealtimeQuestionId,
-      fromJson: _parseStringKeyOrEmpty)
-  String get id;
-  @override
-  @JsonKey(
-      name: 'description',
-      readValue: _readRealtimeContent,
-      fromJson: _parseStringKeyOrEmpty)
-  String get content;
-  @override
-  @JsonKey(name: 'questionType', fromJson: _parseIntKey)
-  int get type;
-  @override
-  @JsonKey(
-      name: 'optionList',
-      readValue: _readRealtimeOptions,
-      fromJson: _parseRealtimeOptionList)
-  List<IrsRealtimeOption> get options;
-  @override
-  @JsonKey(name: 'secno', fromJson: _parseStringKeyOrEmpty)
-  String get secno;
-  @override
-  @JsonKey(
-      name: 'endTime',
-      readValue: _readRealtimeAnswerTime,
-      fromJson: _parseStringKeyOrEmpty)
-  String get answerTime;
-  @override
-  @JsonKey(
-      name: 'imgPath',
-      readValue: _readRealtimeImagePath,
-      fromJson: _parseStringKey)
-  String? get imagePath;
-  @override
-  @JsonKey(name: 'imgFile', fromJson: _parseStringKey)
-  String? get imgFile;
-  @override
-  @JsonKey(
-      name: 'subQuList',
-      readValue: _readRealtimeSubQuestions,
-      fromJson: _parseRealtimeSubQuestionList)
-  List<IrsRealtimeSubQuestion> get subQuestions;
-  @override
-  @JsonKey(name: 'seqList', fromJson: _parseStringKey)
-  String? get seqList;
-  @override
-  @JsonKey(name: 'period', fromJson: _parseIntKey)
-  int get period;
-  @override
-  @JsonKey(ignore: true)
-  _$$IrsRealtimeQuestionImplCopyWith<_$IrsRealtimeQuestionImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+  @useResult
+  $Res call(
+      {@JsonKey(
+          name: 'questionId',
+          readValue: _readRealtimeQuestionId,
+          fromJson: _parseStringKeyOrEmpty)
+      String id,
+      @JsonKey(
+          name: 'description',
+          readValue: _readRealtimeContent,
+          fromJson: _parseStringKeyOrEmpty)
+      String content,
+      @JsonKey(name: 'questionType', fromJson: _parseIntKey) int type,
+      @JsonKey(
+          name: 'optionList',
+          readValue: _readRealtimeOptions,
+          fromJson: _parseRealtimeOptionList)
+      List<IrsRealtimeOption> options,
+      @JsonKey(name: 'secno', fromJson: _parseStringKeyOrEmpty) String secno,
+      @JsonKey(
+          name: 'endTime',
+          readValue: _readRealtimeAnswerTime,
+          fromJson: _parseStringKeyOrEmpty)
+      String answerTime,
+      @JsonKey(
+          name: 'imgPath',
+          readValue: _readRealtimeImagePath,
+          fromJson: _parseStringKey)
+      String? imagePath,
+      @JsonKey(name: 'imgFile', fromJson: _parseStringKey) String? imgFile,
+      @JsonKey(
+          name: 'subQuList',
+          readValue: _readRealtimeSubQuestions,
+          fromJson: _parseRealtimeSubQuestionList)
+      List<IrsRealtimeSubQuestion> subQuestions,
+      @JsonKey(name: 'seqList', fromJson: _parseStringKey) String? seqList,
+      @JsonKey(name: 'period', fromJson: _parseIntKey) int period});
 }
 
-IrsRealtimeOption _$IrsRealtimeOptionFromJson(Map<String, dynamic> json) {
-  return _IrsRealtimeOption.fromJson(json);
+/// @nodoc
+class __$IrsRealtimeQuestionCopyWithImpl<$Res>
+    implements _$IrsRealtimeQuestionCopyWith<$Res> {
+  __$IrsRealtimeQuestionCopyWithImpl(this._self, this._then);
+
+  final _IrsRealtimeQuestion _self;
+  final $Res Function(_IrsRealtimeQuestion) _then;
+
+  /// Create a copy of IrsRealtimeQuestion
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? id = null,
+    Object? content = null,
+    Object? type = null,
+    Object? options = null,
+    Object? secno = null,
+    Object? answerTime = null,
+    Object? imagePath = freezed,
+    Object? imgFile = freezed,
+    Object? subQuestions = null,
+    Object? seqList = freezed,
+    Object? period = null,
+  }) {
+    return _then(_IrsRealtimeQuestion(
+      id: null == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      content: null == content
+          ? _self.content
+          : content // ignore: cast_nullable_to_non_nullable
+              as String,
+      type: null == type
+          ? _self.type
+          : type // ignore: cast_nullable_to_non_nullable
+              as int,
+      options: null == options
+          ? _self._options
+          : options // ignore: cast_nullable_to_non_nullable
+              as List<IrsRealtimeOption>,
+      secno: null == secno
+          ? _self.secno
+          : secno // ignore: cast_nullable_to_non_nullable
+              as String,
+      answerTime: null == answerTime
+          ? _self.answerTime
+          : answerTime // ignore: cast_nullable_to_non_nullable
+              as String,
+      imagePath: freezed == imagePath
+          ? _self.imagePath
+          : imagePath // ignore: cast_nullable_to_non_nullable
+              as String?,
+      imgFile: freezed == imgFile
+          ? _self.imgFile
+          : imgFile // ignore: cast_nullable_to_non_nullable
+              as String?,
+      subQuestions: null == subQuestions
+          ? _self._subQuestions
+          : subQuestions // ignore: cast_nullable_to_non_nullable
+              as List<IrsRealtimeSubQuestion>,
+      seqList: freezed == seqList
+          ? _self.seqList
+          : seqList // ignore: cast_nullable_to_non_nullable
+              as String?,
+      period: null == period
+          ? _self.period
+          : period // ignore: cast_nullable_to_non_nullable
+              as int,
+    ));
+  }
 }
 
 /// @nodoc
 mixin _$IrsRealtimeOption {
   @JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
-  String get key => throw _privateConstructorUsedError;
+  String get key;
   @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
-  String get value => throw _privateConstructorUsedError;
+  String get value;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $IrsRealtimeOptionCopyWith<IrsRealtimeOption> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $IrsRealtimeOptionCopyWith<$Res> {
-  factory $IrsRealtimeOptionCopyWith(
-          IrsRealtimeOption value, $Res Function(IrsRealtimeOption) then) =
-      _$IrsRealtimeOptionCopyWithImpl<$Res, IrsRealtimeOption>;
-  @useResult
-  $Res call(
-      {@JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty) String key,
-      @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty) String value});
-}
-
-/// @nodoc
-class _$IrsRealtimeOptionCopyWithImpl<$Res, $Val extends IrsRealtimeOption>
-    implements $IrsRealtimeOptionCopyWith<$Res> {
-  _$IrsRealtimeOptionCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of IrsRealtimeOption
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $IrsRealtimeOptionCopyWith<IrsRealtimeOption> get copyWith =>
+      _$IrsRealtimeOptionCopyWithImpl<IrsRealtimeOption>(
+          this as IrsRealtimeOption, _$identity);
+
+  /// Serializes this IrsRealtimeOption to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? key = null,
-    Object? value = null,
-  }) {
-    return _then(_value.copyWith(
-      key: null == key
-          ? _value.key
-          : key // ignore: cast_nullable_to_non_nullable
-              as String,
-      value: null == value
-          ? _value.value
-          : value // ignore: cast_nullable_to_non_nullable
-              as String,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as IrsRealtimeOption;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is IrsRealtimeOption &&
+            (identical(other.key, _this.key) || other.key == _this.key) &&
+            (identical(other.value, _this.value) ||
+                other.value == _this.value));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as IrsRealtimeOption;
+    return Object.hash(runtimeType, _this.key, _this.value);
+  }
+
+  @override
+  String toString() {
+    final _this = this as IrsRealtimeOption;
+    return 'IrsRealtimeOption(key: ${_this.key}, value: ${_this.value})';
   }
 }
 
 /// @nodoc
-abstract class _$$IrsRealtimeOptionImplCopyWith<$Res>
-    implements $IrsRealtimeOptionCopyWith<$Res> {
-  factory _$$IrsRealtimeOptionImplCopyWith(_$IrsRealtimeOptionImpl value,
-          $Res Function(_$IrsRealtimeOptionImpl) then) =
-      __$$IrsRealtimeOptionImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $IrsRealtimeOptionCopyWith<$Res> {
+  factory $IrsRealtimeOptionCopyWith(
+          IrsRealtimeOption value, $Res Function(IrsRealtimeOption) _then) =
+      _$IrsRealtimeOptionCopyWithImpl;
   @useResult
   $Res call(
       {@JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty) String key,
@@ -5323,43 +8620,216 @@ abstract class _$$IrsRealtimeOptionImplCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$IrsRealtimeOptionImplCopyWithImpl<$Res>
-    extends _$IrsRealtimeOptionCopyWithImpl<$Res, _$IrsRealtimeOptionImpl>
-    implements _$$IrsRealtimeOptionImplCopyWith<$Res> {
-  __$$IrsRealtimeOptionImplCopyWithImpl(_$IrsRealtimeOptionImpl _value,
-      $Res Function(_$IrsRealtimeOptionImpl) _then)
-      : super(_value, _then);
+class _$IrsRealtimeOptionCopyWithImpl<$Res>
+    implements $IrsRealtimeOptionCopyWith<$Res> {
+  _$IrsRealtimeOptionCopyWithImpl(this._self, this._then);
 
+  final IrsRealtimeOption _self;
+  final $Res Function(IrsRealtimeOption) _then;
+
+  /// Create a copy of IrsRealtimeOption
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
     Object? key = null,
     Object? value = null,
   }) {
-    return _then(_$IrsRealtimeOptionImpl(
+    return _then(IrsRealtimeOption(
       key: null == key
-          ? _value.key
+          ? _self.key
           : key // ignore: cast_nullable_to_non_nullable
               as String,
       value: null == value
-          ? _value.value
+          ? _self.value
           : value // ignore: cast_nullable_to_non_nullable
               as String,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [IrsRealtimeOption].
+extension IrsRealtimeOptionPatterns on IrsRealtimeOption {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_IrsRealtimeOption value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeOption() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_IrsRealtimeOption value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeOption():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_IrsRealtimeOption value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeOption() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            @JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
+            String key,
+            @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
+            String value)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeOption() when $default != null:
+        return $default(_that.key, _that.value);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            @JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
+            String key,
+            @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
+            String value)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeOption():
+        return $default(_that.key, _that.value);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            @JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
+            String key,
+            @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
+            String value)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeOption() when $default != null:
+        return $default(_that.key, _that.value);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$IrsRealtimeOptionImpl extends _IrsRealtimeOption {
-  const _$IrsRealtimeOptionImpl(
+class _IrsRealtimeOption extends IrsRealtimeOption {
+  const _IrsRealtimeOption(
       {@JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty) this.key = '',
       @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
       this.value = ''})
       : super._();
-
-  factory _$IrsRealtimeOptionImpl.fromJson(Map<String, dynamic> json) =>
-      _$$IrsRealtimeOptionImplFromJson(json);
+  factory _IrsRealtimeOption.fromJson(Map<String, dynamic> json) =>
+      _$IrsRealtimeOptionFromJson(json);
 
   @override
   @JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
@@ -5368,286 +8838,485 @@ class _$IrsRealtimeOptionImpl extends _IrsRealtimeOption {
   @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
   final String value;
 
+  /// Create a copy of IrsRealtimeOption
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'IrsRealtimeOption(key: $key, value: $value)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$IrsRealtimeOptionCopyWith<_IrsRealtimeOption> get copyWith =>
+      __$IrsRealtimeOptionCopyWithImpl<_IrsRealtimeOption>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$IrsRealtimeOptionToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$IrsRealtimeOptionImpl &&
+            other is _IrsRealtimeOption &&
             (identical(other.key, key) || other.key == key) &&
             (identical(other.value, value) || other.value == value));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, key, value);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$IrsRealtimeOptionImplCopyWith<_$IrsRealtimeOptionImpl> get copyWith =>
-      __$$IrsRealtimeOptionImplCopyWithImpl<_$IrsRealtimeOptionImpl>(
-          this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$IrsRealtimeOptionImplToJson(
-      this,
-    );
-  }
-}
-
-abstract class _IrsRealtimeOption extends IrsRealtimeOption {
-  const factory _IrsRealtimeOption(
-      {@JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
-      final String key,
-      @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
-      final String value}) = _$IrsRealtimeOptionImpl;
-  const _IrsRealtimeOption._() : super._();
-
-  factory _IrsRealtimeOption.fromJson(Map<String, dynamic> json) =
-      _$IrsRealtimeOptionImpl.fromJson;
-
-  @override
-  @JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty)
-  String get key;
-  @override
-  @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty)
-  String get value;
-  @override
-  @JsonKey(ignore: true)
-  _$$IrsRealtimeOptionImplCopyWith<_$IrsRealtimeOptionImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-mixin _$IrsRealtimeState {
-  List<IrsStudentClass> get availableClasses =>
-      throw _privateConstructorUsedError;
-  List<IrsRealtimeTeacher> get availableTeachers =>
-      throw _privateConstructorUsedError;
-  IrsStudentClass? get selectedClass => throw _privateConstructorUsedError;
-  IrsRealtimeTeacher? get selectedTeacher => throw _privateConstructorUsedError;
-  IrsRealtimeQuestion? get currentQuestion =>
-      throw _privateConstructorUsedError;
-  bool get isLoading => throw _privateConstructorUsedError;
-  bool get isSubmitting => throw _privateConstructorUsedError;
-  String? get error => throw _privateConstructorUsedError;
-
-  @JsonKey(ignore: true)
-  $IrsRealtimeStateCopyWith<IrsRealtimeState> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $IrsRealtimeStateCopyWith<$Res> {
-  factory $IrsRealtimeStateCopyWith(
-          IrsRealtimeState value, $Res Function(IrsRealtimeState) then) =
-      _$IrsRealtimeStateCopyWithImpl<$Res, IrsRealtimeState>;
-  @useResult
-  $Res call(
-      {List<IrsStudentClass> availableClasses,
-      List<IrsRealtimeTeacher> availableTeachers,
-      IrsStudentClass? selectedClass,
-      IrsRealtimeTeacher? selectedTeacher,
-      IrsRealtimeQuestion? currentQuestion,
-      bool isLoading,
-      bool isSubmitting,
-      String? error});
-
-  $IrsStudentClassCopyWith<$Res>? get selectedClass;
-  $IrsRealtimeTeacherCopyWith<$Res>? get selectedTeacher;
-  $IrsRealtimeQuestionCopyWith<$Res>? get currentQuestion;
-}
-
-/// @nodoc
-class _$IrsRealtimeStateCopyWithImpl<$Res, $Val extends IrsRealtimeState>
-    implements $IrsRealtimeStateCopyWith<$Res> {
-  _$IrsRealtimeStateCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? availableClasses = null,
-    Object? availableTeachers = null,
-    Object? selectedClass = freezed,
-    Object? selectedTeacher = freezed,
-    Object? currentQuestion = freezed,
-    Object? isLoading = null,
-    Object? isSubmitting = null,
-    Object? error = freezed,
-  }) {
-    return _then(_value.copyWith(
-      availableClasses: null == availableClasses
-          ? _value.availableClasses
-          : availableClasses // ignore: cast_nullable_to_non_nullable
-              as List<IrsStudentClass>,
-      availableTeachers: null == availableTeachers
-          ? _value.availableTeachers
-          : availableTeachers // ignore: cast_nullable_to_non_nullable
-              as List<IrsRealtimeTeacher>,
-      selectedClass: freezed == selectedClass
-          ? _value.selectedClass
-          : selectedClass // ignore: cast_nullable_to_non_nullable
-              as IrsStudentClass?,
-      selectedTeacher: freezed == selectedTeacher
-          ? _value.selectedTeacher
-          : selectedTeacher // ignore: cast_nullable_to_non_nullable
-              as IrsRealtimeTeacher?,
-      currentQuestion: freezed == currentQuestion
-          ? _value.currentQuestion
-          : currentQuestion // ignore: cast_nullable_to_non_nullable
-              as IrsRealtimeQuestion?,
-      isLoading: null == isLoading
-          ? _value.isLoading
-          : isLoading // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isSubmitting: null == isSubmitting
-          ? _value.isSubmitting
-          : isSubmitting // ignore: cast_nullable_to_non_nullable
-              as bool,
-      error: freezed == error
-          ? _value.error
-          : error // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
+  int get hashCode {
+    return Object.hash(runtimeType, key, value);
   }
 
   @override
-  @pragma('vm:prefer-inline')
-  $IrsStudentClassCopyWith<$Res>? get selectedClass {
-    if (_value.selectedClass == null) {
-      return null;
-    }
-
-    return $IrsStudentClassCopyWith<$Res>(_value.selectedClass!, (value) {
-      return _then(_value.copyWith(selectedClass: value) as $Val);
-    });
-  }
-
-  @override
-  @pragma('vm:prefer-inline')
-  $IrsRealtimeTeacherCopyWith<$Res>? get selectedTeacher {
-    if (_value.selectedTeacher == null) {
-      return null;
-    }
-
-    return $IrsRealtimeTeacherCopyWith<$Res>(_value.selectedTeacher!, (value) {
-      return _then(_value.copyWith(selectedTeacher: value) as $Val);
-    });
-  }
-
-  @override
-  @pragma('vm:prefer-inline')
-  $IrsRealtimeQuestionCopyWith<$Res>? get currentQuestion {
-    if (_value.currentQuestion == null) {
-      return null;
-    }
-
-    return $IrsRealtimeQuestionCopyWith<$Res>(_value.currentQuestion!, (value) {
-      return _then(_value.copyWith(currentQuestion: value) as $Val);
-    });
+  String toString() {
+    return 'IrsRealtimeOption(key: $key, value: $value)';
   }
 }
 
 /// @nodoc
-abstract class _$$IrsRealtimeStateImplCopyWith<$Res>
-    implements $IrsRealtimeStateCopyWith<$Res> {
-  factory _$$IrsRealtimeStateImplCopyWith(_$IrsRealtimeStateImpl value,
-          $Res Function(_$IrsRealtimeStateImpl) then) =
-      __$$IrsRealtimeStateImplCopyWithImpl<$Res>;
+abstract mixin class _$IrsRealtimeOptionCopyWith<$Res>
+    implements $IrsRealtimeOptionCopyWith<$Res> {
+  factory _$IrsRealtimeOptionCopyWith(
+          _IrsRealtimeOption value, $Res Function(_IrsRealtimeOption) _then) =
+      __$IrsRealtimeOptionCopyWithImpl;
   @override
   @useResult
   $Res call(
-      {List<IrsStudentClass> availableClasses,
-      List<IrsRealtimeTeacher> availableTeachers,
-      IrsStudentClass? selectedClass,
-      IrsRealtimeTeacher? selectedTeacher,
-      IrsRealtimeQuestion? currentQuestion,
-      bool isLoading,
-      bool isSubmitting,
-      String? error});
-
-  @override
-  $IrsStudentClassCopyWith<$Res>? get selectedClass;
-  @override
-  $IrsRealtimeTeacherCopyWith<$Res>? get selectedTeacher;
-  @override
-  $IrsRealtimeQuestionCopyWith<$Res>? get currentQuestion;
+      {@JsonKey(name: 'optKey', fromJson: _parseStringKeyOrEmpty) String key,
+      @JsonKey(name: 'optVal', fromJson: _parseStringKeyOrEmpty) String value});
 }
 
 /// @nodoc
-class __$$IrsRealtimeStateImplCopyWithImpl<$Res>
-    extends _$IrsRealtimeStateCopyWithImpl<$Res, _$IrsRealtimeStateImpl>
-    implements _$$IrsRealtimeStateImplCopyWith<$Res> {
-  __$$IrsRealtimeStateImplCopyWithImpl(_$IrsRealtimeStateImpl _value,
-      $Res Function(_$IrsRealtimeStateImpl) _then)
-      : super(_value, _then);
+class __$IrsRealtimeOptionCopyWithImpl<$Res>
+    implements _$IrsRealtimeOptionCopyWith<$Res> {
+  __$IrsRealtimeOptionCopyWithImpl(this._self, this._then);
 
-  @pragma('vm:prefer-inline')
+  final _IrsRealtimeOption _self;
+  final $Res Function(_IrsRealtimeOption) _then;
+
+  /// Create a copy of IrsRealtimeOption
+  /// with the given fields replaced by the non-null parameter values.
   @override
+  @pragma('vm:prefer-inline')
   $Res call({
-    Object? availableClasses = null,
-    Object? availableTeachers = null,
-    Object? selectedClass = freezed,
-    Object? selectedTeacher = freezed,
-    Object? currentQuestion = freezed,
-    Object? isLoading = null,
-    Object? isSubmitting = null,
-    Object? error = freezed,
+    Object? key = null,
+    Object? value = null,
   }) {
-    return _then(_$IrsRealtimeStateImpl(
-      availableClasses: null == availableClasses
-          ? _value._availableClasses
-          : availableClasses // ignore: cast_nullable_to_non_nullable
-              as List<IrsStudentClass>,
-      availableTeachers: null == availableTeachers
-          ? _value._availableTeachers
-          : availableTeachers // ignore: cast_nullable_to_non_nullable
-              as List<IrsRealtimeTeacher>,
-      selectedClass: freezed == selectedClass
-          ? _value.selectedClass
-          : selectedClass // ignore: cast_nullable_to_non_nullable
-              as IrsStudentClass?,
-      selectedTeacher: freezed == selectedTeacher
-          ? _value.selectedTeacher
-          : selectedTeacher // ignore: cast_nullable_to_non_nullable
-              as IrsRealtimeTeacher?,
-      currentQuestion: freezed == currentQuestion
-          ? _value.currentQuestion
-          : currentQuestion // ignore: cast_nullable_to_non_nullable
-              as IrsRealtimeQuestion?,
-      isLoading: null == isLoading
-          ? _value.isLoading
-          : isLoading // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isSubmitting: null == isSubmitting
-          ? _value.isSubmitting
-          : isSubmitting // ignore: cast_nullable_to_non_nullable
-              as bool,
-      error: freezed == error
-          ? _value.error
-          : error // ignore: cast_nullable_to_non_nullable
-              as String?,
+    return _then(_IrsRealtimeOption(
+      key: null == key
+          ? _self.key
+          : key // ignore: cast_nullable_to_non_nullable
+              as String,
+      value: null == value
+          ? _self.value
+          : value // ignore: cast_nullable_to_non_nullable
+              as String,
     ));
   }
 }
 
 /// @nodoc
+mixin _$IrsRealtimeState {
+  List<IrsStudentClass> get availableClasses;
+  List<IrsRealtimeTeacher> get availableTeachers;
+  IrsStudentClass? get selectedClass;
+  IrsRealtimeTeacher? get selectedTeacher;
+  IrsRealtimeQuestion? get currentQuestion;
+  bool get isLoading;
+  bool get isSubmitting;
+  String? get error;
 
-class _$IrsRealtimeStateImpl implements _IrsRealtimeState {
-  const _$IrsRealtimeStateImpl(
-      {final List<IrsStudentClass> availableClasses = const [],
-      final List<IrsRealtimeTeacher> availableTeachers = const [],
+  /// Create a copy of IrsRealtimeState
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $IrsRealtimeStateCopyWith<IrsRealtimeState> get copyWith =>
+      _$IrsRealtimeStateCopyWithImpl<IrsRealtimeState>(
+          this as IrsRealtimeState, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    final _this = this as IrsRealtimeState;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is IrsRealtimeState &&
+            const DeepCollectionEquality()
+                .equals(other.availableClasses, _this.availableClasses) &&
+            const DeepCollectionEquality()
+                .equals(other.availableTeachers, _this.availableTeachers) &&
+            (identical(other.selectedClass, _this.selectedClass) ||
+                other.selectedClass == _this.selectedClass) &&
+            (identical(other.selectedTeacher, _this.selectedTeacher) ||
+                other.selectedTeacher == _this.selectedTeacher) &&
+            (identical(other.currentQuestion, _this.currentQuestion) ||
+                other.currentQuestion == _this.currentQuestion) &&
+            (identical(other.isLoading, _this.isLoading) ||
+                other.isLoading == _this.isLoading) &&
+            (identical(other.isSubmitting, _this.isSubmitting) ||
+                other.isSubmitting == _this.isSubmitting) &&
+            (identical(other.error, _this.error) ||
+                other.error == _this.error));
+  }
+
+  @override
+  int get hashCode {
+    final _this = this as IrsRealtimeState;
+    return Object.hash(
+        runtimeType,
+        const DeepCollectionEquality().hash(_this.availableClasses),
+        const DeepCollectionEquality().hash(_this.availableTeachers),
+        _this.selectedClass,
+        _this.selectedTeacher,
+        _this.currentQuestion,
+        _this.isLoading,
+        _this.isSubmitting,
+        _this.error);
+  }
+
+  @override
+  String toString() {
+    final _this = this as IrsRealtimeState;
+    return 'IrsRealtimeState(availableClasses: ${_this.availableClasses}, availableTeachers: ${_this.availableTeachers}, selectedClass: ${_this.selectedClass}, selectedTeacher: ${_this.selectedTeacher}, currentQuestion: ${_this.currentQuestion}, isLoading: ${_this.isLoading}, isSubmitting: ${_this.isSubmitting}, error: ${_this.error})';
+  }
+}
+
+/// @nodoc
+abstract mixin class $IrsRealtimeStateCopyWith<$Res> {
+  factory $IrsRealtimeStateCopyWith(
+          IrsRealtimeState value, $Res Function(IrsRealtimeState) _then) =
+      _$IrsRealtimeStateCopyWithImpl;
+  @useResult
+  $Res call(
+      {List<IrsStudentClass> availableClasses,
+      List<IrsRealtimeTeacher> availableTeachers,
+      IrsStudentClass? selectedClass,
+      IrsRealtimeTeacher? selectedTeacher,
+      IrsRealtimeQuestion? currentQuestion,
+      bool isLoading,
+      bool isSubmitting,
+      String? error});
+
+  $IrsStudentClassCopyWith<$Res>? get selectedClass;
+  $IrsRealtimeTeacherCopyWith<$Res>? get selectedTeacher;
+  $IrsRealtimeQuestionCopyWith<$Res>? get currentQuestion;
+}
+
+/// @nodoc
+class _$IrsRealtimeStateCopyWithImpl<$Res>
+    implements $IrsRealtimeStateCopyWith<$Res> {
+  _$IrsRealtimeStateCopyWithImpl(this._self, this._then);
+
+  final IrsRealtimeState _self;
+  final $Res Function(IrsRealtimeState) _then;
+
+  /// Create a copy of IrsRealtimeState
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? availableClasses = null,
+    Object? availableTeachers = null,
+    Object? selectedClass = freezed,
+    Object? selectedTeacher = freezed,
+    Object? currentQuestion = freezed,
+    Object? isLoading = null,
+    Object? isSubmitting = null,
+    Object? error = freezed,
+  }) {
+    return _then(IrsRealtimeState(
+      availableClasses: null == availableClasses
+          ? _self.availableClasses
+          : availableClasses // ignore: cast_nullable_to_non_nullable
+              as List<IrsStudentClass>,
+      availableTeachers: null == availableTeachers
+          ? _self.availableTeachers
+          : availableTeachers // ignore: cast_nullable_to_non_nullable
+              as List<IrsRealtimeTeacher>,
+      selectedClass: freezed == selectedClass
+          ? _self.selectedClass
+          : selectedClass // ignore: cast_nullable_to_non_nullable
+              as IrsStudentClass?,
+      selectedTeacher: freezed == selectedTeacher
+          ? _self.selectedTeacher
+          : selectedTeacher // ignore: cast_nullable_to_non_nullable
+              as IrsRealtimeTeacher?,
+      currentQuestion: freezed == currentQuestion
+          ? _self.currentQuestion
+          : currentQuestion // ignore: cast_nullable_to_non_nullable
+              as IrsRealtimeQuestion?,
+      isLoading: null == isLoading
+          ? _self.isLoading
+          : isLoading // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isSubmitting: null == isSubmitting
+          ? _self.isSubmitting
+          : isSubmitting // ignore: cast_nullable_to_non_nullable
+              as bool,
+      error: freezed == error
+          ? _self.error
+          : error // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
+
+  /// Create a copy of IrsRealtimeState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $IrsStudentClassCopyWith<$Res>? get selectedClass {
+    if (_self.selectedClass == null) {
+      return null;
+    }
+
+    return $IrsStudentClassCopyWith<$Res>(_self.selectedClass!, (value) {
+      return _then(_self.copyWith(selectedClass: value));
+    });
+  }
+
+  /// Create a copy of IrsRealtimeState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $IrsRealtimeTeacherCopyWith<$Res>? get selectedTeacher {
+    if (_self.selectedTeacher == null) {
+      return null;
+    }
+
+    return $IrsRealtimeTeacherCopyWith<$Res>(_self.selectedTeacher!, (value) {
+      return _then(_self.copyWith(selectedTeacher: value));
+    });
+  }
+
+  /// Create a copy of IrsRealtimeState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $IrsRealtimeQuestionCopyWith<$Res>? get currentQuestion {
+    if (_self.currentQuestion == null) {
+      return null;
+    }
+
+    return $IrsRealtimeQuestionCopyWith<$Res>(_self.currentQuestion!, (value) {
+      return _then(_self.copyWith(currentQuestion: value));
+    });
+  }
+}
+
+/// Adds pattern-matching-related methods to [IrsRealtimeState].
+extension IrsRealtimeStatePatterns on IrsRealtimeState {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_IrsRealtimeState value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeState() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_IrsRealtimeState value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeState():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_IrsRealtimeState value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeState() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            List<IrsStudentClass> availableClasses,
+            List<IrsRealtimeTeacher> availableTeachers,
+            IrsStudentClass? selectedClass,
+            IrsRealtimeTeacher? selectedTeacher,
+            IrsRealtimeQuestion? currentQuestion,
+            bool isLoading,
+            bool isSubmitting,
+            String? error)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeState() when $default != null:
+        return $default(
+            _that.availableClasses,
+            _that.availableTeachers,
+            _that.selectedClass,
+            _that.selectedTeacher,
+            _that.currentQuestion,
+            _that.isLoading,
+            _that.isSubmitting,
+            _that.error);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            List<IrsStudentClass> availableClasses,
+            List<IrsRealtimeTeacher> availableTeachers,
+            IrsStudentClass? selectedClass,
+            IrsRealtimeTeacher? selectedTeacher,
+            IrsRealtimeQuestion? currentQuestion,
+            bool isLoading,
+            bool isSubmitting,
+            String? error)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeState():
+        return $default(
+            _that.availableClasses,
+            _that.availableTeachers,
+            _that.selectedClass,
+            _that.selectedTeacher,
+            _that.currentQuestion,
+            _that.isLoading,
+            _that.isSubmitting,
+            _that.error);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            List<IrsStudentClass> availableClasses,
+            List<IrsRealtimeTeacher> availableTeachers,
+            IrsStudentClass? selectedClass,
+            IrsRealtimeTeacher? selectedTeacher,
+            IrsRealtimeQuestion? currentQuestion,
+            bool isLoading,
+            bool isSubmitting,
+            String? error)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeState() when $default != null:
+        return $default(
+            _that.availableClasses,
+            _that.availableTeachers,
+            _that.selectedClass,
+            _that.selectedTeacher,
+            _that.currentQuestion,
+            _that.isLoading,
+            _that.isSubmitting,
+            _that.error);
+      case _:
+        return null;
+    }
+  }
+}
+
+/// @nodoc
+
+class _IrsRealtimeState implements IrsRealtimeState {
+  const _IrsRealtimeState(
+      {List<IrsStudentClass> availableClasses = const [],
+      List<IrsRealtimeTeacher> availableTeachers = const [],
       this.selectedClass,
       this.selectedTeacher,
       this.currentQuestion,
@@ -5692,20 +9361,23 @@ class _$IrsRealtimeStateImpl implements _IrsRealtimeState {
   @override
   final String? error;
 
+  /// Create a copy of IrsRealtimeState
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'IrsRealtimeState(availableClasses: $availableClasses, availableTeachers: $availableTeachers, selectedClass: $selectedClass, selectedTeacher: $selectedTeacher, currentQuestion: $currentQuestion, isLoading: $isLoading, isSubmitting: $isSubmitting, error: $error)';
-  }
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$IrsRealtimeStateCopyWith<_IrsRealtimeState> get copyWith =>
+      __$IrsRealtimeStateCopyWithImpl<_IrsRealtimeState>(this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$IrsRealtimeStateImpl &&
+            other is _IrsRealtimeState &&
             const DeepCollectionEquality()
-                .equals(other._availableClasses, _availableClasses) &&
+                .equals(other.availableClasses, _availableClasses) &&
             const DeepCollectionEquality()
-                .equals(other._availableTeachers, _availableTeachers) &&
+                .equals(other.availableTeachers, _availableTeachers) &&
             (identical(other.selectedClass, selectedClass) ||
                 other.selectedClass == selectedClass) &&
             (identical(other.selectedTeacher, selectedTeacher) ||
@@ -5720,60 +9392,150 @@ class _$IrsRealtimeStateImpl implements _IrsRealtimeState {
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      const DeepCollectionEquality().hash(_availableClasses),
-      const DeepCollectionEquality().hash(_availableTeachers),
-      selectedClass,
-      selectedTeacher,
-      currentQuestion,
-      isLoading,
-      isSubmitting,
-      error);
+  int get hashCode {
+    return Object.hash(
+        runtimeType,
+        const DeepCollectionEquality().hash(_availableClasses),
+        const DeepCollectionEquality().hash(_availableTeachers),
+        selectedClass,
+        selectedTeacher,
+        currentQuestion,
+        isLoading,
+        isSubmitting,
+        error);
+  }
 
-  @JsonKey(ignore: true)
+  @override
+  String toString() {
+    return 'IrsRealtimeState(availableClasses: $availableClasses, availableTeachers: $availableTeachers, selectedClass: $selectedClass, selectedTeacher: $selectedTeacher, currentQuestion: $currentQuestion, isLoading: $isLoading, isSubmitting: $isSubmitting, error: $error)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$IrsRealtimeStateCopyWith<$Res>
+    implements $IrsRealtimeStateCopyWith<$Res> {
+  factory _$IrsRealtimeStateCopyWith(
+          _IrsRealtimeState value, $Res Function(_IrsRealtimeState) _then) =
+      __$IrsRealtimeStateCopyWithImpl;
+  @override
+  @useResult
+  $Res call(
+      {List<IrsStudentClass> availableClasses,
+      List<IrsRealtimeTeacher> availableTeachers,
+      IrsStudentClass? selectedClass,
+      IrsRealtimeTeacher? selectedTeacher,
+      IrsRealtimeQuestion? currentQuestion,
+      bool isLoading,
+      bool isSubmitting,
+      String? error});
+
+  @override
+  $IrsStudentClassCopyWith<$Res>? get selectedClass;
+  @override
+  $IrsRealtimeTeacherCopyWith<$Res>? get selectedTeacher;
+  @override
+  $IrsRealtimeQuestionCopyWith<$Res>? get currentQuestion;
+}
+
+/// @nodoc
+class __$IrsRealtimeStateCopyWithImpl<$Res>
+    implements _$IrsRealtimeStateCopyWith<$Res> {
+  __$IrsRealtimeStateCopyWithImpl(this._self, this._then);
+
+  final _IrsRealtimeState _self;
+  final $Res Function(_IrsRealtimeState) _then;
+
+  /// Create a copy of IrsRealtimeState
+  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  _$$IrsRealtimeStateImplCopyWith<_$IrsRealtimeStateImpl> get copyWith =>
-      __$$IrsRealtimeStateImplCopyWithImpl<_$IrsRealtimeStateImpl>(
-          this, _$identity);
-}
+  $Res call({
+    Object? availableClasses = null,
+    Object? availableTeachers = null,
+    Object? selectedClass = freezed,
+    Object? selectedTeacher = freezed,
+    Object? currentQuestion = freezed,
+    Object? isLoading = null,
+    Object? isSubmitting = null,
+    Object? error = freezed,
+  }) {
+    return _then(_IrsRealtimeState(
+      availableClasses: null == availableClasses
+          ? _self._availableClasses
+          : availableClasses // ignore: cast_nullable_to_non_nullable
+              as List<IrsStudentClass>,
+      availableTeachers: null == availableTeachers
+          ? _self._availableTeachers
+          : availableTeachers // ignore: cast_nullable_to_non_nullable
+              as List<IrsRealtimeTeacher>,
+      selectedClass: freezed == selectedClass
+          ? _self.selectedClass
+          : selectedClass // ignore: cast_nullable_to_non_nullable
+              as IrsStudentClass?,
+      selectedTeacher: freezed == selectedTeacher
+          ? _self.selectedTeacher
+          : selectedTeacher // ignore: cast_nullable_to_non_nullable
+              as IrsRealtimeTeacher?,
+      currentQuestion: freezed == currentQuestion
+          ? _self.currentQuestion
+          : currentQuestion // ignore: cast_nullable_to_non_nullable
+              as IrsRealtimeQuestion?,
+      isLoading: null == isLoading
+          ? _self.isLoading
+          : isLoading // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isSubmitting: null == isSubmitting
+          ? _self.isSubmitting
+          : isSubmitting // ignore: cast_nullable_to_non_nullable
+              as bool,
+      error: freezed == error
+          ? _self.error
+          : error // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
 
-abstract class _IrsRealtimeState implements IrsRealtimeState {
-  const factory _IrsRealtimeState(
-      {final List<IrsStudentClass> availableClasses,
-      final List<IrsRealtimeTeacher> availableTeachers,
-      final IrsStudentClass? selectedClass,
-      final IrsRealtimeTeacher? selectedTeacher,
-      final IrsRealtimeQuestion? currentQuestion,
-      final bool isLoading,
-      final bool isSubmitting,
-      final String? error}) = _$IrsRealtimeStateImpl;
+  /// Create a copy of IrsRealtimeState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $IrsStudentClassCopyWith<$Res>? get selectedClass {
+    if (_self.selectedClass == null) {
+      return null;
+    }
 
-  @override
-  List<IrsStudentClass> get availableClasses;
-  @override
-  List<IrsRealtimeTeacher> get availableTeachers;
-  @override
-  IrsStudentClass? get selectedClass;
-  @override
-  IrsRealtimeTeacher? get selectedTeacher;
-  @override
-  IrsRealtimeQuestion? get currentQuestion;
-  @override
-  bool get isLoading;
-  @override
-  bool get isSubmitting;
-  @override
-  String? get error;
-  @override
-  @JsonKey(ignore: true)
-  _$$IrsRealtimeStateImplCopyWith<_$IrsRealtimeStateImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
+    return $IrsStudentClassCopyWith<$Res>(_self.selectedClass!, (value) {
+      return _then(_self.copyWith(selectedClass: value));
+    });
+  }
 
-IrsRealtimeTeacher _$IrsRealtimeTeacherFromJson(Map<String, dynamic> json) {
-  return _IrsRealtimeTeacher.fromJson(json);
+  /// Create a copy of IrsRealtimeState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $IrsRealtimeTeacherCopyWith<$Res>? get selectedTeacher {
+    if (_self.selectedTeacher == null) {
+      return null;
+    }
+
+    return $IrsRealtimeTeacherCopyWith<$Res>(_self.selectedTeacher!, (value) {
+      return _then(_self.copyWith(selectedTeacher: value));
+    });
+  }
+
+  /// Create a copy of IrsRealtimeState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $IrsRealtimeQuestionCopyWith<$Res>? get currentQuestion {
+    if (_self.currentQuestion == null) {
+      return null;
+    }
+
+    return $IrsRealtimeQuestionCopyWith<$Res>(_self.currentQuestion!, (value) {
+      return _then(_self.copyWith(currentQuestion: value));
+    });
+  }
 }
 
 /// @nodoc
@@ -5782,90 +9544,62 @@ mixin _$IrsRealtimeTeacher {
       name: 'teacherNo',
       readValue: _readTeacherId,
       fromJson: _parseStringKeyOrEmpty)
-  String get id => throw _privateConstructorUsedError;
+  String get id;
   @JsonKey(
       name: 'teacherName',
       readValue: _readTeacherName,
       fromJson: _parseStringKeyOrEmpty)
-  String get name => throw _privateConstructorUsedError;
+  String get name;
   @JsonKey(name: 'teafenam', fromJson: _parseStringKey)
-  String? get englishName => throw _privateConstructorUsedError;
+  String? get englishName;
   @JsonKey(name: 'seqno', fromJson: _parseStringKey)
-  String? get seqno => throw _privateConstructorUsedError;
+  String? get seqno;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $IrsRealtimeTeacherCopyWith<IrsRealtimeTeacher> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $IrsRealtimeTeacherCopyWith<$Res> {
-  factory $IrsRealtimeTeacherCopyWith(
-          IrsRealtimeTeacher value, $Res Function(IrsRealtimeTeacher) then) =
-      _$IrsRealtimeTeacherCopyWithImpl<$Res, IrsRealtimeTeacher>;
-  @useResult
-  $Res call(
-      {@JsonKey(
-          name: 'teacherNo',
-          readValue: _readTeacherId,
-          fromJson: _parseStringKeyOrEmpty)
-      String id,
-      @JsonKey(
-          name: 'teacherName',
-          readValue: _readTeacherName,
-          fromJson: _parseStringKeyOrEmpty)
-      String name,
-      @JsonKey(name: 'teafenam', fromJson: _parseStringKey) String? englishName,
-      @JsonKey(name: 'seqno', fromJson: _parseStringKey) String? seqno});
-}
-
-/// @nodoc
-class _$IrsRealtimeTeacherCopyWithImpl<$Res, $Val extends IrsRealtimeTeacher>
-    implements $IrsRealtimeTeacherCopyWith<$Res> {
-  _$IrsRealtimeTeacherCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of IrsRealtimeTeacher
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $IrsRealtimeTeacherCopyWith<IrsRealtimeTeacher> get copyWith =>
+      _$IrsRealtimeTeacherCopyWithImpl<IrsRealtimeTeacher>(
+          this as IrsRealtimeTeacher, _$identity);
+
+  /// Serializes this IrsRealtimeTeacher to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? id = null,
-    Object? name = null,
-    Object? englishName = freezed,
-    Object? seqno = freezed,
-  }) {
-    return _then(_value.copyWith(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      name: null == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
-              as String,
-      englishName: freezed == englishName
-          ? _value.englishName
-          : englishName // ignore: cast_nullable_to_non_nullable
-              as String?,
-      seqno: freezed == seqno
-          ? _value.seqno
-          : seqno // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as IrsRealtimeTeacher;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is IrsRealtimeTeacher &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            (identical(other.name, _this.name) || other.name == _this.name) &&
+            (identical(other.englishName, _this.englishName) ||
+                other.englishName == _this.englishName) &&
+            (identical(other.seqno, _this.seqno) ||
+                other.seqno == _this.seqno));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as IrsRealtimeTeacher;
+    return Object.hash(
+        runtimeType, _this.id, _this.name, _this.englishName, _this.seqno);
+  }
+
+  @override
+  String toString() {
+    final _this = this as IrsRealtimeTeacher;
+    return 'IrsRealtimeTeacher(id: ${_this.id}, name: ${_this.name}, englishName: ${_this.englishName}, seqno: ${_this.seqno})';
   }
 }
 
 /// @nodoc
-abstract class _$$IrsRealtimeTeacherImplCopyWith<$Res>
-    implements $IrsRealtimeTeacherCopyWith<$Res> {
-  factory _$$IrsRealtimeTeacherImplCopyWith(_$IrsRealtimeTeacherImpl value,
-          $Res Function(_$IrsRealtimeTeacherImpl) then) =
-      __$$IrsRealtimeTeacherImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $IrsRealtimeTeacherCopyWith<$Res> {
+  factory $IrsRealtimeTeacherCopyWith(
+          IrsRealtimeTeacher value, $Res Function(IrsRealtimeTeacher) _then) =
+      _$IrsRealtimeTeacherCopyWithImpl;
   @useResult
   $Res call(
       {@JsonKey(
@@ -5883,13 +9617,15 @@ abstract class _$$IrsRealtimeTeacherImplCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$IrsRealtimeTeacherImplCopyWithImpl<$Res>
-    extends _$IrsRealtimeTeacherCopyWithImpl<$Res, _$IrsRealtimeTeacherImpl>
-    implements _$$IrsRealtimeTeacherImplCopyWith<$Res> {
-  __$$IrsRealtimeTeacherImplCopyWithImpl(_$IrsRealtimeTeacherImpl _value,
-      $Res Function(_$IrsRealtimeTeacherImpl) _then)
-      : super(_value, _then);
+class _$IrsRealtimeTeacherCopyWithImpl<$Res>
+    implements $IrsRealtimeTeacherCopyWith<$Res> {
+  _$IrsRealtimeTeacherCopyWithImpl(this._self, this._then);
 
+  final IrsRealtimeTeacher _self;
+  final $Res Function(IrsRealtimeTeacher) _then;
+
+  /// Create a copy of IrsRealtimeTeacher
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -5898,31 +9634,230 @@ class __$$IrsRealtimeTeacherImplCopyWithImpl<$Res>
     Object? englishName = freezed,
     Object? seqno = freezed,
   }) {
-    return _then(_$IrsRealtimeTeacherImpl(
+    return _then(IrsRealtimeTeacher(
       id: null == id
-          ? _value.id
+          ? _self.id
           : id // ignore: cast_nullable_to_non_nullable
               as String,
       name: null == name
-          ? _value.name
+          ? _self.name
           : name // ignore: cast_nullable_to_non_nullable
               as String,
       englishName: freezed == englishName
-          ? _value.englishName
+          ? _self.englishName
           : englishName // ignore: cast_nullable_to_non_nullable
               as String?,
       seqno: freezed == seqno
-          ? _value.seqno
+          ? _self.seqno
           : seqno // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [IrsRealtimeTeacher].
+extension IrsRealtimeTeacherPatterns on IrsRealtimeTeacher {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_IrsRealtimeTeacher value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeTeacher() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_IrsRealtimeTeacher value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeTeacher():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_IrsRealtimeTeacher value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeTeacher() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            @JsonKey(
+                name: 'teacherNo',
+                readValue: _readTeacherId,
+                fromJson: _parseStringKeyOrEmpty)
+            String id,
+            @JsonKey(
+                name: 'teacherName',
+                readValue: _readTeacherName,
+                fromJson: _parseStringKeyOrEmpty)
+            String name,
+            @JsonKey(name: 'teafenam', fromJson: _parseStringKey)
+            String? englishName,
+            @JsonKey(name: 'seqno', fromJson: _parseStringKey) String? seqno)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeTeacher() when $default != null:
+        return $default(_that.id, _that.name, _that.englishName, _that.seqno);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            @JsonKey(
+                name: 'teacherNo',
+                readValue: _readTeacherId,
+                fromJson: _parseStringKeyOrEmpty)
+            String id,
+            @JsonKey(
+                name: 'teacherName',
+                readValue: _readTeacherName,
+                fromJson: _parseStringKeyOrEmpty)
+            String name,
+            @JsonKey(name: 'teafenam', fromJson: _parseStringKey)
+            String? englishName,
+            @JsonKey(name: 'seqno', fromJson: _parseStringKey) String? seqno)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeTeacher():
+        return $default(_that.id, _that.name, _that.englishName, _that.seqno);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            @JsonKey(
+                name: 'teacherNo',
+                readValue: _readTeacherId,
+                fromJson: _parseStringKeyOrEmpty)
+            String id,
+            @JsonKey(
+                name: 'teacherName',
+                readValue: _readTeacherName,
+                fromJson: _parseStringKeyOrEmpty)
+            String name,
+            @JsonKey(name: 'teafenam', fromJson: _parseStringKey)
+            String? englishName,
+            @JsonKey(name: 'seqno', fromJson: _parseStringKey) String? seqno)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeTeacher() when $default != null:
+        return $default(_that.id, _that.name, _that.englishName, _that.seqno);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$IrsRealtimeTeacherImpl extends _IrsRealtimeTeacher {
-  const _$IrsRealtimeTeacherImpl(
+class _IrsRealtimeTeacher extends IrsRealtimeTeacher {
+  const _IrsRealtimeTeacher(
       {@JsonKey(
           name: 'teacherNo',
           readValue: _readTeacherId,
@@ -5936,9 +9871,8 @@ class _$IrsRealtimeTeacherImpl extends _IrsRealtimeTeacher {
       @JsonKey(name: 'teafenam', fromJson: _parseStringKey) this.englishName,
       @JsonKey(name: 'seqno', fromJson: _parseStringKey) this.seqno})
       : super._();
-
-  factory _$IrsRealtimeTeacherImpl.fromJson(Map<String, dynamic> json) =>
-      _$$IrsRealtimeTeacherImplFromJson(json);
+  factory _IrsRealtimeTeacher.fromJson(Map<String, dynamic> json) =>
+      _$IrsRealtimeTeacherFromJson(json);
 
   @override
   @JsonKey(
@@ -5959,16 +9893,26 @@ class _$IrsRealtimeTeacherImpl extends _IrsRealtimeTeacher {
   @JsonKey(name: 'seqno', fromJson: _parseStringKey)
   final String? seqno;
 
+  /// Create a copy of IrsRealtimeTeacher
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'IrsRealtimeTeacher(id: $id, name: $name, englishName: $englishName, seqno: $seqno)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$IrsRealtimeTeacherCopyWith<_IrsRealtimeTeacher> get copyWith =>
+      __$IrsRealtimeTeacherCopyWithImpl<_IrsRealtimeTeacher>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$IrsRealtimeTeacherToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$IrsRealtimeTeacherImpl &&
+            other is _IrsRealtimeTeacher &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.englishName, englishName) ||
@@ -5976,163 +9920,146 @@ class _$IrsRealtimeTeacherImpl extends _IrsRealtimeTeacher {
             (identical(other.seqno, seqno) || other.seqno == seqno));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, id, name, englishName, seqno);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$IrsRealtimeTeacherImplCopyWith<_$IrsRealtimeTeacherImpl> get copyWith =>
-      __$$IrsRealtimeTeacherImplCopyWithImpl<_$IrsRealtimeTeacherImpl>(
-          this, _$identity);
+  int get hashCode {
+    return Object.hash(runtimeType, id, name, englishName, seqno);
+  }
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$IrsRealtimeTeacherImplToJson(
-      this,
-    );
+  String toString() {
+    return 'IrsRealtimeTeacher(id: $id, name: $name, englishName: $englishName, seqno: $seqno)';
   }
 }
 
-abstract class _IrsRealtimeTeacher extends IrsRealtimeTeacher {
-  const factory _IrsRealtimeTeacher(
+/// @nodoc
+abstract mixin class _$IrsRealtimeTeacherCopyWith<$Res>
+    implements $IrsRealtimeTeacherCopyWith<$Res> {
+  factory _$IrsRealtimeTeacherCopyWith(
+          _IrsRealtimeTeacher value, $Res Function(_IrsRealtimeTeacher) _then) =
+      __$IrsRealtimeTeacherCopyWithImpl;
+  @override
+  @useResult
+  $Res call(
       {@JsonKey(
           name: 'teacherNo',
           readValue: _readTeacherId,
           fromJson: _parseStringKeyOrEmpty)
-      final String id,
+      String id,
       @JsonKey(
           name: 'teacherName',
           readValue: _readTeacherName,
           fromJson: _parseStringKeyOrEmpty)
-      final String name,
-      @JsonKey(name: 'teafenam', fromJson: _parseStringKey)
-      final String? englishName,
-      @JsonKey(name: 'seqno', fromJson: _parseStringKey)
-      final String? seqno}) = _$IrsRealtimeTeacherImpl;
-  const _IrsRealtimeTeacher._() : super._();
-
-  factory _IrsRealtimeTeacher.fromJson(Map<String, dynamic> json) =
-      _$IrsRealtimeTeacherImpl.fromJson;
-
-  @override
-  @JsonKey(
-      name: 'teacherNo',
-      readValue: _readTeacherId,
-      fromJson: _parseStringKeyOrEmpty)
-  String get id;
-  @override
-  @JsonKey(
-      name: 'teacherName',
-      readValue: _readTeacherName,
-      fromJson: _parseStringKeyOrEmpty)
-  String get name;
-  @override
-  @JsonKey(name: 'teafenam', fromJson: _parseStringKey)
-  String? get englishName;
-  @override
-  @JsonKey(name: 'seqno', fromJson: _parseStringKey)
-  String? get seqno;
-  @override
-  @JsonKey(ignore: true)
-  _$$IrsRealtimeTeacherImplCopyWith<_$IrsRealtimeTeacherImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-IrsRealtimeSubmitRequest _$IrsRealtimeSubmitRequestFromJson(
-    Map<String, dynamic> json) {
-  return _IrsRealtimeSubmitRequest.fromJson(json);
+      String name,
+      @JsonKey(name: 'teafenam', fromJson: _parseStringKey) String? englishName,
+      @JsonKey(name: 'seqno', fromJson: _parseStringKey) String? seqno});
 }
 
 /// @nodoc
-mixin _$IrsRealtimeSubmitRequest {
-  String get classId => throw _privateConstructorUsedError;
-  String get studentId => throw _privateConstructorUsedError;
-  String get teacherNo => throw _privateConstructorUsedError;
-  String get secno => throw _privateConstructorUsedError;
-  String get username => throw _privateConstructorUsedError;
-  List<IrsRealtimeAnswer> get answers => throw _privateConstructorUsedError;
+class __$IrsRealtimeTeacherCopyWithImpl<$Res>
+    implements _$IrsRealtimeTeacherCopyWith<$Res> {
+  __$IrsRealtimeTeacherCopyWithImpl(this._self, this._then);
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $IrsRealtimeSubmitRequestCopyWith<IrsRealtimeSubmitRequest> get copyWith =>
-      throw _privateConstructorUsedError;
-}
+  final _IrsRealtimeTeacher _self;
+  final $Res Function(_IrsRealtimeTeacher) _then;
 
-/// @nodoc
-abstract class $IrsRealtimeSubmitRequestCopyWith<$Res> {
-  factory $IrsRealtimeSubmitRequestCopyWith(IrsRealtimeSubmitRequest value,
-          $Res Function(IrsRealtimeSubmitRequest) then) =
-      _$IrsRealtimeSubmitRequestCopyWithImpl<$Res, IrsRealtimeSubmitRequest>;
-  @useResult
-  $Res call(
-      {String classId,
-      String studentId,
-      String teacherNo,
-      String secno,
-      String username,
-      List<IrsRealtimeAnswer> answers});
-}
-
-/// @nodoc
-class _$IrsRealtimeSubmitRequestCopyWithImpl<$Res,
-        $Val extends IrsRealtimeSubmitRequest>
-    implements $IrsRealtimeSubmitRequestCopyWith<$Res> {
-  _$IrsRealtimeSubmitRequestCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of IrsRealtimeTeacher
+  /// with the given fields replaced by the non-null parameter values.
+  @override
   @pragma('vm:prefer-inline')
-  @override
   $Res call({
-    Object? classId = null,
-    Object? studentId = null,
-    Object? teacherNo = null,
-    Object? secno = null,
-    Object? username = null,
-    Object? answers = null,
+    Object? id = null,
+    Object? name = null,
+    Object? englishName = freezed,
+    Object? seqno = freezed,
   }) {
-    return _then(_value.copyWith(
-      classId: null == classId
-          ? _value.classId
-          : classId // ignore: cast_nullable_to_non_nullable
+    return _then(_IrsRealtimeTeacher(
+      id: null == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
               as String,
-      studentId: null == studentId
-          ? _value.studentId
-          : studentId // ignore: cast_nullable_to_non_nullable
+      name: null == name
+          ? _self.name
+          : name // ignore: cast_nullable_to_non_nullable
               as String,
-      teacherNo: null == teacherNo
-          ? _value.teacherNo
-          : teacherNo // ignore: cast_nullable_to_non_nullable
-              as String,
-      secno: null == secno
-          ? _value.secno
-          : secno // ignore: cast_nullable_to_non_nullable
-              as String,
-      username: null == username
-          ? _value.username
-          : username // ignore: cast_nullable_to_non_nullable
-              as String,
-      answers: null == answers
-          ? _value.answers
-          : answers // ignore: cast_nullable_to_non_nullable
-              as List<IrsRealtimeAnswer>,
-    ) as $Val);
+      englishName: freezed == englishName
+          ? _self.englishName
+          : englishName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      seqno: freezed == seqno
+          ? _self.seqno
+          : seqno // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
   }
 }
 
 /// @nodoc
-abstract class _$$IrsRealtimeSubmitRequestImplCopyWith<$Res>
-    implements $IrsRealtimeSubmitRequestCopyWith<$Res> {
-  factory _$$IrsRealtimeSubmitRequestImplCopyWith(
-          _$IrsRealtimeSubmitRequestImpl value,
-          $Res Function(_$IrsRealtimeSubmitRequestImpl) then) =
-      __$$IrsRealtimeSubmitRequestImplCopyWithImpl<$Res>;
+mixin _$IrsRealtimeSubmitRequest {
+  String get classId;
+  String get studentId;
+  String get teacherNo;
+  String get secno;
+  String get username;
+  List<IrsRealtimeAnswer> get answers;
+
+  /// Create a copy of IrsRealtimeSubmitRequest
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $IrsRealtimeSubmitRequestCopyWith<IrsRealtimeSubmitRequest> get copyWith =>
+      _$IrsRealtimeSubmitRequestCopyWithImpl<IrsRealtimeSubmitRequest>(
+          this as IrsRealtimeSubmitRequest, _$identity);
+
+  /// Serializes this IrsRealtimeSubmitRequest to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
+  bool operator ==(Object other) {
+    final _this = this as IrsRealtimeSubmitRequest;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is IrsRealtimeSubmitRequest &&
+            (identical(other.classId, _this.classId) ||
+                other.classId == _this.classId) &&
+            (identical(other.studentId, _this.studentId) ||
+                other.studentId == _this.studentId) &&
+            (identical(other.teacherNo, _this.teacherNo) ||
+                other.teacherNo == _this.teacherNo) &&
+            (identical(other.secno, _this.secno) ||
+                other.secno == _this.secno) &&
+            (identical(other.username, _this.username) ||
+                other.username == _this.username) &&
+            const DeepCollectionEquality()
+                .equals(other.answers, _this.answers));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as IrsRealtimeSubmitRequest;
+    return Object.hash(
+        runtimeType,
+        _this.classId,
+        _this.studentId,
+        _this.teacherNo,
+        _this.secno,
+        _this.username,
+        const DeepCollectionEquality().hash(_this.answers));
+  }
+
+  @override
+  String toString() {
+    final _this = this as IrsRealtimeSubmitRequest;
+    return 'IrsRealtimeSubmitRequest(classId: ${_this.classId}, studentId: ${_this.studentId}, teacherNo: ${_this.teacherNo}, secno: ${_this.secno}, username: ${_this.username}, answers: ${_this.answers})';
+  }
+}
+
+/// @nodoc
+abstract mixin class $IrsRealtimeSubmitRequestCopyWith<$Res> {
+  factory $IrsRealtimeSubmitRequestCopyWith(IrsRealtimeSubmitRequest value,
+          $Res Function(IrsRealtimeSubmitRequest) _then) =
+      _$IrsRealtimeSubmitRequestCopyWithImpl;
   @useResult
   $Res call(
       {String classId,
@@ -6144,15 +10071,15 @@ abstract class _$$IrsRealtimeSubmitRequestImplCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$IrsRealtimeSubmitRequestImplCopyWithImpl<$Res>
-    extends _$IrsRealtimeSubmitRequestCopyWithImpl<$Res,
-        _$IrsRealtimeSubmitRequestImpl>
-    implements _$$IrsRealtimeSubmitRequestImplCopyWith<$Res> {
-  __$$IrsRealtimeSubmitRequestImplCopyWithImpl(
-      _$IrsRealtimeSubmitRequestImpl _value,
-      $Res Function(_$IrsRealtimeSubmitRequestImpl) _then)
-      : super(_value, _then);
+class _$IrsRealtimeSubmitRequestCopyWithImpl<$Res>
+    implements $IrsRealtimeSubmitRequestCopyWith<$Res> {
+  _$IrsRealtimeSubmitRequestCopyWithImpl(this._self, this._then);
 
+  final IrsRealtimeSubmitRequest _self;
+  final $Res Function(IrsRealtimeSubmitRequest) _then;
+
+  /// Create a copy of IrsRealtimeSubmitRequest
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -6163,49 +10090,214 @@ class __$$IrsRealtimeSubmitRequestImplCopyWithImpl<$Res>
     Object? username = null,
     Object? answers = null,
   }) {
-    return _then(_$IrsRealtimeSubmitRequestImpl(
+    return _then(IrsRealtimeSubmitRequest(
       classId: null == classId
-          ? _value.classId
+          ? _self.classId
           : classId // ignore: cast_nullable_to_non_nullable
               as String,
       studentId: null == studentId
-          ? _value.studentId
+          ? _self.studentId
           : studentId // ignore: cast_nullable_to_non_nullable
               as String,
       teacherNo: null == teacherNo
-          ? _value.teacherNo
+          ? _self.teacherNo
           : teacherNo // ignore: cast_nullable_to_non_nullable
               as String,
       secno: null == secno
-          ? _value.secno
+          ? _self.secno
           : secno // ignore: cast_nullable_to_non_nullable
               as String,
       username: null == username
-          ? _value.username
+          ? _self.username
           : username // ignore: cast_nullable_to_non_nullable
               as String,
       answers: null == answers
-          ? _value._answers
+          ? _self.answers
           : answers // ignore: cast_nullable_to_non_nullable
               as List<IrsRealtimeAnswer>,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [IrsRealtimeSubmitRequest].
+extension IrsRealtimeSubmitRequestPatterns on IrsRealtimeSubmitRequest {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_IrsRealtimeSubmitRequest value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeSubmitRequest() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_IrsRealtimeSubmitRequest value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeSubmitRequest():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_IrsRealtimeSubmitRequest value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeSubmitRequest() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(String classId, String studentId, String teacherNo,
+            String secno, String username, List<IrsRealtimeAnswer> answers)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeSubmitRequest() when $default != null:
+        return $default(_that.classId, _that.studentId, _that.teacherNo,
+            _that.secno, _that.username, _that.answers);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(String classId, String studentId, String teacherNo,
+            String secno, String username, List<IrsRealtimeAnswer> answers)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeSubmitRequest():
+        return $default(_that.classId, _that.studentId, _that.teacherNo,
+            _that.secno, _that.username, _that.answers);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(String classId, String studentId, String teacherNo,
+            String secno, String username, List<IrsRealtimeAnswer> answers)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeSubmitRequest() when $default != null:
+        return $default(_that.classId, _that.studentId, _that.teacherNo,
+            _that.secno, _that.username, _that.answers);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$IrsRealtimeSubmitRequestImpl implements _IrsRealtimeSubmitRequest {
-  const _$IrsRealtimeSubmitRequestImpl(
+class _IrsRealtimeSubmitRequest implements IrsRealtimeSubmitRequest {
+  const _IrsRealtimeSubmitRequest(
       {required this.classId,
       required this.studentId,
       required this.teacherNo,
       required this.secno,
       required this.username,
-      required final List<IrsRealtimeAnswer> answers})
+      required List<IrsRealtimeAnswer> answers})
       : _answers = answers;
-
-  factory _$IrsRealtimeSubmitRequestImpl.fromJson(Map<String, dynamic> json) =>
-      _$$IrsRealtimeSubmitRequestImplFromJson(json);
+  factory _IrsRealtimeSubmitRequest.fromJson(Map<String, dynamic> json) =>
+      _$IrsRealtimeSubmitRequestFromJson(json);
 
   @override
   final String classId;
@@ -6225,16 +10317,27 @@ class _$IrsRealtimeSubmitRequestImpl implements _IrsRealtimeSubmitRequest {
     return EqualUnmodifiableListView(_answers);
   }
 
+  /// Create a copy of IrsRealtimeSubmitRequest
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'IrsRealtimeSubmitRequest(classId: $classId, studentId: $studentId, teacherNo: $teacherNo, secno: $secno, username: $username, answers: $answers)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$IrsRealtimeSubmitRequestCopyWith<_IrsRealtimeSubmitRequest> get copyWith =>
+      __$IrsRealtimeSubmitRequestCopyWithImpl<_IrsRealtimeSubmitRequest>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$IrsRealtimeSubmitRequestToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$IrsRealtimeSubmitRequestImpl &&
+            other is _IrsRealtimeSubmitRequest &&
             (identical(other.classId, classId) || other.classId == classId) &&
             (identical(other.studentId, studentId) ||
                 other.studentId == studentId) &&
@@ -6243,138 +10346,153 @@ class _$IrsRealtimeSubmitRequestImpl implements _IrsRealtimeSubmitRequest {
             (identical(other.secno, secno) || other.secno == secno) &&
             (identical(other.username, username) ||
                 other.username == username) &&
-            const DeepCollectionEquality().equals(other._answers, _answers));
+            const DeepCollectionEquality().equals(other.answers, _answers));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, classId, studentId, teacherNo,
-      secno, username, const DeepCollectionEquality().hash(_answers));
+  int get hashCode {
+    return Object.hash(runtimeType, classId, studentId, teacherNo, secno,
+        username, const DeepCollectionEquality().hash(_answers));
+  }
 
-  @JsonKey(ignore: true)
+  @override
+  String toString() {
+    return 'IrsRealtimeSubmitRequest(classId: $classId, studentId: $studentId, teacherNo: $teacherNo, secno: $secno, username: $username, answers: $answers)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$IrsRealtimeSubmitRequestCopyWith<$Res>
+    implements $IrsRealtimeSubmitRequestCopyWith<$Res> {
+  factory _$IrsRealtimeSubmitRequestCopyWith(_IrsRealtimeSubmitRequest value,
+          $Res Function(_IrsRealtimeSubmitRequest) _then) =
+      __$IrsRealtimeSubmitRequestCopyWithImpl;
+  @override
+  @useResult
+  $Res call(
+      {String classId,
+      String studentId,
+      String teacherNo,
+      String secno,
+      String username,
+      List<IrsRealtimeAnswer> answers});
+}
+
+/// @nodoc
+class __$IrsRealtimeSubmitRequestCopyWithImpl<$Res>
+    implements _$IrsRealtimeSubmitRequestCopyWith<$Res> {
+  __$IrsRealtimeSubmitRequestCopyWithImpl(this._self, this._then);
+
+  final _IrsRealtimeSubmitRequest _self;
+  final $Res Function(_IrsRealtimeSubmitRequest) _then;
+
+  /// Create a copy of IrsRealtimeSubmitRequest
+  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  _$$IrsRealtimeSubmitRequestImplCopyWith<_$IrsRealtimeSubmitRequestImpl>
-      get copyWith => __$$IrsRealtimeSubmitRequestImplCopyWithImpl<
-          _$IrsRealtimeSubmitRequestImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$IrsRealtimeSubmitRequestImplToJson(
-      this,
-    );
+  $Res call({
+    Object? classId = null,
+    Object? studentId = null,
+    Object? teacherNo = null,
+    Object? secno = null,
+    Object? username = null,
+    Object? answers = null,
+  }) {
+    return _then(_IrsRealtimeSubmitRequest(
+      classId: null == classId
+          ? _self.classId
+          : classId // ignore: cast_nullable_to_non_nullable
+              as String,
+      studentId: null == studentId
+          ? _self.studentId
+          : studentId // ignore: cast_nullable_to_non_nullable
+              as String,
+      teacherNo: null == teacherNo
+          ? _self.teacherNo
+          : teacherNo // ignore: cast_nullable_to_non_nullable
+              as String,
+      secno: null == secno
+          ? _self.secno
+          : secno // ignore: cast_nullable_to_non_nullable
+              as String,
+      username: null == username
+          ? _self.username
+          : username // ignore: cast_nullable_to_non_nullable
+              as String,
+      answers: null == answers
+          ? _self._answers
+          : answers // ignore: cast_nullable_to_non_nullable
+              as List<IrsRealtimeAnswer>,
+    ));
   }
-}
-
-abstract class _IrsRealtimeSubmitRequest implements IrsRealtimeSubmitRequest {
-  const factory _IrsRealtimeSubmitRequest(
-          {required final String classId,
-          required final String studentId,
-          required final String teacherNo,
-          required final String secno,
-          required final String username,
-          required final List<IrsRealtimeAnswer> answers}) =
-      _$IrsRealtimeSubmitRequestImpl;
-
-  factory _IrsRealtimeSubmitRequest.fromJson(Map<String, dynamic> json) =
-      _$IrsRealtimeSubmitRequestImpl.fromJson;
-
-  @override
-  String get classId;
-  @override
-  String get studentId;
-  @override
-  String get teacherNo;
-  @override
-  String get secno;
-  @override
-  String get username;
-  @override
-  List<IrsRealtimeAnswer> get answers;
-  @override
-  @JsonKey(ignore: true)
-  _$$IrsRealtimeSubmitRequestImplCopyWith<_$IrsRealtimeSubmitRequestImpl>
-      get copyWith => throw _privateConstructorUsedError;
-}
-
-IrsRealtimeAnswer _$IrsRealtimeAnswerFromJson(Map<String, dynamic> json) {
-  return _IrsRealtimeAnswer.fromJson(json);
 }
 
 /// @nodoc
 mixin _$IrsRealtimeAnswer {
-  String get questionId => throw _privateConstructorUsedError;
-  List<String> get optionIds => throw _privateConstructorUsedError;
-  String? get textAnswer => throw _privateConstructorUsedError;
+  String get questionId;
+  List<String> get optionIds;
+  String? get textAnswer;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $IrsRealtimeAnswerCopyWith<IrsRealtimeAnswer> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $IrsRealtimeAnswerCopyWith<$Res> {
-  factory $IrsRealtimeAnswerCopyWith(
-          IrsRealtimeAnswer value, $Res Function(IrsRealtimeAnswer) then) =
-      _$IrsRealtimeAnswerCopyWithImpl<$Res, IrsRealtimeAnswer>;
-  @useResult
-  $Res call({String questionId, List<String> optionIds, String? textAnswer});
-}
-
-/// @nodoc
-class _$IrsRealtimeAnswerCopyWithImpl<$Res, $Val extends IrsRealtimeAnswer>
-    implements $IrsRealtimeAnswerCopyWith<$Res> {
-  _$IrsRealtimeAnswerCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of IrsRealtimeAnswer
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $IrsRealtimeAnswerCopyWith<IrsRealtimeAnswer> get copyWith =>
+      _$IrsRealtimeAnswerCopyWithImpl<IrsRealtimeAnswer>(
+          this as IrsRealtimeAnswer, _$identity);
+
+  /// Serializes this IrsRealtimeAnswer to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? questionId = null,
-    Object? optionIds = null,
-    Object? textAnswer = freezed,
-  }) {
-    return _then(_value.copyWith(
-      questionId: null == questionId
-          ? _value.questionId
-          : questionId // ignore: cast_nullable_to_non_nullable
-              as String,
-      optionIds: null == optionIds
-          ? _value.optionIds
-          : optionIds // ignore: cast_nullable_to_non_nullable
-              as List<String>,
-      textAnswer: freezed == textAnswer
-          ? _value.textAnswer
-          : textAnswer // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as IrsRealtimeAnswer;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is IrsRealtimeAnswer &&
+            (identical(other.questionId, _this.questionId) ||
+                other.questionId == _this.questionId) &&
+            const DeepCollectionEquality()
+                .equals(other.optionIds, _this.optionIds) &&
+            (identical(other.textAnswer, _this.textAnswer) ||
+                other.textAnswer == _this.textAnswer));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as IrsRealtimeAnswer;
+    return Object.hash(runtimeType, _this.questionId,
+        const DeepCollectionEquality().hash(_this.optionIds), _this.textAnswer);
+  }
+
+  @override
+  String toString() {
+    final _this = this as IrsRealtimeAnswer;
+    return 'IrsRealtimeAnswer(questionId: ${_this.questionId}, optionIds: ${_this.optionIds}, textAnswer: ${_this.textAnswer})';
   }
 }
 
 /// @nodoc
-abstract class _$$IrsRealtimeAnswerImplCopyWith<$Res>
-    implements $IrsRealtimeAnswerCopyWith<$Res> {
-  factory _$$IrsRealtimeAnswerImplCopyWith(_$IrsRealtimeAnswerImpl value,
-          $Res Function(_$IrsRealtimeAnswerImpl) then) =
-      __$$IrsRealtimeAnswerImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $IrsRealtimeAnswerCopyWith<$Res> {
+  factory $IrsRealtimeAnswerCopyWith(
+          IrsRealtimeAnswer value, $Res Function(IrsRealtimeAnswer) _then) =
+      _$IrsRealtimeAnswerCopyWithImpl;
   @useResult
   $Res call({String questionId, List<String> optionIds, String? textAnswer});
 }
 
 /// @nodoc
-class __$$IrsRealtimeAnswerImplCopyWithImpl<$Res>
-    extends _$IrsRealtimeAnswerCopyWithImpl<$Res, _$IrsRealtimeAnswerImpl>
-    implements _$$IrsRealtimeAnswerImplCopyWith<$Res> {
-  __$$IrsRealtimeAnswerImplCopyWithImpl(_$IrsRealtimeAnswerImpl _value,
-      $Res Function(_$IrsRealtimeAnswerImpl) _then)
-      : super(_value, _then);
+class _$IrsRealtimeAnswerCopyWithImpl<$Res>
+    implements $IrsRealtimeAnswerCopyWith<$Res> {
+  _$IrsRealtimeAnswerCopyWithImpl(this._self, this._then);
 
+  final IrsRealtimeAnswer _self;
+  final $Res Function(IrsRealtimeAnswer) _then;
+
+  /// Create a copy of IrsRealtimeAnswer
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -6382,34 +10500,196 @@ class __$$IrsRealtimeAnswerImplCopyWithImpl<$Res>
     Object? optionIds = null,
     Object? textAnswer = freezed,
   }) {
-    return _then(_$IrsRealtimeAnswerImpl(
+    return _then(IrsRealtimeAnswer(
       questionId: null == questionId
-          ? _value.questionId
+          ? _self.questionId
           : questionId // ignore: cast_nullable_to_non_nullable
               as String,
       optionIds: null == optionIds
-          ? _value._optionIds
+          ? _self.optionIds
           : optionIds // ignore: cast_nullable_to_non_nullable
               as List<String>,
       textAnswer: freezed == textAnswer
-          ? _value.textAnswer
+          ? _self.textAnswer
           : textAnswer // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [IrsRealtimeAnswer].
+extension IrsRealtimeAnswerPatterns on IrsRealtimeAnswer {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_IrsRealtimeAnswer value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeAnswer() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_IrsRealtimeAnswer value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeAnswer():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_IrsRealtimeAnswer value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeAnswer() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            String questionId, List<String> optionIds, String? textAnswer)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeAnswer() when $default != null:
+        return $default(_that.questionId, _that.optionIds, _that.textAnswer);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            String questionId, List<String> optionIds, String? textAnswer)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeAnswer():
+        return $default(_that.questionId, _that.optionIds, _that.textAnswer);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            String questionId, List<String> optionIds, String? textAnswer)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _IrsRealtimeAnswer() when $default != null:
+        return $default(_that.questionId, _that.optionIds, _that.textAnswer);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$IrsRealtimeAnswerImpl implements _IrsRealtimeAnswer {
-  const _$IrsRealtimeAnswerImpl(
+class _IrsRealtimeAnswer implements IrsRealtimeAnswer {
+  const _IrsRealtimeAnswer(
       {required this.questionId,
-      required final List<String> optionIds,
+      required List<String> optionIds,
       this.textAnswer})
       : _optionIds = optionIds;
-
-  factory _$IrsRealtimeAnswerImpl.fromJson(Map<String, dynamic> json) =>
-      _$$IrsRealtimeAnswerImplFromJson(json);
+  factory _IrsRealtimeAnswer.fromJson(Map<String, dynamic> json) =>
+      _$IrsRealtimeAnswerFromJson(json);
 
   @override
   final String questionId;
@@ -6424,61 +10704,90 @@ class _$IrsRealtimeAnswerImpl implements _IrsRealtimeAnswer {
   @override
   final String? textAnswer;
 
+  /// Create a copy of IrsRealtimeAnswer
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'IrsRealtimeAnswer(questionId: $questionId, optionIds: $optionIds, textAnswer: $textAnswer)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$IrsRealtimeAnswerCopyWith<_IrsRealtimeAnswer> get copyWith =>
+      __$IrsRealtimeAnswerCopyWithImpl<_IrsRealtimeAnswer>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$IrsRealtimeAnswerToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$IrsRealtimeAnswerImpl &&
+            other is _IrsRealtimeAnswer &&
             (identical(other.questionId, questionId) ||
                 other.questionId == questionId) &&
             const DeepCollectionEquality()
-                .equals(other._optionIds, _optionIds) &&
+                .equals(other.optionIds, _optionIds) &&
             (identical(other.textAnswer, textAnswer) ||
                 other.textAnswer == textAnswer));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, questionId,
-      const DeepCollectionEquality().hash(_optionIds), textAnswer);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$IrsRealtimeAnswerImplCopyWith<_$IrsRealtimeAnswerImpl> get copyWith =>
-      __$$IrsRealtimeAnswerImplCopyWithImpl<_$IrsRealtimeAnswerImpl>(
-          this, _$identity);
+  int get hashCode {
+    return Object.hash(runtimeType, questionId,
+        const DeepCollectionEquality().hash(_optionIds), textAnswer);
+  }
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$IrsRealtimeAnswerImplToJson(
-      this,
-    );
+  String toString() {
+    return 'IrsRealtimeAnswer(questionId: $questionId, optionIds: $optionIds, textAnswer: $textAnswer)';
   }
 }
 
-abstract class _IrsRealtimeAnswer implements IrsRealtimeAnswer {
-  const factory _IrsRealtimeAnswer(
-      {required final String questionId,
-      required final List<String> optionIds,
-      final String? textAnswer}) = _$IrsRealtimeAnswerImpl;
-
-  factory _IrsRealtimeAnswer.fromJson(Map<String, dynamic> json) =
-      _$IrsRealtimeAnswerImpl.fromJson;
-
+/// @nodoc
+abstract mixin class _$IrsRealtimeAnswerCopyWith<$Res>
+    implements $IrsRealtimeAnswerCopyWith<$Res> {
+  factory _$IrsRealtimeAnswerCopyWith(
+          _IrsRealtimeAnswer value, $Res Function(_IrsRealtimeAnswer) _then) =
+      __$IrsRealtimeAnswerCopyWithImpl;
   @override
-  String get questionId;
-  @override
-  List<String> get optionIds;
-  @override
-  String? get textAnswer;
-  @override
-  @JsonKey(ignore: true)
-  _$$IrsRealtimeAnswerImplCopyWith<_$IrsRealtimeAnswerImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+  @useResult
+  $Res call({String questionId, List<String> optionIds, String? textAnswer});
 }
+
+/// @nodoc
+class __$IrsRealtimeAnswerCopyWithImpl<$Res>
+    implements _$IrsRealtimeAnswerCopyWith<$Res> {
+  __$IrsRealtimeAnswerCopyWithImpl(this._self, this._then);
+
+  final _IrsRealtimeAnswer _self;
+  final $Res Function(_IrsRealtimeAnswer) _then;
+
+  /// Create a copy of IrsRealtimeAnswer
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? questionId = null,
+    Object? optionIds = null,
+    Object? textAnswer = freezed,
+  }) {
+    return _then(_IrsRealtimeAnswer(
+      questionId: null == questionId
+          ? _self.questionId
+          : questionId // ignore: cast_nullable_to_non_nullable
+              as String,
+      optionIds: null == optionIds
+          ? _self._optionIds
+          : optionIds // ignore: cast_nullable_to_non_nullable
+              as List<String>,
+      textAnswer: freezed == textAnswer
+          ? _self.textAnswer
+          : textAnswer // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
+}
+
+// dart format on

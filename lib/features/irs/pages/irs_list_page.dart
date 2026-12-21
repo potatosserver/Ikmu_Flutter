@@ -21,6 +21,9 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core.dart';
+import '../widgets/irs_list_widgets.dart';
+import 'irs_auto_detect_settings_page.dart';
+import 'irs_history_page.dart';
 import '../../../core/auth/review_demo_account.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/ui/responsive.dart';
@@ -1761,7 +1764,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     );
 
     final l10n = AppLocalizations.of(context);
-    if (ref.watch(authControllerProvider).isOfflineBypass) {
+    if (ref.watch(isOfflineBypassProvider)) {
       return Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
@@ -1784,12 +1787,20 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                   ? theme.colorScheme.primary
                   : null,
             ),
-            onPressed: () => context.push(RoutePaths.irsAutoDetect),
+            onPressed: () => Navigator.of(context, rootNavigator: true).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const IrsAutoDetectSettingsPage(),
+              ),
+            ),
             tooltip: l10n.irsAutoDetectTooltip,
           ),
           IconButton(
             icon: const Icon(Icons.history),
-            onPressed: () => context.push(RoutePaths.irsHistory),
+            onPressed: () => Navigator.of(context, rootNavigator: true).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const IrsHistoryPage(),
+              ),
+            ),
             tooltip: l10n.irsHistoryTooltip,
           ),
         ],
@@ -2023,7 +2034,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               else if (_selectedClassId != null && _selectedTeacherNo != null)
-                _ConnectionBadge(
+                IrsConnectionBadge(
                   isConnected: _isConnected,
                   label: l10n.irsDisconnected,
                   color: theme.colorScheme.secondary,
@@ -2359,7 +2370,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                   ),
                 )
               else
-                _ConnectionBadge(
+                IrsConnectionBadge(
                   isConnected: _isConnected,
                   label: _isSubscribed ? l10n.irsConnected : l10n.irsConnecting,
                   color: _isConnected
@@ -3214,190 +3225,5 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     } catch (_) {
       return '$start - $end';
     }
-  }
-}
-
-/// 連線狀態徽章
-class _ConnectionBadge extends StatelessWidget {
-  const _ConnectionBadge({
-    required this.isConnected,
-    required this.label,
-    required this.color,
-  });
-
-  final bool isConnected;
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            isConnected ? Icons.check_circle : Icons.sync,
-            size: 12,
-            color: color,
-          ),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              color: color,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// 問卷卡片
-class _QuestionnaireCard extends StatelessWidget {
-  const _QuestionnaireCard({
-    required this.questionnaire,
-    required this.onTap,
-  });
-
-  final IrsQuestionnaire questionnaire;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isSubmitted = questionnaire.isSubmitted;
-
-    return Card(
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      child: InkWell(
-        onTap: isSubmitted ? null : onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      questionnaire.title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  if (isSubmitted)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.tertiaryContainer,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        '已完成',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: theme.colorScheme.onTertiaryContainer,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                questionnaire.description,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  _InfoChip(
-                    icon: Icons.help_outline,
-                    label: AppLocalizations.of(context).l10nUi_da3fb5bb(questionnaire.questionCount),
-                    color: theme.colorScheme.primary,
-                  ),
-                  const SizedBox(width: 8),
-                  _InfoChip(
-                    icon: Icons.access_time,
-                    label: _formatTimeRange(questionnaire.startTime, questionnaire.endTime),
-                    color: theme.colorScheme.secondary,
-                  ),
-                  if (questionnaire.category != null) ...[
-                    const SizedBox(width: 8),
-                    _InfoChip(
-                      icon: Icons.category_outlined,
-                      label: questionnaire.category!,
-                      color: theme.colorScheme.tertiary,
-                    ),
-                  ],
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  String _formatTimeRange(String start, String end) {
-    try {
-      final startDate = DateTime.parse(start);
-      final endDate = DateTime.parse(end);
-      return '${startDate.month}/${startDate.day} - ${endDate.month}/${endDate.day}';
-    } catch (_) {
-      return '$start - $end';
-    }
-  }
-}
-
-/// 資訊晶片
-class _InfoChip extends StatelessWidget {
-  const _InfoChip({
-    required this.icon,
-    required this.label,
-    required this.color,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: color),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              color: color,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }

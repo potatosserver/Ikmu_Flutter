@@ -29,7 +29,15 @@ import '../../features/settings/pages/permission_handler_page.dart';
 import '../../features/settings/pages/post_login_setup_page.dart';
 import '../../features/settings/pages/settings_page.dart';
 import '../../features/settings/pages/theme_selection_page.dart';
-import '../../shared/widgets/app_scaffold.dart';
+
+final ValueNotifier<String?> currentRootRouteNameNotifier = ValueNotifier<String?>(null);
+
+MaterialPage<void> _materialPage(GoRouterState state, Widget child) =>
+    MaterialPage<void>(
+      key: state.pageKey,
+      name: state.matchedLocation,
+      child: child,
+    );
 
 class _RouterRefreshNotifier extends ChangeNotifier {
   void trigger() => notifyListeners();
@@ -38,7 +46,8 @@ class _RouterRefreshNotifier extends ChangeNotifier {
 class _RootNavigatorCoverObserver extends NavigatorObserver {
   void _sync(Route<dynamic>? topRoute) {
     rootNavigatorCoveredNotifier.value =
-        topRoute != null && !topRoute.isFirst;
+        topRoute != null && topRoute.settings.name == null;
+    currentRootRouteNameNotifier.value = topRoute?.settings.name;
   }
 
   @override
@@ -145,139 +154,134 @@ final routerProvider = Provider<GoRouter>((ref) {
         // 啟動頁 / 自動登入動畫歡迎頁
         GoRoute(
           path: RoutePaths.splash,
-          builder: (context, state) => const AutoLoginWelcomePage(),
+          pageBuilder: (context, state) => _materialPage(state, const AutoLoginWelcomePage()),
         ),
 
         // 歡迎頁（首次啟動或從設定頁手動查看）
         GoRoute(
           path: RoutePaths.welcome,
-          builder: (context, state) {
+          pageBuilder: (context, state) {
             final fromSettings = state.uri.queryParameters['from'] == 'settings';
-            return WelcomePage(fromSettings: fromSettings);
+            return _materialPage(state, WelcomePage(fromSettings: fromSettings));
           },
         ),
 
         // 登入頁
         GoRoute(
           path: RoutePaths.login,
-          builder: (context, state) => const LoginPage(),
+          pageBuilder: (context, state) => _materialPage(state, const LoginPage()),
         ),
 
         // 登入後初次設定引導頁（權限、上課提醒、IRS 監控與課程選擇）
         GoRoute(
           path: RoutePaths.postLoginSetup,
-          builder: (context, state) => const PostLoginSetupPage(),
+          pageBuilder: (context, state) => _materialPage(state, const PostLoginSetupPage()),
         ),
 
-        // 主要功能頁面 (需登入，包含底部導航)
-        ShellRoute(
-          builder: (context, state, child) => AppScaffold(child: child),
-          routes: [
-            // 首頁
-            GoRoute(
+        // 主要功能頁面 (需登入，底部導航由外層 AppScaffold 固定提供)
+        // 首頁
+        GoRoute(
               path: RoutePaths.home,
-              builder: (context, state) => const HomePage(),
+              pageBuilder: (context, state) => _materialPage(state, const HomePage()),
             ),
 
             // 行事曆
             GoRoute(
               path: RoutePaths.calendar,
-              builder: (context, state) => const CalendarPage(),
+              pageBuilder: (context, state) => _materialPage(state, const CalendarPage()),
             ),
 
             // 校園信箱
             GoRoute(
               path: RoutePaths.mail,
-              builder: (context, state) => const MailInboxPage(),
+              pageBuilder: (context, state) => _materialPage(state, const MailInboxPage()),
             ),
 
             // 課務
             GoRoute(
               path: RoutePaths.schedule,
-              builder: (context, state) => const MySchedulePage(),
+              pageBuilder: (context, state) => _materialPage(state, const MySchedulePage()),
             ),
 
             // IRS 答題系統
             GoRoute(
               path: RoutePaths.irs,
-              builder: (context, state) => const IrsListPage(),
+              pageBuilder: (context, state) => _materialPage(state, const IrsListPage()),
             ),
             GoRoute(
               path: RoutePaths.irsHistory,
-              builder: (context, state) => const IrsHistoryPage(),
+              pageBuilder: (context, state) => _materialPage(state, const IrsHistoryPage()),
             ),
             GoRoute(
               path: '${RoutePaths.irs}/detail',
-              builder: (context, state) => const IrsDetailPage(),
+              pageBuilder: (context, state) => _materialPage(state, const IrsDetailPage()),
             ),
 
             // 校園資訊
             GoRoute(
               path: RoutePaths.news,
-              builder: (context, state) => const NewsPage(),
+              pageBuilder: (context, state) => _materialPage(state, const NewsPage()),
             ),
             GoRoute(
               path: RoutePaths.newsDetail,
-              builder: (context, state) {
+              pageBuilder: (context, state) {
                 final newsId = state.pathParameters['newsId'] ?? '';
                 final initialItem =
                     state.extra is NewsItem ? state.extra as NewsItem : null;
-                return NewsDetailPage(newsId: newsId, initialItem: initialItem);
+                return _materialPage(state, NewsDetailPage(newsId: newsId, initialItem: initialItem));
               },
             ),
             // 常用網站（內建瀏覽器）
             GoRoute(
               path: RoutePaths.campusLinks,
-              builder: (context, state) => const CampusLinksPage(),
+              pageBuilder: (context, state) => _materialPage(state, const CampusLinksPage()),
             ),
 
             // 設定
             GoRoute(
               path: RoutePaths.settings,
-              builder: (context, state) => const SettingsPage(),
+              pageBuilder: (context, state) => _materialPage(state, const SettingsPage()),
             ),
-        ],
-      ),
 
       // 全螢幕 QR Code 掃描點名頁
       GoRoute(
         path: RoutePaths.qrScanner,
-        builder: (context, state) => const QrScannerPage(),
+        pageBuilder: (context, state) => _materialPage(state, const QrScannerPage()),
       ),
 
       // 全螢幕權限授權引導頁（搬移自 YouBike-Flutter 設計）
       GoRoute(
         path: RoutePaths.permissions,
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final step = state.uri.queryParameters['step'];
           final initialType = step == 'battery'
               ? AppPermissionType.batteryOptimization
               : AppPermissionType.notification;
-          return PermissionHandlerPage(
+          return _materialPage(state, PermissionHandlerPage(
             initialType: initialType,
             returnToPrevious: true,
-          );
+          ));
         },
       ),
 
       // IRS 背景自動偵測設定頁
       GoRoute(
         path: RoutePaths.irsAutoDetect,
-        builder: (context, state) => const IrsAutoDetectSettingsPage(),
+        pageBuilder: (context, state) => _materialPage(state, const IrsAutoDetectSettingsPage()),
       ),
 
       // 主題與語言選擇頁（YouBike-Flutter 風格）
       GoRoute(
         path: RoutePaths.settingsTheme,
-        builder: (context, state) => const ThemeSelectionPage(),
+        pageBuilder: (context, state) => _materialPage(state, const ThemeSelectionPage()),
       ),
       GoRoute(
         path: RoutePaths.settingsLanguage,
-        builder: (context, state) => const LanguageSelectionPage(),
+        pageBuilder: (context, state) => _materialPage(state, const LanguageSelectionPage()),
       ),
       GoRoute(
         path: RoutePaths.settingsClassReminders,
-        builder: (context, state) => const ClassReminderSettingsPage(),
+        pageBuilder: (context, state) => _materialPage(state, const ClassReminderSettingsPage()),
       ),
     ],
     errorBuilder: (context, state) => _ErrorPage(error: state.error.toString()),

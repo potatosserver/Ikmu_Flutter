@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:hooks_riverpod/legacy.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -53,9 +54,24 @@ final endpointsProvider = Provider<Endpoints>((ref) {
 }, name: 'endpointsProvider');
 
 /// 認證控制器 Provider
-final authControllerProvider = AutoDisposeNotifierProvider<AuthController, AuthState>(() {
+final authControllerProvider = NotifierProvider.autoDispose<AuthController, AuthState>(() {
   return AuthController();
 }, name: 'authControllerProvider');
+
+/// 是否處於離線繞過模式 Provider
+final isOfflineBypassProvider = Provider<bool>((ref) {
+  return ref.watch(authControllerProvider.select((s) => s.isOfflineBypass));
+}, name: 'isOfflineBypassProvider');
+
+/// 是否已登入 Provider
+final isLoggedInProvider = Provider<bool>((ref) {
+  return ref.watch(authControllerProvider.select((s) => s.isLoggedIn));
+}, name: 'isLoggedInProvider');
+
+/// 當前登入使用者帳號 (userId) Provider
+final currentUserIdProvider = Provider<String?>((ref) {
+  return ref.watch(authControllerProvider.select((s) => s.userId));
+}, name: 'currentUserIdProvider');
 
 /// 當前登入使用者憑證 Provider (userId, password)
 /// 從 authController 衍生

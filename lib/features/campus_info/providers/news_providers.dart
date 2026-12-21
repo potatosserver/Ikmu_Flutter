@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:hooks_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/api/models/campus_info_models.dart';
@@ -174,7 +175,7 @@ class NewsNotifier extends StateNotifier<NewsState> {
       return;
     }
 
-    final userId = _ref.read(authControllerProvider).userId;
+    final userId = _ref.read(currentUserIdProvider);
     if (ReviewDemoAccount.isDemoUser(userId)) {
       _updateCategory(
         categoryCode,
@@ -274,7 +275,7 @@ class NewsNotifier extends StateNotifier<NewsState> {
     final current = state.categoryState(categoryCode);
     if (current.isLoading || current.isLoadingMore || !current.hasMore) return;
 
-    final userId = _ref.read(authControllerProvider).userId;
+    final userId = _ref.read(currentUserIdProvider);
     if (ReviewDemoAccount.isDemoUser(userId)) return;
 
     final nextPage = current.page + 1;
@@ -318,7 +319,7 @@ class NewsNotifier extends StateNotifier<NewsState> {
   }
 
   Future<NewsItem?> fetchDetail(String newsId, {NewsItem? fallback}) async {
-    final userId = _ref.read(authControllerProvider).userId;
+    final userId = _ref.read(currentUserIdProvider);
     if (ReviewDemoAccount.isDemoUser(userId)) {
       return fallback ??
           _demoNewsFor(NewsCategoryCode.campus).firstWhere(

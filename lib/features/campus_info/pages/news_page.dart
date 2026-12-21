@@ -1,6 +1,7 @@
 // 最新消息頁面（對齊官方四分頁：校園公告 / 學務公告 / 教務公告 / 我的收藏，採 Material 3 設計）
 
 import 'package:flutter/material.dart';
+import 'news_detail_page.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core.dart';
 import '../../../shared/widgets/offline_locked_view.dart';
@@ -72,7 +73,7 @@ class _NewsPageState extends ConsumerState<NewsPage>
     final newsState = ref.watch(newsProvider);
     final notifier = ref.read(newsProvider.notifier);
 
-    if (ref.watch(authControllerProvider).isOfflineBypass) {
+    if (ref.watch(isOfflineBypassProvider)) {
       return Scaffold(
         backgroundColor: cs.surface,
         appBar: AppBar(
@@ -299,9 +300,13 @@ class _CategoryNewsList extends ConsumerWidget {
               isBookmarked: newsState.isBookmarked(item.id),
               categoryLabel: localizedCategoryLabel(item.categoryName, isEn),
               onBookmarkTap: () => notifier.toggleBookmark(item),
-              onTap: () => context.push(
-                RoutePaths.newsDetailPath(item.id),
-                extra: item,
+              onTap: () => Navigator.of(context, rootNavigator: true).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => NewsDetailPage(
+                    newsId: item.id,
+                    initialItem: item,
+                  ),
+                ),
               ),
             );
           },
@@ -364,9 +369,13 @@ class _BookmarksList extends ConsumerWidget {
           isBookmarked: true,
           categoryLabel: localizedCategoryLabel(item.categoryName, isEn),
           onBookmarkTap: () => notifier.toggleBookmark(item),
-          onTap: () => context.push(
-            RoutePaths.newsDetailPath(item.id),
-            extra: item,
+          onTap: () => Navigator.of(context, rootNavigator: true).push(
+            MaterialPageRoute<void>(
+              builder: (_) => NewsDetailPage(
+                newsId: item.id,
+                initialItem: item,
+              ),
+            ),
           ),
         );
       },

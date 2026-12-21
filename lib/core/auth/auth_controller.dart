@@ -120,7 +120,7 @@ class AuthState {
 }
 
 /// 認證控制器
-class AuthController extends AutoDisposeNotifier<AuthState> {
+class AuthController extends Notifier<AuthState> {
   late final Endpoints _endpoints;
   late final FlutterSecureStorage _secureStorage;
 

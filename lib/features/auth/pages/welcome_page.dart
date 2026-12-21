@@ -25,7 +25,7 @@ class WelcomePage extends ConsumerWidget {
     await reminderNotifier.markWelcomeSeen();
     if (!context.mounted) return;
 
-    final isLoggedIn = ref.read(authControllerProvider).isLoggedIn;
+    final isLoggedIn = ref.read(isLoggedInProvider);
     if (isLoggedIn) {
       // 已登入狀態下點擊「開始使用」：重新進入權限與提醒引導流程（對齊 YouBike 設計）
       await reminderNotifier.resetPostLoginSetupOnly();

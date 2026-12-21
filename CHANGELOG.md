@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.3 - 2026-12-21
+
+- 修復與優化 Android 預測返回手勢與導覽體驗：移除 `ShellRoute` 並將底部導覽列固定於外層（滑動返回時導覽列不跟隨縮小）、為 `go_router 18` 補齊 `MaterialPage` 轉場、非導覽列分頁（最新消息、行事曆、常用網站）取消首頁亮燈、QR 功能頁自動隱藏導覽列，並保留首頁連按兩次返回退出提示
+- 修復 APK 安裝或 Google Play 應用內更新後在多工列表出現兩個「Ikmu Plus」視窗的問題（改為標準 `singleTop` 並移除 `taskAffinity=""`）
+- 省電與效能優化：為 Dart 與 Android 原生 IRS 背景監控服務加入有上限的 MQTT 指數退避重連（15s–300s）、收斂 `authControllerProvider` 與 `scheduleProvider` 的 `.select()` 監聽範圍、拆解 `irs_list_widgets.dart`，並為 Android 桌面小工具補上失敗日誌記錄
+- 全面升級專案相依套件至最新版本（含 `hooks_riverpod 3.5`、`freezed 4.0`、`go_router 18.2`、`qr 4.0`、`android_id 1.0`、`flutter_local_notifications 23.2`、`permission_handler 13.1` 等）
+
 ## 1.5.2 - 2026-12-20
 
 - 數位學生證優化：波浪外框改為逆時針旋轉並微調旋轉速度

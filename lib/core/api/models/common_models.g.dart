@@ -6,15 +6,14 @@ part of 'common_models.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$ApiResponseImpl _$$ApiResponseImplFromJson(Map<String, dynamic> json) =>
-    _$ApiResponseImpl(
+_ApiResponse _$ApiResponseFromJson(Map<String, dynamic> json) => _ApiResponse(
       success: json['success'] as bool,
       message: json['message'] as String,
       errorCode: (json['errorCode'] as num?)?.toInt(),
       data: json['data'] as Map<String, dynamic>?,
     );
 
-Map<String, dynamic> _$$ApiResponseImplToJson(_$ApiResponseImpl instance) =>
+Map<String, dynamic> _$ApiResponseToJson(_ApiResponse instance) =>
     <String, dynamic>{
       'success': instance.success,
       'message': instance.message,
@@ -22,14 +21,12 @@ Map<String, dynamic> _$$ApiResponseImplToJson(_$ApiResponseImpl instance) =>
       'data': instance.data,
     };
 
-_$EmptyDataImpl _$$EmptyDataImplFromJson(Map<String, dynamic> json) =>
-    _$EmptyDataImpl();
+_EmptyData _$EmptyDataFromJson(Map<String, dynamic> json) => _EmptyData();
 
-Map<String, dynamic> _$$EmptyDataImplToJson(_$EmptyDataImpl instance) =>
+Map<String, dynamic> _$EmptyDataToJson(_EmptyData instance) =>
     <String, dynamic>{};
 
-_$PaginationImpl _$$PaginationImplFromJson(Map<String, dynamic> json) =>
-    _$PaginationImpl(
+_Pagination _$PaginationFromJson(Map<String, dynamic> json) => _Pagination(
       page: (json['page'] as num).toInt(),
       pageSize: (json['pageSize'] as num).toInt(),
       total: (json['total'] as num).toInt(),
@@ -38,7 +35,7 @@ _$PaginationImpl _$$PaginationImplFromJson(Map<String, dynamic> json) =>
       hasPrev: json['hasPrev'] as bool,
     );
 
-Map<String, dynamic> _$$PaginationImplToJson(_$PaginationImpl instance) =>
+Map<String, dynamic> _$PaginationToJson(_Pagination instance) =>
     <String, dynamic>{
       'page': instance.page,
       'pageSize': instance.pageSize,
@@ -48,16 +45,15 @@ Map<String, dynamic> _$$PaginationImplToJson(_$PaginationImpl instance) =>
       'hasPrev': instance.hasPrev,
     };
 
-_$DepartmentInfoImpl _$$DepartmentInfoImplFromJson(Map<String, dynamic> json) =>
-    _$DepartmentInfoImpl(
+_DepartmentInfo _$DepartmentInfoFromJson(Map<String, dynamic> json) =>
+    _DepartmentInfo(
       id: json['id'] as String,
       name: json['name'] as String,
       collegeId: json['collegeId'] as String?,
       collegeName: json['collegeName'] as String?,
     );
 
-Map<String, dynamic> _$$DepartmentInfoImplToJson(
-        _$DepartmentInfoImpl instance) =>
+Map<String, dynamic> _$DepartmentInfoToJson(_DepartmentInfo instance) =>
     <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
@@ -65,8 +61,7 @@ Map<String, dynamic> _$$DepartmentInfoImplToJson(
       'collegeName': instance.collegeName,
     };
 
-_$UserProfileImpl _$$UserProfileImplFromJson(Map<String, dynamic> json) =>
-    _$UserProfileImpl(
+_UserProfile _$UserProfileFromJson(Map<String, dynamic> json) => _UserProfile(
       userId: json['userId'] as String,
       userName: json['userName'] as String,
       userType: json['userType'] as String,
@@ -80,7 +75,7 @@ _$UserProfileImpl _$$UserProfileImplFromJson(Map<String, dynamic> json) =>
       avatar: json['avatar'] as String?,
     );
 
-Map<String, dynamic> _$$UserProfileImplToJson(_$UserProfileImpl instance) =>
+Map<String, dynamic> _$UserProfileToJson(_UserProfile instance) =>
     <String, dynamic>{
       'userId': instance.userId,
       'userName': instance.userName,
@@ -95,8 +90,8 @@ Map<String, dynamic> _$$UserProfileImplToJson(_$UserProfileImpl instance) =>
       'avatar': instance.avatar,
     };
 
-_$LoginRequestImpl _$$LoginRequestImplFromJson(Map<String, dynamic> json) =>
-    _$LoginRequestImpl(
+_LoginRequest _$LoginRequestFromJson(Map<String, dynamic> json) =>
+    _LoginRequest(
       userId: json['userId'] as String,
       password: json['password'] as String,
       rememberMe: json['rememberMe'] as bool? ?? false,
@@ -104,7 +99,7 @@ _$LoginRequestImpl _$$LoginRequestImplFromJson(Map<String, dynamic> json) =>
       deviceName: json['deviceName'] as String?,
     );
 
-Map<String, dynamic> _$$LoginRequestImplToJson(_$LoginRequestImpl instance) =>
+Map<String, dynamic> _$LoginRequestToJson(_LoginRequest instance) =>
     <String, dynamic>{
       'userId': instance.userId,
       'password': instance.password,
@@ -113,8 +108,8 @@ Map<String, dynamic> _$$LoginRequestImplToJson(_$LoginRequestImpl instance) =>
       'deviceName': instance.deviceName,
     };
 
-_$LoginResponseImpl _$$LoginResponseImplFromJson(Map<String, dynamic> json) =>
-    _$LoginResponseImpl(
+_LoginResponse _$LoginResponseFromJson(Map<String, dynamic> json) =>
+    _LoginResponse(
       success: json['success'] as bool,
       message: json['message'] as String,
       token: json['token'] as String?,
@@ -124,7 +119,7 @@ _$LoginResponseImpl _$$LoginResponseImplFromJson(Map<String, dynamic> json) =>
       expiresIn: (json['expiresIn'] as num?)?.toInt(),
     );
 
-Map<String, dynamic> _$$LoginResponseImplToJson(_$LoginResponseImpl instance) =>
+Map<String, dynamic> _$LoginResponseToJson(_LoginResponse instance) =>
     <String, dynamic>{
       'success': instance.success,
       'message': instance.message,

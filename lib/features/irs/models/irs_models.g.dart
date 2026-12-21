@@ -6,9 +6,8 @@ part of 'irs_models.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$IrsQuestionnaireImpl _$$IrsQuestionnaireImplFromJson(
-        Map<String, dynamic> json) =>
-    _$IrsQuestionnaireImpl(
+_IrsQuestionnaire _$IrsQuestionnaireFromJson(Map<String, dynamic> json) =>
+    _IrsQuestionnaire(
       id: json['id'] as String,
       title: json['title'] as String,
       description: json['description'] as String,
@@ -21,8 +20,7 @@ _$IrsQuestionnaireImpl _$$IrsQuestionnaireImplFromJson(
       isSubmitted: json['isSubmitted'] as bool? ?? false,
     );
 
-Map<String, dynamic> _$$IrsQuestionnaireImplToJson(
-        _$IrsQuestionnaireImpl instance) =>
+Map<String, dynamic> _$IrsQuestionnaireToJson(_IrsQuestionnaire instance) =>
     <String, dynamic>{
       'id': instance.id,
       'title': instance.title,
@@ -36,8 +34,7 @@ Map<String, dynamic> _$$IrsQuestionnaireImplToJson(
       'isSubmitted': instance.isSubmitted,
     };
 
-_$IrsQuestionImpl _$$IrsQuestionImplFromJson(Map<String, dynamic> json) =>
-    _$IrsQuestionImpl(
+_IrsQuestion _$IrsQuestionFromJson(Map<String, dynamic> json) => _IrsQuestion(
       id: json['id'] as String,
       questionnaireId: json['questionnaireId'] as String,
       sequence: (json['sequence'] as num).toInt(),
@@ -51,7 +48,7 @@ _$IrsQuestionImpl _$$IrsQuestionImplFromJson(Map<String, dynamic> json) =>
       maxSelections: (json['maxSelections'] as num?)?.toInt(),
     );
 
-Map<String, dynamic> _$$IrsQuestionImplToJson(_$IrsQuestionImpl instance) =>
+Map<String, dynamic> _$IrsQuestionToJson(_IrsQuestion instance) =>
     <String, dynamic>{
       'id': instance.id,
       'questionnaireId': instance.questionnaireId,
@@ -71,23 +68,22 @@ const _$IrsQuestionTypeEnumMap = {
   IrsQuestionType.scale: 'scale',
 };
 
-_$IrsOptionImpl _$$IrsOptionImplFromJson(Map<String, dynamic> json) =>
-    _$IrsOptionImpl(
+_IrsOption _$IrsOptionFromJson(Map<String, dynamic> json) => _IrsOption(
       id: json['id'] as String,
       content: json['content'] as String,
       score: (json['score'] as num?)?.toInt(),
     );
 
-Map<String, dynamic> _$$IrsOptionImplToJson(_$IrsOptionImpl instance) =>
+Map<String, dynamic> _$IrsOptionToJson(_IrsOption instance) =>
     <String, dynamic>{
       'id': instance.id,
       'content': instance.content,
       'score': instance.score,
     };
 
-_$IrsSubmissionRequestImpl _$$IrsSubmissionRequestImplFromJson(
+_IrsSubmissionRequest _$IrsSubmissionRequestFromJson(
         Map<String, dynamic> json) =>
-    _$IrsSubmissionRequestImpl(
+    _IrsSubmissionRequest(
       questionnaireId: json['questionnaireId'] as String,
       answers: (json['answers'] as List<dynamic>)
           .map((e) => IrsAnswer.fromJson(e as Map<String, dynamic>))
@@ -95,40 +91,39 @@ _$IrsSubmissionRequestImpl _$$IrsSubmissionRequestImplFromJson(
       userId: json['userId'] as String?,
     );
 
-Map<String, dynamic> _$$IrsSubmissionRequestImplToJson(
-        _$IrsSubmissionRequestImpl instance) =>
+Map<String, dynamic> _$IrsSubmissionRequestToJson(
+        _IrsSubmissionRequest instance) =>
     <String, dynamic>{
       'questionnaireId': instance.questionnaireId,
       'answers': instance.answers,
       'userId': instance.userId,
     };
 
-_$IrsAnswerImpl _$$IrsAnswerImplFromJson(Map<String, dynamic> json) =>
-    _$IrsAnswerImpl(
+_IrsAnswer _$IrsAnswerFromJson(Map<String, dynamic> json) => _IrsAnswer(
       questionId: json['questionId'] as String,
       optionIds:
           (json['optionIds'] as List<dynamic>).map((e) => e as String).toList(),
       textAnswer: json['textAnswer'] as String?,
     );
 
-Map<String, dynamic> _$$IrsAnswerImplToJson(_$IrsAnswerImpl instance) =>
+Map<String, dynamic> _$IrsAnswerToJson(_IrsAnswer instance) =>
     <String, dynamic>{
       'questionId': instance.questionId,
       'optionIds': instance.optionIds,
       'textAnswer': instance.textAnswer,
     };
 
-_$IrsSubmissionResponseImpl _$$IrsSubmissionResponseImplFromJson(
+_IrsSubmissionResponse _$IrsSubmissionResponseFromJson(
         Map<String, dynamic> json) =>
-    _$IrsSubmissionResponseImpl(
+    _IrsSubmissionResponse(
       success: json['success'] as bool,
       message: json['message'] as String,
       submissionId: json['submissionId'] as String?,
       score: (json['score'] as num?)?.toInt() ?? 0,
     );
 
-Map<String, dynamic> _$$IrsSubmissionResponseImplToJson(
-        _$IrsSubmissionResponseImpl instance) =>
+Map<String, dynamic> _$IrsSubmissionResponseToJson(
+        _IrsSubmissionResponse instance) =>
     <String, dynamic>{
       'success': instance.success,
       'message': instance.message,
@@ -136,9 +131,9 @@ Map<String, dynamic> _$$IrsSubmissionResponseImplToJson(
       'score': instance.score,
     };
 
-_$IrsQuestionnaireDetailImpl _$$IrsQuestionnaireDetailImplFromJson(
+_IrsQuestionnaireDetail _$IrsQuestionnaireDetailFromJson(
         Map<String, dynamic> json) =>
-    _$IrsQuestionnaireDetailImpl(
+    _IrsQuestionnaireDetail(
       questionnaire: IrsQuestionnaire.fromJson(
           json['questionnaire'] as Map<String, dynamic>),
       questions: (json['questions'] as List<dynamic>)
@@ -146,16 +141,15 @@ _$IrsQuestionnaireDetailImpl _$$IrsQuestionnaireDetailImplFromJson(
           .toList(),
     );
 
-Map<String, dynamic> _$$IrsQuestionnaireDetailImplToJson(
-        _$IrsQuestionnaireDetailImpl instance) =>
+Map<String, dynamic> _$IrsQuestionnaireDetailToJson(
+        _IrsQuestionnaireDetail instance) =>
     <String, dynamic>{
       'questionnaire': instance.questionnaire,
       'questions': instance.questions,
     };
 
-_$IrsStudentClassImpl _$$IrsStudentClassImplFromJson(
-        Map<String, dynamic> json) =>
-    _$IrsStudentClassImpl(
+_IrsStudentClass _$IrsStudentClassFromJson(Map<String, dynamic> json) =>
+    _IrsStudentClass(
       id: _readClassId(json, 'classId') == null
           ? ''
           : _parseStringKeyOrEmpty(_readClassId(json, 'classId')),
@@ -174,8 +168,7 @@ _$IrsStudentClassImpl _$$IrsStudentClassImplFromJson(
           : _parseRealtimeTeacherList(json['teacherList']),
     );
 
-Map<String, dynamic> _$$IrsStudentClassImplToJson(
-        _$IrsStudentClassImpl instance) =>
+Map<String, dynamic> _$IrsStudentClassToJson(_IrsStudentClass instance) =>
     <String, dynamic>{
       'classId': instance.id,
       'className': instance.name,
@@ -189,9 +182,8 @@ Map<String, dynamic> _$$IrsStudentClassImplToJson(
       'teacherList': instance.teacherList,
     };
 
-_$IrsAnswerRecordImpl _$$IrsAnswerRecordImplFromJson(
-        Map<String, dynamic> json) =>
-    _$IrsAnswerRecordImpl(
+_IrsAnswerRecord _$IrsAnswerRecordFromJson(Map<String, dynamic> json) =>
+    _IrsAnswerRecord(
       myScore: json['myScore'] == null ? 0 : _parseIntKey(json['myScore']),
       totalScore:
           json['totalScore'] == null ? 0 : _parseIntKey(json['totalScore']),
@@ -217,8 +209,7 @@ _$IrsAnswerRecordImpl _$$IrsAnswerRecordImplFromJson(
       replied: _parseBoolKey(json['replied']),
     );
 
-Map<String, dynamic> _$$IrsAnswerRecordImplToJson(
-        _$IrsAnswerRecordImpl instance) =>
+Map<String, dynamic> _$IrsAnswerRecordToJson(_IrsAnswerRecord instance) =>
     <String, dynamic>{
       'myScore': instance.myScore,
       'totalScore': instance.totalScore,
@@ -244,8 +235,8 @@ Map<String, dynamic> _$$IrsAnswerRecordImplToJson(
       'replied': instance.replied,
     };
 
-_$IrsExamDetailImpl _$$IrsExamDetailImplFromJson(Map<String, dynamic> json) =>
-    _$IrsExamDetailImpl(
+_IrsExamDetail _$IrsExamDetailFromJson(Map<String, dynamic> json) =>
+    _IrsExamDetail(
       description: json['description'] == null
           ? ''
           : _parseStringKeyOrEmpty(json['description']),
@@ -270,7 +261,7 @@ _$IrsExamDetailImpl _$$IrsExamDetailImplFromJson(Map<String, dynamic> json) =>
           : _parseSubQuestionList(json['subquList']),
     );
 
-Map<String, dynamic> _$$IrsExamDetailImplToJson(_$IrsExamDetailImpl instance) =>
+Map<String, dynamic> _$IrsExamDetailToJson(_IrsExamDetail instance) =>
     <String, dynamic>{
       'description': instance.description,
       'teacherno': instance.teacherno,
@@ -283,8 +274,8 @@ Map<String, dynamic> _$$IrsExamDetailImplToJson(_$IrsExamDetailImpl instance) =>
       'subquList': instance.subquList,
     };
 
-_$IrsSubQuestionImpl _$$IrsSubQuestionImplFromJson(Map<String, dynamic> json) =>
-    _$IrsSubQuestionImpl(
+_IrsSubQuestion _$IrsSubQuestionFromJson(Map<String, dynamic> json) =>
+    _IrsSubQuestion(
       questionId: _parseStringKey(json['questionId']),
       questionType:
           json['questionType'] == null ? 2 : _parseIntKey(json['questionType']),
@@ -305,8 +296,7 @@ _$IrsSubQuestionImpl _$$IrsSubQuestionImplFromJson(Map<String, dynamic> json) =>
       imgPath: _parseStringKey(json['imgPath']),
     );
 
-Map<String, dynamic> _$$IrsSubQuestionImplToJson(
-        _$IrsSubQuestionImpl instance) =>
+Map<String, dynamic> _$IrsSubQuestionToJson(_IrsSubQuestion instance) =>
     <String, dynamic>{
       'questionId': instance.questionId,
       'questionType': instance.questionType,
@@ -321,8 +311,8 @@ Map<String, dynamic> _$$IrsSubQuestionImplToJson(
       'imgPath': instance.imgPath,
     };
 
-_$IrsSubOptionImpl _$$IrsSubOptionImplFromJson(Map<String, dynamic> json) =>
-    _$IrsSubOptionImpl(
+_IrsSubOption _$IrsSubOptionFromJson(Map<String, dynamic> json) =>
+    _IrsSubOption(
       optKey:
           json['optKey'] == null ? '' : _parseStringKeyOrEmpty(json['optKey']),
       optVal:
@@ -332,16 +322,16 @@ _$IrsSubOptionImpl _$$IrsSubOptionImplFromJson(Map<String, dynamic> json) =>
           : _parseBoolKeyOrFalse(json['correct']),
     );
 
-Map<String, dynamic> _$$IrsSubOptionImplToJson(_$IrsSubOptionImpl instance) =>
+Map<String, dynamic> _$IrsSubOptionToJson(_IrsSubOption instance) =>
     <String, dynamic>{
       'optKey': instance.optKey,
       'optVal': instance.optVal,
       'correct': instance.correct,
     };
 
-_$IrsRealtimeSubQuestionImpl _$$IrsRealtimeSubQuestionImplFromJson(
+_IrsRealtimeSubQuestion _$IrsRealtimeSubQuestionFromJson(
         Map<String, dynamic> json) =>
-    _$IrsRealtimeSubQuestionImpl(
+    _IrsRealtimeSubQuestion(
       subQuOrder:
           json['subQuOrder'] == null ? 0 : _parseIntKey(json['subQuOrder']),
       questionType: json['questionType'] == null
@@ -357,8 +347,8 @@ _$IrsRealtimeSubQuestionImpl _$$IrsRealtimeSubQuestionImplFromJson(
       imgFile: _parseStringKey(json['imgFile']),
     );
 
-Map<String, dynamic> _$$IrsRealtimeSubQuestionImplToJson(
-        _$IrsRealtimeSubQuestionImpl instance) =>
+Map<String, dynamic> _$IrsRealtimeSubQuestionToJson(
+        _IrsRealtimeSubQuestion instance) =>
     <String, dynamic>{
       'subQuOrder': instance.subQuOrder,
       'questionType': instance.questionType,
@@ -368,9 +358,8 @@ Map<String, dynamic> _$$IrsRealtimeSubQuestionImplToJson(
       'imgFile': instance.imgFile,
     };
 
-_$IrsRealtimeQuestionImpl _$$IrsRealtimeQuestionImplFromJson(
-        Map<String, dynamic> json) =>
-    _$IrsRealtimeQuestionImpl(
+_IrsRealtimeQuestion _$IrsRealtimeQuestionFromJson(Map<String, dynamic> json) =>
+    _IrsRealtimeQuestion(
       id: _readRealtimeQuestionId(json, 'questionId') == null
           ? ''
           : _parseStringKeyOrEmpty(_readRealtimeQuestionId(json, 'questionId')),
@@ -396,8 +385,8 @@ _$IrsRealtimeQuestionImpl _$$IrsRealtimeQuestionImplFromJson(
       period: json['period'] == null ? 0 : _parseIntKey(json['period']),
     );
 
-Map<String, dynamic> _$$IrsRealtimeQuestionImplToJson(
-        _$IrsRealtimeQuestionImpl instance) =>
+Map<String, dynamic> _$IrsRealtimeQuestionToJson(
+        _IrsRealtimeQuestion instance) =>
     <String, dynamic>{
       'questionId': instance.id,
       'description': instance.content,
@@ -412,24 +401,21 @@ Map<String, dynamic> _$$IrsRealtimeQuestionImplToJson(
       'period': instance.period,
     };
 
-_$IrsRealtimeOptionImpl _$$IrsRealtimeOptionImplFromJson(
-        Map<String, dynamic> json) =>
-    _$IrsRealtimeOptionImpl(
+_IrsRealtimeOption _$IrsRealtimeOptionFromJson(Map<String, dynamic> json) =>
+    _IrsRealtimeOption(
       key: json['optKey'] == null ? '' : _parseStringKeyOrEmpty(json['optKey']),
       value:
           json['optVal'] == null ? '' : _parseStringKeyOrEmpty(json['optVal']),
     );
 
-Map<String, dynamic> _$$IrsRealtimeOptionImplToJson(
-        _$IrsRealtimeOptionImpl instance) =>
+Map<String, dynamic> _$IrsRealtimeOptionToJson(_IrsRealtimeOption instance) =>
     <String, dynamic>{
       'optKey': instance.key,
       'optVal': instance.value,
     };
 
-_$IrsRealtimeTeacherImpl _$$IrsRealtimeTeacherImplFromJson(
-        Map<String, dynamic> json) =>
-    _$IrsRealtimeTeacherImpl(
+_IrsRealtimeTeacher _$IrsRealtimeTeacherFromJson(Map<String, dynamic> json) =>
+    _IrsRealtimeTeacher(
       id: _readTeacherId(json, 'teacherNo') == null
           ? ''
           : _parseStringKeyOrEmpty(_readTeacherId(json, 'teacherNo')),
@@ -440,8 +426,7 @@ _$IrsRealtimeTeacherImpl _$$IrsRealtimeTeacherImplFromJson(
       seqno: _parseStringKey(json['seqno']),
     );
 
-Map<String, dynamic> _$$IrsRealtimeTeacherImplToJson(
-        _$IrsRealtimeTeacherImpl instance) =>
+Map<String, dynamic> _$IrsRealtimeTeacherToJson(_IrsRealtimeTeacher instance) =>
     <String, dynamic>{
       'teacherNo': instance.id,
       'teacherName': instance.name,
@@ -449,9 +434,9 @@ Map<String, dynamic> _$$IrsRealtimeTeacherImplToJson(
       'seqno': instance.seqno,
     };
 
-_$IrsRealtimeSubmitRequestImpl _$$IrsRealtimeSubmitRequestImplFromJson(
+_IrsRealtimeSubmitRequest _$IrsRealtimeSubmitRequestFromJson(
         Map<String, dynamic> json) =>
-    _$IrsRealtimeSubmitRequestImpl(
+    _IrsRealtimeSubmitRequest(
       classId: json['classId'] as String,
       studentId: json['studentId'] as String,
       teacherNo: json['teacherNo'] as String,
@@ -462,8 +447,8 @@ _$IrsRealtimeSubmitRequestImpl _$$IrsRealtimeSubmitRequestImplFromJson(
           .toList(),
     );
 
-Map<String, dynamic> _$$IrsRealtimeSubmitRequestImplToJson(
-        _$IrsRealtimeSubmitRequestImpl instance) =>
+Map<String, dynamic> _$IrsRealtimeSubmitRequestToJson(
+        _IrsRealtimeSubmitRequest instance) =>
     <String, dynamic>{
       'classId': instance.classId,
       'studentId': instance.studentId,
@@ -473,17 +458,15 @@ Map<String, dynamic> _$$IrsRealtimeSubmitRequestImplToJson(
       'answers': instance.answers,
     };
 
-_$IrsRealtimeAnswerImpl _$$IrsRealtimeAnswerImplFromJson(
-        Map<String, dynamic> json) =>
-    _$IrsRealtimeAnswerImpl(
+_IrsRealtimeAnswer _$IrsRealtimeAnswerFromJson(Map<String, dynamic> json) =>
+    _IrsRealtimeAnswer(
       questionId: json['questionId'] as String,
       optionIds:
           (json['optionIds'] as List<dynamic>).map((e) => e as String).toList(),
       textAnswer: json['textAnswer'] as String?,
     );
 
-Map<String, dynamic> _$$IrsRealtimeAnswerImplToJson(
-        _$IrsRealtimeAnswerImpl instance) =>
+Map<String, dynamic> _$IrsRealtimeAnswerToJson(_IrsRealtimeAnswer instance) =>
     <String, dynamic>{
       'questionId': instance.questionId,
       'optionIds': instance.optionIds,

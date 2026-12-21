@@ -40,17 +40,15 @@ Map<String, dynamic> _$CalendarEventToJson(CalendarEvent instance) =>
       'date': instance.date,
     };
 
-_$CalendarEventTypeImpl _$$CalendarEventTypeImplFromJson(
-        Map<String, dynamic> json) =>
-    _$CalendarEventTypeImpl(
+_CalendarEventType _$CalendarEventTypeFromJson(Map<String, dynamic> json) =>
+    _CalendarEventType(
       code: json['code'] as String,
       name: json['name'] as String,
       color: json['color'] as String,
       icon: json['icon'] as String? ?? '',
     );
 
-Map<String, dynamic> _$$CalendarEventTypeImplToJson(
-        _$CalendarEventTypeImpl instance) =>
+Map<String, dynamic> _$CalendarEventTypeToJson(_CalendarEventType instance) =>
     <String, dynamic>{
       'code': instance.code,
       'name': instance.name,
@@ -58,25 +56,24 @@ Map<String, dynamic> _$$CalendarEventTypeImplToJson(
       'icon': instance.icon,
     };
 
-_$CalendarMonthResponseImpl _$$CalendarMonthResponseImplFromJson(
+_CalendarMonthResponse _$CalendarMonthResponseFromJson(
         Map<String, dynamic> json) =>
-    _$CalendarMonthResponseImpl(
+    _CalendarMonthResponse(
       success: json['success'] as bool,
       message: json['message'] as String,
       data: json['data'] as Map<String, dynamic>?,
     );
 
-Map<String, dynamic> _$$CalendarMonthResponseImplToJson(
-        _$CalendarMonthResponseImpl instance) =>
+Map<String, dynamic> _$CalendarMonthResponseToJson(
+        _CalendarMonthResponse instance) =>
     <String, dynamic>{
       'success': instance.success,
       'message': instance.message,
       'data': instance.data,
     };
 
-_$EventDetailDataImpl _$$EventDetailDataImplFromJson(
-        Map<String, dynamic> json) =>
-    _$EventDetailDataImpl(
+_EventDetailData _$EventDetailDataFromJson(Map<String, dynamic> json) =>
+    _EventDetailData(
       event: CalendarEvent.fromJson(json['event'] as Map<String, dynamic>),
       dateStr: json['dateStr'] as String,
       allDayEvents: (json['allDayEvents'] as List<dynamic>)
@@ -84,8 +81,7 @@ _$EventDetailDataImpl _$$EventDetailDataImplFromJson(
           .toList(),
     );
 
-Map<String, dynamic> _$$EventDetailDataImplToJson(
-        _$EventDetailDataImpl instance) =>
+Map<String, dynamic> _$EventDetailDataToJson(_EventDetailData instance) =>
     <String, dynamic>{
       'event': instance.event,
       'dateStr': instance.dateStr,

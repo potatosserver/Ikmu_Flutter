@@ -22,7 +22,8 @@ abstract class BaseScheduleWidgetProvider(
                     mode,
                     appWidgetManager.getAppWidgetOptions(id),
                 )
-            } catch (_: Throwable) {
+            } catch (t: Throwable) {
+                android.util.Log.w("ScheduleWidget", "Widget update failed (id=$id, mode=$mode)", t)
             }
         }
     }
@@ -41,7 +42,8 @@ abstract class BaseScheduleWidgetProvider(
                 mode,
                 newOptions,
             )
-        } catch (_: Throwable) {
+        } catch (t: Throwable) {
+            android.util.Log.w("ScheduleWidget", "Widget options update failed (id=$appWidgetId, mode=$mode)", t)
         }
     }
 }

@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'common_models.dart';
@@ -9,87 +9,62 @@ part of 'common_models.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-ApiResponse _$ApiResponseFromJson(Map<String, dynamic> json) {
-  return _ApiResponse.fromJson(json);
-}
 
 /// @nodoc
 mixin _$ApiResponse {
-  bool get success => throw _privateConstructorUsedError;
-  String get message => throw _privateConstructorUsedError;
-  int? get errorCode => throw _privateConstructorUsedError;
-  Map<String, dynamic>? get data => throw _privateConstructorUsedError;
+  bool get success;
+  String get message;
+  int? get errorCode;
+  Map<String, dynamic>? get data;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $ApiResponseCopyWith<ApiResponse> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $ApiResponseCopyWith<$Res> {
-  factory $ApiResponseCopyWith(
-          ApiResponse value, $Res Function(ApiResponse) then) =
-      _$ApiResponseCopyWithImpl<$Res, ApiResponse>;
-  @useResult
-  $Res call(
-      {bool success,
-      String message,
-      int? errorCode,
-      Map<String, dynamic>? data});
-}
-
-/// @nodoc
-class _$ApiResponseCopyWithImpl<$Res, $Val extends ApiResponse>
-    implements $ApiResponseCopyWith<$Res> {
-  _$ApiResponseCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of ApiResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $ApiResponseCopyWith<ApiResponse> get copyWith =>
+      _$ApiResponseCopyWithImpl<ApiResponse>(this as ApiResponse, _$identity);
+
+  /// Serializes this ApiResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? success = null,
-    Object? message = null,
-    Object? errorCode = freezed,
-    Object? data = freezed,
-  }) {
-    return _then(_value.copyWith(
-      success: null == success
-          ? _value.success
-          : success // ignore: cast_nullable_to_non_nullable
-              as bool,
-      message: null == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String,
-      errorCode: freezed == errorCode
-          ? _value.errorCode
-          : errorCode // ignore: cast_nullable_to_non_nullable
-              as int?,
-      data: freezed == data
-          ? _value.data
-          : data // ignore: cast_nullable_to_non_nullable
-              as Map<String, dynamic>?,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as ApiResponse;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is ApiResponse &&
+            (identical(other.success, _this.success) ||
+                other.success == _this.success) &&
+            (identical(other.message, _this.message) ||
+                other.message == _this.message) &&
+            (identical(other.errorCode, _this.errorCode) ||
+                other.errorCode == _this.errorCode) &&
+            const DeepCollectionEquality().equals(other.data, _this.data));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as ApiResponse;
+    return Object.hash(runtimeType, _this.success, _this.message,
+        _this.errorCode, const DeepCollectionEquality().hash(_this.data));
+  }
+
+  @override
+  String toString() {
+    final _this = this as ApiResponse;
+    return 'ApiResponse(success: ${_this.success}, message: ${_this.message}, errorCode: ${_this.errorCode}, data: ${_this.data})';
   }
 }
 
 /// @nodoc
-abstract class _$$ApiResponseImplCopyWith<$Res>
-    implements $ApiResponseCopyWith<$Res> {
-  factory _$$ApiResponseImplCopyWith(
-          _$ApiResponseImpl value, $Res Function(_$ApiResponseImpl) then) =
-      __$$ApiResponseImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $ApiResponseCopyWith<$Res> {
+  factory $ApiResponseCopyWith(
+          ApiResponse value, $Res Function(ApiResponse) _then) =
+      _$ApiResponseCopyWithImpl;
   @useResult
   $Res call(
       {bool success,
@@ -99,13 +74,14 @@ abstract class _$$ApiResponseImplCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$ApiResponseImplCopyWithImpl<$Res>
-    extends _$ApiResponseCopyWithImpl<$Res, _$ApiResponseImpl>
-    implements _$$ApiResponseImplCopyWith<$Res> {
-  __$$ApiResponseImplCopyWithImpl(
-      _$ApiResponseImpl _value, $Res Function(_$ApiResponseImpl) _then)
-      : super(_value, _then);
+class _$ApiResponseCopyWithImpl<$Res> implements $ApiResponseCopyWith<$Res> {
+  _$ApiResponseCopyWithImpl(this._self, this._then);
 
+  final ApiResponse _self;
+  final $Res Function(ApiResponse) _then;
+
+  /// Create a copy of ApiResponse
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -114,39 +90,204 @@ class __$$ApiResponseImplCopyWithImpl<$Res>
     Object? errorCode = freezed,
     Object? data = freezed,
   }) {
-    return _then(_$ApiResponseImpl(
+    return _then(ApiResponse(
       success: null == success
-          ? _value.success
+          ? _self.success
           : success // ignore: cast_nullable_to_non_nullable
               as bool,
       message: null == message
-          ? _value.message
+          ? _self.message
           : message // ignore: cast_nullable_to_non_nullable
               as String,
       errorCode: freezed == errorCode
-          ? _value.errorCode
+          ? _self.errorCode
           : errorCode // ignore: cast_nullable_to_non_nullable
               as int?,
       data: freezed == data
-          ? _value._data
+          ? _self.data
           : data // ignore: cast_nullable_to_non_nullable
               as Map<String, dynamic>?,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [ApiResponse].
+extension ApiResponsePatterns on ApiResponse {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_ApiResponse value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _ApiResponse() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_ApiResponse value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _ApiResponse():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_ApiResponse value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _ApiResponse() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(bool success, String message, int? errorCode,
+            Map<String, dynamic>? data)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _ApiResponse() when $default != null:
+        return $default(
+            _that.success, _that.message, _that.errorCode, _that.data);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(bool success, String message, int? errorCode,
+            Map<String, dynamic>? data)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _ApiResponse():
+        return $default(
+            _that.success, _that.message, _that.errorCode, _that.data);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(bool success, String message, int? errorCode,
+            Map<String, dynamic>? data)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _ApiResponse() when $default != null:
+        return $default(
+            _that.success, _that.message, _that.errorCode, _that.data);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$ApiResponseImpl implements _ApiResponse {
-  const _$ApiResponseImpl(
+class _ApiResponse implements ApiResponse {
+  const _ApiResponse(
       {required this.success,
       required this.message,
       this.errorCode,
-      final Map<String, dynamic>? data})
+      Map<String, dynamic>? data})
       : _data = data;
-
-  factory _$ApiResponseImpl.fromJson(Map<String, dynamic> json) =>
-      _$$ApiResponseImplFromJson(json);
+  factory _ApiResponse.fromJson(Map<String, dynamic> json) =>
+      _$ApiResponseFromJson(json);
 
   @override
   final bool success;
@@ -164,236 +305,370 @@ class _$ApiResponseImpl implements _ApiResponse {
     return EqualUnmodifiableMapView(value);
   }
 
+  /// Create a copy of ApiResponse
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'ApiResponse(success: $success, message: $message, errorCode: $errorCode, data: $data)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$ApiResponseCopyWith<_ApiResponse> get copyWith =>
+      __$ApiResponseCopyWithImpl<_ApiResponse>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$ApiResponseToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$ApiResponseImpl &&
+            other is _ApiResponse &&
             (identical(other.success, success) || other.success == success) &&
             (identical(other.message, message) || other.message == message) &&
             (identical(other.errorCode, errorCode) ||
                 other.errorCode == errorCode) &&
-            const DeepCollectionEquality().equals(other._data, _data));
+            const DeepCollectionEquality().equals(other.data, _data));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, success, message, errorCode,
-      const DeepCollectionEquality().hash(_data));
+  int get hashCode {
+    return Object.hash(runtimeType, success, message, errorCode,
+        const DeepCollectionEquality().hash(_data));
+  }
 
-  @JsonKey(ignore: true)
+  @override
+  String toString() {
+    return 'ApiResponse(success: $success, message: $message, errorCode: $errorCode, data: $data)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$ApiResponseCopyWith<$Res>
+    implements $ApiResponseCopyWith<$Res> {
+  factory _$ApiResponseCopyWith(
+          _ApiResponse value, $Res Function(_ApiResponse) _then) =
+      __$ApiResponseCopyWithImpl;
+  @override
+  @useResult
+  $Res call(
+      {bool success,
+      String message,
+      int? errorCode,
+      Map<String, dynamic>? data});
+}
+
+/// @nodoc
+class __$ApiResponseCopyWithImpl<$Res> implements _$ApiResponseCopyWith<$Res> {
+  __$ApiResponseCopyWithImpl(this._self, this._then);
+
+  final _ApiResponse _self;
+  final $Res Function(_ApiResponse) _then;
+
+  /// Create a copy of ApiResponse
+  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  _$$ApiResponseImplCopyWith<_$ApiResponseImpl> get copyWith =>
-      __$$ApiResponseImplCopyWithImpl<_$ApiResponseImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$ApiResponseImplToJson(
-      this,
-    );
+  $Res call({
+    Object? success = null,
+    Object? message = null,
+    Object? errorCode = freezed,
+    Object? data = freezed,
+  }) {
+    return _then(_ApiResponse(
+      success: null == success
+          ? _self.success
+          : success // ignore: cast_nullable_to_non_nullable
+              as bool,
+      message: null == message
+          ? _self.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+      errorCode: freezed == errorCode
+          ? _self.errorCode
+          : errorCode // ignore: cast_nullable_to_non_nullable
+              as int?,
+      data: freezed == data
+          ? _self._data
+          : data // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>?,
+    ));
   }
-}
-
-abstract class _ApiResponse implements ApiResponse {
-  const factory _ApiResponse(
-      {required final bool success,
-      required final String message,
-      final int? errorCode,
-      final Map<String, dynamic>? data}) = _$ApiResponseImpl;
-
-  factory _ApiResponse.fromJson(Map<String, dynamic> json) =
-      _$ApiResponseImpl.fromJson;
-
-  @override
-  bool get success;
-  @override
-  String get message;
-  @override
-  int? get errorCode;
-  @override
-  Map<String, dynamic>? get data;
-  @override
-  @JsonKey(ignore: true)
-  _$$ApiResponseImplCopyWith<_$ApiResponseImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-EmptyData _$EmptyDataFromJson(Map<String, dynamic> json) {
-  return _EmptyData.fromJson(json);
 }
 
 /// @nodoc
 mixin _$EmptyData {
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-}
+  /// Serializes this EmptyData to a JSON map.
+  Map<String, dynamic> toJson();
 
-/// @nodoc
-abstract class $EmptyDataCopyWith<$Res> {
-  factory $EmptyDataCopyWith(EmptyData value, $Res Function(EmptyData) then) =
-      _$EmptyDataCopyWithImpl<$Res, EmptyData>;
-}
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType && other is EmptyData);
+  }
 
-/// @nodoc
-class _$EmptyDataCopyWithImpl<$Res, $Val extends EmptyData>
-    implements $EmptyDataCopyWith<$Res> {
-  _$EmptyDataCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-}
-
-/// @nodoc
-abstract class _$$EmptyDataImplCopyWith<$Res> {
-  factory _$$EmptyDataImplCopyWith(
-          _$EmptyDataImpl value, $Res Function(_$EmptyDataImpl) then) =
-      __$$EmptyDataImplCopyWithImpl<$Res>;
-}
-
-/// @nodoc
-class __$$EmptyDataImplCopyWithImpl<$Res>
-    extends _$EmptyDataCopyWithImpl<$Res, _$EmptyDataImpl>
-    implements _$$EmptyDataImplCopyWith<$Res> {
-  __$$EmptyDataImplCopyWithImpl(
-      _$EmptyDataImpl _value, $Res Function(_$EmptyDataImpl) _then)
-      : super(_value, _then);
-}
-
-/// @nodoc
-@JsonSerializable()
-class _$EmptyDataImpl implements _EmptyData {
-  const _$EmptyDataImpl();
-
-  factory _$EmptyDataImpl.fromJson(Map<String, dynamic> json) =>
-      _$$EmptyDataImplFromJson(json);
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => runtimeType.hashCode;
 
   @override
   String toString() {
     return 'EmptyData()';
   }
+}
+
+/// @nodoc
+class $EmptyDataCopyWith<$Res> {
+  $EmptyDataCopyWith(EmptyData _, $Res Function(EmptyData) __);
+}
+
+/// Adds pattern-matching-related methods to [EmptyData].
+extension EmptyDataPatterns on EmptyData {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_EmptyData value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _EmptyData() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_EmptyData value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _EmptyData():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_EmptyData value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _EmptyData() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function()? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _EmptyData() when $default != null:
+        return $default();
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function() $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _EmptyData():
+        return $default();
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function()? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _EmptyData() when $default != null:
+        return $default();
+      case _:
+        return null;
+    }
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _EmptyData implements EmptyData {
+  const _EmptyData();
+  factory _EmptyData.fromJson(Map<String, dynamic> json) =>
+      _$EmptyDataFromJson(json);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$EmptyDataToJson(
+      this,
+    );
+  }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is _$EmptyDataImpl);
+        (other.runtimeType == runtimeType && other is _EmptyData);
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => runtimeType.hashCode;
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$EmptyDataImplToJson(
-      this,
-    );
+  String toString() {
+    return 'EmptyData()';
   }
-}
-
-abstract class _EmptyData implements EmptyData {
-  const factory _EmptyData() = _$EmptyDataImpl;
-
-  factory _EmptyData.fromJson(Map<String, dynamic> json) =
-      _$EmptyDataImpl.fromJson;
-}
-
-Pagination _$PaginationFromJson(Map<String, dynamic> json) {
-  return _Pagination.fromJson(json);
 }
 
 /// @nodoc
 mixin _$Pagination {
-  int get page => throw _privateConstructorUsedError;
-  int get pageSize => throw _privateConstructorUsedError;
-  int get total => throw _privateConstructorUsedError;
-  int get totalPages => throw _privateConstructorUsedError;
-  bool get hasNext => throw _privateConstructorUsedError;
-  bool get hasPrev => throw _privateConstructorUsedError;
+  int get page;
+  int get pageSize;
+  int get total;
+  int get totalPages;
+  bool get hasNext;
+  bool get hasPrev;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $PaginationCopyWith<Pagination> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $PaginationCopyWith<$Res> {
-  factory $PaginationCopyWith(
-          Pagination value, $Res Function(Pagination) then) =
-      _$PaginationCopyWithImpl<$Res, Pagination>;
-  @useResult
-  $Res call(
-      {int page,
-      int pageSize,
-      int total,
-      int totalPages,
-      bool hasNext,
-      bool hasPrev});
-}
-
-/// @nodoc
-class _$PaginationCopyWithImpl<$Res, $Val extends Pagination>
-    implements $PaginationCopyWith<$Res> {
-  _$PaginationCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of Pagination
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $PaginationCopyWith<Pagination> get copyWith =>
+      _$PaginationCopyWithImpl<Pagination>(this as Pagination, _$identity);
+
+  /// Serializes this Pagination to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? page = null,
-    Object? pageSize = null,
-    Object? total = null,
-    Object? totalPages = null,
-    Object? hasNext = null,
-    Object? hasPrev = null,
-  }) {
-    return _then(_value.copyWith(
-      page: null == page
-          ? _value.page
-          : page // ignore: cast_nullable_to_non_nullable
-              as int,
-      pageSize: null == pageSize
-          ? _value.pageSize
-          : pageSize // ignore: cast_nullable_to_non_nullable
-              as int,
-      total: null == total
-          ? _value.total
-          : total // ignore: cast_nullable_to_non_nullable
-              as int,
-      totalPages: null == totalPages
-          ? _value.totalPages
-          : totalPages // ignore: cast_nullable_to_non_nullable
-              as int,
-      hasNext: null == hasNext
-          ? _value.hasNext
-          : hasNext // ignore: cast_nullable_to_non_nullable
-              as bool,
-      hasPrev: null == hasPrev
-          ? _value.hasPrev
-          : hasPrev // ignore: cast_nullable_to_non_nullable
-              as bool,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as Pagination;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is Pagination &&
+            (identical(other.page, _this.page) || other.page == _this.page) &&
+            (identical(other.pageSize, _this.pageSize) ||
+                other.pageSize == _this.pageSize) &&
+            (identical(other.total, _this.total) ||
+                other.total == _this.total) &&
+            (identical(other.totalPages, _this.totalPages) ||
+                other.totalPages == _this.totalPages) &&
+            (identical(other.hasNext, _this.hasNext) ||
+                other.hasNext == _this.hasNext) &&
+            (identical(other.hasPrev, _this.hasPrev) ||
+                other.hasPrev == _this.hasPrev));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as Pagination;
+    return Object.hash(runtimeType, _this.page, _this.pageSize, _this.total,
+        _this.totalPages, _this.hasNext, _this.hasPrev);
+  }
+
+  @override
+  String toString() {
+    final _this = this as Pagination;
+    return 'Pagination(page: ${_this.page}, pageSize: ${_this.pageSize}, total: ${_this.total}, totalPages: ${_this.totalPages}, hasNext: ${_this.hasNext}, hasPrev: ${_this.hasPrev})';
   }
 }
 
 /// @nodoc
-abstract class _$$PaginationImplCopyWith<$Res>
-    implements $PaginationCopyWith<$Res> {
-  factory _$$PaginationImplCopyWith(
-          _$PaginationImpl value, $Res Function(_$PaginationImpl) then) =
-      __$$PaginationImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $PaginationCopyWith<$Res> {
+  factory $PaginationCopyWith(
+          Pagination value, $Res Function(Pagination) _then) =
+      _$PaginationCopyWithImpl;
   @useResult
   $Res call(
       {int page,
@@ -405,13 +680,14 @@ abstract class _$$PaginationImplCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$PaginationImplCopyWithImpl<$Res>
-    extends _$PaginationCopyWithImpl<$Res, _$PaginationImpl>
-    implements _$$PaginationImplCopyWith<$Res> {
-  __$$PaginationImplCopyWithImpl(
-      _$PaginationImpl _value, $Res Function(_$PaginationImpl) _then)
-      : super(_value, _then);
+class _$PaginationCopyWithImpl<$Res> implements $PaginationCopyWith<$Res> {
+  _$PaginationCopyWithImpl(this._self, this._then);
 
+  final Pagination _self;
+  final $Res Function(Pagination) _then;
+
+  /// Create a copy of Pagination
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -422,48 +698,213 @@ class __$$PaginationImplCopyWithImpl<$Res>
     Object? hasNext = null,
     Object? hasPrev = null,
   }) {
-    return _then(_$PaginationImpl(
+    return _then(Pagination(
       page: null == page
-          ? _value.page
+          ? _self.page
           : page // ignore: cast_nullable_to_non_nullable
               as int,
       pageSize: null == pageSize
-          ? _value.pageSize
+          ? _self.pageSize
           : pageSize // ignore: cast_nullable_to_non_nullable
               as int,
       total: null == total
-          ? _value.total
+          ? _self.total
           : total // ignore: cast_nullable_to_non_nullable
               as int,
       totalPages: null == totalPages
-          ? _value.totalPages
+          ? _self.totalPages
           : totalPages // ignore: cast_nullable_to_non_nullable
               as int,
       hasNext: null == hasNext
-          ? _value.hasNext
+          ? _self.hasNext
           : hasNext // ignore: cast_nullable_to_non_nullable
               as bool,
       hasPrev: null == hasPrev
-          ? _value.hasPrev
+          ? _self.hasPrev
           : hasPrev // ignore: cast_nullable_to_non_nullable
               as bool,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [Pagination].
+extension PaginationPatterns on Pagination {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_Pagination value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _Pagination() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_Pagination value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _Pagination():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_Pagination value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _Pagination() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(int page, int pageSize, int total, int totalPages,
+            bool hasNext, bool hasPrev)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _Pagination() when $default != null:
+        return $default(_that.page, _that.pageSize, _that.total,
+            _that.totalPages, _that.hasNext, _that.hasPrev);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(int page, int pageSize, int total, int totalPages,
+            bool hasNext, bool hasPrev)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _Pagination():
+        return $default(_that.page, _that.pageSize, _that.total,
+            _that.totalPages, _that.hasNext, _that.hasPrev);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(int page, int pageSize, int total, int totalPages,
+            bool hasNext, bool hasPrev)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _Pagination() when $default != null:
+        return $default(_that.page, _that.pageSize, _that.total,
+            _that.totalPages, _that.hasNext, _that.hasPrev);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$PaginationImpl implements _Pagination {
-  const _$PaginationImpl(
+class _Pagination implements Pagination {
+  const _Pagination(
       {required this.page,
       required this.pageSize,
       required this.total,
       required this.totalPages,
       required this.hasNext,
       required this.hasPrev});
-
-  factory _$PaginationImpl.fromJson(Map<String, dynamic> json) =>
-      _$$PaginationImplFromJson(json);
+  factory _Pagination.fromJson(Map<String, dynamic> json) =>
+      _$PaginationFromJson(json);
 
   @override
   final int page;
@@ -478,16 +919,26 @@ class _$PaginationImpl implements _Pagination {
   @override
   final bool hasPrev;
 
+  /// Create a copy of Pagination
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'Pagination(page: $page, pageSize: $pageSize, total: $total, totalPages: $totalPages, hasNext: $hasNext, hasPrev: $hasPrev)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$PaginationCopyWith<_Pagination> get copyWith =>
+      __$PaginationCopyWithImpl<_Pagination>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$PaginationToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$PaginationImpl &&
+            other is _Pagination &&
             (identical(other.page, page) || other.page == page) &&
             (identical(other.pageSize, pageSize) ||
                 other.pageSize == pageSize) &&
@@ -498,133 +949,135 @@ class _$PaginationImpl implements _Pagination {
             (identical(other.hasPrev, hasPrev) || other.hasPrev == hasPrev));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType, page, pageSize, total, totalPages, hasNext, hasPrev);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$PaginationImplCopyWith<_$PaginationImpl> get copyWith =>
-      __$$PaginationImplCopyWithImpl<_$PaginationImpl>(this, _$identity);
+  int get hashCode {
+    return Object.hash(
+        runtimeType, page, pageSize, total, totalPages, hasNext, hasPrev);
+  }
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$PaginationImplToJson(
-      this,
-    );
+  String toString() {
+    return 'Pagination(page: $page, pageSize: $pageSize, total: $total, totalPages: $totalPages, hasNext: $hasNext, hasPrev: $hasPrev)';
   }
 }
 
-abstract class _Pagination implements Pagination {
-  const factory _Pagination(
-      {required final int page,
-      required final int pageSize,
-      required final int total,
-      required final int totalPages,
-      required final bool hasNext,
-      required final bool hasPrev}) = _$PaginationImpl;
+/// @nodoc
+abstract mixin class _$PaginationCopyWith<$Res>
+    implements $PaginationCopyWith<$Res> {
+  factory _$PaginationCopyWith(
+          _Pagination value, $Res Function(_Pagination) _then) =
+      __$PaginationCopyWithImpl;
+  @override
+  @useResult
+  $Res call(
+      {int page,
+      int pageSize,
+      int total,
+      int totalPages,
+      bool hasNext,
+      bool hasPrev});
+}
 
-  factory _Pagination.fromJson(Map<String, dynamic> json) =
-      _$PaginationImpl.fromJson;
+/// @nodoc
+class __$PaginationCopyWithImpl<$Res> implements _$PaginationCopyWith<$Res> {
+  __$PaginationCopyWithImpl(this._self, this._then);
 
+  final _Pagination _self;
+  final $Res Function(_Pagination) _then;
+
+  /// Create a copy of Pagination
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  int get page;
-  @override
-  int get pageSize;
-  @override
-  int get total;
-  @override
-  int get totalPages;
-  @override
-  bool get hasNext;
-  @override
-  bool get hasPrev;
-  @override
-  @JsonKey(ignore: true)
-  _$$PaginationImplCopyWith<_$PaginationImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? page = null,
+    Object? pageSize = null,
+    Object? total = null,
+    Object? totalPages = null,
+    Object? hasNext = null,
+    Object? hasPrev = null,
+  }) {
+    return _then(_Pagination(
+      page: null == page
+          ? _self.page
+          : page // ignore: cast_nullable_to_non_nullable
+              as int,
+      pageSize: null == pageSize
+          ? _self.pageSize
+          : pageSize // ignore: cast_nullable_to_non_nullable
+              as int,
+      total: null == total
+          ? _self.total
+          : total // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalPages: null == totalPages
+          ? _self.totalPages
+          : totalPages // ignore: cast_nullable_to_non_nullable
+              as int,
+      hasNext: null == hasNext
+          ? _self.hasNext
+          : hasNext // ignore: cast_nullable_to_non_nullable
+              as bool,
+      hasPrev: null == hasPrev
+          ? _self.hasPrev
+          : hasPrev // ignore: cast_nullable_to_non_nullable
+              as bool,
+    ));
+  }
 }
 
 /// @nodoc
 mixin _$SemesterInfo {
-  String get id => throw _privateConstructorUsedError;
-  String get name => throw _privateConstructorUsedError;
-  bool get isCurrent => throw _privateConstructorUsedError;
-  String? get startDate => throw _privateConstructorUsedError;
-  String? get endDate => throw _privateConstructorUsedError;
+  String get id;
+  String get name;
+  bool get isCurrent;
+  String? get startDate;
+  String? get endDate;
 
-  @JsonKey(ignore: true)
-  $SemesterInfoCopyWith<SemesterInfo> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $SemesterInfoCopyWith<$Res> {
-  factory $SemesterInfoCopyWith(
-          SemesterInfo value, $Res Function(SemesterInfo) then) =
-      _$SemesterInfoCopyWithImpl<$Res, SemesterInfo>;
-  @useResult
-  $Res call(
-      {String id,
-      String name,
-      bool isCurrent,
-      String? startDate,
-      String? endDate});
-}
-
-/// @nodoc
-class _$SemesterInfoCopyWithImpl<$Res, $Val extends SemesterInfo>
-    implements $SemesterInfoCopyWith<$Res> {
-  _$SemesterInfoCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of SemesterInfo
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $SemesterInfoCopyWith<SemesterInfo> get copyWith =>
+      _$SemesterInfoCopyWithImpl<SemesterInfo>(
+          this as SemesterInfo, _$identity);
+
   @override
-  $Res call({
-    Object? id = null,
-    Object? name = null,
-    Object? isCurrent = null,
-    Object? startDate = freezed,
-    Object? endDate = freezed,
-  }) {
-    return _then(_value.copyWith(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      name: null == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
-              as String,
-      isCurrent: null == isCurrent
-          ? _value.isCurrent
-          : isCurrent // ignore: cast_nullable_to_non_nullable
-              as bool,
-      startDate: freezed == startDate
-          ? _value.startDate
-          : startDate // ignore: cast_nullable_to_non_nullable
-              as String?,
-      endDate: freezed == endDate
-          ? _value.endDate
-          : endDate // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as SemesterInfo;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is SemesterInfo &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            (identical(other.name, _this.name) || other.name == _this.name) &&
+            (identical(other.isCurrent, _this.isCurrent) ||
+                other.isCurrent == _this.isCurrent) &&
+            (identical(other.startDate, _this.startDate) ||
+                other.startDate == _this.startDate) &&
+            (identical(other.endDate, _this.endDate) ||
+                other.endDate == _this.endDate));
+  }
+
+  @override
+  int get hashCode {
+    final _this = this as SemesterInfo;
+    return Object.hash(runtimeType, _this.id, _this.name, _this.isCurrent,
+        _this.startDate, _this.endDate);
+  }
+
+  @override
+  String toString() {
+    final _this = this as SemesterInfo;
+    return 'SemesterInfo(id: ${_this.id}, name: ${_this.name}, isCurrent: ${_this.isCurrent}, startDate: ${_this.startDate}, endDate: ${_this.endDate})';
   }
 }
 
 /// @nodoc
-abstract class _$$SemesterInfoImplCopyWith<$Res>
-    implements $SemesterInfoCopyWith<$Res> {
-  factory _$$SemesterInfoImplCopyWith(
-          _$SemesterInfoImpl value, $Res Function(_$SemesterInfoImpl) then) =
-      __$$SemesterInfoImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $SemesterInfoCopyWith<$Res> {
+  factory $SemesterInfoCopyWith(
+          SemesterInfo value, $Res Function(SemesterInfo) _then) =
+      _$SemesterInfoCopyWithImpl;
   @useResult
   $Res call(
       {String id,
@@ -635,13 +1088,14 @@ abstract class _$$SemesterInfoImplCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$SemesterInfoImplCopyWithImpl<$Res>
-    extends _$SemesterInfoCopyWithImpl<$Res, _$SemesterInfoImpl>
-    implements _$$SemesterInfoImplCopyWith<$Res> {
-  __$$SemesterInfoImplCopyWithImpl(
-      _$SemesterInfoImpl _value, $Res Function(_$SemesterInfoImpl) _then)
-      : super(_value, _then);
+class _$SemesterInfoCopyWithImpl<$Res> implements $SemesterInfoCopyWith<$Res> {
+  _$SemesterInfoCopyWithImpl(this._self, this._then);
 
+  final SemesterInfo _self;
+  final $Res Function(SemesterInfo) _then;
+
+  /// Create a copy of SemesterInfo
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -651,35 +1105,201 @@ class __$$SemesterInfoImplCopyWithImpl<$Res>
     Object? startDate = freezed,
     Object? endDate = freezed,
   }) {
-    return _then(_$SemesterInfoImpl(
+    return _then(SemesterInfo(
       id: null == id
-          ? _value.id
+          ? _self.id
           : id // ignore: cast_nullable_to_non_nullable
               as String,
       name: null == name
-          ? _value.name
+          ? _self.name
           : name // ignore: cast_nullable_to_non_nullable
               as String,
       isCurrent: null == isCurrent
-          ? _value.isCurrent
+          ? _self.isCurrent
           : isCurrent // ignore: cast_nullable_to_non_nullable
               as bool,
       startDate: freezed == startDate
-          ? _value.startDate
+          ? _self.startDate
           : startDate // ignore: cast_nullable_to_non_nullable
               as String?,
       endDate: freezed == endDate
-          ? _value.endDate
+          ? _self.endDate
           : endDate // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [SemesterInfo].
+extension SemesterInfoPatterns on SemesterInfo {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_SemesterInfo value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _SemesterInfo() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_SemesterInfo value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _SemesterInfo():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_SemesterInfo value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _SemesterInfo() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(String id, String name, bool isCurrent, String? startDate,
+            String? endDate)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _SemesterInfo() when $default != null:
+        return $default(_that.id, _that.name, _that.isCurrent, _that.startDate,
+            _that.endDate);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(String id, String name, bool isCurrent, String? startDate,
+            String? endDate)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _SemesterInfo():
+        return $default(_that.id, _that.name, _that.isCurrent, _that.startDate,
+            _that.endDate);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(String id, String name, bool isCurrent, String? startDate,
+            String? endDate)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _SemesterInfo() when $default != null:
+        return $default(_that.id, _that.name, _that.isCurrent, _that.startDate,
+            _that.endDate);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 
-class _$SemesterInfoImpl implements _SemesterInfo {
-  const _$SemesterInfoImpl(
+class _SemesterInfo implements SemesterInfo {
+  const _SemesterInfo(
       {required this.id,
       required this.name,
       required this.isCurrent,
@@ -697,16 +1317,19 @@ class _$SemesterInfoImpl implements _SemesterInfo {
   @override
   final String? endDate;
 
+  /// Create a copy of SemesterInfo
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'SemesterInfo(id: $id, name: $name, isCurrent: $isCurrent, startDate: $startDate, endDate: $endDate)';
-  }
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$SemesterInfoCopyWith<_SemesterInfo> get copyWith =>
+      __$SemesterInfoCopyWithImpl<_SemesterInfo>(this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$SemesterInfoImpl &&
+            other is _SemesterInfo &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.isCurrent, isCurrent) ||
@@ -717,161 +1340,344 @@ class _$SemesterInfoImpl implements _SemesterInfo {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, id, name, isCurrent, startDate, endDate);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$SemesterInfoImplCopyWith<_$SemesterInfoImpl> get copyWith =>
-      __$$SemesterInfoImplCopyWithImpl<_$SemesterInfoImpl>(this, _$identity);
-}
-
-abstract class _SemesterInfo implements SemesterInfo {
-  const factory _SemesterInfo(
-      {required final String id,
-      required final String name,
-      required final bool isCurrent,
-      final String? startDate,
-      final String? endDate}) = _$SemesterInfoImpl;
+  int get hashCode {
+    return Object.hash(runtimeType, id, name, isCurrent, startDate, endDate);
+  }
 
   @override
-  String get id;
-  @override
-  String get name;
-  @override
-  bool get isCurrent;
-  @override
-  String? get startDate;
-  @override
-  String? get endDate;
-  @override
-  @JsonKey(ignore: true)
-  _$$SemesterInfoImplCopyWith<_$SemesterInfoImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-DepartmentInfo _$DepartmentInfoFromJson(Map<String, dynamic> json) {
-  return _DepartmentInfo.fromJson(json);
-}
-
-/// @nodoc
-mixin _$DepartmentInfo {
-  String get id => throw _privateConstructorUsedError;
-  String get name => throw _privateConstructorUsedError;
-  String? get collegeId => throw _privateConstructorUsedError;
-  String? get collegeName => throw _privateConstructorUsedError;
-
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $DepartmentInfoCopyWith<DepartmentInfo> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $DepartmentInfoCopyWith<$Res> {
-  factory $DepartmentInfoCopyWith(
-          DepartmentInfo value, $Res Function(DepartmentInfo) then) =
-      _$DepartmentInfoCopyWithImpl<$Res, DepartmentInfo>;
-  @useResult
-  $Res call({String id, String name, String? collegeId, String? collegeName});
-}
-
-/// @nodoc
-class _$DepartmentInfoCopyWithImpl<$Res, $Val extends DepartmentInfo>
-    implements $DepartmentInfoCopyWith<$Res> {
-  _$DepartmentInfoCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = null,
-    Object? name = null,
-    Object? collegeId = freezed,
-    Object? collegeName = freezed,
-  }) {
-    return _then(_value.copyWith(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      name: null == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
-              as String,
-      collegeId: freezed == collegeId
-          ? _value.collegeId
-          : collegeId // ignore: cast_nullable_to_non_nullable
-              as String?,
-      collegeName: freezed == collegeName
-          ? _value.collegeName
-          : collegeName // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
+  String toString() {
+    return 'SemesterInfo(id: $id, name: $name, isCurrent: $isCurrent, startDate: $startDate, endDate: $endDate)';
   }
 }
 
 /// @nodoc
-abstract class _$$DepartmentInfoImplCopyWith<$Res>
-    implements $DepartmentInfoCopyWith<$Res> {
-  factory _$$DepartmentInfoImplCopyWith(_$DepartmentInfoImpl value,
-          $Res Function(_$DepartmentInfoImpl) then) =
-      __$$DepartmentInfoImplCopyWithImpl<$Res>;
+abstract mixin class _$SemesterInfoCopyWith<$Res>
+    implements $SemesterInfoCopyWith<$Res> {
+  factory _$SemesterInfoCopyWith(
+          _SemesterInfo value, $Res Function(_SemesterInfo) _then) =
+      __$SemesterInfoCopyWithImpl;
   @override
   @useResult
-  $Res call({String id, String name, String? collegeId, String? collegeName});
+  $Res call(
+      {String id,
+      String name,
+      bool isCurrent,
+      String? startDate,
+      String? endDate});
 }
 
 /// @nodoc
-class __$$DepartmentInfoImplCopyWithImpl<$Res>
-    extends _$DepartmentInfoCopyWithImpl<$Res, _$DepartmentInfoImpl>
-    implements _$$DepartmentInfoImplCopyWith<$Res> {
-  __$$DepartmentInfoImplCopyWithImpl(
-      _$DepartmentInfoImpl _value, $Res Function(_$DepartmentInfoImpl) _then)
-      : super(_value, _then);
+class __$SemesterInfoCopyWithImpl<$Res>
+    implements _$SemesterInfoCopyWith<$Res> {
+  __$SemesterInfoCopyWithImpl(this._self, this._then);
 
-  @pragma('vm:prefer-inline')
+  final _SemesterInfo _self;
+  final $Res Function(_SemesterInfo) _then;
+
+  /// Create a copy of SemesterInfo
+  /// with the given fields replaced by the non-null parameter values.
   @override
+  @pragma('vm:prefer-inline')
   $Res call({
     Object? id = null,
     Object? name = null,
-    Object? collegeId = freezed,
-    Object? collegeName = freezed,
+    Object? isCurrent = null,
+    Object? startDate = freezed,
+    Object? endDate = freezed,
   }) {
-    return _then(_$DepartmentInfoImpl(
+    return _then(_SemesterInfo(
       id: null == id
-          ? _value.id
+          ? _self.id
           : id // ignore: cast_nullable_to_non_nullable
               as String,
       name: null == name
-          ? _value.name
+          ? _self.name
           : name // ignore: cast_nullable_to_non_nullable
               as String,
-      collegeId: freezed == collegeId
-          ? _value.collegeId
-          : collegeId // ignore: cast_nullable_to_non_nullable
+      isCurrent: null == isCurrent
+          ? _self.isCurrent
+          : isCurrent // ignore: cast_nullable_to_non_nullable
+              as bool,
+      startDate: freezed == startDate
+          ? _self.startDate
+          : startDate // ignore: cast_nullable_to_non_nullable
               as String?,
-      collegeName: freezed == collegeName
-          ? _value.collegeName
-          : collegeName // ignore: cast_nullable_to_non_nullable
+      endDate: freezed == endDate
+          ? _self.endDate
+          : endDate // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }
 }
 
 /// @nodoc
-@JsonSerializable()
-class _$DepartmentInfoImpl implements _DepartmentInfo {
-  const _$DepartmentInfoImpl(
-      {required this.id, required this.name, this.collegeId, this.collegeName});
+mixin _$DepartmentInfo {
+  String get id;
+  String get name;
+  String? get collegeId;
+  String? get collegeName;
 
-  factory _$DepartmentInfoImpl.fromJson(Map<String, dynamic> json) =>
-      _$$DepartmentInfoImplFromJson(json);
+  /// Create a copy of DepartmentInfo
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $DepartmentInfoCopyWith<DepartmentInfo> get copyWith =>
+      _$DepartmentInfoCopyWithImpl<DepartmentInfo>(
+          this as DepartmentInfo, _$identity);
+
+  /// Serializes this DepartmentInfo to a JSON map.
+  Map<String, dynamic> toJson();
+
+  @override
+  bool operator ==(Object other) {
+    final _this = this as DepartmentInfo;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is DepartmentInfo &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            (identical(other.name, _this.name) || other.name == _this.name) &&
+            (identical(other.collegeId, _this.collegeId) ||
+                other.collegeId == _this.collegeId) &&
+            (identical(other.collegeName, _this.collegeName) ||
+                other.collegeName == _this.collegeName));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as DepartmentInfo;
+    return Object.hash(
+        runtimeType, _this.id, _this.name, _this.collegeId, _this.collegeName);
+  }
+
+  @override
+  String toString() {
+    final _this = this as DepartmentInfo;
+    return 'DepartmentInfo(id: ${_this.id}, name: ${_this.name}, collegeId: ${_this.collegeId}, collegeName: ${_this.collegeName})';
+  }
+}
+
+/// @nodoc
+abstract mixin class $DepartmentInfoCopyWith<$Res> {
+  factory $DepartmentInfoCopyWith(
+          DepartmentInfo value, $Res Function(DepartmentInfo) _then) =
+      _$DepartmentInfoCopyWithImpl;
+  @useResult
+  $Res call({String id, String name, String? collegeId, String? collegeName});
+}
+
+/// @nodoc
+class _$DepartmentInfoCopyWithImpl<$Res>
+    implements $DepartmentInfoCopyWith<$Res> {
+  _$DepartmentInfoCopyWithImpl(this._self, this._then);
+
+  final DepartmentInfo _self;
+  final $Res Function(DepartmentInfo) _then;
+
+  /// Create a copy of DepartmentInfo
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? name = null,
+    Object? collegeId = freezed,
+    Object? collegeName = freezed,
+  }) {
+    return _then(DepartmentInfo(
+      id: null == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      name: null == name
+          ? _self.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String,
+      collegeId: freezed == collegeId
+          ? _self.collegeId
+          : collegeId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      collegeName: freezed == collegeName
+          ? _self.collegeName
+          : collegeName // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
+}
+
+/// Adds pattern-matching-related methods to [DepartmentInfo].
+extension DepartmentInfoPatterns on DepartmentInfo {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_DepartmentInfo value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _DepartmentInfo() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_DepartmentInfo value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _DepartmentInfo():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_DepartmentInfo value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _DepartmentInfo() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            String id, String name, String? collegeId, String? collegeName)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _DepartmentInfo() when $default != null:
+        return $default(
+            _that.id, _that.name, _that.collegeId, _that.collegeName);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            String id, String name, String? collegeId, String? collegeName)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _DepartmentInfo():
+        return $default(
+            _that.id, _that.name, _that.collegeId, _that.collegeName);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            String id, String name, String? collegeId, String? collegeName)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _DepartmentInfo() when $default != null:
+        return $default(
+            _that.id, _that.name, _that.collegeId, _that.collegeName);
+      case _:
+        return null;
+    }
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _DepartmentInfo implements DepartmentInfo {
+  const _DepartmentInfo(
+      {required this.id, required this.name, this.collegeId, this.collegeName});
+  factory _DepartmentInfo.fromJson(Map<String, dynamic> json) =>
+      _$DepartmentInfoFromJson(json);
 
   @override
   final String id;
@@ -882,16 +1688,26 @@ class _$DepartmentInfoImpl implements _DepartmentInfo {
   @override
   final String? collegeName;
 
+  /// Create a copy of DepartmentInfo
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'DepartmentInfo(id: $id, name: $name, collegeId: $collegeId, collegeName: $collegeName)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$DepartmentInfoCopyWith<_DepartmentInfo> get copyWith =>
+      __$DepartmentInfoCopyWithImpl<_DepartmentInfo>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$DepartmentInfoToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$DepartmentInfoImpl &&
+            other is _DepartmentInfo &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.collegeId, collegeId) ||
@@ -900,266 +1716,471 @@ class _$DepartmentInfoImpl implements _DepartmentInfo {
                 other.collegeName == collegeName));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, id, name, collegeId, collegeName);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$DepartmentInfoImplCopyWith<_$DepartmentInfoImpl> get copyWith =>
-      __$$DepartmentInfoImplCopyWithImpl<_$DepartmentInfoImpl>(
-          this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$DepartmentInfoImplToJson(
-      this,
-    );
+  int get hashCode {
+    return Object.hash(runtimeType, id, name, collegeId, collegeName);
   }
-}
-
-abstract class _DepartmentInfo implements DepartmentInfo {
-  const factory _DepartmentInfo(
-      {required final String id,
-      required final String name,
-      final String? collegeId,
-      final String? collegeName}) = _$DepartmentInfoImpl;
-
-  factory _DepartmentInfo.fromJson(Map<String, dynamic> json) =
-      _$DepartmentInfoImpl.fromJson;
 
   @override
-  String get id;
-  @override
-  String get name;
-  @override
-  String? get collegeId;
-  @override
-  String? get collegeName;
-  @override
-  @JsonKey(ignore: true)
-  _$$DepartmentInfoImplCopyWith<_$DepartmentInfoImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-UserProfile _$UserProfileFromJson(Map<String, dynamic> json) {
-  return _UserProfile.fromJson(json);
-}
-
-/// @nodoc
-mixin _$UserProfile {
-  String get userId => throw _privateConstructorUsedError;
-  String get userName => throw _privateConstructorUsedError;
-  String get userType => throw _privateConstructorUsedError;
-  String? get deptId => throw _privateConstructorUsedError;
-  String? get deptName => throw _privateConstructorUsedError;
-  String? get grade => throw _privateConstructorUsedError;
-  String? get classId => throw _privateConstructorUsedError;
-  String? get className => throw _privateConstructorUsedError;
-  String? get email => throw _privateConstructorUsedError;
-  String? get phone => throw _privateConstructorUsedError;
-  String? get avatar => throw _privateConstructorUsedError;
-
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $UserProfileCopyWith<UserProfile> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $UserProfileCopyWith<$Res> {
-  factory $UserProfileCopyWith(
-          UserProfile value, $Res Function(UserProfile) then) =
-      _$UserProfileCopyWithImpl<$Res, UserProfile>;
-  @useResult
-  $Res call(
-      {String userId,
-      String userName,
-      String userType,
-      String? deptId,
-      String? deptName,
-      String? grade,
-      String? classId,
-      String? className,
-      String? email,
-      String? phone,
-      String? avatar});
-}
-
-/// @nodoc
-class _$UserProfileCopyWithImpl<$Res, $Val extends UserProfile>
-    implements $UserProfileCopyWith<$Res> {
-  _$UserProfileCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? userId = null,
-    Object? userName = null,
-    Object? userType = null,
-    Object? deptId = freezed,
-    Object? deptName = freezed,
-    Object? grade = freezed,
-    Object? classId = freezed,
-    Object? className = freezed,
-    Object? email = freezed,
-    Object? phone = freezed,
-    Object? avatar = freezed,
-  }) {
-    return _then(_value.copyWith(
-      userId: null == userId
-          ? _value.userId
-          : userId // ignore: cast_nullable_to_non_nullable
-              as String,
-      userName: null == userName
-          ? _value.userName
-          : userName // ignore: cast_nullable_to_non_nullable
-              as String,
-      userType: null == userType
-          ? _value.userType
-          : userType // ignore: cast_nullable_to_non_nullable
-              as String,
-      deptId: freezed == deptId
-          ? _value.deptId
-          : deptId // ignore: cast_nullable_to_non_nullable
-              as String?,
-      deptName: freezed == deptName
-          ? _value.deptName
-          : deptName // ignore: cast_nullable_to_non_nullable
-              as String?,
-      grade: freezed == grade
-          ? _value.grade
-          : grade // ignore: cast_nullable_to_non_nullable
-              as String?,
-      classId: freezed == classId
-          ? _value.classId
-          : classId // ignore: cast_nullable_to_non_nullable
-              as String?,
-      className: freezed == className
-          ? _value.className
-          : className // ignore: cast_nullable_to_non_nullable
-              as String?,
-      email: freezed == email
-          ? _value.email
-          : email // ignore: cast_nullable_to_non_nullable
-              as String?,
-      phone: freezed == phone
-          ? _value.phone
-          : phone // ignore: cast_nullable_to_non_nullable
-              as String?,
-      avatar: freezed == avatar
-          ? _value.avatar
-          : avatar // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
+  String toString() {
+    return 'DepartmentInfo(id: $id, name: $name, collegeId: $collegeId, collegeName: $collegeName)';
   }
 }
 
 /// @nodoc
-abstract class _$$UserProfileImplCopyWith<$Res>
-    implements $UserProfileCopyWith<$Res> {
-  factory _$$UserProfileImplCopyWith(
-          _$UserProfileImpl value, $Res Function(_$UserProfileImpl) then) =
-      __$$UserProfileImplCopyWithImpl<$Res>;
+abstract mixin class _$DepartmentInfoCopyWith<$Res>
+    implements $DepartmentInfoCopyWith<$Res> {
+  factory _$DepartmentInfoCopyWith(
+          _DepartmentInfo value, $Res Function(_DepartmentInfo) _then) =
+      __$DepartmentInfoCopyWithImpl;
   @override
   @useResult
-  $Res call(
-      {String userId,
-      String userName,
-      String userType,
-      String? deptId,
-      String? deptName,
-      String? grade,
-      String? classId,
-      String? className,
-      String? email,
-      String? phone,
-      String? avatar});
+  $Res call({String id, String name, String? collegeId, String? collegeName});
 }
 
 /// @nodoc
-class __$$UserProfileImplCopyWithImpl<$Res>
-    extends _$UserProfileCopyWithImpl<$Res, _$UserProfileImpl>
-    implements _$$UserProfileImplCopyWith<$Res> {
-  __$$UserProfileImplCopyWithImpl(
-      _$UserProfileImpl _value, $Res Function(_$UserProfileImpl) _then)
-      : super(_value, _then);
+class __$DepartmentInfoCopyWithImpl<$Res>
+    implements _$DepartmentInfoCopyWith<$Res> {
+  __$DepartmentInfoCopyWithImpl(this._self, this._then);
 
-  @pragma('vm:prefer-inline')
+  final _DepartmentInfo _self;
+  final $Res Function(_DepartmentInfo) _then;
+
+  /// Create a copy of DepartmentInfo
+  /// with the given fields replaced by the non-null parameter values.
   @override
+  @pragma('vm:prefer-inline')
   $Res call({
-    Object? userId = null,
-    Object? userName = null,
-    Object? userType = null,
-    Object? deptId = freezed,
-    Object? deptName = freezed,
-    Object? grade = freezed,
-    Object? classId = freezed,
-    Object? className = freezed,
-    Object? email = freezed,
-    Object? phone = freezed,
-    Object? avatar = freezed,
+    Object? id = null,
+    Object? name = null,
+    Object? collegeId = freezed,
+    Object? collegeName = freezed,
   }) {
-    return _then(_$UserProfileImpl(
-      userId: null == userId
-          ? _value.userId
-          : userId // ignore: cast_nullable_to_non_nullable
+    return _then(_DepartmentInfo(
+      id: null == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
               as String,
-      userName: null == userName
-          ? _value.userName
-          : userName // ignore: cast_nullable_to_non_nullable
+      name: null == name
+          ? _self.name
+          : name // ignore: cast_nullable_to_non_nullable
               as String,
-      userType: null == userType
-          ? _value.userType
-          : userType // ignore: cast_nullable_to_non_nullable
-              as String,
-      deptId: freezed == deptId
-          ? _value.deptId
-          : deptId // ignore: cast_nullable_to_non_nullable
+      collegeId: freezed == collegeId
+          ? _self.collegeId
+          : collegeId // ignore: cast_nullable_to_non_nullable
               as String?,
-      deptName: freezed == deptName
-          ? _value.deptName
-          : deptName // ignore: cast_nullable_to_non_nullable
-              as String?,
-      grade: freezed == grade
-          ? _value.grade
-          : grade // ignore: cast_nullable_to_non_nullable
-              as String?,
-      classId: freezed == classId
-          ? _value.classId
-          : classId // ignore: cast_nullable_to_non_nullable
-              as String?,
-      className: freezed == className
-          ? _value.className
-          : className // ignore: cast_nullable_to_non_nullable
-              as String?,
-      email: freezed == email
-          ? _value.email
-          : email // ignore: cast_nullable_to_non_nullable
-              as String?,
-      phone: freezed == phone
-          ? _value.phone
-          : phone // ignore: cast_nullable_to_non_nullable
-              as String?,
-      avatar: freezed == avatar
-          ? _value.avatar
-          : avatar // ignore: cast_nullable_to_non_nullable
+      collegeName: freezed == collegeName
+          ? _self.collegeName
+          : collegeName // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }
 }
 
 /// @nodoc
+mixin _$UserProfile {
+  String get userId;
+  String get userName;
+  String get userType;
+  String? get deptId;
+  String? get deptName;
+  String? get grade;
+  String? get classId;
+  String? get className;
+  String? get email;
+  String? get phone;
+  String? get avatar;
+
+  /// Create a copy of UserProfile
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $UserProfileCopyWith<UserProfile> get copyWith =>
+      _$UserProfileCopyWithImpl<UserProfile>(this as UserProfile, _$identity);
+
+  /// Serializes this UserProfile to a JSON map.
+  Map<String, dynamic> toJson();
+
+  @override
+  bool operator ==(Object other) {
+    final _this = this as UserProfile;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is UserProfile &&
+            (identical(other.userId, _this.userId) ||
+                other.userId == _this.userId) &&
+            (identical(other.userName, _this.userName) ||
+                other.userName == _this.userName) &&
+            (identical(other.userType, _this.userType) ||
+                other.userType == _this.userType) &&
+            (identical(other.deptId, _this.deptId) ||
+                other.deptId == _this.deptId) &&
+            (identical(other.deptName, _this.deptName) ||
+                other.deptName == _this.deptName) &&
+            (identical(other.grade, _this.grade) ||
+                other.grade == _this.grade) &&
+            (identical(other.classId, _this.classId) ||
+                other.classId == _this.classId) &&
+            (identical(other.className, _this.className) ||
+                other.className == _this.className) &&
+            (identical(other.email, _this.email) ||
+                other.email == _this.email) &&
+            (identical(other.phone, _this.phone) ||
+                other.phone == _this.phone) &&
+            (identical(other.avatar, _this.avatar) ||
+                other.avatar == _this.avatar));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as UserProfile;
+    return Object.hash(
+        runtimeType,
+        _this.userId,
+        _this.userName,
+        _this.userType,
+        _this.deptId,
+        _this.deptName,
+        _this.grade,
+        _this.classId,
+        _this.className,
+        _this.email,
+        _this.phone,
+        _this.avatar);
+  }
+
+  @override
+  String toString() {
+    final _this = this as UserProfile;
+    return 'UserProfile(userId: ${_this.userId}, userName: ${_this.userName}, userType: ${_this.userType}, deptId: ${_this.deptId}, deptName: ${_this.deptName}, grade: ${_this.grade}, classId: ${_this.classId}, className: ${_this.className}, email: ${_this.email}, phone: ${_this.phone}, avatar: ${_this.avatar})';
+  }
+}
+
+/// @nodoc
+abstract mixin class $UserProfileCopyWith<$Res> {
+  factory $UserProfileCopyWith(
+          UserProfile value, $Res Function(UserProfile) _then) =
+      _$UserProfileCopyWithImpl;
+  @useResult
+  $Res call(
+      {String userId,
+      String userName,
+      String userType,
+      String? deptId,
+      String? deptName,
+      String? grade,
+      String? classId,
+      String? className,
+      String? email,
+      String? phone,
+      String? avatar});
+}
+
+/// @nodoc
+class _$UserProfileCopyWithImpl<$Res> implements $UserProfileCopyWith<$Res> {
+  _$UserProfileCopyWithImpl(this._self, this._then);
+
+  final UserProfile _self;
+  final $Res Function(UserProfile) _then;
+
+  /// Create a copy of UserProfile
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? userId = null,
+    Object? userName = null,
+    Object? userType = null,
+    Object? deptId = freezed,
+    Object? deptName = freezed,
+    Object? grade = freezed,
+    Object? classId = freezed,
+    Object? className = freezed,
+    Object? email = freezed,
+    Object? phone = freezed,
+    Object? avatar = freezed,
+  }) {
+    return _then(UserProfile(
+      userId: null == userId
+          ? _self.userId
+          : userId // ignore: cast_nullable_to_non_nullable
+              as String,
+      userName: null == userName
+          ? _self.userName
+          : userName // ignore: cast_nullable_to_non_nullable
+              as String,
+      userType: null == userType
+          ? _self.userType
+          : userType // ignore: cast_nullable_to_non_nullable
+              as String,
+      deptId: freezed == deptId
+          ? _self.deptId
+          : deptId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      deptName: freezed == deptName
+          ? _self.deptName
+          : deptName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      grade: freezed == grade
+          ? _self.grade
+          : grade // ignore: cast_nullable_to_non_nullable
+              as String?,
+      classId: freezed == classId
+          ? _self.classId
+          : classId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      className: freezed == className
+          ? _self.className
+          : className // ignore: cast_nullable_to_non_nullable
+              as String?,
+      email: freezed == email
+          ? _self.email
+          : email // ignore: cast_nullable_to_non_nullable
+              as String?,
+      phone: freezed == phone
+          ? _self.phone
+          : phone // ignore: cast_nullable_to_non_nullable
+              as String?,
+      avatar: freezed == avatar
+          ? _self.avatar
+          : avatar // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
+}
+
+/// Adds pattern-matching-related methods to [UserProfile].
+extension UserProfilePatterns on UserProfile {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_UserProfile value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _UserProfile() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_UserProfile value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _UserProfile():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_UserProfile value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _UserProfile() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            String userId,
+            String userName,
+            String userType,
+            String? deptId,
+            String? deptName,
+            String? grade,
+            String? classId,
+            String? className,
+            String? email,
+            String? phone,
+            String? avatar)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _UserProfile() when $default != null:
+        return $default(
+            _that.userId,
+            _that.userName,
+            _that.userType,
+            _that.deptId,
+            _that.deptName,
+            _that.grade,
+            _that.classId,
+            _that.className,
+            _that.email,
+            _that.phone,
+            _that.avatar);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            String userId,
+            String userName,
+            String userType,
+            String? deptId,
+            String? deptName,
+            String? grade,
+            String? classId,
+            String? className,
+            String? email,
+            String? phone,
+            String? avatar)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _UserProfile():
+        return $default(
+            _that.userId,
+            _that.userName,
+            _that.userType,
+            _that.deptId,
+            _that.deptName,
+            _that.grade,
+            _that.classId,
+            _that.className,
+            _that.email,
+            _that.phone,
+            _that.avatar);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            String userId,
+            String userName,
+            String userType,
+            String? deptId,
+            String? deptName,
+            String? grade,
+            String? classId,
+            String? className,
+            String? email,
+            String? phone,
+            String? avatar)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _UserProfile() when $default != null:
+        return $default(
+            _that.userId,
+            _that.userName,
+            _that.userType,
+            _that.deptId,
+            _that.deptName,
+            _that.grade,
+            _that.classId,
+            _that.className,
+            _that.email,
+            _that.phone,
+            _that.avatar);
+      case _:
+        return null;
+    }
+  }
+}
+
+/// @nodoc
 @JsonSerializable()
-class _$UserProfileImpl implements _UserProfile {
-  const _$UserProfileImpl(
+class _UserProfile implements UserProfile {
+  const _UserProfile(
       {required this.userId,
       required this.userName,
       required this.userType,
@@ -1171,9 +2192,8 @@ class _$UserProfileImpl implements _UserProfile {
       this.email,
       this.phone,
       this.avatar});
-
-  factory _$UserProfileImpl.fromJson(Map<String, dynamic> json) =>
-      _$$UserProfileImplFromJson(json);
+  factory _UserProfile.fromJson(Map<String, dynamic> json) =>
+      _$UserProfileFromJson(json);
 
   @override
   final String userId;
@@ -1198,16 +2218,26 @@ class _$UserProfileImpl implements _UserProfile {
   @override
   final String? avatar;
 
+  /// Create a copy of UserProfile
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'UserProfile(userId: $userId, userName: $userName, userType: $userType, deptId: $deptId, deptName: $deptName, grade: $grade, classId: $classId, className: $className, email: $email, phone: $phone, avatar: $avatar)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$UserProfileCopyWith<_UserProfile> get copyWith =>
+      __$UserProfileCopyWithImpl<_UserProfile>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$UserProfileToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$UserProfileImpl &&
+            other is _UserProfile &&
             (identical(other.userId, userId) || other.userId == userId) &&
             (identical(other.userName, userName) ||
                 other.userName == userName) &&
@@ -1225,216 +2255,400 @@ class _$UserProfileImpl implements _UserProfile {
             (identical(other.avatar, avatar) || other.avatar == avatar));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, userId, userName, userType,
-      deptId, deptName, grade, classId, className, email, phone, avatar);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$UserProfileImplCopyWith<_$UserProfileImpl> get copyWith =>
-      __$$UserProfileImplCopyWithImpl<_$UserProfileImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$UserProfileImplToJson(
-      this,
-    );
+  int get hashCode {
+    return Object.hash(runtimeType, userId, userName, userType, deptId,
+        deptName, grade, classId, className, email, phone, avatar);
   }
-}
-
-abstract class _UserProfile implements UserProfile {
-  const factory _UserProfile(
-      {required final String userId,
-      required final String userName,
-      required final String userType,
-      final String? deptId,
-      final String? deptName,
-      final String? grade,
-      final String? classId,
-      final String? className,
-      final String? email,
-      final String? phone,
-      final String? avatar}) = _$UserProfileImpl;
-
-  factory _UserProfile.fromJson(Map<String, dynamic> json) =
-      _$UserProfileImpl.fromJson;
 
   @override
-  String get userId;
-  @override
-  String get userName;
-  @override
-  String get userType;
-  @override
-  String? get deptId;
-  @override
-  String? get deptName;
-  @override
-  String? get grade;
-  @override
-  String? get classId;
-  @override
-  String? get className;
-  @override
-  String? get email;
-  @override
-  String? get phone;
-  @override
-  String? get avatar;
-  @override
-  @JsonKey(ignore: true)
-  _$$UserProfileImplCopyWith<_$UserProfileImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-LoginRequest _$LoginRequestFromJson(Map<String, dynamic> json) {
-  return _LoginRequest.fromJson(json);
-}
-
-/// @nodoc
-mixin _$LoginRequest {
-  String get userId => throw _privateConstructorUsedError;
-  String get password => throw _privateConstructorUsedError;
-  bool get rememberMe => throw _privateConstructorUsedError;
-  String? get deviceId => throw _privateConstructorUsedError;
-  String? get deviceName => throw _privateConstructorUsedError;
-
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $LoginRequestCopyWith<LoginRequest> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $LoginRequestCopyWith<$Res> {
-  factory $LoginRequestCopyWith(
-          LoginRequest value, $Res Function(LoginRequest) then) =
-      _$LoginRequestCopyWithImpl<$Res, LoginRequest>;
-  @useResult
-  $Res call(
-      {String userId,
-      String password,
-      bool rememberMe,
-      String? deviceId,
-      String? deviceName});
-}
-
-/// @nodoc
-class _$LoginRequestCopyWithImpl<$Res, $Val extends LoginRequest>
-    implements $LoginRequestCopyWith<$Res> {
-  _$LoginRequestCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? userId = null,
-    Object? password = null,
-    Object? rememberMe = null,
-    Object? deviceId = freezed,
-    Object? deviceName = freezed,
-  }) {
-    return _then(_value.copyWith(
-      userId: null == userId
-          ? _value.userId
-          : userId // ignore: cast_nullable_to_non_nullable
-              as String,
-      password: null == password
-          ? _value.password
-          : password // ignore: cast_nullable_to_non_nullable
-              as String,
-      rememberMe: null == rememberMe
-          ? _value.rememberMe
-          : rememberMe // ignore: cast_nullable_to_non_nullable
-              as bool,
-      deviceId: freezed == deviceId
-          ? _value.deviceId
-          : deviceId // ignore: cast_nullable_to_non_nullable
-              as String?,
-      deviceName: freezed == deviceName
-          ? _value.deviceName
-          : deviceName // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
+  String toString() {
+    return 'UserProfile(userId: $userId, userName: $userName, userType: $userType, deptId: $deptId, deptName: $deptName, grade: $grade, classId: $classId, className: $className, email: $email, phone: $phone, avatar: $avatar)';
   }
 }
 
 /// @nodoc
-abstract class _$$LoginRequestImplCopyWith<$Res>
-    implements $LoginRequestCopyWith<$Res> {
-  factory _$$LoginRequestImplCopyWith(
-          _$LoginRequestImpl value, $Res Function(_$LoginRequestImpl) then) =
-      __$$LoginRequestImplCopyWithImpl<$Res>;
+abstract mixin class _$UserProfileCopyWith<$Res>
+    implements $UserProfileCopyWith<$Res> {
+  factory _$UserProfileCopyWith(
+          _UserProfile value, $Res Function(_UserProfile) _then) =
+      __$UserProfileCopyWithImpl;
   @override
   @useResult
   $Res call(
       {String userId,
-      String password,
-      bool rememberMe,
-      String? deviceId,
-      String? deviceName});
+      String userName,
+      String userType,
+      String? deptId,
+      String? deptName,
+      String? grade,
+      String? classId,
+      String? className,
+      String? email,
+      String? phone,
+      String? avatar});
 }
 
 /// @nodoc
-class __$$LoginRequestImplCopyWithImpl<$Res>
-    extends _$LoginRequestCopyWithImpl<$Res, _$LoginRequestImpl>
-    implements _$$LoginRequestImplCopyWith<$Res> {
-  __$$LoginRequestImplCopyWithImpl(
-      _$LoginRequestImpl _value, $Res Function(_$LoginRequestImpl) _then)
-      : super(_value, _then);
+class __$UserProfileCopyWithImpl<$Res> implements _$UserProfileCopyWith<$Res> {
+  __$UserProfileCopyWithImpl(this._self, this._then);
 
-  @pragma('vm:prefer-inline')
+  final _UserProfile _self;
+  final $Res Function(_UserProfile) _then;
+
+  /// Create a copy of UserProfile
+  /// with the given fields replaced by the non-null parameter values.
   @override
+  @pragma('vm:prefer-inline')
   $Res call({
     Object? userId = null,
-    Object? password = null,
-    Object? rememberMe = null,
-    Object? deviceId = freezed,
-    Object? deviceName = freezed,
+    Object? userName = null,
+    Object? userType = null,
+    Object? deptId = freezed,
+    Object? deptName = freezed,
+    Object? grade = freezed,
+    Object? classId = freezed,
+    Object? className = freezed,
+    Object? email = freezed,
+    Object? phone = freezed,
+    Object? avatar = freezed,
   }) {
-    return _then(_$LoginRequestImpl(
+    return _then(_UserProfile(
       userId: null == userId
-          ? _value.userId
+          ? _self.userId
           : userId // ignore: cast_nullable_to_non_nullable
               as String,
-      password: null == password
-          ? _value.password
-          : password // ignore: cast_nullable_to_non_nullable
+      userName: null == userName
+          ? _self.userName
+          : userName // ignore: cast_nullable_to_non_nullable
               as String,
-      rememberMe: null == rememberMe
-          ? _value.rememberMe
-          : rememberMe // ignore: cast_nullable_to_non_nullable
-              as bool,
-      deviceId: freezed == deviceId
-          ? _value.deviceId
-          : deviceId // ignore: cast_nullable_to_non_nullable
+      userType: null == userType
+          ? _self.userType
+          : userType // ignore: cast_nullable_to_non_nullable
+              as String,
+      deptId: freezed == deptId
+          ? _self.deptId
+          : deptId // ignore: cast_nullable_to_non_nullable
               as String?,
-      deviceName: freezed == deviceName
-          ? _value.deviceName
-          : deviceName // ignore: cast_nullable_to_non_nullable
+      deptName: freezed == deptName
+          ? _self.deptName
+          : deptName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      grade: freezed == grade
+          ? _self.grade
+          : grade // ignore: cast_nullable_to_non_nullable
+              as String?,
+      classId: freezed == classId
+          ? _self.classId
+          : classId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      className: freezed == className
+          ? _self.className
+          : className // ignore: cast_nullable_to_non_nullable
+              as String?,
+      email: freezed == email
+          ? _self.email
+          : email // ignore: cast_nullable_to_non_nullable
+              as String?,
+      phone: freezed == phone
+          ? _self.phone
+          : phone // ignore: cast_nullable_to_non_nullable
+              as String?,
+      avatar: freezed == avatar
+          ? _self.avatar
+          : avatar // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }
 }
 
 /// @nodoc
+mixin _$LoginRequest {
+  String get userId;
+  String get password;
+  bool get rememberMe;
+  String? get deviceId;
+  String? get deviceName;
+
+  /// Create a copy of LoginRequest
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $LoginRequestCopyWith<LoginRequest> get copyWith =>
+      _$LoginRequestCopyWithImpl<LoginRequest>(
+          this as LoginRequest, _$identity);
+
+  /// Serializes this LoginRequest to a JSON map.
+  Map<String, dynamic> toJson();
+
+  @override
+  bool operator ==(Object other) {
+    final _this = this as LoginRequest;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is LoginRequest &&
+            (identical(other.userId, _this.userId) ||
+                other.userId == _this.userId) &&
+            (identical(other.password, _this.password) ||
+                other.password == _this.password) &&
+            (identical(other.rememberMe, _this.rememberMe) ||
+                other.rememberMe == _this.rememberMe) &&
+            (identical(other.deviceId, _this.deviceId) ||
+                other.deviceId == _this.deviceId) &&
+            (identical(other.deviceName, _this.deviceName) ||
+                other.deviceName == _this.deviceName));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as LoginRequest;
+    return Object.hash(runtimeType, _this.userId, _this.password,
+        _this.rememberMe, _this.deviceId, _this.deviceName);
+  }
+
+  @override
+  String toString() {
+    final _this = this as LoginRequest;
+    return 'LoginRequest(userId: ${_this.userId}, password: ${_this.password}, rememberMe: ${_this.rememberMe}, deviceId: ${_this.deviceId}, deviceName: ${_this.deviceName})';
+  }
+}
+
+/// @nodoc
+abstract mixin class $LoginRequestCopyWith<$Res> {
+  factory $LoginRequestCopyWith(
+          LoginRequest value, $Res Function(LoginRequest) _then) =
+      _$LoginRequestCopyWithImpl;
+  @useResult
+  $Res call(
+      {String userId,
+      String password,
+      bool rememberMe,
+      String? deviceId,
+      String? deviceName});
+}
+
+/// @nodoc
+class _$LoginRequestCopyWithImpl<$Res> implements $LoginRequestCopyWith<$Res> {
+  _$LoginRequestCopyWithImpl(this._self, this._then);
+
+  final LoginRequest _self;
+  final $Res Function(LoginRequest) _then;
+
+  /// Create a copy of LoginRequest
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? userId = null,
+    Object? password = null,
+    Object? rememberMe = null,
+    Object? deviceId = freezed,
+    Object? deviceName = freezed,
+  }) {
+    return _then(LoginRequest(
+      userId: null == userId
+          ? _self.userId
+          : userId // ignore: cast_nullable_to_non_nullable
+              as String,
+      password: null == password
+          ? _self.password
+          : password // ignore: cast_nullable_to_non_nullable
+              as String,
+      rememberMe: null == rememberMe
+          ? _self.rememberMe
+          : rememberMe // ignore: cast_nullable_to_non_nullable
+              as bool,
+      deviceId: freezed == deviceId
+          ? _self.deviceId
+          : deviceId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      deviceName: freezed == deviceName
+          ? _self.deviceName
+          : deviceName // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
+}
+
+/// Adds pattern-matching-related methods to [LoginRequest].
+extension LoginRequestPatterns on LoginRequest {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_LoginRequest value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _LoginRequest() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_LoginRequest value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _LoginRequest():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_LoginRequest value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _LoginRequest() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(String userId, String password, bool rememberMe,
+            String? deviceId, String? deviceName)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _LoginRequest() when $default != null:
+        return $default(_that.userId, _that.password, _that.rememberMe,
+            _that.deviceId, _that.deviceName);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(String userId, String password, bool rememberMe,
+            String? deviceId, String? deviceName)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _LoginRequest():
+        return $default(_that.userId, _that.password, _that.rememberMe,
+            _that.deviceId, _that.deviceName);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(String userId, String password, bool rememberMe,
+            String? deviceId, String? deviceName)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _LoginRequest() when $default != null:
+        return $default(_that.userId, _that.password, _that.rememberMe,
+            _that.deviceId, _that.deviceName);
+      case _:
+        return null;
+    }
+  }
+}
+
+/// @nodoc
 @JsonSerializable()
-class _$LoginRequestImpl implements _LoginRequest {
-  const _$LoginRequestImpl(
+class _LoginRequest implements LoginRequest {
+  const _LoginRequest(
       {required this.userId,
       required this.password,
       this.rememberMe = false,
       this.deviceId,
       this.deviceName});
-
-  factory _$LoginRequestImpl.fromJson(Map<String, dynamic> json) =>
-      _$$LoginRequestImplFromJson(json);
+  factory _LoginRequest.fromJson(Map<String, dynamic> json) =>
+      _$LoginRequestFromJson(json);
 
   @override
   final String userId;
@@ -1448,16 +2662,26 @@ class _$LoginRequestImpl implements _LoginRequest {
   @override
   final String? deviceName;
 
+  /// Create a copy of LoginRequest
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'LoginRequest(userId: $userId, password: $password, rememberMe: $rememberMe, deviceId: $deviceId, deviceName: $deviceName)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$LoginRequestCopyWith<_LoginRequest> get copyWith =>
+      __$LoginRequestCopyWithImpl<_LoginRequest>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$LoginRequestToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$LoginRequestImpl &&
+            other is _LoginRequest &&
             (identical(other.userId, userId) || other.userId == userId) &&
             (identical(other.password, password) ||
                 other.password == password) &&
@@ -1469,215 +2693,382 @@ class _$LoginRequestImpl implements _LoginRequest {
                 other.deviceName == deviceName));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType, userId, password, rememberMe, deviceId, deviceName);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$LoginRequestImplCopyWith<_$LoginRequestImpl> get copyWith =>
-      __$$LoginRequestImplCopyWithImpl<_$LoginRequestImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$LoginRequestImplToJson(
-      this,
-    );
-  }
-}
-
-abstract class _LoginRequest implements LoginRequest {
-  const factory _LoginRequest(
-      {required final String userId,
-      required final String password,
-      final bool rememberMe,
-      final String? deviceId,
-      final String? deviceName}) = _$LoginRequestImpl;
-
-  factory _LoginRequest.fromJson(Map<String, dynamic> json) =
-      _$LoginRequestImpl.fromJson;
-
-  @override
-  String get userId;
-  @override
-  String get password;
-  @override
-  bool get rememberMe;
-  @override
-  String? get deviceId;
-  @override
-  String? get deviceName;
-  @override
-  @JsonKey(ignore: true)
-  _$$LoginRequestImplCopyWith<_$LoginRequestImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-LoginResponse _$LoginResponseFromJson(Map<String, dynamic> json) {
-  return _LoginResponse.fromJson(json);
-}
-
-/// @nodoc
-mixin _$LoginResponse {
-  bool get success => throw _privateConstructorUsedError;
-  String get message => throw _privateConstructorUsedError;
-  String? get token => throw _privateConstructorUsedError;
-  UserProfile? get userInfo => throw _privateConstructorUsedError;
-  int? get expiresIn => throw _privateConstructorUsedError;
-
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $LoginResponseCopyWith<LoginResponse> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $LoginResponseCopyWith<$Res> {
-  factory $LoginResponseCopyWith(
-          LoginResponse value, $Res Function(LoginResponse) then) =
-      _$LoginResponseCopyWithImpl<$Res, LoginResponse>;
-  @useResult
-  $Res call(
-      {bool success,
-      String message,
-      String? token,
-      UserProfile? userInfo,
-      int? expiresIn});
-
-  $UserProfileCopyWith<$Res>? get userInfo;
-}
-
-/// @nodoc
-class _$LoginResponseCopyWithImpl<$Res, $Val extends LoginResponse>
-    implements $LoginResponseCopyWith<$Res> {
-  _$LoginResponseCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? success = null,
-    Object? message = null,
-    Object? token = freezed,
-    Object? userInfo = freezed,
-    Object? expiresIn = freezed,
-  }) {
-    return _then(_value.copyWith(
-      success: null == success
-          ? _value.success
-          : success // ignore: cast_nullable_to_non_nullable
-              as bool,
-      message: null == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String,
-      token: freezed == token
-          ? _value.token
-          : token // ignore: cast_nullable_to_non_nullable
-              as String?,
-      userInfo: freezed == userInfo
-          ? _value.userInfo
-          : userInfo // ignore: cast_nullable_to_non_nullable
-              as UserProfile?,
-      expiresIn: freezed == expiresIn
-          ? _value.expiresIn
-          : expiresIn // ignore: cast_nullable_to_non_nullable
-              as int?,
-    ) as $Val);
+  int get hashCode {
+    return Object.hash(
+        runtimeType, userId, password, rememberMe, deviceId, deviceName);
   }
 
   @override
-  @pragma('vm:prefer-inline')
-  $UserProfileCopyWith<$Res>? get userInfo {
-    if (_value.userInfo == null) {
-      return null;
-    }
-
-    return $UserProfileCopyWith<$Res>(_value.userInfo!, (value) {
-      return _then(_value.copyWith(userInfo: value) as $Val);
-    });
+  String toString() {
+    return 'LoginRequest(userId: $userId, password: $password, rememberMe: $rememberMe, deviceId: $deviceId, deviceName: $deviceName)';
   }
 }
 
 /// @nodoc
-abstract class _$$LoginResponseImplCopyWith<$Res>
-    implements $LoginResponseCopyWith<$Res> {
-  factory _$$LoginResponseImplCopyWith(
-          _$LoginResponseImpl value, $Res Function(_$LoginResponseImpl) then) =
-      __$$LoginResponseImplCopyWithImpl<$Res>;
+abstract mixin class _$LoginRequestCopyWith<$Res>
+    implements $LoginRequestCopyWith<$Res> {
+  factory _$LoginRequestCopyWith(
+          _LoginRequest value, $Res Function(_LoginRequest) _then) =
+      __$LoginRequestCopyWithImpl;
   @override
   @useResult
   $Res call(
-      {bool success,
-      String message,
-      String? token,
-      UserProfile? userInfo,
-      int? expiresIn});
-
-  @override
-  $UserProfileCopyWith<$Res>? get userInfo;
+      {String userId,
+      String password,
+      bool rememberMe,
+      String? deviceId,
+      String? deviceName});
 }
 
 /// @nodoc
-class __$$LoginResponseImplCopyWithImpl<$Res>
-    extends _$LoginResponseCopyWithImpl<$Res, _$LoginResponseImpl>
-    implements _$$LoginResponseImplCopyWith<$Res> {
-  __$$LoginResponseImplCopyWithImpl(
-      _$LoginResponseImpl _value, $Res Function(_$LoginResponseImpl) _then)
-      : super(_value, _then);
+class __$LoginRequestCopyWithImpl<$Res>
+    implements _$LoginRequestCopyWith<$Res> {
+  __$LoginRequestCopyWithImpl(this._self, this._then);
 
-  @pragma('vm:prefer-inline')
+  final _LoginRequest _self;
+  final $Res Function(_LoginRequest) _then;
+
+  /// Create a copy of LoginRequest
+  /// with the given fields replaced by the non-null parameter values.
   @override
+  @pragma('vm:prefer-inline')
   $Res call({
-    Object? success = null,
-    Object? message = null,
-    Object? token = freezed,
-    Object? userInfo = freezed,
-    Object? expiresIn = freezed,
+    Object? userId = null,
+    Object? password = null,
+    Object? rememberMe = null,
+    Object? deviceId = freezed,
+    Object? deviceName = freezed,
   }) {
-    return _then(_$LoginResponseImpl(
-      success: null == success
-          ? _value.success
-          : success // ignore: cast_nullable_to_non_nullable
-              as bool,
-      message: null == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
+    return _then(_LoginRequest(
+      userId: null == userId
+          ? _self.userId
+          : userId // ignore: cast_nullable_to_non_nullable
               as String,
-      token: freezed == token
-          ? _value.token
-          : token // ignore: cast_nullable_to_non_nullable
+      password: null == password
+          ? _self.password
+          : password // ignore: cast_nullable_to_non_nullable
+              as String,
+      rememberMe: null == rememberMe
+          ? _self.rememberMe
+          : rememberMe // ignore: cast_nullable_to_non_nullable
+              as bool,
+      deviceId: freezed == deviceId
+          ? _self.deviceId
+          : deviceId // ignore: cast_nullable_to_non_nullable
               as String?,
-      userInfo: freezed == userInfo
-          ? _value.userInfo
-          : userInfo // ignore: cast_nullable_to_non_nullable
-              as UserProfile?,
-      expiresIn: freezed == expiresIn
-          ? _value.expiresIn
-          : expiresIn // ignore: cast_nullable_to_non_nullable
-              as int?,
+      deviceName: freezed == deviceName
+          ? _self.deviceName
+          : deviceName // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
 
 /// @nodoc
+mixin _$LoginResponse {
+  bool get success;
+  String get message;
+  String? get token;
+  UserProfile? get userInfo;
+  int? get expiresIn;
+
+  /// Create a copy of LoginResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $LoginResponseCopyWith<LoginResponse> get copyWith =>
+      _$LoginResponseCopyWithImpl<LoginResponse>(
+          this as LoginResponse, _$identity);
+
+  /// Serializes this LoginResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
+  @override
+  bool operator ==(Object other) {
+    final _this = this as LoginResponse;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is LoginResponse &&
+            (identical(other.success, _this.success) ||
+                other.success == _this.success) &&
+            (identical(other.message, _this.message) ||
+                other.message == _this.message) &&
+            (identical(other.token, _this.token) ||
+                other.token == _this.token) &&
+            (identical(other.userInfo, _this.userInfo) ||
+                other.userInfo == _this.userInfo) &&
+            (identical(other.expiresIn, _this.expiresIn) ||
+                other.expiresIn == _this.expiresIn));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as LoginResponse;
+    return Object.hash(runtimeType, _this.success, _this.message, _this.token,
+        _this.userInfo, _this.expiresIn);
+  }
+
+  @override
+  String toString() {
+    final _this = this as LoginResponse;
+    return 'LoginResponse(success: ${_this.success}, message: ${_this.message}, token: ${_this.token}, userInfo: ${_this.userInfo}, expiresIn: ${_this.expiresIn})';
+  }
+}
+
+/// @nodoc
+abstract mixin class $LoginResponseCopyWith<$Res> {
+  factory $LoginResponseCopyWith(
+          LoginResponse value, $Res Function(LoginResponse) _then) =
+      _$LoginResponseCopyWithImpl;
+  @useResult
+  $Res call(
+      {bool success,
+      String message,
+      String? token,
+      UserProfile? userInfo,
+      int? expiresIn});
+
+  $UserProfileCopyWith<$Res>? get userInfo;
+}
+
+/// @nodoc
+class _$LoginResponseCopyWithImpl<$Res>
+    implements $LoginResponseCopyWith<$Res> {
+  _$LoginResponseCopyWithImpl(this._self, this._then);
+
+  final LoginResponse _self;
+  final $Res Function(LoginResponse) _then;
+
+  /// Create a copy of LoginResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? success = null,
+    Object? message = null,
+    Object? token = freezed,
+    Object? userInfo = freezed,
+    Object? expiresIn = freezed,
+  }) {
+    return _then(LoginResponse(
+      success: null == success
+          ? _self.success
+          : success // ignore: cast_nullable_to_non_nullable
+              as bool,
+      message: null == message
+          ? _self.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+      token: freezed == token
+          ? _self.token
+          : token // ignore: cast_nullable_to_non_nullable
+              as String?,
+      userInfo: freezed == userInfo
+          ? _self.userInfo
+          : userInfo // ignore: cast_nullable_to_non_nullable
+              as UserProfile?,
+      expiresIn: freezed == expiresIn
+          ? _self.expiresIn
+          : expiresIn // ignore: cast_nullable_to_non_nullable
+              as int?,
+    ));
+  }
+
+  /// Create a copy of LoginResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $UserProfileCopyWith<$Res>? get userInfo {
+    if (_self.userInfo == null) {
+      return null;
+    }
+
+    return $UserProfileCopyWith<$Res>(_self.userInfo!, (value) {
+      return _then(_self.copyWith(userInfo: value));
+    });
+  }
+}
+
+/// Adds pattern-matching-related methods to [LoginResponse].
+extension LoginResponsePatterns on LoginResponse {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_LoginResponse value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _LoginResponse() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_LoginResponse value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _LoginResponse():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_LoginResponse value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _LoginResponse() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(bool success, String message, String? token,
+            UserProfile? userInfo, int? expiresIn)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _LoginResponse() when $default != null:
+        return $default(_that.success, _that.message, _that.token,
+            _that.userInfo, _that.expiresIn);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(bool success, String message, String? token,
+            UserProfile? userInfo, int? expiresIn)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _LoginResponse():
+        return $default(_that.success, _that.message, _that.token,
+            _that.userInfo, _that.expiresIn);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(bool success, String message, String? token,
+            UserProfile? userInfo, int? expiresIn)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _LoginResponse() when $default != null:
+        return $default(_that.success, _that.message, _that.token,
+            _that.userInfo, _that.expiresIn);
+      case _:
+        return null;
+    }
+  }
+}
+
+/// @nodoc
 @JsonSerializable()
-class _$LoginResponseImpl implements _LoginResponse {
-  const _$LoginResponseImpl(
+class _LoginResponse implements LoginResponse {
+  const _LoginResponse(
       {required this.success,
       required this.message,
       this.token,
       this.userInfo,
       this.expiresIn});
-
-  factory _$LoginResponseImpl.fromJson(Map<String, dynamic> json) =>
-      _$$LoginResponseImplFromJson(json);
+  factory _LoginResponse.fromJson(Map<String, dynamic> json) =>
+      _$LoginResponseFromJson(json);
 
   @override
   final bool success;
@@ -1690,16 +3081,26 @@ class _$LoginResponseImpl implements _LoginResponse {
   @override
   final int? expiresIn;
 
+  /// Create a copy of LoginResponse
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'LoginResponse(success: $success, message: $message, token: $token, userInfo: $userInfo, expiresIn: $expiresIn)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$LoginResponseCopyWith<_LoginResponse> get copyWith =>
+      __$LoginResponseCopyWithImpl<_LoginResponse>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$LoginResponseToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$LoginResponseImpl &&
+            other is _LoginResponse &&
             (identical(other.success, success) || other.success == success) &&
             (identical(other.message, message) || other.message == message) &&
             (identical(other.token, token) || other.token == token) &&
@@ -1709,48 +3110,94 @@ class _$LoginResponseImpl implements _LoginResponse {
                 other.expiresIn == expiresIn));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, success, message, token, userInfo, expiresIn);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$LoginResponseImplCopyWith<_$LoginResponseImpl> get copyWith =>
-      __$$LoginResponseImplCopyWithImpl<_$LoginResponseImpl>(this, _$identity);
+  int get hashCode {
+    return Object.hash(
+        runtimeType, success, message, token, userInfo, expiresIn);
+  }
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$LoginResponseImplToJson(
-      this,
-    );
+  String toString() {
+    return 'LoginResponse(success: $success, message: $message, token: $token, userInfo: $userInfo, expiresIn: $expiresIn)';
   }
 }
 
-abstract class _LoginResponse implements LoginResponse {
-  const factory _LoginResponse(
-      {required final bool success,
-      required final String message,
-      final String? token,
-      final UserProfile? userInfo,
-      final int? expiresIn}) = _$LoginResponseImpl;
+/// @nodoc
+abstract mixin class _$LoginResponseCopyWith<$Res>
+    implements $LoginResponseCopyWith<$Res> {
+  factory _$LoginResponseCopyWith(
+          _LoginResponse value, $Res Function(_LoginResponse) _then) =
+      __$LoginResponseCopyWithImpl;
+  @override
+  @useResult
+  $Res call(
+      {bool success,
+      String message,
+      String? token,
+      UserProfile? userInfo,
+      int? expiresIn});
 
-  factory _LoginResponse.fromJson(Map<String, dynamic> json) =
-      _$LoginResponseImpl.fromJson;
-
   @override
-  bool get success;
-  @override
-  String get message;
-  @override
-  String? get token;
-  @override
-  UserProfile? get userInfo;
-  @override
-  int? get expiresIn;
-  @override
-  @JsonKey(ignore: true)
-  _$$LoginResponseImplCopyWith<_$LoginResponseImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+  $UserProfileCopyWith<$Res>? get userInfo;
 }
+
+/// @nodoc
+class __$LoginResponseCopyWithImpl<$Res>
+    implements _$LoginResponseCopyWith<$Res> {
+  __$LoginResponseCopyWithImpl(this._self, this._then);
+
+  final _LoginResponse _self;
+  final $Res Function(_LoginResponse) _then;
+
+  /// Create a copy of LoginResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? success = null,
+    Object? message = null,
+    Object? token = freezed,
+    Object? userInfo = freezed,
+    Object? expiresIn = freezed,
+  }) {
+    return _then(_LoginResponse(
+      success: null == success
+          ? _self.success
+          : success // ignore: cast_nullable_to_non_nullable
+              as bool,
+      message: null == message
+          ? _self.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+      token: freezed == token
+          ? _self.token
+          : token // ignore: cast_nullable_to_non_nullable
+              as String?,
+      userInfo: freezed == userInfo
+          ? _self.userInfo
+          : userInfo // ignore: cast_nullable_to_non_nullable
+              as UserProfile?,
+      expiresIn: freezed == expiresIn
+          ? _self.expiresIn
+          : expiresIn // ignore: cast_nullable_to_non_nullable
+              as int?,
+    ));
+  }
+
+  /// Create a copy of LoginResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $UserProfileCopyWith<$Res>? get userInfo {
+    if (_self.userInfo == null) {
+      return null;
+    }
+
+    return $UserProfileCopyWith<$Res>(_self.userInfo!, (value) {
+      return _then(_self.copyWith(userInfo: value));
+    });
+  }
+}
+
+// dart format on

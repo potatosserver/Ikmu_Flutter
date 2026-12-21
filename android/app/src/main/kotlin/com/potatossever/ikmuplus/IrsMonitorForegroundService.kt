@@ -432,6 +432,16 @@ class IrsMonitorForegroundService : Service() {
         registerNetworkMonitor()
     }
 
+    @Volatile
+    private var reconnectAttempt = 0
+
+    private fun nextReconnectDelayMs(): Long {
+        val exp = reconnectAttempt.coerceAtMost(4)
+        val delay = (15_000L * (1L shl exp)).coerceAtMost(300_000L)
+        if (reconnectAttempt < 4) reconnectAttempt++
+        return delay
+    }
+
     private val reconnectRunnable = Runnable {
         if (!isStopping && activeWindows.isNotEmpty()) {
             val config = IrsMonitorConfigStore.load(applicationContext)
@@ -596,6 +606,7 @@ class IrsMonitorForegroundService : Service() {
                 client.setCallback(object : MqttCallbackExtended {
                     override fun connectComplete(reconnect: Boolean, serverURI: String?) {
                         isMqttConnected = true
+                        reconnectAttempt = 0
                         Log.i(TAG, "MQTT connected (reconnect=$reconnect, id=$clientId): $serverURI")
                         cancelConnectionAlertNotification()
                         subscribeTargetsInternal(client, activeWindows)
@@ -607,15 +618,17 @@ class IrsMonitorForegroundService : Service() {
                         Log.w(TAG, "MQTT connection lost: ${cause?.message}")
                         refreshOngoingNotificationQuietly()
                         if (!isStopping && activeWindows.isNotEmpty()) {
+                            val delayMs = nextReconnectDelayMs()
+                            val delaySec = delayMs / 1000L
                             val isEn = isEnglishLocale(applicationContext)
                             val detail = cause?.message?.takeIf { it.isNotBlank() }
-                                ?: if (isEn) "Connection interrupted, retrying in 15s." else "連線已中斷，將於 15 秒後自動重連。"
+                                ?: if (isEn) "Connection interrupted, retrying in ${delaySec}s." else "連線已中斷，將於 $delaySec 秒後自動重連。"
                             showConnectionAlertNotification(
                                 title = if (isEn) "IRS Monitor Disconnected" else "IRS 背景監控斷線警告",
                                 detail = detail,
                             )
                             mainHandler.removeCallbacks(reconnectRunnable)
-                            mainHandler.postDelayed(reconnectRunnable, 15_000L)
+                            mainHandler.postDelayed(reconnectRunnable, delayMs)
                         }
                     }
 
@@ -639,6 +652,7 @@ class IrsMonitorForegroundService : Service() {
                 isMqttConnected = false
                 Log.e(TAG, "MQTT connect error: ${e.message}")
                 if (!isStopping && activeWindows.isNotEmpty()) {
+                    val delayMs = nextReconnectDelayMs()
                     val isEn = isEnglishLocale(applicationContext)
                     val reason = e.message?.takeIf { it.isNotBlank() }
                         ?: if (isEn) "Unable to reach IRS server." else "無法連線至 IRS 伺服器，請檢查網路狀態。"
@@ -647,7 +661,7 @@ class IrsMonitorForegroundService : Service() {
                         detail = reason,
                     )
                     mainHandler.removeCallbacks(reconnectRunnable)
-                    mainHandler.postDelayed(reconnectRunnable, 15_000L)
+                    mainHandler.postDelayed(reconnectRunnable, delayMs)
                 }
             }
         }
@@ -1012,6 +1026,7 @@ class IrsMonitorForegroundService : Service() {
                     activePhysicalNetworks.add(network)
                     cancelConnectionAlertNotification()
                     if (!isStopping && (activeWindows.isNotEmpty() || manualIrsActive) && !isMqttConnected) {
+                        reconnectAttempt = 0
                         mainHandler.removeCallbacks(reconnectRunnable)
                         mainHandler.post(reconnectRunnable)
                     }

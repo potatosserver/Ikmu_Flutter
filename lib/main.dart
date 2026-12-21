@@ -20,6 +20,7 @@ import 'core/services/firebase/firebase_service.dart';
 import 'core/services/notification_service.dart';
 import 'features/irs/services/irs_background_monitor_service.dart';
 import 'routing/app_router.dart';
+import 'shared/widgets/app_scaffold.dart';
 import 'core/ui/responsive.dart';
 
 /// 全域錯誤處理
@@ -273,7 +274,10 @@ class _IKmuAppState extends ConsumerState<IKmuApp> {
                 MediaQuery.of(context).textScaler.scale(1.0).clamp(0.8, 1.5),
               ),
             ),
-            child: child!,
+            child: AppScaffold(
+              router: router,
+              child: child!,
+            ),
           ),
         );
       },

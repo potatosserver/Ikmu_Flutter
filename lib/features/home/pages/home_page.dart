@@ -11,6 +11,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../campus_info/pages/qr_scanner_page.dart';
+import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr/qr.dart';
@@ -23,6 +25,8 @@ import '../../../core/ui/responsive.dart';
 import '../../../shared/widgets/m3_expressive.dart';
 import '../../courses/pages/my_schedule_page.dart';
 import '../../mail/providers/mail_providers.dart';
+
+DateTime? _homeLastBackPressedAt;
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -39,7 +43,29 @@ class HomePage extends ConsumerWidget {
     final cs = theme.colorScheme;
     final isEn = Localizations.localeOf(context).languageCode == 'en';
 
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        final now = DateTime.now();
+        if (_homeLastBackPressedAt == null ||
+            now.difference(_homeLastBackPressedAt!) >
+                const Duration(seconds: 2)) {
+          _homeLastBackPressedAt = now;
+          final messenger = ScaffoldMessenger.of(context);
+          messenger.hideCurrentSnackBar();
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(l10n.pressBackAgainToExit),
+              duration: const Duration(seconds: 2),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+          return;
+        }
+        SystemNavigator.pop();
+      },
+      child: Scaffold(
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () => Future.wait<void>([
@@ -68,7 +94,11 @@ class HomePage extends ConsumerWidget {
                     ),
                     IconButton.filledTonal(
                       tooltip: AppLocalizations.of(context).l10nAuto_873d75c7,
-                      onPressed: () => context.push(RoutePaths.qrScanner),
+                      onPressed: () => Navigator.of(context, rootNavigator: true).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const QrScannerPage(),
+                        ),
+                      ),
                       icon: const Icon(Icons.qr_code_scanner_rounded),
                     ),
                     const SizedBox(width: 8),
@@ -145,6 +175,7 @@ class HomePage extends ConsumerWidget {
         ),
         ),
       ),
+    ),
     );
   }
 }
@@ -179,7 +210,7 @@ class _WelcomeSection extends ConsumerWidget {
     final isEn = locale.languageCode == 'en';
 
     // 計算今日上課中／下一堂課
-    final courses = ref.watch(scheduleProvider).courses;
+    final courses = ref.watch(scheduleProvider.select((s) => s.courses));
     final now = DateTime.now();
     final nowMin = now.hour * 60 + now.minute;
     Course? active;
@@ -1480,9 +1511,9 @@ class _Code39BarcodePainter extends CustomPainter {
 class _PersonalQrCodePainter extends CustomPainter {
   _PersonalQrCodePainter({required String data})
       : _qrImage = QrImage(
-          QrCode.fromData(
-            data: data,
-            errorCorrectLevel: QrErrorCorrectLevel.H,
+          QrCode(
+            payload: QrPayload.fromString(data),
+            errorCorrectLevel: QrErrorCorrectLevel.high,
           ),
         );
 
@@ -1521,3 +1552,4 @@ class _PersonalQrCodePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _PersonalQrCodePainter oldDelegate) => false;
 }
+

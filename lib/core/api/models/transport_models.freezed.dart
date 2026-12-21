@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'transport_models.dart';
@@ -9,121 +9,83 @@ part of 'transport_models.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-BusRoute _$BusRouteFromJson(Map<String, dynamic> json) {
-  return _BusRoute.fromJson(json);
-}
 
 /// @nodoc
 mixin _$BusRoute {
-  String get id => throw _privateConstructorUsedError;
-  String get name => throw _privateConstructorUsedError;
-  String? get shortName => throw _privateConstructorUsedError;
-  String? get color => throw _privateConstructorUsedError;
-  String? get direction => throw _privateConstructorUsedError; // go, return
-  List<BusStop> get stops => throw _privateConstructorUsedError;
-  String? get firstBus => throw _privateConstructorUsedError;
-  String? get lastBus => throw _privateConstructorUsedError;
-  int? get interval => throw _privateConstructorUsedError;
+  String get id;
+  String get name;
+  String? get shortName;
+  String? get color;
+  String? get direction;
+  List<BusStop> get stops;
+  String? get firstBus;
+  String? get lastBus;
+  int? get interval;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $BusRouteCopyWith<BusRoute> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $BusRouteCopyWith<$Res> {
-  factory $BusRouteCopyWith(BusRoute value, $Res Function(BusRoute) then) =
-      _$BusRouteCopyWithImpl<$Res, BusRoute>;
-  @useResult
-  $Res call(
-      {String id,
-      String name,
-      String? shortName,
-      String? color,
-      String? direction,
-      List<BusStop> stops,
-      String? firstBus,
-      String? lastBus,
-      int? interval});
-}
-
-/// @nodoc
-class _$BusRouteCopyWithImpl<$Res, $Val extends BusRoute>
-    implements $BusRouteCopyWith<$Res> {
-  _$BusRouteCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of BusRoute
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $BusRouteCopyWith<BusRoute> get copyWith =>
+      _$BusRouteCopyWithImpl<BusRoute>(this as BusRoute, _$identity);
+
+  /// Serializes this BusRoute to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? id = null,
-    Object? name = null,
-    Object? shortName = freezed,
-    Object? color = freezed,
-    Object? direction = freezed,
-    Object? stops = null,
-    Object? firstBus = freezed,
-    Object? lastBus = freezed,
-    Object? interval = freezed,
-  }) {
-    return _then(_value.copyWith(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      name: null == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
-              as String,
-      shortName: freezed == shortName
-          ? _value.shortName
-          : shortName // ignore: cast_nullable_to_non_nullable
-              as String?,
-      color: freezed == color
-          ? _value.color
-          : color // ignore: cast_nullable_to_non_nullable
-              as String?,
-      direction: freezed == direction
-          ? _value.direction
-          : direction // ignore: cast_nullable_to_non_nullable
-              as String?,
-      stops: null == stops
-          ? _value.stops
-          : stops // ignore: cast_nullable_to_non_nullable
-              as List<BusStop>,
-      firstBus: freezed == firstBus
-          ? _value.firstBus
-          : firstBus // ignore: cast_nullable_to_non_nullable
-              as String?,
-      lastBus: freezed == lastBus
-          ? _value.lastBus
-          : lastBus // ignore: cast_nullable_to_non_nullable
-              as String?,
-      interval: freezed == interval
-          ? _value.interval
-          : interval // ignore: cast_nullable_to_non_nullable
-              as int?,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as BusRoute;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is BusRoute &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            (identical(other.name, _this.name) || other.name == _this.name) &&
+            (identical(other.shortName, _this.shortName) ||
+                other.shortName == _this.shortName) &&
+            (identical(other.color, _this.color) ||
+                other.color == _this.color) &&
+            (identical(other.direction, _this.direction) ||
+                other.direction == _this.direction) &&
+            const DeepCollectionEquality().equals(other.stops, _this.stops) &&
+            (identical(other.firstBus, _this.firstBus) ||
+                other.firstBus == _this.firstBus) &&
+            (identical(other.lastBus, _this.lastBus) ||
+                other.lastBus == _this.lastBus) &&
+            (identical(other.interval, _this.interval) ||
+                other.interval == _this.interval));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as BusRoute;
+    return Object.hash(
+        runtimeType,
+        _this.id,
+        _this.name,
+        _this.shortName,
+        _this.color,
+        _this.direction,
+        const DeepCollectionEquality().hash(_this.stops),
+        _this.firstBus,
+        _this.lastBus,
+        _this.interval);
+  }
+
+  @override
+  String toString() {
+    final _this = this as BusRoute;
+    return 'BusRoute(id: ${_this.id}, name: ${_this.name}, shortName: ${_this.shortName}, color: ${_this.color}, direction: ${_this.direction}, stops: ${_this.stops}, firstBus: ${_this.firstBus}, lastBus: ${_this.lastBus}, interval: ${_this.interval})';
   }
 }
 
 /// @nodoc
-abstract class _$$BusRouteImplCopyWith<$Res>
-    implements $BusRouteCopyWith<$Res> {
-  factory _$$BusRouteImplCopyWith(
-          _$BusRouteImpl value, $Res Function(_$BusRouteImpl) then) =
-      __$$BusRouteImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $BusRouteCopyWith<$Res> {
+  factory $BusRouteCopyWith(BusRoute value, $Res Function(BusRoute) _then) =
+      _$BusRouteCopyWithImpl;
   @useResult
   $Res call(
       {String id,
@@ -138,13 +100,14 @@ abstract class _$$BusRouteImplCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$BusRouteImplCopyWithImpl<$Res>
-    extends _$BusRouteCopyWithImpl<$Res, _$BusRouteImpl>
-    implements _$$BusRouteImplCopyWith<$Res> {
-  __$$BusRouteImplCopyWithImpl(
-      _$BusRouteImpl _value, $Res Function(_$BusRouteImpl) _then)
-      : super(_value, _then);
+class _$BusRouteCopyWithImpl<$Res> implements $BusRouteCopyWith<$Res> {
+  _$BusRouteCopyWithImpl(this._self, this._then);
 
+  final BusRoute _self;
+  final $Res Function(BusRoute) _then;
+
+  /// Create a copy of BusRoute
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -158,64 +121,277 @@ class __$$BusRouteImplCopyWithImpl<$Res>
     Object? lastBus = freezed,
     Object? interval = freezed,
   }) {
-    return _then(_$BusRouteImpl(
+    return _then(BusRoute(
       id: null == id
-          ? _value.id
+          ? _self.id
           : id // ignore: cast_nullable_to_non_nullable
               as String,
       name: null == name
-          ? _value.name
+          ? _self.name
           : name // ignore: cast_nullable_to_non_nullable
               as String,
       shortName: freezed == shortName
-          ? _value.shortName
+          ? _self.shortName
           : shortName // ignore: cast_nullable_to_non_nullable
               as String?,
       color: freezed == color
-          ? _value.color
+          ? _self.color
           : color // ignore: cast_nullable_to_non_nullable
               as String?,
       direction: freezed == direction
-          ? _value.direction
+          ? _self.direction
           : direction // ignore: cast_nullable_to_non_nullable
               as String?,
       stops: null == stops
-          ? _value._stops
+          ? _self.stops
           : stops // ignore: cast_nullable_to_non_nullable
               as List<BusStop>,
       firstBus: freezed == firstBus
-          ? _value.firstBus
+          ? _self.firstBus
           : firstBus // ignore: cast_nullable_to_non_nullable
               as String?,
       lastBus: freezed == lastBus
-          ? _value.lastBus
+          ? _self.lastBus
           : lastBus // ignore: cast_nullable_to_non_nullable
               as String?,
       interval: freezed == interval
-          ? _value.interval
+          ? _self.interval
           : interval // ignore: cast_nullable_to_non_nullable
               as int?,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [BusRoute].
+extension BusRoutePatterns on BusRoute {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_BusRoute value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _BusRoute() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_BusRoute value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusRoute():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_BusRoute value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusRoute() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            String id,
+            String name,
+            String? shortName,
+            String? color,
+            String? direction,
+            List<BusStop> stops,
+            String? firstBus,
+            String? lastBus,
+            int? interval)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _BusRoute() when $default != null:
+        return $default(
+            _that.id,
+            _that.name,
+            _that.shortName,
+            _that.color,
+            _that.direction,
+            _that.stops,
+            _that.firstBus,
+            _that.lastBus,
+            _that.interval);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            String id,
+            String name,
+            String? shortName,
+            String? color,
+            String? direction,
+            List<BusStop> stops,
+            String? firstBus,
+            String? lastBus,
+            int? interval)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusRoute():
+        return $default(
+            _that.id,
+            _that.name,
+            _that.shortName,
+            _that.color,
+            _that.direction,
+            _that.stops,
+            _that.firstBus,
+            _that.lastBus,
+            _that.interval);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            String id,
+            String name,
+            String? shortName,
+            String? color,
+            String? direction,
+            List<BusStop> stops,
+            String? firstBus,
+            String? lastBus,
+            int? interval)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusRoute() when $default != null:
+        return $default(
+            _that.id,
+            _that.name,
+            _that.shortName,
+            _that.color,
+            _that.direction,
+            _that.stops,
+            _that.firstBus,
+            _that.lastBus,
+            _that.interval);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$BusRouteImpl implements _BusRoute {
-  const _$BusRouteImpl(
+class _BusRoute implements BusRoute {
+  const _BusRoute(
       {required this.id,
       required this.name,
       this.shortName,
       this.color,
       this.direction,
-      final List<BusStop> stops = const [],
+      List<BusStop> stops = const [],
       this.firstBus,
       this.lastBus,
       this.interval})
       : _stops = stops;
-
-  factory _$BusRouteImpl.fromJson(Map<String, dynamic> json) =>
-      _$$BusRouteImplFromJson(json);
+  factory _BusRoute.fromJson(Map<String, dynamic> json) =>
+      _$BusRouteFromJson(json);
 
   @override
   final String id;
@@ -227,9 +403,7 @@ class _$BusRouteImpl implements _BusRoute {
   final String? color;
   @override
   final String? direction;
-// go, return
   final List<BusStop> _stops;
-// go, return
   @override
   @JsonKey()
   List<BusStop> get stops {
@@ -245,16 +419,26 @@ class _$BusRouteImpl implements _BusRoute {
   @override
   final int? interval;
 
+  /// Create a copy of BusRoute
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'BusRoute(id: $id, name: $name, shortName: $shortName, color: $color, direction: $direction, stops: $stops, firstBus: $firstBus, lastBus: $lastBus, interval: $interval)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$BusRouteCopyWith<_BusRoute> get copyWith =>
+      __$BusRouteCopyWithImpl<_BusRoute>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$BusRouteToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$BusRouteImpl &&
+            other is _BusRoute &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.shortName, shortName) ||
@@ -262,7 +446,7 @@ class _$BusRouteImpl implements _BusRoute {
             (identical(other.color, color) || other.color == color) &&
             (identical(other.direction, direction) ||
                 other.direction == direction) &&
-            const DeepCollectionEquality().equals(other._stops, _stops) &&
+            const DeepCollectionEquality().equals(other.stops, _stops) &&
             (identical(other.firstBus, firstBus) ||
                 other.firstBus == firstBus) &&
             (identical(other.lastBus, lastBus) || other.lastBus == lastBus) &&
@@ -270,167 +454,169 @@ class _$BusRouteImpl implements _BusRoute {
                 other.interval == interval));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      id,
-      name,
-      shortName,
-      color,
-      direction,
-      const DeepCollectionEquality().hash(_stops),
-      firstBus,
-      lastBus,
-      interval);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$BusRouteImplCopyWith<_$BusRouteImpl> get copyWith =>
-      __$$BusRouteImplCopyWithImpl<_$BusRouteImpl>(this, _$identity);
+  int get hashCode {
+    return Object.hash(
+        runtimeType,
+        id,
+        name,
+        shortName,
+        color,
+        direction,
+        const DeepCollectionEquality().hash(_stops),
+        firstBus,
+        lastBus,
+        interval);
+  }
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$BusRouteImplToJson(
-      this,
-    );
+  String toString() {
+    return 'BusRoute(id: $id, name: $name, shortName: $shortName, color: $color, direction: $direction, stops: $stops, firstBus: $firstBus, lastBus: $lastBus, interval: $interval)';
   }
 }
 
-abstract class _BusRoute implements BusRoute {
-  const factory _BusRoute(
-      {required final String id,
-      required final String name,
-      final String? shortName,
-      final String? color,
-      final String? direction,
-      final List<BusStop> stops,
-      final String? firstBus,
-      final String? lastBus,
-      final int? interval}) = _$BusRouteImpl;
-
-  factory _BusRoute.fromJson(Map<String, dynamic> json) =
-      _$BusRouteImpl.fromJson;
-
+/// @nodoc
+abstract mixin class _$BusRouteCopyWith<$Res>
+    implements $BusRouteCopyWith<$Res> {
+  factory _$BusRouteCopyWith(_BusRoute value, $Res Function(_BusRoute) _then) =
+      __$BusRouteCopyWithImpl;
   @override
-  String get id;
-  @override
-  String get name;
-  @override
-  String? get shortName;
-  @override
-  String? get color;
-  @override
-  String? get direction;
-  @override // go, return
-  List<BusStop> get stops;
-  @override
-  String? get firstBus;
-  @override
-  String? get lastBus;
-  @override
-  int? get interval;
-  @override
-  @JsonKey(ignore: true)
-  _$$BusRouteImplCopyWith<_$BusRouteImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+  @useResult
+  $Res call(
+      {String id,
+      String name,
+      String? shortName,
+      String? color,
+      String? direction,
+      List<BusStop> stops,
+      String? firstBus,
+      String? lastBus,
+      int? interval});
 }
 
-BusStop _$BusStopFromJson(Map<String, dynamic> json) {
-  return _BusStop.fromJson(json);
+/// @nodoc
+class __$BusRouteCopyWithImpl<$Res> implements _$BusRouteCopyWith<$Res> {
+  __$BusRouteCopyWithImpl(this._self, this._then);
+
+  final _BusRoute _self;
+  final $Res Function(_BusRoute) _then;
+
+  /// Create a copy of BusRoute
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? id = null,
+    Object? name = null,
+    Object? shortName = freezed,
+    Object? color = freezed,
+    Object? direction = freezed,
+    Object? stops = null,
+    Object? firstBus = freezed,
+    Object? lastBus = freezed,
+    Object? interval = freezed,
+  }) {
+    return _then(_BusRoute(
+      id: null == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      name: null == name
+          ? _self.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String,
+      shortName: freezed == shortName
+          ? _self.shortName
+          : shortName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      color: freezed == color
+          ? _self.color
+          : color // ignore: cast_nullable_to_non_nullable
+              as String?,
+      direction: freezed == direction
+          ? _self.direction
+          : direction // ignore: cast_nullable_to_non_nullable
+              as String?,
+      stops: null == stops
+          ? _self._stops
+          : stops // ignore: cast_nullable_to_non_nullable
+              as List<BusStop>,
+      firstBus: freezed == firstBus
+          ? _self.firstBus
+          : firstBus // ignore: cast_nullable_to_non_nullable
+              as String?,
+      lastBus: freezed == lastBus
+          ? _self.lastBus
+          : lastBus // ignore: cast_nullable_to_non_nullable
+              as String?,
+      interval: freezed == interval
+          ? _self.interval
+          : interval // ignore: cast_nullable_to_non_nullable
+              as int?,
+    ));
+  }
 }
 
 /// @nodoc
 mixin _$BusStop {
-  String get id => throw _privateConstructorUsedError;
-  String get name => throw _privateConstructorUsedError;
-  int get sequence => throw _privateConstructorUsedError;
-  double? get latitude => throw _privateConstructorUsedError;
-  double? get longitude => throw _privateConstructorUsedError;
-  bool get isMain => throw _privateConstructorUsedError;
-  String? get address => throw _privateConstructorUsedError;
+  String get id;
+  String get name;
+  int get sequence;
+  double? get latitude;
+  double? get longitude;
+  bool get isMain;
+  String? get address;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $BusStopCopyWith<BusStop> get copyWith => throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $BusStopCopyWith<$Res> {
-  factory $BusStopCopyWith(BusStop value, $Res Function(BusStop) then) =
-      _$BusStopCopyWithImpl<$Res, BusStop>;
-  @useResult
-  $Res call(
-      {String id,
-      String name,
-      int sequence,
-      double? latitude,
-      double? longitude,
-      bool isMain,
-      String? address});
-}
-
-/// @nodoc
-class _$BusStopCopyWithImpl<$Res, $Val extends BusStop>
-    implements $BusStopCopyWith<$Res> {
-  _$BusStopCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of BusStop
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $BusStopCopyWith<BusStop> get copyWith =>
+      _$BusStopCopyWithImpl<BusStop>(this as BusStop, _$identity);
+
+  /// Serializes this BusStop to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? id = null,
-    Object? name = null,
-    Object? sequence = null,
-    Object? latitude = freezed,
-    Object? longitude = freezed,
-    Object? isMain = null,
-    Object? address = freezed,
-  }) {
-    return _then(_value.copyWith(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      name: null == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
-              as String,
-      sequence: null == sequence
-          ? _value.sequence
-          : sequence // ignore: cast_nullable_to_non_nullable
-              as int,
-      latitude: freezed == latitude
-          ? _value.latitude
-          : latitude // ignore: cast_nullable_to_non_nullable
-              as double?,
-      longitude: freezed == longitude
-          ? _value.longitude
-          : longitude // ignore: cast_nullable_to_non_nullable
-              as double?,
-      isMain: null == isMain
-          ? _value.isMain
-          : isMain // ignore: cast_nullable_to_non_nullable
-              as bool,
-      address: freezed == address
-          ? _value.address
-          : address // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as BusStop;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is BusStop &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            (identical(other.name, _this.name) || other.name == _this.name) &&
+            (identical(other.sequence, _this.sequence) ||
+                other.sequence == _this.sequence) &&
+            (identical(other.latitude, _this.latitude) ||
+                other.latitude == _this.latitude) &&
+            (identical(other.longitude, _this.longitude) ||
+                other.longitude == _this.longitude) &&
+            (identical(other.isMain, _this.isMain) ||
+                other.isMain == _this.isMain) &&
+            (identical(other.address, _this.address) ||
+                other.address == _this.address));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as BusStop;
+    return Object.hash(runtimeType, _this.id, _this.name, _this.sequence,
+        _this.latitude, _this.longitude, _this.isMain, _this.address);
+  }
+
+  @override
+  String toString() {
+    final _this = this as BusStop;
+    return 'BusStop(id: ${_this.id}, name: ${_this.name}, sequence: ${_this.sequence}, latitude: ${_this.latitude}, longitude: ${_this.longitude}, isMain: ${_this.isMain}, address: ${_this.address})';
   }
 }
 
 /// @nodoc
-abstract class _$$BusStopImplCopyWith<$Res> implements $BusStopCopyWith<$Res> {
-  factory _$$BusStopImplCopyWith(
-          _$BusStopImpl value, $Res Function(_$BusStopImpl) then) =
-      __$$BusStopImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $BusStopCopyWith<$Res> {
+  factory $BusStopCopyWith(BusStop value, $Res Function(BusStop) _then) =
+      _$BusStopCopyWithImpl;
   @useResult
   $Res call(
       {String id,
@@ -443,13 +629,14 @@ abstract class _$$BusStopImplCopyWith<$Res> implements $BusStopCopyWith<$Res> {
 }
 
 /// @nodoc
-class __$$BusStopImplCopyWithImpl<$Res>
-    extends _$BusStopCopyWithImpl<$Res, _$BusStopImpl>
-    implements _$$BusStopImplCopyWith<$Res> {
-  __$$BusStopImplCopyWithImpl(
-      _$BusStopImpl _value, $Res Function(_$BusStopImpl) _then)
-      : super(_value, _then);
+class _$BusStopCopyWithImpl<$Res> implements $BusStopCopyWith<$Res> {
+  _$BusStopCopyWithImpl(this._self, this._then);
 
+  final BusStop _self;
+  final $Res Function(BusStop) _then;
+
+  /// Create a copy of BusStop
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -461,43 +648,209 @@ class __$$BusStopImplCopyWithImpl<$Res>
     Object? isMain = null,
     Object? address = freezed,
   }) {
-    return _then(_$BusStopImpl(
+    return _then(BusStop(
       id: null == id
-          ? _value.id
+          ? _self.id
           : id // ignore: cast_nullable_to_non_nullable
               as String,
       name: null == name
-          ? _value.name
+          ? _self.name
           : name // ignore: cast_nullable_to_non_nullable
               as String,
       sequence: null == sequence
-          ? _value.sequence
+          ? _self.sequence
           : sequence // ignore: cast_nullable_to_non_nullable
               as int,
       latitude: freezed == latitude
-          ? _value.latitude
+          ? _self.latitude
           : latitude // ignore: cast_nullable_to_non_nullable
               as double?,
       longitude: freezed == longitude
-          ? _value.longitude
+          ? _self.longitude
           : longitude // ignore: cast_nullable_to_non_nullable
               as double?,
       isMain: null == isMain
-          ? _value.isMain
+          ? _self.isMain
           : isMain // ignore: cast_nullable_to_non_nullable
               as bool,
       address: freezed == address
-          ? _value.address
+          ? _self.address
           : address // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [BusStop].
+extension BusStopPatterns on BusStop {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_BusStop value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _BusStop() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_BusStop value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusStop():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_BusStop value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusStop() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(String id, String name, int sequence, double? latitude,
+            double? longitude, bool isMain, String? address)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _BusStop() when $default != null:
+        return $default(_that.id, _that.name, _that.sequence, _that.latitude,
+            _that.longitude, _that.isMain, _that.address);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(String id, String name, int sequence, double? latitude,
+            double? longitude, bool isMain, String? address)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusStop():
+        return $default(_that.id, _that.name, _that.sequence, _that.latitude,
+            _that.longitude, _that.isMain, _that.address);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(String id, String name, int sequence, double? latitude,
+            double? longitude, bool isMain, String? address)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusStop() when $default != null:
+        return $default(_that.id, _that.name, _that.sequence, _that.latitude,
+            _that.longitude, _that.isMain, _that.address);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$BusStopImpl implements _BusStop {
-  const _$BusStopImpl(
+class _BusStop implements BusStop {
+  const _BusStop(
       {required this.id,
       required this.name,
       required this.sequence,
@@ -505,9 +858,8 @@ class _$BusStopImpl implements _BusStop {
       this.longitude,
       this.isMain = false,
       this.address});
-
-  factory _$BusStopImpl.fromJson(Map<String, dynamic> json) =>
-      _$$BusStopImplFromJson(json);
+  factory _BusStop.fromJson(Map<String, dynamic> json) =>
+      _$BusStopFromJson(json);
 
   @override
   final String id;
@@ -525,16 +877,26 @@ class _$BusStopImpl implements _BusStop {
   @override
   final String? address;
 
+  /// Create a copy of BusStop
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'BusStop(id: $id, name: $name, sequence: $sequence, latitude: $latitude, longitude: $longitude, isMain: $isMain, address: $address)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$BusStopCopyWith<_BusStop> get copyWith =>
+      __$BusStopCopyWithImpl<_BusStop>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$BusStopToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$BusStopImpl &&
+            other is _BusStop &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.sequence, sequence) ||
@@ -547,168 +909,165 @@ class _$BusStopImpl implements _BusStop {
             (identical(other.address, address) || other.address == address));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType, id, name, sequence, latitude, longitude, isMain, address);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$BusStopImplCopyWith<_$BusStopImpl> get copyWith =>
-      __$$BusStopImplCopyWithImpl<_$BusStopImpl>(this, _$identity);
+  int get hashCode {
+    return Object.hash(
+        runtimeType, id, name, sequence, latitude, longitude, isMain, address);
+  }
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$BusStopImplToJson(
-      this,
-    );
+  String toString() {
+    return 'BusStop(id: $id, name: $name, sequence: $sequence, latitude: $latitude, longitude: $longitude, isMain: $isMain, address: $address)';
   }
 }
 
-abstract class _BusStop implements BusStop {
-  const factory _BusStop(
-      {required final String id,
-      required final String name,
-      required final int sequence,
-      final double? latitude,
-      final double? longitude,
-      final bool isMain,
-      final String? address}) = _$BusStopImpl;
-
-  factory _BusStop.fromJson(Map<String, dynamic> json) = _$BusStopImpl.fromJson;
-
+/// @nodoc
+abstract mixin class _$BusStopCopyWith<$Res> implements $BusStopCopyWith<$Res> {
+  factory _$BusStopCopyWith(_BusStop value, $Res Function(_BusStop) _then) =
+      __$BusStopCopyWithImpl;
   @override
-  String get id;
-  @override
-  String get name;
-  @override
-  int get sequence;
-  @override
-  double? get latitude;
-  @override
-  double? get longitude;
-  @override
-  bool get isMain;
-  @override
-  String? get address;
-  @override
-  @JsonKey(ignore: true)
-  _$$BusStopImplCopyWith<_$BusStopImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+  @useResult
+  $Res call(
+      {String id,
+      String name,
+      int sequence,
+      double? latitude,
+      double? longitude,
+      bool isMain,
+      String? address});
 }
 
-BusRealtime _$BusRealtimeFromJson(Map<String, dynamic> json) {
-  return _BusRealtime.fromJson(json);
+/// @nodoc
+class __$BusStopCopyWithImpl<$Res> implements _$BusStopCopyWith<$Res> {
+  __$BusStopCopyWithImpl(this._self, this._then);
+
+  final _BusStop _self;
+  final $Res Function(_BusStop) _then;
+
+  /// Create a copy of BusStop
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? id = null,
+    Object? name = null,
+    Object? sequence = null,
+    Object? latitude = freezed,
+    Object? longitude = freezed,
+    Object? isMain = null,
+    Object? address = freezed,
+  }) {
+    return _then(_BusStop(
+      id: null == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      name: null == name
+          ? _self.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String,
+      sequence: null == sequence
+          ? _self.sequence
+          : sequence // ignore: cast_nullable_to_non_nullable
+              as int,
+      latitude: freezed == latitude
+          ? _self.latitude
+          : latitude // ignore: cast_nullable_to_non_nullable
+              as double?,
+      longitude: freezed == longitude
+          ? _self.longitude
+          : longitude // ignore: cast_nullable_to_non_nullable
+              as double?,
+      isMain: null == isMain
+          ? _self.isMain
+          : isMain // ignore: cast_nullable_to_non_nullable
+              as bool,
+      address: freezed == address
+          ? _self.address
+          : address // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
 }
 
 /// @nodoc
 mixin _$BusRealtime {
-  String get routeId => throw _privateConstructorUsedError;
-  String get stopId => throw _privateConstructorUsedError;
-  String get stopName => throw _privateConstructorUsedError;
-  int? get estimateTime => throw _privateConstructorUsedError; // 秒
-  int? get distance => throw _privateConstructorUsedError; // 公尺
-  String? get busPlate => throw _privateConstructorUsedError;
-  String? get direction => throw _privateConstructorUsedError;
-  String? get updatedAt => throw _privateConstructorUsedError;
-  bool get isArriving => throw _privateConstructorUsedError;
+  String get routeId;
+  String get stopId;
+  String get stopName;
+  int? get estimateTime;
+  int? get distance;
+  String? get busPlate;
+  String? get direction;
+  String? get updatedAt;
+  bool get isArriving;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $BusRealtimeCopyWith<BusRealtime> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $BusRealtimeCopyWith<$Res> {
-  factory $BusRealtimeCopyWith(
-          BusRealtime value, $Res Function(BusRealtime) then) =
-      _$BusRealtimeCopyWithImpl<$Res, BusRealtime>;
-  @useResult
-  $Res call(
-      {String routeId,
-      String stopId,
-      String stopName,
-      int? estimateTime,
-      int? distance,
-      String? busPlate,
-      String? direction,
-      String? updatedAt,
-      bool isArriving});
-}
-
-/// @nodoc
-class _$BusRealtimeCopyWithImpl<$Res, $Val extends BusRealtime>
-    implements $BusRealtimeCopyWith<$Res> {
-  _$BusRealtimeCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of BusRealtime
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $BusRealtimeCopyWith<BusRealtime> get copyWith =>
+      _$BusRealtimeCopyWithImpl<BusRealtime>(this as BusRealtime, _$identity);
+
+  /// Serializes this BusRealtime to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? routeId = null,
-    Object? stopId = null,
-    Object? stopName = null,
-    Object? estimateTime = freezed,
-    Object? distance = freezed,
-    Object? busPlate = freezed,
-    Object? direction = freezed,
-    Object? updatedAt = freezed,
-    Object? isArriving = null,
-  }) {
-    return _then(_value.copyWith(
-      routeId: null == routeId
-          ? _value.routeId
-          : routeId // ignore: cast_nullable_to_non_nullable
-              as String,
-      stopId: null == stopId
-          ? _value.stopId
-          : stopId // ignore: cast_nullable_to_non_nullable
-              as String,
-      stopName: null == stopName
-          ? _value.stopName
-          : stopName // ignore: cast_nullable_to_non_nullable
-              as String,
-      estimateTime: freezed == estimateTime
-          ? _value.estimateTime
-          : estimateTime // ignore: cast_nullable_to_non_nullable
-              as int?,
-      distance: freezed == distance
-          ? _value.distance
-          : distance // ignore: cast_nullable_to_non_nullable
-              as int?,
-      busPlate: freezed == busPlate
-          ? _value.busPlate
-          : busPlate // ignore: cast_nullable_to_non_nullable
-              as String?,
-      direction: freezed == direction
-          ? _value.direction
-          : direction // ignore: cast_nullable_to_non_nullable
-              as String?,
-      updatedAt: freezed == updatedAt
-          ? _value.updatedAt
-          : updatedAt // ignore: cast_nullable_to_non_nullable
-              as String?,
-      isArriving: null == isArriving
-          ? _value.isArriving
-          : isArriving // ignore: cast_nullable_to_non_nullable
-              as bool,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as BusRealtime;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is BusRealtime &&
+            (identical(other.routeId, _this.routeId) ||
+                other.routeId == _this.routeId) &&
+            (identical(other.stopId, _this.stopId) ||
+                other.stopId == _this.stopId) &&
+            (identical(other.stopName, _this.stopName) ||
+                other.stopName == _this.stopName) &&
+            (identical(other.estimateTime, _this.estimateTime) ||
+                other.estimateTime == _this.estimateTime) &&
+            (identical(other.distance, _this.distance) ||
+                other.distance == _this.distance) &&
+            (identical(other.busPlate, _this.busPlate) ||
+                other.busPlate == _this.busPlate) &&
+            (identical(other.direction, _this.direction) ||
+                other.direction == _this.direction) &&
+            (identical(other.updatedAt, _this.updatedAt) ||
+                other.updatedAt == _this.updatedAt) &&
+            (identical(other.isArriving, _this.isArriving) ||
+                other.isArriving == _this.isArriving));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as BusRealtime;
+    return Object.hash(
+        runtimeType,
+        _this.routeId,
+        _this.stopId,
+        _this.stopName,
+        _this.estimateTime,
+        _this.distance,
+        _this.busPlate,
+        _this.direction,
+        _this.updatedAt,
+        _this.isArriving);
+  }
+
+  @override
+  String toString() {
+    final _this = this as BusRealtime;
+    return 'BusRealtime(routeId: ${_this.routeId}, stopId: ${_this.stopId}, stopName: ${_this.stopName}, estimateTime: ${_this.estimateTime}, distance: ${_this.distance}, busPlate: ${_this.busPlate}, direction: ${_this.direction}, updatedAt: ${_this.updatedAt}, isArriving: ${_this.isArriving})';
   }
 }
 
 /// @nodoc
-abstract class _$$BusRealtimeImplCopyWith<$Res>
-    implements $BusRealtimeCopyWith<$Res> {
-  factory _$$BusRealtimeImplCopyWith(
-          _$BusRealtimeImpl value, $Res Function(_$BusRealtimeImpl) then) =
-      __$$BusRealtimeImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $BusRealtimeCopyWith<$Res> {
+  factory $BusRealtimeCopyWith(
+          BusRealtime value, $Res Function(BusRealtime) _then) =
+      _$BusRealtimeCopyWithImpl;
   @useResult
   $Res call(
       {String routeId,
@@ -723,13 +1082,14 @@ abstract class _$$BusRealtimeImplCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$BusRealtimeImplCopyWithImpl<$Res>
-    extends _$BusRealtimeCopyWithImpl<$Res, _$BusRealtimeImpl>
-    implements _$$BusRealtimeImplCopyWith<$Res> {
-  __$$BusRealtimeImplCopyWithImpl(
-      _$BusRealtimeImpl _value, $Res Function(_$BusRealtimeImpl) _then)
-      : super(_value, _then);
+class _$BusRealtimeCopyWithImpl<$Res> implements $BusRealtimeCopyWith<$Res> {
+  _$BusRealtimeCopyWithImpl(this._self, this._then);
 
+  final BusRealtime _self;
+  final $Res Function(BusRealtime) _then;
+
+  /// Create a copy of BusRealtime
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -743,51 +1103,265 @@ class __$$BusRealtimeImplCopyWithImpl<$Res>
     Object? updatedAt = freezed,
     Object? isArriving = null,
   }) {
-    return _then(_$BusRealtimeImpl(
+    return _then(BusRealtime(
       routeId: null == routeId
-          ? _value.routeId
+          ? _self.routeId
           : routeId // ignore: cast_nullable_to_non_nullable
               as String,
       stopId: null == stopId
-          ? _value.stopId
+          ? _self.stopId
           : stopId // ignore: cast_nullable_to_non_nullable
               as String,
       stopName: null == stopName
-          ? _value.stopName
+          ? _self.stopName
           : stopName // ignore: cast_nullable_to_non_nullable
               as String,
       estimateTime: freezed == estimateTime
-          ? _value.estimateTime
+          ? _self.estimateTime
           : estimateTime // ignore: cast_nullable_to_non_nullable
               as int?,
       distance: freezed == distance
-          ? _value.distance
+          ? _self.distance
           : distance // ignore: cast_nullable_to_non_nullable
               as int?,
       busPlate: freezed == busPlate
-          ? _value.busPlate
+          ? _self.busPlate
           : busPlate // ignore: cast_nullable_to_non_nullable
               as String?,
       direction: freezed == direction
-          ? _value.direction
+          ? _self.direction
           : direction // ignore: cast_nullable_to_non_nullable
               as String?,
       updatedAt: freezed == updatedAt
-          ? _value.updatedAt
+          ? _self.updatedAt
           : updatedAt // ignore: cast_nullable_to_non_nullable
               as String?,
       isArriving: null == isArriving
-          ? _value.isArriving
+          ? _self.isArriving
           : isArriving // ignore: cast_nullable_to_non_nullable
               as bool,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [BusRealtime].
+extension BusRealtimePatterns on BusRealtime {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_BusRealtime value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _BusRealtime() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_BusRealtime value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusRealtime():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_BusRealtime value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusRealtime() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            String routeId,
+            String stopId,
+            String stopName,
+            int? estimateTime,
+            int? distance,
+            String? busPlate,
+            String? direction,
+            String? updatedAt,
+            bool isArriving)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _BusRealtime() when $default != null:
+        return $default(
+            _that.routeId,
+            _that.stopId,
+            _that.stopName,
+            _that.estimateTime,
+            _that.distance,
+            _that.busPlate,
+            _that.direction,
+            _that.updatedAt,
+            _that.isArriving);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            String routeId,
+            String stopId,
+            String stopName,
+            int? estimateTime,
+            int? distance,
+            String? busPlate,
+            String? direction,
+            String? updatedAt,
+            bool isArriving)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusRealtime():
+        return $default(
+            _that.routeId,
+            _that.stopId,
+            _that.stopName,
+            _that.estimateTime,
+            _that.distance,
+            _that.busPlate,
+            _that.direction,
+            _that.updatedAt,
+            _that.isArriving);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            String routeId,
+            String stopId,
+            String stopName,
+            int? estimateTime,
+            int? distance,
+            String? busPlate,
+            String? direction,
+            String? updatedAt,
+            bool isArriving)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusRealtime() when $default != null:
+        return $default(
+            _that.routeId,
+            _that.stopId,
+            _that.stopName,
+            _that.estimateTime,
+            _that.distance,
+            _that.busPlate,
+            _that.direction,
+            _that.updatedAt,
+            _that.isArriving);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$BusRealtimeImpl implements _BusRealtime {
-  const _$BusRealtimeImpl(
+class _BusRealtime implements BusRealtime {
+  const _BusRealtime(
       {required this.routeId,
       required this.stopId,
       required this.stopName,
@@ -797,9 +1371,8 @@ class _$BusRealtimeImpl implements _BusRealtime {
       this.direction,
       this.updatedAt,
       this.isArriving = false});
-
-  factory _$BusRealtimeImpl.fromJson(Map<String, dynamic> json) =>
-      _$$BusRealtimeImplFromJson(json);
+  factory _BusRealtime.fromJson(Map<String, dynamic> json) =>
+      _$BusRealtimeFromJson(json);
 
   @override
   final String routeId;
@@ -809,10 +1382,8 @@ class _$BusRealtimeImpl implements _BusRealtime {
   final String stopName;
   @override
   final int? estimateTime;
-// 秒
   @override
   final int? distance;
-// 公尺
   @override
   final String? busPlate;
   @override
@@ -823,16 +1394,26 @@ class _$BusRealtimeImpl implements _BusRealtime {
   @JsonKey()
   final bool isArriving;
 
+  /// Create a copy of BusRealtime
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'BusRealtime(routeId: $routeId, stopId: $stopId, stopName: $stopName, estimateTime: $estimateTime, distance: $distance, busPlate: $busPlate, direction: $direction, updatedAt: $updatedAt, isArriving: $isArriving)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$BusRealtimeCopyWith<_BusRealtime> get copyWith =>
+      __$BusRealtimeCopyWithImpl<_BusRealtime>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$BusRealtimeToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$BusRealtimeImpl &&
+            other is _BusRealtime &&
             (identical(other.routeId, routeId) || other.routeId == routeId) &&
             (identical(other.stopId, stopId) || other.stopId == stopId) &&
             (identical(other.stopName, stopName) ||
@@ -851,142 +1432,166 @@ class _$BusRealtimeImpl implements _BusRealtime {
                 other.isArriving == isArriving));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, routeId, stopId, stopName,
-      estimateTime, distance, busPlate, direction, updatedAt, isArriving);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$BusRealtimeImplCopyWith<_$BusRealtimeImpl> get copyWith =>
-      __$$BusRealtimeImplCopyWithImpl<_$BusRealtimeImpl>(this, _$identity);
+  int get hashCode {
+    return Object.hash(runtimeType, routeId, stopId, stopName, estimateTime,
+        distance, busPlate, direction, updatedAt, isArriving);
+  }
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$BusRealtimeImplToJson(
-      this,
-    );
+  String toString() {
+    return 'BusRealtime(routeId: $routeId, stopId: $stopId, stopName: $stopName, estimateTime: $estimateTime, distance: $distance, busPlate: $busPlate, direction: $direction, updatedAt: $updatedAt, isArriving: $isArriving)';
   }
 }
 
-abstract class _BusRealtime implements BusRealtime {
-  const factory _BusRealtime(
-      {required final String routeId,
-      required final String stopId,
-      required final String stopName,
-      final int? estimateTime,
-      final int? distance,
-      final String? busPlate,
-      final String? direction,
-      final String? updatedAt,
-      final bool isArriving}) = _$BusRealtimeImpl;
-
-  factory _BusRealtime.fromJson(Map<String, dynamic> json) =
-      _$BusRealtimeImpl.fromJson;
-
+/// @nodoc
+abstract mixin class _$BusRealtimeCopyWith<$Res>
+    implements $BusRealtimeCopyWith<$Res> {
+  factory _$BusRealtimeCopyWith(
+          _BusRealtime value, $Res Function(_BusRealtime) _then) =
+      __$BusRealtimeCopyWithImpl;
   @override
-  String get routeId;
-  @override
-  String get stopId;
-  @override
-  String get stopName;
-  @override
-  int? get estimateTime;
-  @override // 秒
-  int? get distance;
-  @override // 公尺
-  String? get busPlate;
-  @override
-  String? get direction;
-  @override
-  String? get updatedAt;
-  @override
-  bool get isArriving;
-  @override
-  @JsonKey(ignore: true)
-  _$$BusRealtimeImplCopyWith<_$BusRealtimeImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+  @useResult
+  $Res call(
+      {String routeId,
+      String stopId,
+      String stopName,
+      int? estimateTime,
+      int? distance,
+      String? busPlate,
+      String? direction,
+      String? updatedAt,
+      bool isArriving});
 }
 
-BusRouteResponse _$BusRouteResponseFromJson(Map<String, dynamic> json) {
-  return _BusRouteResponse.fromJson(json);
+/// @nodoc
+class __$BusRealtimeCopyWithImpl<$Res> implements _$BusRealtimeCopyWith<$Res> {
+  __$BusRealtimeCopyWithImpl(this._self, this._then);
+
+  final _BusRealtime _self;
+  final $Res Function(_BusRealtime) _then;
+
+  /// Create a copy of BusRealtime
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? routeId = null,
+    Object? stopId = null,
+    Object? stopName = null,
+    Object? estimateTime = freezed,
+    Object? distance = freezed,
+    Object? busPlate = freezed,
+    Object? direction = freezed,
+    Object? updatedAt = freezed,
+    Object? isArriving = null,
+  }) {
+    return _then(_BusRealtime(
+      routeId: null == routeId
+          ? _self.routeId
+          : routeId // ignore: cast_nullable_to_non_nullable
+              as String,
+      stopId: null == stopId
+          ? _self.stopId
+          : stopId // ignore: cast_nullable_to_non_nullable
+              as String,
+      stopName: null == stopName
+          ? _self.stopName
+          : stopName // ignore: cast_nullable_to_non_nullable
+              as String,
+      estimateTime: freezed == estimateTime
+          ? _self.estimateTime
+          : estimateTime // ignore: cast_nullable_to_non_nullable
+              as int?,
+      distance: freezed == distance
+          ? _self.distance
+          : distance // ignore: cast_nullable_to_non_nullable
+              as int?,
+      busPlate: freezed == busPlate
+          ? _self.busPlate
+          : busPlate // ignore: cast_nullable_to_non_nullable
+              as String?,
+      direction: freezed == direction
+          ? _self.direction
+          : direction // ignore: cast_nullable_to_non_nullable
+              as String?,
+      updatedAt: freezed == updatedAt
+          ? _self.updatedAt
+          : updatedAt // ignore: cast_nullable_to_non_nullable
+              as String?,
+      isArriving: null == isArriving
+          ? _self.isArriving
+          : isArriving // ignore: cast_nullable_to_non_nullable
+              as bool,
+    ));
+  }
 }
 
 /// @nodoc
 mixin _$BusRouteResponse {
-  bool get success => throw _privateConstructorUsedError;
-  String get message => throw _privateConstructorUsedError;
-  List<dynamic> get data => throw _privateConstructorUsedError;
+  bool get success;
+  String get message;
+  List<dynamic> get data;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $BusRouteResponseCopyWith<BusRouteResponse> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $BusRouteResponseCopyWith<$Res> {
-  factory $BusRouteResponseCopyWith(
-          BusRouteResponse value, $Res Function(BusRouteResponse) then) =
-      _$BusRouteResponseCopyWithImpl<$Res, BusRouteResponse>;
-  @useResult
-  $Res call({bool success, String message, List<dynamic> data});
-}
-
-/// @nodoc
-class _$BusRouteResponseCopyWithImpl<$Res, $Val extends BusRouteResponse>
-    implements $BusRouteResponseCopyWith<$Res> {
-  _$BusRouteResponseCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of BusRouteResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $BusRouteResponseCopyWith<BusRouteResponse> get copyWith =>
+      _$BusRouteResponseCopyWithImpl<BusRouteResponse>(
+          this as BusRouteResponse, _$identity);
+
+  /// Serializes this BusRouteResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? success = null,
-    Object? message = null,
-    Object? data = null,
-  }) {
-    return _then(_value.copyWith(
-      success: null == success
-          ? _value.success
-          : success // ignore: cast_nullable_to_non_nullable
-              as bool,
-      message: null == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String,
-      data: null == data
-          ? _value.data
-          : data // ignore: cast_nullable_to_non_nullable
-              as List<dynamic>,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as BusRouteResponse;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is BusRouteResponse &&
+            (identical(other.success, _this.success) ||
+                other.success == _this.success) &&
+            (identical(other.message, _this.message) ||
+                other.message == _this.message) &&
+            const DeepCollectionEquality().equals(other.data, _this.data));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as BusRouteResponse;
+    return Object.hash(runtimeType, _this.success, _this.message,
+        const DeepCollectionEquality().hash(_this.data));
+  }
+
+  @override
+  String toString() {
+    final _this = this as BusRouteResponse;
+    return 'BusRouteResponse(success: ${_this.success}, message: ${_this.message}, data: ${_this.data})';
   }
 }
 
 /// @nodoc
-abstract class _$$BusRouteResponseImplCopyWith<$Res>
-    implements $BusRouteResponseCopyWith<$Res> {
-  factory _$$BusRouteResponseImplCopyWith(_$BusRouteResponseImpl value,
-          $Res Function(_$BusRouteResponseImpl) then) =
-      __$$BusRouteResponseImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $BusRouteResponseCopyWith<$Res> {
+  factory $BusRouteResponseCopyWith(
+          BusRouteResponse value, $Res Function(BusRouteResponse) _then) =
+      _$BusRouteResponseCopyWithImpl;
   @useResult
   $Res call({bool success, String message, List<dynamic> data});
 }
 
 /// @nodoc
-class __$$BusRouteResponseImplCopyWithImpl<$Res>
-    extends _$BusRouteResponseCopyWithImpl<$Res, _$BusRouteResponseImpl>
-    implements _$$BusRouteResponseImplCopyWith<$Res> {
-  __$$BusRouteResponseImplCopyWithImpl(_$BusRouteResponseImpl _value,
-      $Res Function(_$BusRouteResponseImpl) _then)
-      : super(_value, _then);
+class _$BusRouteResponseCopyWithImpl<$Res>
+    implements $BusRouteResponseCopyWith<$Res> {
+  _$BusRouteResponseCopyWithImpl(this._self, this._then);
 
+  final BusRouteResponse _self;
+  final $Res Function(BusRouteResponse) _then;
+
+  /// Create a copy of BusRouteResponse
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -994,34 +1599,192 @@ class __$$BusRouteResponseImplCopyWithImpl<$Res>
     Object? message = null,
     Object? data = null,
   }) {
-    return _then(_$BusRouteResponseImpl(
+    return _then(BusRouteResponse(
       success: null == success
-          ? _value.success
+          ? _self.success
           : success // ignore: cast_nullable_to_non_nullable
               as bool,
       message: null == message
-          ? _value.message
+          ? _self.message
           : message // ignore: cast_nullable_to_non_nullable
               as String,
       data: null == data
-          ? _value._data
+          ? _self.data
           : data // ignore: cast_nullable_to_non_nullable
               as List<dynamic>,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [BusRouteResponse].
+extension BusRouteResponsePatterns on BusRouteResponse {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_BusRouteResponse value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _BusRouteResponse() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_BusRouteResponse value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusRouteResponse():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_BusRouteResponse value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusRouteResponse() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(bool success, String message, List<dynamic> data)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _BusRouteResponse() when $default != null:
+        return $default(_that.success, _that.message, _that.data);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(bool success, String message, List<dynamic> data) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusRouteResponse():
+        return $default(_that.success, _that.message, _that.data);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(bool success, String message, List<dynamic> data)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusRouteResponse() when $default != null:
+        return $default(_that.success, _that.message, _that.data);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$BusRouteResponseImpl implements _BusRouteResponse {
-  const _$BusRouteResponseImpl(
+class _BusRouteResponse implements BusRouteResponse {
+  const _BusRouteResponse(
       {required this.success,
       required this.message,
-      final List<dynamic> data = const []})
+      List<dynamic> data = const []})
       : _data = data;
-
-  factory _$BusRouteResponseImpl.fromJson(Map<String, dynamic> json) =>
-      _$$BusRouteResponseImplFromJson(json);
+  factory _BusRouteResponse.fromJson(Map<String, dynamic> json) =>
+      _$BusRouteResponseFromJson(json);
 
   @override
   final bool success;
@@ -1034,160 +1797,85 @@ class _$BusRouteResponseImpl implements _BusRouteResponse {
     if (_data is EqualUnmodifiableListView) return _data;
     // ignore: implicit_dynamic_type
     return EqualUnmodifiableListView(_data);
+  }
+
+  /// Create a copy of BusRouteResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$BusRouteResponseCopyWith<_BusRouteResponse> get copyWith =>
+      __$BusRouteResponseCopyWithImpl<_BusRouteResponse>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$BusRouteResponseToJson(
+      this,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _BusRouteResponse &&
+            (identical(other.success, success) || other.success == success) &&
+            (identical(other.message, message) || other.message == message) &&
+            const DeepCollectionEquality().equals(other.data, _data));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, success, message,
+        const DeepCollectionEquality().hash(_data));
   }
 
   @override
   String toString() {
     return 'BusRouteResponse(success: $success, message: $message, data: $data)';
   }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$BusRouteResponseImpl &&
-            (identical(other.success, success) || other.success == success) &&
-            (identical(other.message, message) || other.message == message) &&
-            const DeepCollectionEquality().equals(other._data, _data));
-  }
-
-  @JsonKey(ignore: true)
-  @override
-  int get hashCode => Object.hash(runtimeType, success, message,
-      const DeepCollectionEquality().hash(_data));
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$BusRouteResponseImplCopyWith<_$BusRouteResponseImpl> get copyWith =>
-      __$$BusRouteResponseImplCopyWithImpl<_$BusRouteResponseImpl>(
-          this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$BusRouteResponseImplToJson(
-      this,
-    );
-  }
-}
-
-abstract class _BusRouteResponse implements BusRouteResponse {
-  const factory _BusRouteResponse(
-      {required final bool success,
-      required final String message,
-      final List<dynamic> data}) = _$BusRouteResponseImpl;
-
-  factory _BusRouteResponse.fromJson(Map<String, dynamic> json) =
-      _$BusRouteResponseImpl.fromJson;
-
-  @override
-  bool get success;
-  @override
-  String get message;
-  @override
-  List<dynamic> get data;
-  @override
-  @JsonKey(ignore: true)
-  _$$BusRouteResponseImplCopyWith<_$BusRouteResponseImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-BusRealtimeResponse _$BusRealtimeResponseFromJson(Map<String, dynamic> json) {
-  return _BusRealtimeResponse.fromJson(json);
 }
 
 /// @nodoc
-mixin _$BusRealtimeResponse {
-  bool get success => throw _privateConstructorUsedError;
-  String get message => throw _privateConstructorUsedError;
-  List<dynamic> get data => throw _privateConstructorUsedError;
-
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $BusRealtimeResponseCopyWith<BusRealtimeResponse> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $BusRealtimeResponseCopyWith<$Res> {
-  factory $BusRealtimeResponseCopyWith(
-          BusRealtimeResponse value, $Res Function(BusRealtimeResponse) then) =
-      _$BusRealtimeResponseCopyWithImpl<$Res, BusRealtimeResponse>;
-  @useResult
-  $Res call({bool success, String message, List<dynamic> data});
-}
-
-/// @nodoc
-class _$BusRealtimeResponseCopyWithImpl<$Res, $Val extends BusRealtimeResponse>
-    implements $BusRealtimeResponseCopyWith<$Res> {
-  _$BusRealtimeResponseCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? success = null,
-    Object? message = null,
-    Object? data = null,
-  }) {
-    return _then(_value.copyWith(
-      success: null == success
-          ? _value.success
-          : success // ignore: cast_nullable_to_non_nullable
-              as bool,
-      message: null == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String,
-      data: null == data
-          ? _value.data
-          : data // ignore: cast_nullable_to_non_nullable
-              as List<dynamic>,
-    ) as $Val);
-  }
-}
-
-/// @nodoc
-abstract class _$$BusRealtimeResponseImplCopyWith<$Res>
-    implements $BusRealtimeResponseCopyWith<$Res> {
-  factory _$$BusRealtimeResponseImplCopyWith(_$BusRealtimeResponseImpl value,
-          $Res Function(_$BusRealtimeResponseImpl) then) =
-      __$$BusRealtimeResponseImplCopyWithImpl<$Res>;
+abstract mixin class _$BusRouteResponseCopyWith<$Res>
+    implements $BusRouteResponseCopyWith<$Res> {
+  factory _$BusRouteResponseCopyWith(
+          _BusRouteResponse value, $Res Function(_BusRouteResponse) _then) =
+      __$BusRouteResponseCopyWithImpl;
   @override
   @useResult
   $Res call({bool success, String message, List<dynamic> data});
 }
 
 /// @nodoc
-class __$$BusRealtimeResponseImplCopyWithImpl<$Res>
-    extends _$BusRealtimeResponseCopyWithImpl<$Res, _$BusRealtimeResponseImpl>
-    implements _$$BusRealtimeResponseImplCopyWith<$Res> {
-  __$$BusRealtimeResponseImplCopyWithImpl(_$BusRealtimeResponseImpl _value,
-      $Res Function(_$BusRealtimeResponseImpl) _then)
-      : super(_value, _then);
+class __$BusRouteResponseCopyWithImpl<$Res>
+    implements _$BusRouteResponseCopyWith<$Res> {
+  __$BusRouteResponseCopyWithImpl(this._self, this._then);
 
-  @pragma('vm:prefer-inline')
+  final _BusRouteResponse _self;
+  final $Res Function(_BusRouteResponse) _then;
+
+  /// Create a copy of BusRouteResponse
+  /// with the given fields replaced by the non-null parameter values.
   @override
+  @pragma('vm:prefer-inline')
   $Res call({
     Object? success = null,
     Object? message = null,
     Object? data = null,
   }) {
-    return _then(_$BusRealtimeResponseImpl(
+    return _then(_BusRouteResponse(
       success: null == success
-          ? _value.success
+          ? _self.success
           : success // ignore: cast_nullable_to_non_nullable
               as bool,
       message: null == message
-          ? _value.message
+          ? _self.message
           : message // ignore: cast_nullable_to_non_nullable
               as String,
       data: null == data
-          ? _value._data
+          ? _self._data
           : data // ignore: cast_nullable_to_non_nullable
               as List<dynamic>,
     ));
@@ -1195,16 +1883,262 @@ class __$$BusRealtimeResponseImplCopyWithImpl<$Res>
 }
 
 /// @nodoc
+mixin _$BusRealtimeResponse {
+  bool get success;
+  String get message;
+  List<dynamic> get data;
+
+  /// Create a copy of BusRealtimeResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $BusRealtimeResponseCopyWith<BusRealtimeResponse> get copyWith =>
+      _$BusRealtimeResponseCopyWithImpl<BusRealtimeResponse>(
+          this as BusRealtimeResponse, _$identity);
+
+  /// Serializes this BusRealtimeResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
+  @override
+  bool operator ==(Object other) {
+    final _this = this as BusRealtimeResponse;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is BusRealtimeResponse &&
+            (identical(other.success, _this.success) ||
+                other.success == _this.success) &&
+            (identical(other.message, _this.message) ||
+                other.message == _this.message) &&
+            const DeepCollectionEquality().equals(other.data, _this.data));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as BusRealtimeResponse;
+    return Object.hash(runtimeType, _this.success, _this.message,
+        const DeepCollectionEquality().hash(_this.data));
+  }
+
+  @override
+  String toString() {
+    final _this = this as BusRealtimeResponse;
+    return 'BusRealtimeResponse(success: ${_this.success}, message: ${_this.message}, data: ${_this.data})';
+  }
+}
+
+/// @nodoc
+abstract mixin class $BusRealtimeResponseCopyWith<$Res> {
+  factory $BusRealtimeResponseCopyWith(
+          BusRealtimeResponse value, $Res Function(BusRealtimeResponse) _then) =
+      _$BusRealtimeResponseCopyWithImpl;
+  @useResult
+  $Res call({bool success, String message, List<dynamic> data});
+}
+
+/// @nodoc
+class _$BusRealtimeResponseCopyWithImpl<$Res>
+    implements $BusRealtimeResponseCopyWith<$Res> {
+  _$BusRealtimeResponseCopyWithImpl(this._self, this._then);
+
+  final BusRealtimeResponse _self;
+  final $Res Function(BusRealtimeResponse) _then;
+
+  /// Create a copy of BusRealtimeResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? success = null,
+    Object? message = null,
+    Object? data = null,
+  }) {
+    return _then(BusRealtimeResponse(
+      success: null == success
+          ? _self.success
+          : success // ignore: cast_nullable_to_non_nullable
+              as bool,
+      message: null == message
+          ? _self.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+      data: null == data
+          ? _self.data
+          : data // ignore: cast_nullable_to_non_nullable
+              as List<dynamic>,
+    ));
+  }
+}
+
+/// Adds pattern-matching-related methods to [BusRealtimeResponse].
+extension BusRealtimeResponsePatterns on BusRealtimeResponse {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_BusRealtimeResponse value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _BusRealtimeResponse() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_BusRealtimeResponse value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusRealtimeResponse():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_BusRealtimeResponse value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusRealtimeResponse() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(bool success, String message, List<dynamic> data)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _BusRealtimeResponse() when $default != null:
+        return $default(_that.success, _that.message, _that.data);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(bool success, String message, List<dynamic> data) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusRealtimeResponse():
+        return $default(_that.success, _that.message, _that.data);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(bool success, String message, List<dynamic> data)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusRealtimeResponse() when $default != null:
+        return $default(_that.success, _that.message, _that.data);
+      case _:
+        return null;
+    }
+  }
+}
+
+/// @nodoc
 @JsonSerializable()
-class _$BusRealtimeResponseImpl implements _BusRealtimeResponse {
-  const _$BusRealtimeResponseImpl(
+class _BusRealtimeResponse implements BusRealtimeResponse {
+  const _BusRealtimeResponse(
       {required this.success,
       required this.message,
-      final List<dynamic> data = const []})
+      List<dynamic> data = const []})
       : _data = data;
-
-  factory _$BusRealtimeResponseImpl.fromJson(Map<String, dynamic> json) =>
-      _$$BusRealtimeResponseImplFromJson(json);
+  factory _BusRealtimeResponse.fromJson(Map<String, dynamic> json) =>
+      _$BusRealtimeResponseFromJson(json);
 
   @override
   final bool success;
@@ -1219,140 +2153,154 @@ class _$BusRealtimeResponseImpl implements _BusRealtimeResponse {
     return EqualUnmodifiableListView(_data);
   }
 
+  /// Create a copy of BusRealtimeResponse
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'BusRealtimeResponse(success: $success, message: $message, data: $data)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$BusRealtimeResponseCopyWith<_BusRealtimeResponse> get copyWith =>
+      __$BusRealtimeResponseCopyWithImpl<_BusRealtimeResponse>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$BusRealtimeResponseToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$BusRealtimeResponseImpl &&
+            other is _BusRealtimeResponse &&
             (identical(other.success, success) || other.success == success) &&
             (identical(other.message, message) || other.message == message) &&
-            const DeepCollectionEquality().equals(other._data, _data));
+            const DeepCollectionEquality().equals(other.data, _data));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, success, message,
-      const DeepCollectionEquality().hash(_data));
+  int get hashCode {
+    return Object.hash(runtimeType, success, message,
+        const DeepCollectionEquality().hash(_data));
+  }
 
-  @JsonKey(ignore: true)
+  @override
+  String toString() {
+    return 'BusRealtimeResponse(success: $success, message: $message, data: $data)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$BusRealtimeResponseCopyWith<$Res>
+    implements $BusRealtimeResponseCopyWith<$Res> {
+  factory _$BusRealtimeResponseCopyWith(_BusRealtimeResponse value,
+          $Res Function(_BusRealtimeResponse) _then) =
+      __$BusRealtimeResponseCopyWithImpl;
+  @override
+  @useResult
+  $Res call({bool success, String message, List<dynamic> data});
+}
+
+/// @nodoc
+class __$BusRealtimeResponseCopyWithImpl<$Res>
+    implements _$BusRealtimeResponseCopyWith<$Res> {
+  __$BusRealtimeResponseCopyWithImpl(this._self, this._then);
+
+  final _BusRealtimeResponse _self;
+  final $Res Function(_BusRealtimeResponse) _then;
+
+  /// Create a copy of BusRealtimeResponse
+  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  _$$BusRealtimeResponseImplCopyWith<_$BusRealtimeResponseImpl> get copyWith =>
-      __$$BusRealtimeResponseImplCopyWithImpl<_$BusRealtimeResponseImpl>(
-          this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$BusRealtimeResponseImplToJson(
-      this,
-    );
+  $Res call({
+    Object? success = null,
+    Object? message = null,
+    Object? data = null,
+  }) {
+    return _then(_BusRealtimeResponse(
+      success: null == success
+          ? _self.success
+          : success // ignore: cast_nullable_to_non_nullable
+              as bool,
+      message: null == message
+          ? _self.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+      data: null == data
+          ? _self._data
+          : data // ignore: cast_nullable_to_non_nullable
+              as List<dynamic>,
+    ));
   }
-}
-
-abstract class _BusRealtimeResponse implements BusRealtimeResponse {
-  const factory _BusRealtimeResponse(
-      {required final bool success,
-      required final String message,
-      final List<dynamic> data}) = _$BusRealtimeResponseImpl;
-
-  factory _BusRealtimeResponse.fromJson(Map<String, dynamic> json) =
-      _$BusRealtimeResponseImpl.fromJson;
-
-  @override
-  bool get success;
-  @override
-  String get message;
-  @override
-  List<dynamic> get data;
-  @override
-  @JsonKey(ignore: true)
-  _$$BusRealtimeResponseImplCopyWith<_$BusRealtimeResponseImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-BusStopResponse _$BusStopResponseFromJson(Map<String, dynamic> json) {
-  return _BusStopResponse.fromJson(json);
 }
 
 /// @nodoc
 mixin _$BusStopResponse {
-  bool get success => throw _privateConstructorUsedError;
-  String get message => throw _privateConstructorUsedError;
-  List<BusStop> get stops => throw _privateConstructorUsedError;
+  bool get success;
+  String get message;
+  List<BusStop> get stops;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $BusStopResponseCopyWith<BusStopResponse> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $BusStopResponseCopyWith<$Res> {
-  factory $BusStopResponseCopyWith(
-          BusStopResponse value, $Res Function(BusStopResponse) then) =
-      _$BusStopResponseCopyWithImpl<$Res, BusStopResponse>;
-  @useResult
-  $Res call({bool success, String message, List<BusStop> stops});
-}
-
-/// @nodoc
-class _$BusStopResponseCopyWithImpl<$Res, $Val extends BusStopResponse>
-    implements $BusStopResponseCopyWith<$Res> {
-  _$BusStopResponseCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of BusStopResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $BusStopResponseCopyWith<BusStopResponse> get copyWith =>
+      _$BusStopResponseCopyWithImpl<BusStopResponse>(
+          this as BusStopResponse, _$identity);
+
+  /// Serializes this BusStopResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? success = null,
-    Object? message = null,
-    Object? stops = null,
-  }) {
-    return _then(_value.copyWith(
-      success: null == success
-          ? _value.success
-          : success // ignore: cast_nullable_to_non_nullable
-              as bool,
-      message: null == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String,
-      stops: null == stops
-          ? _value.stops
-          : stops // ignore: cast_nullable_to_non_nullable
-              as List<BusStop>,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as BusStopResponse;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is BusStopResponse &&
+            (identical(other.success, _this.success) ||
+                other.success == _this.success) &&
+            (identical(other.message, _this.message) ||
+                other.message == _this.message) &&
+            const DeepCollectionEquality().equals(other.stops, _this.stops));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as BusStopResponse;
+    return Object.hash(runtimeType, _this.success, _this.message,
+        const DeepCollectionEquality().hash(_this.stops));
+  }
+
+  @override
+  String toString() {
+    final _this = this as BusStopResponse;
+    return 'BusStopResponse(success: ${_this.success}, message: ${_this.message}, stops: ${_this.stops})';
   }
 }
 
 /// @nodoc
-abstract class _$$BusStopResponseImplCopyWith<$Res>
-    implements $BusStopResponseCopyWith<$Res> {
-  factory _$$BusStopResponseImplCopyWith(_$BusStopResponseImpl value,
-          $Res Function(_$BusStopResponseImpl) then) =
-      __$$BusStopResponseImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $BusStopResponseCopyWith<$Res> {
+  factory $BusStopResponseCopyWith(
+          BusStopResponse value, $Res Function(BusStopResponse) _then) =
+      _$BusStopResponseCopyWithImpl;
   @useResult
   $Res call({bool success, String message, List<BusStop> stops});
 }
 
 /// @nodoc
-class __$$BusStopResponseImplCopyWithImpl<$Res>
-    extends _$BusStopResponseCopyWithImpl<$Res, _$BusStopResponseImpl>
-    implements _$$BusStopResponseImplCopyWith<$Res> {
-  __$$BusStopResponseImplCopyWithImpl(
-      _$BusStopResponseImpl _value, $Res Function(_$BusStopResponseImpl) _then)
-      : super(_value, _then);
+class _$BusStopResponseCopyWithImpl<$Res>
+    implements $BusStopResponseCopyWith<$Res> {
+  _$BusStopResponseCopyWithImpl(this._self, this._then);
 
+  final BusStopResponse _self;
+  final $Res Function(BusStopResponse) _then;
+
+  /// Create a copy of BusStopResponse
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1360,34 +2308,193 @@ class __$$BusStopResponseImplCopyWithImpl<$Res>
     Object? message = null,
     Object? stops = null,
   }) {
-    return _then(_$BusStopResponseImpl(
+    return _then(BusStopResponse(
       success: null == success
-          ? _value.success
+          ? _self.success
           : success // ignore: cast_nullable_to_non_nullable
               as bool,
       message: null == message
-          ? _value.message
+          ? _self.message
           : message // ignore: cast_nullable_to_non_nullable
               as String,
       stops: null == stops
-          ? _value._stops
+          ? _self.stops
           : stops // ignore: cast_nullable_to_non_nullable
               as List<BusStop>,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [BusStopResponse].
+extension BusStopResponsePatterns on BusStopResponse {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_BusStopResponse value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _BusStopResponse() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_BusStopResponse value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusStopResponse():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_BusStopResponse value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusStopResponse() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(bool success, String message, List<BusStop> stops)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _BusStopResponse() when $default != null:
+        return $default(_that.success, _that.message, _that.stops);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(bool success, String message, List<BusStop> stops)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusStopResponse():
+        return $default(_that.success, _that.message, _that.stops);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(bool success, String message, List<BusStop> stops)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BusStopResponse() when $default != null:
+        return $default(_that.success, _that.message, _that.stops);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$BusStopResponseImpl implements _BusStopResponse {
-  const _$BusStopResponseImpl(
+class _BusStopResponse implements BusStopResponse {
+  const _BusStopResponse(
       {required this.success,
       required this.message,
-      final List<BusStop> stops = const []})
+      List<BusStop> stops = const []})
       : _stops = stops;
-
-  factory _$BusStopResponseImpl.fromJson(Map<String, dynamic> json) =>
-      _$$BusStopResponseImplFromJson(json);
+  factory _BusStopResponse.fromJson(Map<String, dynamic> json) =>
+      _$BusStopResponseFromJson(json);
 
   @override
   final bool success;
@@ -1402,261 +2509,203 @@ class _$BusStopResponseImpl implements _BusStopResponse {
     return EqualUnmodifiableListView(_stops);
   }
 
+  /// Create a copy of BusStopResponse
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'BusStopResponse(success: $success, message: $message, stops: $stops)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$BusStopResponseCopyWith<_BusStopResponse> get copyWith =>
+      __$BusStopResponseCopyWithImpl<_BusStopResponse>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$BusStopResponseToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$BusStopResponseImpl &&
+            other is _BusStopResponse &&
             (identical(other.success, success) || other.success == success) &&
             (identical(other.message, message) || other.message == message) &&
-            const DeepCollectionEquality().equals(other._stops, _stops));
+            const DeepCollectionEquality().equals(other.stops, _stops));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, success, message,
-      const DeepCollectionEquality().hash(_stops));
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$BusStopResponseImplCopyWith<_$BusStopResponseImpl> get copyWith =>
-      __$$BusStopResponseImplCopyWithImpl<_$BusStopResponseImpl>(
-          this, _$identity);
+  int get hashCode {
+    return Object.hash(runtimeType, success, message,
+        const DeepCollectionEquality().hash(_stops));
+  }
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$BusStopResponseImplToJson(
-      this,
-    );
+  String toString() {
+    return 'BusStopResponse(success: $success, message: $message, stops: $stops)';
   }
 }
 
-abstract class _BusStopResponse implements BusStopResponse {
-  const factory _BusStopResponse(
-      {required final bool success,
-      required final String message,
-      final List<BusStop> stops}) = _$BusStopResponseImpl;
+/// @nodoc
+abstract mixin class _$BusStopResponseCopyWith<$Res>
+    implements $BusStopResponseCopyWith<$Res> {
+  factory _$BusStopResponseCopyWith(
+          _BusStopResponse value, $Res Function(_BusStopResponse) _then) =
+      __$BusStopResponseCopyWithImpl;
+  @override
+  @useResult
+  $Res call({bool success, String message, List<BusStop> stops});
+}
 
-  factory _BusStopResponse.fromJson(Map<String, dynamic> json) =
-      _$BusStopResponseImpl.fromJson;
+/// @nodoc
+class __$BusStopResponseCopyWithImpl<$Res>
+    implements _$BusStopResponseCopyWith<$Res> {
+  __$BusStopResponseCopyWithImpl(this._self, this._then);
 
+  final _BusStopResponse _self;
+  final $Res Function(_BusStopResponse) _then;
+
+  /// Create a copy of BusStopResponse
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  bool get success;
-  @override
-  String get message;
-  @override
-  List<BusStop> get stops;
-  @override
-  @JsonKey(ignore: true)
-  _$$BusStopResponseImplCopyWith<_$BusStopResponseImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? success = null,
+    Object? message = null,
+    Object? stops = null,
+  }) {
+    return _then(_BusStopResponse(
+      success: null == success
+          ? _self.success
+          : success // ignore: cast_nullable_to_non_nullable
+              as bool,
+      message: null == message
+          ? _self.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+      stops: null == stops
+          ? _self._stops
+          : stops // ignore: cast_nullable_to_non_nullable
+              as List<BusStop>,
+    ));
+  }
 }
 
 /// @nodoc
 mixin _$BikeStation {
-  String get id => throw _privateConstructorUsedError;
-  String get name => throw _privateConstructorUsedError;
-  double get latitude => throw _privateConstructorUsedError;
-  double get longitude => throw _privateConstructorUsedError;
-  int get totalDocks => throw _privateConstructorUsedError;
-  int get availableBikes => throw _privateConstructorUsedError;
-  int get availableDocks => throw _privateConstructorUsedError;
-  String? get address => throw _privateConstructorUsedError;
-  String? get status =>
-      throw _privateConstructorUsedError; // normal, maintenance, closed
-  String? get updatedAt => throw _privateConstructorUsedError;
-  String? get area =>
-      throw _privateConstructorUsedError; // YouBike 2.0 API 原始欄位
-  String? get stationNo => throw _privateConstructorUsedError;
-  String? get sna => throw _privateConstructorUsedError;
-  String? get ar => throw _privateConstructorUsedError;
-  String? get act => throw _privateConstructorUsedError;
-  String? get mday => throw _privateConstructorUsedError;
-  String? get sarea => throw _privateConstructorUsedError;
-  int? get tot => throw _privateConstructorUsedError;
-  int? get sbi => throw _privateConstructorUsedError;
-  int? get bemp => throw _privateConstructorUsedError;
-  int? get yb2 => throw _privateConstructorUsedError;
-  int? get eyb => throw _privateConstructorUsedError;
+  String get id;
+  String get name;
+  double get latitude;
+  double get longitude;
+  int get totalDocks;
+  int get availableBikes;
+  int get availableDocks;
+  String? get address;
+  String? get status;
+  String? get updatedAt;
+  String? get area;
+  String? get stationNo;
+  String? get sna;
+  String? get ar;
+  String? get act;
+  String? get mday;
+  String? get sarea;
+  int? get tot;
+  int? get sbi;
+  int? get bemp;
+  int? get yb2;
+  int? get eyb;
 
-  @JsonKey(ignore: true)
-  $BikeStationCopyWith<BikeStation> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $BikeStationCopyWith<$Res> {
-  factory $BikeStationCopyWith(
-          BikeStation value, $Res Function(BikeStation) then) =
-      _$BikeStationCopyWithImpl<$Res, BikeStation>;
-  @useResult
-  $Res call(
-      {String id,
-      String name,
-      double latitude,
-      double longitude,
-      int totalDocks,
-      int availableBikes,
-      int availableDocks,
-      String? address,
-      String? status,
-      String? updatedAt,
-      String? area,
-      String? stationNo,
-      String? sna,
-      String? ar,
-      String? act,
-      String? mday,
-      String? sarea,
-      int? tot,
-      int? sbi,
-      int? bemp,
-      int? yb2,
-      int? eyb});
-}
-
-/// @nodoc
-class _$BikeStationCopyWithImpl<$Res, $Val extends BikeStation>
-    implements $BikeStationCopyWith<$Res> {
-  _$BikeStationCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of BikeStation
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $BikeStationCopyWith<BikeStation> get copyWith =>
+      _$BikeStationCopyWithImpl<BikeStation>(this as BikeStation, _$identity);
+
   @override
-  $Res call({
-    Object? id = null,
-    Object? name = null,
-    Object? latitude = null,
-    Object? longitude = null,
-    Object? totalDocks = null,
-    Object? availableBikes = null,
-    Object? availableDocks = null,
-    Object? address = freezed,
-    Object? status = freezed,
-    Object? updatedAt = freezed,
-    Object? area = freezed,
-    Object? stationNo = freezed,
-    Object? sna = freezed,
-    Object? ar = freezed,
-    Object? act = freezed,
-    Object? mday = freezed,
-    Object? sarea = freezed,
-    Object? tot = freezed,
-    Object? sbi = freezed,
-    Object? bemp = freezed,
-    Object? yb2 = freezed,
-    Object? eyb = freezed,
-  }) {
-    return _then(_value.copyWith(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      name: null == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
-              as String,
-      latitude: null == latitude
-          ? _value.latitude
-          : latitude // ignore: cast_nullable_to_non_nullable
-              as double,
-      longitude: null == longitude
-          ? _value.longitude
-          : longitude // ignore: cast_nullable_to_non_nullable
-              as double,
-      totalDocks: null == totalDocks
-          ? _value.totalDocks
-          : totalDocks // ignore: cast_nullable_to_non_nullable
-              as int,
-      availableBikes: null == availableBikes
-          ? _value.availableBikes
-          : availableBikes // ignore: cast_nullable_to_non_nullable
-              as int,
-      availableDocks: null == availableDocks
-          ? _value.availableDocks
-          : availableDocks // ignore: cast_nullable_to_non_nullable
-              as int,
-      address: freezed == address
-          ? _value.address
-          : address // ignore: cast_nullable_to_non_nullable
-              as String?,
-      status: freezed == status
-          ? _value.status
-          : status // ignore: cast_nullable_to_non_nullable
-              as String?,
-      updatedAt: freezed == updatedAt
-          ? _value.updatedAt
-          : updatedAt // ignore: cast_nullable_to_non_nullable
-              as String?,
-      area: freezed == area
-          ? _value.area
-          : area // ignore: cast_nullable_to_non_nullable
-              as String?,
-      stationNo: freezed == stationNo
-          ? _value.stationNo
-          : stationNo // ignore: cast_nullable_to_non_nullable
-              as String?,
-      sna: freezed == sna
-          ? _value.sna
-          : sna // ignore: cast_nullable_to_non_nullable
-              as String?,
-      ar: freezed == ar
-          ? _value.ar
-          : ar // ignore: cast_nullable_to_non_nullable
-              as String?,
-      act: freezed == act
-          ? _value.act
-          : act // ignore: cast_nullable_to_non_nullable
-              as String?,
-      mday: freezed == mday
-          ? _value.mday
-          : mday // ignore: cast_nullable_to_non_nullable
-              as String?,
-      sarea: freezed == sarea
-          ? _value.sarea
-          : sarea // ignore: cast_nullable_to_non_nullable
-              as String?,
-      tot: freezed == tot
-          ? _value.tot
-          : tot // ignore: cast_nullable_to_non_nullable
-              as int?,
-      sbi: freezed == sbi
-          ? _value.sbi
-          : sbi // ignore: cast_nullable_to_non_nullable
-              as int?,
-      bemp: freezed == bemp
-          ? _value.bemp
-          : bemp // ignore: cast_nullable_to_non_nullable
-              as int?,
-      yb2: freezed == yb2
-          ? _value.yb2
-          : yb2 // ignore: cast_nullable_to_non_nullable
-              as int?,
-      eyb: freezed == eyb
-          ? _value.eyb
-          : eyb // ignore: cast_nullable_to_non_nullable
-              as int?,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as BikeStation;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is BikeStation &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            (identical(other.name, _this.name) || other.name == _this.name) &&
+            (identical(other.latitude, _this.latitude) ||
+                other.latitude == _this.latitude) &&
+            (identical(other.longitude, _this.longitude) ||
+                other.longitude == _this.longitude) &&
+            (identical(other.totalDocks, _this.totalDocks) ||
+                other.totalDocks == _this.totalDocks) &&
+            (identical(other.availableBikes, _this.availableBikes) ||
+                other.availableBikes == _this.availableBikes) &&
+            (identical(other.availableDocks, _this.availableDocks) ||
+                other.availableDocks == _this.availableDocks) &&
+            (identical(other.address, _this.address) ||
+                other.address == _this.address) &&
+            (identical(other.status, _this.status) ||
+                other.status == _this.status) &&
+            (identical(other.updatedAt, _this.updatedAt) ||
+                other.updatedAt == _this.updatedAt) &&
+            (identical(other.area, _this.area) || other.area == _this.area) &&
+            (identical(other.stationNo, _this.stationNo) ||
+                other.stationNo == _this.stationNo) &&
+            (identical(other.sna, _this.sna) || other.sna == _this.sna) &&
+            (identical(other.ar, _this.ar) || other.ar == _this.ar) &&
+            (identical(other.act, _this.act) || other.act == _this.act) &&
+            (identical(other.mday, _this.mday) || other.mday == _this.mday) &&
+            (identical(other.sarea, _this.sarea) ||
+                other.sarea == _this.sarea) &&
+            (identical(other.tot, _this.tot) || other.tot == _this.tot) &&
+            (identical(other.sbi, _this.sbi) || other.sbi == _this.sbi) &&
+            (identical(other.bemp, _this.bemp) || other.bemp == _this.bemp) &&
+            (identical(other.yb2, _this.yb2) || other.yb2 == _this.yb2) &&
+            (identical(other.eyb, _this.eyb) || other.eyb == _this.eyb));
+  }
+
+  @override
+  int get hashCode {
+    final _this = this as BikeStation;
+    return Object.hashAll([
+      runtimeType,
+      _this.id,
+      _this.name,
+      _this.latitude,
+      _this.longitude,
+      _this.totalDocks,
+      _this.availableBikes,
+      _this.availableDocks,
+      _this.address,
+      _this.status,
+      _this.updatedAt,
+      _this.area,
+      _this.stationNo,
+      _this.sna,
+      _this.ar,
+      _this.act,
+      _this.mday,
+      _this.sarea,
+      _this.tot,
+      _this.sbi,
+      _this.bemp,
+      _this.yb2,
+      _this.eyb
+    ]);
+  }
+
+  @override
+  String toString() {
+    final _this = this as BikeStation;
+    return 'BikeStation(id: ${_this.id}, name: ${_this.name}, latitude: ${_this.latitude}, longitude: ${_this.longitude}, totalDocks: ${_this.totalDocks}, availableBikes: ${_this.availableBikes}, availableDocks: ${_this.availableDocks}, address: ${_this.address}, status: ${_this.status}, updatedAt: ${_this.updatedAt}, area: ${_this.area}, stationNo: ${_this.stationNo}, sna: ${_this.sna}, ar: ${_this.ar}, act: ${_this.act}, mday: ${_this.mday}, sarea: ${_this.sarea}, tot: ${_this.tot}, sbi: ${_this.sbi}, bemp: ${_this.bemp}, yb2: ${_this.yb2}, eyb: ${_this.eyb})';
   }
 }
 
 /// @nodoc
-abstract class _$$BikeStationImplCopyWith<$Res>
-    implements $BikeStationCopyWith<$Res> {
-  factory _$$BikeStationImplCopyWith(
-          _$BikeStationImpl value, $Res Function(_$BikeStationImpl) then) =
-      __$$BikeStationImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $BikeStationCopyWith<$Res> {
+  factory $BikeStationCopyWith(
+          BikeStation value, $Res Function(BikeStation) _then) =
+      _$BikeStationCopyWithImpl;
   @useResult
   $Res call(
       {String id,
@@ -1684,13 +2733,14 @@ abstract class _$$BikeStationImplCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$BikeStationImplCopyWithImpl<$Res>
-    extends _$BikeStationCopyWithImpl<$Res, _$BikeStationImpl>
-    implements _$$BikeStationImplCopyWith<$Res> {
-  __$$BikeStationImplCopyWithImpl(
-      _$BikeStationImpl _value, $Res Function(_$BikeStationImpl) _then)
-      : super(_value, _then);
+class _$BikeStationCopyWithImpl<$Res> implements $BikeStationCopyWith<$Res> {
+  _$BikeStationCopyWithImpl(this._self, this._then);
 
+  final BikeStation _self;
+  final $Res Function(BikeStation) _then;
+
+  /// Create a copy of BikeStation
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1717,103 +2767,395 @@ class __$$BikeStationImplCopyWithImpl<$Res>
     Object? yb2 = freezed,
     Object? eyb = freezed,
   }) {
-    return _then(_$BikeStationImpl(
+    return _then(BikeStation(
       id: null == id
-          ? _value.id
+          ? _self.id
           : id // ignore: cast_nullable_to_non_nullable
               as String,
       name: null == name
-          ? _value.name
+          ? _self.name
           : name // ignore: cast_nullable_to_non_nullable
               as String,
       latitude: null == latitude
-          ? _value.latitude
+          ? _self.latitude
           : latitude // ignore: cast_nullable_to_non_nullable
               as double,
       longitude: null == longitude
-          ? _value.longitude
+          ? _self.longitude
           : longitude // ignore: cast_nullable_to_non_nullable
               as double,
       totalDocks: null == totalDocks
-          ? _value.totalDocks
+          ? _self.totalDocks
           : totalDocks // ignore: cast_nullable_to_non_nullable
               as int,
       availableBikes: null == availableBikes
-          ? _value.availableBikes
+          ? _self.availableBikes
           : availableBikes // ignore: cast_nullable_to_non_nullable
               as int,
       availableDocks: null == availableDocks
-          ? _value.availableDocks
+          ? _self.availableDocks
           : availableDocks // ignore: cast_nullable_to_non_nullable
               as int,
       address: freezed == address
-          ? _value.address
+          ? _self.address
           : address // ignore: cast_nullable_to_non_nullable
               as String?,
       status: freezed == status
-          ? _value.status
+          ? _self.status
           : status // ignore: cast_nullable_to_non_nullable
               as String?,
       updatedAt: freezed == updatedAt
-          ? _value.updatedAt
+          ? _self.updatedAt
           : updatedAt // ignore: cast_nullable_to_non_nullable
               as String?,
       area: freezed == area
-          ? _value.area
+          ? _self.area
           : area // ignore: cast_nullable_to_non_nullable
               as String?,
       stationNo: freezed == stationNo
-          ? _value.stationNo
+          ? _self.stationNo
           : stationNo // ignore: cast_nullable_to_non_nullable
               as String?,
       sna: freezed == sna
-          ? _value.sna
+          ? _self.sna
           : sna // ignore: cast_nullable_to_non_nullable
               as String?,
       ar: freezed == ar
-          ? _value.ar
+          ? _self.ar
           : ar // ignore: cast_nullable_to_non_nullable
               as String?,
       act: freezed == act
-          ? _value.act
+          ? _self.act
           : act // ignore: cast_nullable_to_non_nullable
               as String?,
       mday: freezed == mday
-          ? _value.mday
+          ? _self.mday
           : mday // ignore: cast_nullable_to_non_nullable
               as String?,
       sarea: freezed == sarea
-          ? _value.sarea
+          ? _self.sarea
           : sarea // ignore: cast_nullable_to_non_nullable
               as String?,
       tot: freezed == tot
-          ? _value.tot
+          ? _self.tot
           : tot // ignore: cast_nullable_to_non_nullable
               as int?,
       sbi: freezed == sbi
-          ? _value.sbi
+          ? _self.sbi
           : sbi // ignore: cast_nullable_to_non_nullable
               as int?,
       bemp: freezed == bemp
-          ? _value.bemp
+          ? _self.bemp
           : bemp // ignore: cast_nullable_to_non_nullable
               as int?,
       yb2: freezed == yb2
-          ? _value.yb2
+          ? _self.yb2
           : yb2 // ignore: cast_nullable_to_non_nullable
               as int?,
       eyb: freezed == eyb
-          ? _value.eyb
+          ? _self.eyb
           : eyb // ignore: cast_nullable_to_non_nullable
               as int?,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [BikeStation].
+extension BikeStationPatterns on BikeStation {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_BikeStation value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _BikeStation() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_BikeStation value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BikeStation():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_BikeStation value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BikeStation() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            String id,
+            String name,
+            double latitude,
+            double longitude,
+            int totalDocks,
+            int availableBikes,
+            int availableDocks,
+            String? address,
+            String? status,
+            String? updatedAt,
+            String? area,
+            String? stationNo,
+            String? sna,
+            String? ar,
+            String? act,
+            String? mday,
+            String? sarea,
+            int? tot,
+            int? sbi,
+            int? bemp,
+            int? yb2,
+            int? eyb)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _BikeStation() when $default != null:
+        return $default(
+            _that.id,
+            _that.name,
+            _that.latitude,
+            _that.longitude,
+            _that.totalDocks,
+            _that.availableBikes,
+            _that.availableDocks,
+            _that.address,
+            _that.status,
+            _that.updatedAt,
+            _that.area,
+            _that.stationNo,
+            _that.sna,
+            _that.ar,
+            _that.act,
+            _that.mday,
+            _that.sarea,
+            _that.tot,
+            _that.sbi,
+            _that.bemp,
+            _that.yb2,
+            _that.eyb);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            String id,
+            String name,
+            double latitude,
+            double longitude,
+            int totalDocks,
+            int availableBikes,
+            int availableDocks,
+            String? address,
+            String? status,
+            String? updatedAt,
+            String? area,
+            String? stationNo,
+            String? sna,
+            String? ar,
+            String? act,
+            String? mday,
+            String? sarea,
+            int? tot,
+            int? sbi,
+            int? bemp,
+            int? yb2,
+            int? eyb)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BikeStation():
+        return $default(
+            _that.id,
+            _that.name,
+            _that.latitude,
+            _that.longitude,
+            _that.totalDocks,
+            _that.availableBikes,
+            _that.availableDocks,
+            _that.address,
+            _that.status,
+            _that.updatedAt,
+            _that.area,
+            _that.stationNo,
+            _that.sna,
+            _that.ar,
+            _that.act,
+            _that.mday,
+            _that.sarea,
+            _that.tot,
+            _that.sbi,
+            _that.bemp,
+            _that.yb2,
+            _that.eyb);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            String id,
+            String name,
+            double latitude,
+            double longitude,
+            int totalDocks,
+            int availableBikes,
+            int availableDocks,
+            String? address,
+            String? status,
+            String? updatedAt,
+            String? area,
+            String? stationNo,
+            String? sna,
+            String? ar,
+            String? act,
+            String? mday,
+            String? sarea,
+            int? tot,
+            int? sbi,
+            int? bemp,
+            int? yb2,
+            int? eyb)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BikeStation() when $default != null:
+        return $default(
+            _that.id,
+            _that.name,
+            _that.latitude,
+            _that.longitude,
+            _that.totalDocks,
+            _that.availableBikes,
+            _that.availableDocks,
+            _that.address,
+            _that.status,
+            _that.updatedAt,
+            _that.area,
+            _that.stationNo,
+            _that.sna,
+            _that.ar,
+            _that.act,
+            _that.mday,
+            _that.sarea,
+            _that.tot,
+            _that.sbi,
+            _that.bemp,
+            _that.yb2,
+            _that.eyb);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 
-class _$BikeStationImpl implements _BikeStation {
-  const _$BikeStationImpl(
+class _BikeStation implements BikeStation {
+  const _BikeStation(
       {required this.id,
       required this.name,
       required this.latitude,
@@ -1855,12 +3197,10 @@ class _$BikeStationImpl implements _BikeStation {
   final String? address;
   @override
   final String? status;
-// normal, maintenance, closed
   @override
   final String? updatedAt;
   @override
   final String? area;
-// YouBike 2.0 API 原始欄位
   @override
   final String? stationNo;
   @override
@@ -1884,16 +3224,19 @@ class _$BikeStationImpl implements _BikeStation {
   @override
   final int? eyb;
 
+  /// Create a copy of BikeStation
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'BikeStation(id: $id, name: $name, latitude: $latitude, longitude: $longitude, totalDocks: $totalDocks, availableBikes: $availableBikes, availableDocks: $availableDocks, address: $address, status: $status, updatedAt: $updatedAt, area: $area, stationNo: $stationNo, sna: $sna, ar: $ar, act: $act, mday: $mday, sarea: $sarea, tot: $tot, sbi: $sbi, bemp: $bemp, yb2: $yb2, eyb: $eyb)';
-  }
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$BikeStationCopyWith<_BikeStation> get copyWith =>
+      __$BikeStationCopyWithImpl<_BikeStation>(this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$BikeStationImpl &&
+            other is _BikeStation &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.latitude, latitude) ||
@@ -1926,192 +3269,265 @@ class _$BikeStationImpl implements _BikeStation {
   }
 
   @override
-  int get hashCode => Object.hashAll([
-        runtimeType,
-        id,
-        name,
-        latitude,
-        longitude,
-        totalDocks,
-        availableBikes,
-        availableDocks,
-        address,
-        status,
-        updatedAt,
-        area,
-        stationNo,
-        sna,
-        ar,
-        act,
-        mday,
-        sarea,
-        tot,
-        sbi,
-        bemp,
-        yb2,
-        eyb
-      ]);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$BikeStationImplCopyWith<_$BikeStationImpl> get copyWith =>
-      __$$BikeStationImplCopyWithImpl<_$BikeStationImpl>(this, _$identity);
-}
-
-abstract class _BikeStation implements BikeStation {
-  const factory _BikeStation(
-      {required final String id,
-      required final String name,
-      required final double latitude,
-      required final double longitude,
-      required final int totalDocks,
-      required final int availableBikes,
-      required final int availableDocks,
-      final String? address,
-      final String? status,
-      final String? updatedAt,
-      final String? area,
-      final String? stationNo,
-      final String? sna,
-      final String? ar,
-      final String? act,
-      final String? mday,
-      final String? sarea,
-      final int? tot,
-      final int? sbi,
-      final int? bemp,
-      final int? yb2,
-      final int? eyb}) = _$BikeStationImpl;
+  int get hashCode {
+    return Object.hashAll([
+      runtimeType,
+      id,
+      name,
+      latitude,
+      longitude,
+      totalDocks,
+      availableBikes,
+      availableDocks,
+      address,
+      status,
+      updatedAt,
+      area,
+      stationNo,
+      sna,
+      ar,
+      act,
+      mday,
+      sarea,
+      tot,
+      sbi,
+      bemp,
+      yb2,
+      eyb
+    ]);
+  }
 
   @override
-  String get id;
-  @override
-  String get name;
-  @override
-  double get latitude;
-  @override
-  double get longitude;
-  @override
-  int get totalDocks;
-  @override
-  int get availableBikes;
-  @override
-  int get availableDocks;
-  @override
-  String? get address;
-  @override
-  String? get status;
-  @override // normal, maintenance, closed
-  String? get updatedAt;
-  @override
-  String? get area;
-  @override // YouBike 2.0 API 原始欄位
-  String? get stationNo;
-  @override
-  String? get sna;
-  @override
-  String? get ar;
-  @override
-  String? get act;
-  @override
-  String? get mday;
-  @override
-  String? get sarea;
-  @override
-  int? get tot;
-  @override
-  int? get sbi;
-  @override
-  int? get bemp;
-  @override
-  int? get yb2;
-  @override
-  int? get eyb;
-  @override
-  @JsonKey(ignore: true)
-  _$$BikeStationImplCopyWith<_$BikeStationImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-BikeStationResponse _$BikeStationResponseFromJson(Map<String, dynamic> json) {
-  return _BikeStationResponse.fromJson(json);
-}
-
-/// @nodoc
-mixin _$BikeStationResponse {
-  bool get success => throw _privateConstructorUsedError;
-  String get message => throw _privateConstructorUsedError;
-  List<dynamic> get data => throw _privateConstructorUsedError;
-
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $BikeStationResponseCopyWith<BikeStationResponse> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $BikeStationResponseCopyWith<$Res> {
-  factory $BikeStationResponseCopyWith(
-          BikeStationResponse value, $Res Function(BikeStationResponse) then) =
-      _$BikeStationResponseCopyWithImpl<$Res, BikeStationResponse>;
-  @useResult
-  $Res call({bool success, String message, List<dynamic> data});
-}
-
-/// @nodoc
-class _$BikeStationResponseCopyWithImpl<$Res, $Val extends BikeStationResponse>
-    implements $BikeStationResponseCopyWith<$Res> {
-  _$BikeStationResponseCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? success = null,
-    Object? message = null,
-    Object? data = null,
-  }) {
-    return _then(_value.copyWith(
-      success: null == success
-          ? _value.success
-          : success // ignore: cast_nullable_to_non_nullable
-              as bool,
-      message: null == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String,
-      data: null == data
-          ? _value.data
-          : data // ignore: cast_nullable_to_non_nullable
-              as List<dynamic>,
-    ) as $Val);
+  String toString() {
+    return 'BikeStation(id: $id, name: $name, latitude: $latitude, longitude: $longitude, totalDocks: $totalDocks, availableBikes: $availableBikes, availableDocks: $availableDocks, address: $address, status: $status, updatedAt: $updatedAt, area: $area, stationNo: $stationNo, sna: $sna, ar: $ar, act: $act, mday: $mday, sarea: $sarea, tot: $tot, sbi: $sbi, bemp: $bemp, yb2: $yb2, eyb: $eyb)';
   }
 }
 
 /// @nodoc
-abstract class _$$BikeStationResponseImplCopyWith<$Res>
-    implements $BikeStationResponseCopyWith<$Res> {
-  factory _$$BikeStationResponseImplCopyWith(_$BikeStationResponseImpl value,
-          $Res Function(_$BikeStationResponseImpl) then) =
-      __$$BikeStationResponseImplCopyWithImpl<$Res>;
+abstract mixin class _$BikeStationCopyWith<$Res>
+    implements $BikeStationCopyWith<$Res> {
+  factory _$BikeStationCopyWith(
+          _BikeStation value, $Res Function(_BikeStation) _then) =
+      __$BikeStationCopyWithImpl;
   @override
+  @useResult
+  $Res call(
+      {String id,
+      String name,
+      double latitude,
+      double longitude,
+      int totalDocks,
+      int availableBikes,
+      int availableDocks,
+      String? address,
+      String? status,
+      String? updatedAt,
+      String? area,
+      String? stationNo,
+      String? sna,
+      String? ar,
+      String? act,
+      String? mday,
+      String? sarea,
+      int? tot,
+      int? sbi,
+      int? bemp,
+      int? yb2,
+      int? eyb});
+}
+
+/// @nodoc
+class __$BikeStationCopyWithImpl<$Res> implements _$BikeStationCopyWith<$Res> {
+  __$BikeStationCopyWithImpl(this._self, this._then);
+
+  final _BikeStation _self;
+  final $Res Function(_BikeStation) _then;
+
+  /// Create a copy of BikeStation
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? id = null,
+    Object? name = null,
+    Object? latitude = null,
+    Object? longitude = null,
+    Object? totalDocks = null,
+    Object? availableBikes = null,
+    Object? availableDocks = null,
+    Object? address = freezed,
+    Object? status = freezed,
+    Object? updatedAt = freezed,
+    Object? area = freezed,
+    Object? stationNo = freezed,
+    Object? sna = freezed,
+    Object? ar = freezed,
+    Object? act = freezed,
+    Object? mday = freezed,
+    Object? sarea = freezed,
+    Object? tot = freezed,
+    Object? sbi = freezed,
+    Object? bemp = freezed,
+    Object? yb2 = freezed,
+    Object? eyb = freezed,
+  }) {
+    return _then(_BikeStation(
+      id: null == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      name: null == name
+          ? _self.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String,
+      latitude: null == latitude
+          ? _self.latitude
+          : latitude // ignore: cast_nullable_to_non_nullable
+              as double,
+      longitude: null == longitude
+          ? _self.longitude
+          : longitude // ignore: cast_nullable_to_non_nullable
+              as double,
+      totalDocks: null == totalDocks
+          ? _self.totalDocks
+          : totalDocks // ignore: cast_nullable_to_non_nullable
+              as int,
+      availableBikes: null == availableBikes
+          ? _self.availableBikes
+          : availableBikes // ignore: cast_nullable_to_non_nullable
+              as int,
+      availableDocks: null == availableDocks
+          ? _self.availableDocks
+          : availableDocks // ignore: cast_nullable_to_non_nullable
+              as int,
+      address: freezed == address
+          ? _self.address
+          : address // ignore: cast_nullable_to_non_nullable
+              as String?,
+      status: freezed == status
+          ? _self.status
+          : status // ignore: cast_nullable_to_non_nullable
+              as String?,
+      updatedAt: freezed == updatedAt
+          ? _self.updatedAt
+          : updatedAt // ignore: cast_nullable_to_non_nullable
+              as String?,
+      area: freezed == area
+          ? _self.area
+          : area // ignore: cast_nullable_to_non_nullable
+              as String?,
+      stationNo: freezed == stationNo
+          ? _self.stationNo
+          : stationNo // ignore: cast_nullable_to_non_nullable
+              as String?,
+      sna: freezed == sna
+          ? _self.sna
+          : sna // ignore: cast_nullable_to_non_nullable
+              as String?,
+      ar: freezed == ar
+          ? _self.ar
+          : ar // ignore: cast_nullable_to_non_nullable
+              as String?,
+      act: freezed == act
+          ? _self.act
+          : act // ignore: cast_nullable_to_non_nullable
+              as String?,
+      mday: freezed == mday
+          ? _self.mday
+          : mday // ignore: cast_nullable_to_non_nullable
+              as String?,
+      sarea: freezed == sarea
+          ? _self.sarea
+          : sarea // ignore: cast_nullable_to_non_nullable
+              as String?,
+      tot: freezed == tot
+          ? _self.tot
+          : tot // ignore: cast_nullable_to_non_nullable
+              as int?,
+      sbi: freezed == sbi
+          ? _self.sbi
+          : sbi // ignore: cast_nullable_to_non_nullable
+              as int?,
+      bemp: freezed == bemp
+          ? _self.bemp
+          : bemp // ignore: cast_nullable_to_non_nullable
+              as int?,
+      yb2: freezed == yb2
+          ? _self.yb2
+          : yb2 // ignore: cast_nullable_to_non_nullable
+              as int?,
+      eyb: freezed == eyb
+          ? _self.eyb
+          : eyb // ignore: cast_nullable_to_non_nullable
+              as int?,
+    ));
+  }
+}
+
+/// @nodoc
+mixin _$BikeStationResponse {
+  bool get success;
+  String get message;
+  List<dynamic> get data;
+
+  /// Create a copy of BikeStationResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $BikeStationResponseCopyWith<BikeStationResponse> get copyWith =>
+      _$BikeStationResponseCopyWithImpl<BikeStationResponse>(
+          this as BikeStationResponse, _$identity);
+
+  /// Serializes this BikeStationResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
+  @override
+  bool operator ==(Object other) {
+    final _this = this as BikeStationResponse;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is BikeStationResponse &&
+            (identical(other.success, _this.success) ||
+                other.success == _this.success) &&
+            (identical(other.message, _this.message) ||
+                other.message == _this.message) &&
+            const DeepCollectionEquality().equals(other.data, _this.data));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as BikeStationResponse;
+    return Object.hash(runtimeType, _this.success, _this.message,
+        const DeepCollectionEquality().hash(_this.data));
+  }
+
+  @override
+  String toString() {
+    final _this = this as BikeStationResponse;
+    return 'BikeStationResponse(success: ${_this.success}, message: ${_this.message}, data: ${_this.data})';
+  }
+}
+
+/// @nodoc
+abstract mixin class $BikeStationResponseCopyWith<$Res> {
+  factory $BikeStationResponseCopyWith(
+          BikeStationResponse value, $Res Function(BikeStationResponse) _then) =
+      _$BikeStationResponseCopyWithImpl;
   @useResult
   $Res call({bool success, String message, List<dynamic> data});
 }
 
 /// @nodoc
-class __$$BikeStationResponseImplCopyWithImpl<$Res>
-    extends _$BikeStationResponseCopyWithImpl<$Res, _$BikeStationResponseImpl>
-    implements _$$BikeStationResponseImplCopyWith<$Res> {
-  __$$BikeStationResponseImplCopyWithImpl(_$BikeStationResponseImpl _value,
-      $Res Function(_$BikeStationResponseImpl) _then)
-      : super(_value, _then);
+class _$BikeStationResponseCopyWithImpl<$Res>
+    implements $BikeStationResponseCopyWith<$Res> {
+  _$BikeStationResponseCopyWithImpl(this._self, this._then);
 
+  final BikeStationResponse _self;
+  final $Res Function(BikeStationResponse) _then;
+
+  /// Create a copy of BikeStationResponse
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -2119,34 +3535,192 @@ class __$$BikeStationResponseImplCopyWithImpl<$Res>
     Object? message = null,
     Object? data = null,
   }) {
-    return _then(_$BikeStationResponseImpl(
+    return _then(BikeStationResponse(
       success: null == success
-          ? _value.success
+          ? _self.success
           : success // ignore: cast_nullable_to_non_nullable
               as bool,
       message: null == message
-          ? _value.message
+          ? _self.message
           : message // ignore: cast_nullable_to_non_nullable
               as String,
       data: null == data
-          ? _value._data
+          ? _self.data
           : data // ignore: cast_nullable_to_non_nullable
               as List<dynamic>,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [BikeStationResponse].
+extension BikeStationResponsePatterns on BikeStationResponse {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_BikeStationResponse value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _BikeStationResponse() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_BikeStationResponse value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BikeStationResponse():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_BikeStationResponse value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BikeStationResponse() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(bool success, String message, List<dynamic> data)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _BikeStationResponse() when $default != null:
+        return $default(_that.success, _that.message, _that.data);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(bool success, String message, List<dynamic> data) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BikeStationResponse():
+        return $default(_that.success, _that.message, _that.data);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(bool success, String message, List<dynamic> data)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BikeStationResponse() when $default != null:
+        return $default(_that.success, _that.message, _that.data);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$BikeStationResponseImpl implements _BikeStationResponse {
-  const _$BikeStationResponseImpl(
+class _BikeStationResponse implements BikeStationResponse {
+  const _BikeStationResponse(
       {required this.success,
       required this.message,
-      final List<dynamic> data = const []})
+      List<dynamic> data = const []})
       : _data = data;
-
-  factory _$BikeStationResponseImpl.fromJson(Map<String, dynamic> json) =>
-      _$$BikeStationResponseImplFromJson(json);
+  factory _BikeStationResponse.fromJson(Map<String, dynamic> json) =>
+      _$BikeStationResponseFromJson(json);
 
   @override
   final bool success;
@@ -2161,182 +3735,169 @@ class _$BikeStationResponseImpl implements _BikeStationResponse {
     return EqualUnmodifiableListView(_data);
   }
 
+  /// Create a copy of BikeStationResponse
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'BikeStationResponse(success: $success, message: $message, data: $data)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$BikeStationResponseCopyWith<_BikeStationResponse> get copyWith =>
+      __$BikeStationResponseCopyWithImpl<_BikeStationResponse>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$BikeStationResponseToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$BikeStationResponseImpl &&
+            other is _BikeStationResponse &&
             (identical(other.success, success) || other.success == success) &&
             (identical(other.message, message) || other.message == message) &&
-            const DeepCollectionEquality().equals(other._data, _data));
+            const DeepCollectionEquality().equals(other.data, _data));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, success, message,
-      const DeepCollectionEquality().hash(_data));
+  int get hashCode {
+    return Object.hash(runtimeType, success, message,
+        const DeepCollectionEquality().hash(_data));
+  }
 
-  @JsonKey(ignore: true)
+  @override
+  String toString() {
+    return 'BikeStationResponse(success: $success, message: $message, data: $data)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$BikeStationResponseCopyWith<$Res>
+    implements $BikeStationResponseCopyWith<$Res> {
+  factory _$BikeStationResponseCopyWith(_BikeStationResponse value,
+          $Res Function(_BikeStationResponse) _then) =
+      __$BikeStationResponseCopyWithImpl;
+  @override
+  @useResult
+  $Res call({bool success, String message, List<dynamic> data});
+}
+
+/// @nodoc
+class __$BikeStationResponseCopyWithImpl<$Res>
+    implements _$BikeStationResponseCopyWith<$Res> {
+  __$BikeStationResponseCopyWithImpl(this._self, this._then);
+
+  final _BikeStationResponse _self;
+  final $Res Function(_BikeStationResponse) _then;
+
+  /// Create a copy of BikeStationResponse
+  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  _$$BikeStationResponseImplCopyWith<_$BikeStationResponseImpl> get copyWith =>
-      __$$BikeStationResponseImplCopyWithImpl<_$BikeStationResponseImpl>(
-          this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$BikeStationResponseImplToJson(
-      this,
-    );
+  $Res call({
+    Object? success = null,
+    Object? message = null,
+    Object? data = null,
+  }) {
+    return _then(_BikeStationResponse(
+      success: null == success
+          ? _self.success
+          : success // ignore: cast_nullable_to_non_nullable
+              as bool,
+      message: null == message
+          ? _self.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+      data: null == data
+          ? _self._data
+          : data // ignore: cast_nullable_to_non_nullable
+              as List<dynamic>,
+    ));
   }
-}
-
-abstract class _BikeStationResponse implements BikeStationResponse {
-  const factory _BikeStationResponse(
-      {required final bool success,
-      required final String message,
-      final List<dynamic> data}) = _$BikeStationResponseImpl;
-
-  factory _BikeStationResponse.fromJson(Map<String, dynamic> json) =
-      _$BikeStationResponseImpl.fromJson;
-
-  @override
-  bool get success;
-  @override
-  String get message;
-  @override
-  List<dynamic> get data;
-  @override
-  @JsonKey(ignore: true)
-  _$$BikeStationResponseImplCopyWith<_$BikeStationResponseImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-TrafficInfo _$TrafficInfoFromJson(Map<String, dynamic> json) {
-  return _TrafficInfo.fromJson(json);
 }
 
 /// @nodoc
 mixin _$TrafficInfo {
-  String get id => throw _privateConstructorUsedError;
-  String get title => throw _privateConstructorUsedError;
-  String? get description => throw _privateConstructorUsedError;
-  String? get type =>
-      throw _privateConstructorUsedError; // roadwork, accident, control, event
-  String? get location => throw _privateConstructorUsedError;
-  String? get startTime => throw _privateConstructorUsedError;
-  String? get endTime => throw _privateConstructorUsedError;
-  String? get severity =>
-      throw _privateConstructorUsedError; // low, medium, high
-  String? get source => throw _privateConstructorUsedError;
-  String? get updatedAt => throw _privateConstructorUsedError;
+  String get id;
+  String get title;
+  String? get description;
+  String? get type;
+  String? get location;
+  String? get startTime;
+  String? get endTime;
+  String? get severity;
+  String? get source;
+  String? get updatedAt;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $TrafficInfoCopyWith<TrafficInfo> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $TrafficInfoCopyWith<$Res> {
-  factory $TrafficInfoCopyWith(
-          TrafficInfo value, $Res Function(TrafficInfo) then) =
-      _$TrafficInfoCopyWithImpl<$Res, TrafficInfo>;
-  @useResult
-  $Res call(
-      {String id,
-      String title,
-      String? description,
-      String? type,
-      String? location,
-      String? startTime,
-      String? endTime,
-      String? severity,
-      String? source,
-      String? updatedAt});
-}
-
-/// @nodoc
-class _$TrafficInfoCopyWithImpl<$Res, $Val extends TrafficInfo>
-    implements $TrafficInfoCopyWith<$Res> {
-  _$TrafficInfoCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of TrafficInfo
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $TrafficInfoCopyWith<TrafficInfo> get copyWith =>
+      _$TrafficInfoCopyWithImpl<TrafficInfo>(this as TrafficInfo, _$identity);
+
+  /// Serializes this TrafficInfo to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? id = null,
-    Object? title = null,
-    Object? description = freezed,
-    Object? type = freezed,
-    Object? location = freezed,
-    Object? startTime = freezed,
-    Object? endTime = freezed,
-    Object? severity = freezed,
-    Object? source = freezed,
-    Object? updatedAt = freezed,
-  }) {
-    return _then(_value.copyWith(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      title: null == title
-          ? _value.title
-          : title // ignore: cast_nullable_to_non_nullable
-              as String,
-      description: freezed == description
-          ? _value.description
-          : description // ignore: cast_nullable_to_non_nullable
-              as String?,
-      type: freezed == type
-          ? _value.type
-          : type // ignore: cast_nullable_to_non_nullable
-              as String?,
-      location: freezed == location
-          ? _value.location
-          : location // ignore: cast_nullable_to_non_nullable
-              as String?,
-      startTime: freezed == startTime
-          ? _value.startTime
-          : startTime // ignore: cast_nullable_to_non_nullable
-              as String?,
-      endTime: freezed == endTime
-          ? _value.endTime
-          : endTime // ignore: cast_nullable_to_non_nullable
-              as String?,
-      severity: freezed == severity
-          ? _value.severity
-          : severity // ignore: cast_nullable_to_non_nullable
-              as String?,
-      source: freezed == source
-          ? _value.source
-          : source // ignore: cast_nullable_to_non_nullable
-              as String?,
-      updatedAt: freezed == updatedAt
-          ? _value.updatedAt
-          : updatedAt // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as TrafficInfo;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is TrafficInfo &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            (identical(other.title, _this.title) ||
+                other.title == _this.title) &&
+            (identical(other.description, _this.description) ||
+                other.description == _this.description) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.location, _this.location) ||
+                other.location == _this.location) &&
+            (identical(other.startTime, _this.startTime) ||
+                other.startTime == _this.startTime) &&
+            (identical(other.endTime, _this.endTime) ||
+                other.endTime == _this.endTime) &&
+            (identical(other.severity, _this.severity) ||
+                other.severity == _this.severity) &&
+            (identical(other.source, _this.source) ||
+                other.source == _this.source) &&
+            (identical(other.updatedAt, _this.updatedAt) ||
+                other.updatedAt == _this.updatedAt));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as TrafficInfo;
+    return Object.hash(
+        runtimeType,
+        _this.id,
+        _this.title,
+        _this.description,
+        _this.type,
+        _this.location,
+        _this.startTime,
+        _this.endTime,
+        _this.severity,
+        _this.source,
+        _this.updatedAt);
+  }
+
+  @override
+  String toString() {
+    final _this = this as TrafficInfo;
+    return 'TrafficInfo(id: ${_this.id}, title: ${_this.title}, description: ${_this.description}, type: ${_this.type}, location: ${_this.location}, startTime: ${_this.startTime}, endTime: ${_this.endTime}, severity: ${_this.severity}, source: ${_this.source}, updatedAt: ${_this.updatedAt})';
   }
 }
 
 /// @nodoc
-abstract class _$$TrafficInfoImplCopyWith<$Res>
-    implements $TrafficInfoCopyWith<$Res> {
-  factory _$$TrafficInfoImplCopyWith(
-          _$TrafficInfoImpl value, $Res Function(_$TrafficInfoImpl) then) =
-      __$$TrafficInfoImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $TrafficInfoCopyWith<$Res> {
+  factory $TrafficInfoCopyWith(
+          TrafficInfo value, $Res Function(TrafficInfo) _then) =
+      _$TrafficInfoCopyWithImpl;
   @useResult
   $Res call(
       {String id,
@@ -2352,13 +3913,14 @@ abstract class _$$TrafficInfoImplCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$TrafficInfoImplCopyWithImpl<$Res>
-    extends _$TrafficInfoCopyWithImpl<$Res, _$TrafficInfoImpl>
-    implements _$$TrafficInfoImplCopyWith<$Res> {
-  __$$TrafficInfoImplCopyWithImpl(
-      _$TrafficInfoImpl _value, $Res Function(_$TrafficInfoImpl) _then)
-      : super(_value, _then);
+class _$TrafficInfoCopyWithImpl<$Res> implements $TrafficInfoCopyWith<$Res> {
+  _$TrafficInfoCopyWithImpl(this._self, this._then);
 
+  final TrafficInfo _self;
+  final $Res Function(TrafficInfo) _then;
+
+  /// Create a copy of TrafficInfo
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -2373,55 +3935,275 @@ class __$$TrafficInfoImplCopyWithImpl<$Res>
     Object? source = freezed,
     Object? updatedAt = freezed,
   }) {
-    return _then(_$TrafficInfoImpl(
+    return _then(TrafficInfo(
       id: null == id
-          ? _value.id
+          ? _self.id
           : id // ignore: cast_nullable_to_non_nullable
               as String,
       title: null == title
-          ? _value.title
+          ? _self.title
           : title // ignore: cast_nullable_to_non_nullable
               as String,
       description: freezed == description
-          ? _value.description
+          ? _self.description
           : description // ignore: cast_nullable_to_non_nullable
               as String?,
       type: freezed == type
-          ? _value.type
+          ? _self.type
           : type // ignore: cast_nullable_to_non_nullable
               as String?,
       location: freezed == location
-          ? _value.location
+          ? _self.location
           : location // ignore: cast_nullable_to_non_nullable
               as String?,
       startTime: freezed == startTime
-          ? _value.startTime
+          ? _self.startTime
           : startTime // ignore: cast_nullable_to_non_nullable
               as String?,
       endTime: freezed == endTime
-          ? _value.endTime
+          ? _self.endTime
           : endTime // ignore: cast_nullable_to_non_nullable
               as String?,
       severity: freezed == severity
-          ? _value.severity
+          ? _self.severity
           : severity // ignore: cast_nullable_to_non_nullable
               as String?,
       source: freezed == source
-          ? _value.source
+          ? _self.source
           : source // ignore: cast_nullable_to_non_nullable
               as String?,
       updatedAt: freezed == updatedAt
-          ? _value.updatedAt
+          ? _self.updatedAt
           : updatedAt // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [TrafficInfo].
+extension TrafficInfoPatterns on TrafficInfo {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_TrafficInfo value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _TrafficInfo() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_TrafficInfo value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _TrafficInfo():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_TrafficInfo value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _TrafficInfo() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            String id,
+            String title,
+            String? description,
+            String? type,
+            String? location,
+            String? startTime,
+            String? endTime,
+            String? severity,
+            String? source,
+            String? updatedAt)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _TrafficInfo() when $default != null:
+        return $default(
+            _that.id,
+            _that.title,
+            _that.description,
+            _that.type,
+            _that.location,
+            _that.startTime,
+            _that.endTime,
+            _that.severity,
+            _that.source,
+            _that.updatedAt);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            String id,
+            String title,
+            String? description,
+            String? type,
+            String? location,
+            String? startTime,
+            String? endTime,
+            String? severity,
+            String? source,
+            String? updatedAt)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _TrafficInfo():
+        return $default(
+            _that.id,
+            _that.title,
+            _that.description,
+            _that.type,
+            _that.location,
+            _that.startTime,
+            _that.endTime,
+            _that.severity,
+            _that.source,
+            _that.updatedAt);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            String id,
+            String title,
+            String? description,
+            String? type,
+            String? location,
+            String? startTime,
+            String? endTime,
+            String? severity,
+            String? source,
+            String? updatedAt)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _TrafficInfo() when $default != null:
+        return $default(
+            _that.id,
+            _that.title,
+            _that.description,
+            _that.type,
+            _that.location,
+            _that.startTime,
+            _that.endTime,
+            _that.severity,
+            _that.source,
+            _that.updatedAt);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$TrafficInfoImpl implements _TrafficInfo {
-  const _$TrafficInfoImpl(
+class _TrafficInfo implements TrafficInfo {
+  const _TrafficInfo(
       {required this.id,
       required this.title,
       this.description,
@@ -2432,9 +4214,8 @@ class _$TrafficInfoImpl implements _TrafficInfo {
       this.severity,
       this.source,
       this.updatedAt});
-
-  factory _$TrafficInfoImpl.fromJson(Map<String, dynamic> json) =>
-      _$$TrafficInfoImplFromJson(json);
+  factory _TrafficInfo.fromJson(Map<String, dynamic> json) =>
+      _$TrafficInfoFromJson(json);
 
   @override
   final String id;
@@ -2444,7 +4225,6 @@ class _$TrafficInfoImpl implements _TrafficInfo {
   final String? description;
   @override
   final String? type;
-// roadwork, accident, control, event
   @override
   final String? location;
   @override
@@ -2453,22 +4233,31 @@ class _$TrafficInfoImpl implements _TrafficInfo {
   final String? endTime;
   @override
   final String? severity;
-// low, medium, high
   @override
   final String? source;
   @override
   final String? updatedAt;
 
+  /// Create a copy of TrafficInfo
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'TrafficInfo(id: $id, title: $title, description: $description, type: $type, location: $location, startTime: $startTime, endTime: $endTime, severity: $severity, source: $source, updatedAt: $updatedAt)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$TrafficInfoCopyWith<_TrafficInfo> get copyWith =>
+      __$TrafficInfoCopyWithImpl<_TrafficInfo>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$TrafficInfoToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$TrafficInfoImpl &&
+            other is _TrafficInfo &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.title, title) || other.title == title) &&
             (identical(other.description, description) ||
@@ -2486,145 +4275,172 @@ class _$TrafficInfoImpl implements _TrafficInfo {
                 other.updatedAt == updatedAt));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, id, title, description, type,
-      location, startTime, endTime, severity, source, updatedAt);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$TrafficInfoImplCopyWith<_$TrafficInfoImpl> get copyWith =>
-      __$$TrafficInfoImplCopyWithImpl<_$TrafficInfoImpl>(this, _$identity);
+  int get hashCode {
+    return Object.hash(runtimeType, id, title, description, type, location,
+        startTime, endTime, severity, source, updatedAt);
+  }
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$TrafficInfoImplToJson(
-      this,
-    );
+  String toString() {
+    return 'TrafficInfo(id: $id, title: $title, description: $description, type: $type, location: $location, startTime: $startTime, endTime: $endTime, severity: $severity, source: $source, updatedAt: $updatedAt)';
   }
 }
 
-abstract class _TrafficInfo implements TrafficInfo {
-  const factory _TrafficInfo(
-      {required final String id,
-      required final String title,
-      final String? description,
-      final String? type,
-      final String? location,
-      final String? startTime,
-      final String? endTime,
-      final String? severity,
-      final String? source,
-      final String? updatedAt}) = _$TrafficInfoImpl;
-
-  factory _TrafficInfo.fromJson(Map<String, dynamic> json) =
-      _$TrafficInfoImpl.fromJson;
-
+/// @nodoc
+abstract mixin class _$TrafficInfoCopyWith<$Res>
+    implements $TrafficInfoCopyWith<$Res> {
+  factory _$TrafficInfoCopyWith(
+          _TrafficInfo value, $Res Function(_TrafficInfo) _then) =
+      __$TrafficInfoCopyWithImpl;
   @override
-  String get id;
-  @override
-  String get title;
-  @override
-  String? get description;
-  @override
-  String? get type;
-  @override // roadwork, accident, control, event
-  String? get location;
-  @override
-  String? get startTime;
-  @override
-  String? get endTime;
-  @override
-  String? get severity;
-  @override // low, medium, high
-  String? get source;
-  @override
-  String? get updatedAt;
-  @override
-  @JsonKey(ignore: true)
-  _$$TrafficInfoImplCopyWith<_$TrafficInfoImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+  @useResult
+  $Res call(
+      {String id,
+      String title,
+      String? description,
+      String? type,
+      String? location,
+      String? startTime,
+      String? endTime,
+      String? severity,
+      String? source,
+      String? updatedAt});
 }
 
-TrafficInfoResponse _$TrafficInfoResponseFromJson(Map<String, dynamic> json) {
-  return _TrafficInfoResponse.fromJson(json);
+/// @nodoc
+class __$TrafficInfoCopyWithImpl<$Res> implements _$TrafficInfoCopyWith<$Res> {
+  __$TrafficInfoCopyWithImpl(this._self, this._then);
+
+  final _TrafficInfo _self;
+  final $Res Function(_TrafficInfo) _then;
+
+  /// Create a copy of TrafficInfo
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? id = null,
+    Object? title = null,
+    Object? description = freezed,
+    Object? type = freezed,
+    Object? location = freezed,
+    Object? startTime = freezed,
+    Object? endTime = freezed,
+    Object? severity = freezed,
+    Object? source = freezed,
+    Object? updatedAt = freezed,
+  }) {
+    return _then(_TrafficInfo(
+      id: null == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      title: null == title
+          ? _self.title
+          : title // ignore: cast_nullable_to_non_nullable
+              as String,
+      description: freezed == description
+          ? _self.description
+          : description // ignore: cast_nullable_to_non_nullable
+              as String?,
+      type: freezed == type
+          ? _self.type
+          : type // ignore: cast_nullable_to_non_nullable
+              as String?,
+      location: freezed == location
+          ? _self.location
+          : location // ignore: cast_nullable_to_non_nullable
+              as String?,
+      startTime: freezed == startTime
+          ? _self.startTime
+          : startTime // ignore: cast_nullable_to_non_nullable
+              as String?,
+      endTime: freezed == endTime
+          ? _self.endTime
+          : endTime // ignore: cast_nullable_to_non_nullable
+              as String?,
+      severity: freezed == severity
+          ? _self.severity
+          : severity // ignore: cast_nullable_to_non_nullable
+              as String?,
+      source: freezed == source
+          ? _self.source
+          : source // ignore: cast_nullable_to_non_nullable
+              as String?,
+      updatedAt: freezed == updatedAt
+          ? _self.updatedAt
+          : updatedAt // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
 }
 
 /// @nodoc
 mixin _$TrafficInfoResponse {
-  bool get success => throw _privateConstructorUsedError;
-  String get message => throw _privateConstructorUsedError;
-  List<dynamic> get data => throw _privateConstructorUsedError;
+  bool get success;
+  String get message;
+  List<dynamic> get data;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $TrafficInfoResponseCopyWith<TrafficInfoResponse> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $TrafficInfoResponseCopyWith<$Res> {
-  factory $TrafficInfoResponseCopyWith(
-          TrafficInfoResponse value, $Res Function(TrafficInfoResponse) then) =
-      _$TrafficInfoResponseCopyWithImpl<$Res, TrafficInfoResponse>;
-  @useResult
-  $Res call({bool success, String message, List<dynamic> data});
-}
-
-/// @nodoc
-class _$TrafficInfoResponseCopyWithImpl<$Res, $Val extends TrafficInfoResponse>
-    implements $TrafficInfoResponseCopyWith<$Res> {
-  _$TrafficInfoResponseCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of TrafficInfoResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $TrafficInfoResponseCopyWith<TrafficInfoResponse> get copyWith =>
+      _$TrafficInfoResponseCopyWithImpl<TrafficInfoResponse>(
+          this as TrafficInfoResponse, _$identity);
+
+  /// Serializes this TrafficInfoResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? success = null,
-    Object? message = null,
-    Object? data = null,
-  }) {
-    return _then(_value.copyWith(
-      success: null == success
-          ? _value.success
-          : success // ignore: cast_nullable_to_non_nullable
-              as bool,
-      message: null == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String,
-      data: null == data
-          ? _value.data
-          : data // ignore: cast_nullable_to_non_nullable
-              as List<dynamic>,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as TrafficInfoResponse;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is TrafficInfoResponse &&
+            (identical(other.success, _this.success) ||
+                other.success == _this.success) &&
+            (identical(other.message, _this.message) ||
+                other.message == _this.message) &&
+            const DeepCollectionEquality().equals(other.data, _this.data));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as TrafficInfoResponse;
+    return Object.hash(runtimeType, _this.success, _this.message,
+        const DeepCollectionEquality().hash(_this.data));
+  }
+
+  @override
+  String toString() {
+    final _this = this as TrafficInfoResponse;
+    return 'TrafficInfoResponse(success: ${_this.success}, message: ${_this.message}, data: ${_this.data})';
   }
 }
 
 /// @nodoc
-abstract class _$$TrafficInfoResponseImplCopyWith<$Res>
-    implements $TrafficInfoResponseCopyWith<$Res> {
-  factory _$$TrafficInfoResponseImplCopyWith(_$TrafficInfoResponseImpl value,
-          $Res Function(_$TrafficInfoResponseImpl) then) =
-      __$$TrafficInfoResponseImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $TrafficInfoResponseCopyWith<$Res> {
+  factory $TrafficInfoResponseCopyWith(
+          TrafficInfoResponse value, $Res Function(TrafficInfoResponse) _then) =
+      _$TrafficInfoResponseCopyWithImpl;
   @useResult
   $Res call({bool success, String message, List<dynamic> data});
 }
 
 /// @nodoc
-class __$$TrafficInfoResponseImplCopyWithImpl<$Res>
-    extends _$TrafficInfoResponseCopyWithImpl<$Res, _$TrafficInfoResponseImpl>
-    implements _$$TrafficInfoResponseImplCopyWith<$Res> {
-  __$$TrafficInfoResponseImplCopyWithImpl(_$TrafficInfoResponseImpl _value,
-      $Res Function(_$TrafficInfoResponseImpl) _then)
-      : super(_value, _then);
+class _$TrafficInfoResponseCopyWithImpl<$Res>
+    implements $TrafficInfoResponseCopyWith<$Res> {
+  _$TrafficInfoResponseCopyWithImpl(this._self, this._then);
 
+  final TrafficInfoResponse _self;
+  final $Res Function(TrafficInfoResponse) _then;
+
+  /// Create a copy of TrafficInfoResponse
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -2632,34 +4448,192 @@ class __$$TrafficInfoResponseImplCopyWithImpl<$Res>
     Object? message = null,
     Object? data = null,
   }) {
-    return _then(_$TrafficInfoResponseImpl(
+    return _then(TrafficInfoResponse(
       success: null == success
-          ? _value.success
+          ? _self.success
           : success // ignore: cast_nullable_to_non_nullable
               as bool,
       message: null == message
-          ? _value.message
+          ? _self.message
           : message // ignore: cast_nullable_to_non_nullable
               as String,
       data: null == data
-          ? _value._data
+          ? _self.data
           : data // ignore: cast_nullable_to_non_nullable
               as List<dynamic>,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [TrafficInfoResponse].
+extension TrafficInfoResponsePatterns on TrafficInfoResponse {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_TrafficInfoResponse value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _TrafficInfoResponse() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_TrafficInfoResponse value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _TrafficInfoResponse():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_TrafficInfoResponse value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _TrafficInfoResponse() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(bool success, String message, List<dynamic> data)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _TrafficInfoResponse() when $default != null:
+        return $default(_that.success, _that.message, _that.data);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(bool success, String message, List<dynamic> data) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _TrafficInfoResponse():
+        return $default(_that.success, _that.message, _that.data);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(bool success, String message, List<dynamic> data)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _TrafficInfoResponse() when $default != null:
+        return $default(_that.success, _that.message, _that.data);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$TrafficInfoResponseImpl implements _TrafficInfoResponse {
-  const _$TrafficInfoResponseImpl(
+class _TrafficInfoResponse implements TrafficInfoResponse {
+  const _TrafficInfoResponse(
       {required this.success,
       required this.message,
-      final List<dynamic> data = const []})
+      List<dynamic> data = const []})
       : _data = data;
-
-  factory _$TrafficInfoResponseImpl.fromJson(Map<String, dynamic> json) =>
-      _$$TrafficInfoResponseImplFromJson(json);
+  factory _TrafficInfoResponse.fromJson(Map<String, dynamic> json) =>
+      _$TrafficInfoResponseFromJson(json);
 
   @override
   final bool success;
@@ -2674,173 +4648,165 @@ class _$TrafficInfoResponseImpl implements _TrafficInfoResponse {
     return EqualUnmodifiableListView(_data);
   }
 
+  /// Create a copy of TrafficInfoResponse
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'TrafficInfoResponse(success: $success, message: $message, data: $data)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$TrafficInfoResponseCopyWith<_TrafficInfoResponse> get copyWith =>
+      __$TrafficInfoResponseCopyWithImpl<_TrafficInfoResponse>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$TrafficInfoResponseToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$TrafficInfoResponseImpl &&
+            other is _TrafficInfoResponse &&
             (identical(other.success, success) || other.success == success) &&
             (identical(other.message, message) || other.message == message) &&
-            const DeepCollectionEquality().equals(other._data, _data));
+            const DeepCollectionEquality().equals(other.data, _data));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, success, message,
-      const DeepCollectionEquality().hash(_data));
+  int get hashCode {
+    return Object.hash(runtimeType, success, message,
+        const DeepCollectionEquality().hash(_data));
+  }
 
-  @JsonKey(ignore: true)
+  @override
+  String toString() {
+    return 'TrafficInfoResponse(success: $success, message: $message, data: $data)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$TrafficInfoResponseCopyWith<$Res>
+    implements $TrafficInfoResponseCopyWith<$Res> {
+  factory _$TrafficInfoResponseCopyWith(_TrafficInfoResponse value,
+          $Res Function(_TrafficInfoResponse) _then) =
+      __$TrafficInfoResponseCopyWithImpl;
+  @override
+  @useResult
+  $Res call({bool success, String message, List<dynamic> data});
+}
+
+/// @nodoc
+class __$TrafficInfoResponseCopyWithImpl<$Res>
+    implements _$TrafficInfoResponseCopyWith<$Res> {
+  __$TrafficInfoResponseCopyWithImpl(this._self, this._then);
+
+  final _TrafficInfoResponse _self;
+  final $Res Function(_TrafficInfoResponse) _then;
+
+  /// Create a copy of TrafficInfoResponse
+  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  _$$TrafficInfoResponseImplCopyWith<_$TrafficInfoResponseImpl> get copyWith =>
-      __$$TrafficInfoResponseImplCopyWithImpl<_$TrafficInfoResponseImpl>(
-          this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$TrafficInfoResponseImplToJson(
-      this,
-    );
+  $Res call({
+    Object? success = null,
+    Object? message = null,
+    Object? data = null,
+  }) {
+    return _then(_TrafficInfoResponse(
+      success: null == success
+          ? _self.success
+          : success // ignore: cast_nullable_to_non_nullable
+              as bool,
+      message: null == message
+          ? _self.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+      data: null == data
+          ? _self._data
+          : data // ignore: cast_nullable_to_non_nullable
+              as List<dynamic>,
+    ));
   }
-}
-
-abstract class _TrafficInfoResponse implements TrafficInfoResponse {
-  const factory _TrafficInfoResponse(
-      {required final bool success,
-      required final String message,
-      final List<dynamic> data}) = _$TrafficInfoResponseImpl;
-
-  factory _TrafficInfoResponse.fromJson(Map<String, dynamic> json) =
-      _$TrafficInfoResponseImpl.fromJson;
-
-  @override
-  bool get success;
-  @override
-  String get message;
-  @override
-  List<dynamic> get data;
-  @override
-  @JsonKey(ignore: true)
-  _$$TrafficInfoResponseImplCopyWith<_$TrafficInfoResponseImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-MetroStation _$MetroStationFromJson(Map<String, dynamic> json) {
-  return _MetroStation.fromJson(json);
 }
 
 /// @nodoc
 mixin _$MetroStation {
-  String get id => throw _privateConstructorUsedError;
-  String get name => throw _privateConstructorUsedError;
-  String get nameEn => throw _privateConstructorUsedError;
-  double get latitude => throw _privateConstructorUsedError;
-  double get longitude => throw _privateConstructorUsedError;
-  String get line => throw _privateConstructorUsedError; // 'red', 'orange'
-  int get sequence => throw _privateConstructorUsedError;
-  String? get address => throw _privateConstructorUsedError;
-  String? get transfer => throw _privateConstructorUsedError;
+  String get id;
+  String get name;
+  String get nameEn;
+  double get latitude;
+  double get longitude;
+  String get line;
+  int get sequence;
+  String? get address;
+  String? get transfer;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $MetroStationCopyWith<MetroStation> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $MetroStationCopyWith<$Res> {
-  factory $MetroStationCopyWith(
-          MetroStation value, $Res Function(MetroStation) then) =
-      _$MetroStationCopyWithImpl<$Res, MetroStation>;
-  @useResult
-  $Res call(
-      {String id,
-      String name,
-      String nameEn,
-      double latitude,
-      double longitude,
-      String line,
-      int sequence,
-      String? address,
-      String? transfer});
-}
-
-/// @nodoc
-class _$MetroStationCopyWithImpl<$Res, $Val extends MetroStation>
-    implements $MetroStationCopyWith<$Res> {
-  _$MetroStationCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
+  /// Create a copy of MetroStation
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
+  $MetroStationCopyWith<MetroStation> get copyWith =>
+      _$MetroStationCopyWithImpl<MetroStation>(
+          this as MetroStation, _$identity);
+
+  /// Serializes this MetroStation to a JSON map.
+  Map<String, dynamic> toJson();
+
   @override
-  $Res call({
-    Object? id = null,
-    Object? name = null,
-    Object? nameEn = null,
-    Object? latitude = null,
-    Object? longitude = null,
-    Object? line = null,
-    Object? sequence = null,
-    Object? address = freezed,
-    Object? transfer = freezed,
-  }) {
-    return _then(_value.copyWith(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      name: null == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
-              as String,
-      nameEn: null == nameEn
-          ? _value.nameEn
-          : nameEn // ignore: cast_nullable_to_non_nullable
-              as String,
-      latitude: null == latitude
-          ? _value.latitude
-          : latitude // ignore: cast_nullable_to_non_nullable
-              as double,
-      longitude: null == longitude
-          ? _value.longitude
-          : longitude // ignore: cast_nullable_to_non_nullable
-              as double,
-      line: null == line
-          ? _value.line
-          : line // ignore: cast_nullable_to_non_nullable
-              as String,
-      sequence: null == sequence
-          ? _value.sequence
-          : sequence // ignore: cast_nullable_to_non_nullable
-              as int,
-      address: freezed == address
-          ? _value.address
-          : address // ignore: cast_nullable_to_non_nullable
-              as String?,
-      transfer: freezed == transfer
-          ? _value.transfer
-          : transfer // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
+  bool operator ==(Object other) {
+    final _this = this as MetroStation;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is MetroStation &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            (identical(other.name, _this.name) || other.name == _this.name) &&
+            (identical(other.nameEn, _this.nameEn) ||
+                other.nameEn == _this.nameEn) &&
+            (identical(other.latitude, _this.latitude) ||
+                other.latitude == _this.latitude) &&
+            (identical(other.longitude, _this.longitude) ||
+                other.longitude == _this.longitude) &&
+            (identical(other.line, _this.line) || other.line == _this.line) &&
+            (identical(other.sequence, _this.sequence) ||
+                other.sequence == _this.sequence) &&
+            (identical(other.address, _this.address) ||
+                other.address == _this.address) &&
+            (identical(other.transfer, _this.transfer) ||
+                other.transfer == _this.transfer));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as MetroStation;
+    return Object.hash(
+        runtimeType,
+        _this.id,
+        _this.name,
+        _this.nameEn,
+        _this.latitude,
+        _this.longitude,
+        _this.line,
+        _this.sequence,
+        _this.address,
+        _this.transfer);
+  }
+
+  @override
+  String toString() {
+    final _this = this as MetroStation;
+    return 'MetroStation(id: ${_this.id}, name: ${_this.name}, nameEn: ${_this.nameEn}, latitude: ${_this.latitude}, longitude: ${_this.longitude}, line: ${_this.line}, sequence: ${_this.sequence}, address: ${_this.address}, transfer: ${_this.transfer})';
   }
 }
 
 /// @nodoc
-abstract class _$$MetroStationImplCopyWith<$Res>
-    implements $MetroStationCopyWith<$Res> {
-  factory _$$MetroStationImplCopyWith(
-          _$MetroStationImpl value, $Res Function(_$MetroStationImpl) then) =
-      __$$MetroStationImplCopyWithImpl<$Res>;
-  @override
+abstract mixin class $MetroStationCopyWith<$Res> {
+  factory $MetroStationCopyWith(
+          MetroStation value, $Res Function(MetroStation) _then) =
+      _$MetroStationCopyWithImpl;
   @useResult
   $Res call(
       {String id,
@@ -2855,13 +4821,14 @@ abstract class _$$MetroStationImplCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$MetroStationImplCopyWithImpl<$Res>
-    extends _$MetroStationCopyWithImpl<$Res, _$MetroStationImpl>
-    implements _$$MetroStationImplCopyWith<$Res> {
-  __$$MetroStationImplCopyWithImpl(
-      _$MetroStationImpl _value, $Res Function(_$MetroStationImpl) _then)
-      : super(_value, _then);
+class _$MetroStationCopyWithImpl<$Res> implements $MetroStationCopyWith<$Res> {
+  _$MetroStationCopyWithImpl(this._self, this._then);
 
+  final MetroStation _self;
+  final $Res Function(MetroStation) _then;
+
+  /// Create a copy of MetroStation
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -2875,51 +4842,265 @@ class __$$MetroStationImplCopyWithImpl<$Res>
     Object? address = freezed,
     Object? transfer = freezed,
   }) {
-    return _then(_$MetroStationImpl(
+    return _then(MetroStation(
       id: null == id
-          ? _value.id
+          ? _self.id
           : id // ignore: cast_nullable_to_non_nullable
               as String,
       name: null == name
-          ? _value.name
+          ? _self.name
           : name // ignore: cast_nullable_to_non_nullable
               as String,
       nameEn: null == nameEn
-          ? _value.nameEn
+          ? _self.nameEn
           : nameEn // ignore: cast_nullable_to_non_nullable
               as String,
       latitude: null == latitude
-          ? _value.latitude
+          ? _self.latitude
           : latitude // ignore: cast_nullable_to_non_nullable
               as double,
       longitude: null == longitude
-          ? _value.longitude
+          ? _self.longitude
           : longitude // ignore: cast_nullable_to_non_nullable
               as double,
       line: null == line
-          ? _value.line
+          ? _self.line
           : line // ignore: cast_nullable_to_non_nullable
               as String,
       sequence: null == sequence
-          ? _value.sequence
+          ? _self.sequence
           : sequence // ignore: cast_nullable_to_non_nullable
               as int,
       address: freezed == address
-          ? _value.address
+          ? _self.address
           : address // ignore: cast_nullable_to_non_nullable
               as String?,
       transfer: freezed == transfer
-          ? _value.transfer
+          ? _self.transfer
           : transfer // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }
 }
 
+/// Adds pattern-matching-related methods to [MetroStation].
+extension MetroStationPatterns on MetroStation {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_MetroStation value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _MetroStation() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_MetroStation value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _MetroStation():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_MetroStation value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _MetroStation() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            String id,
+            String name,
+            String nameEn,
+            double latitude,
+            double longitude,
+            String line,
+            int sequence,
+            String? address,
+            String? transfer)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _MetroStation() when $default != null:
+        return $default(
+            _that.id,
+            _that.name,
+            _that.nameEn,
+            _that.latitude,
+            _that.longitude,
+            _that.line,
+            _that.sequence,
+            _that.address,
+            _that.transfer);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            String id,
+            String name,
+            String nameEn,
+            double latitude,
+            double longitude,
+            String line,
+            int sequence,
+            String? address,
+            String? transfer)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _MetroStation():
+        return $default(
+            _that.id,
+            _that.name,
+            _that.nameEn,
+            _that.latitude,
+            _that.longitude,
+            _that.line,
+            _that.sequence,
+            _that.address,
+            _that.transfer);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            String id,
+            String name,
+            String nameEn,
+            double latitude,
+            double longitude,
+            String line,
+            int sequence,
+            String? address,
+            String? transfer)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _MetroStation() when $default != null:
+        return $default(
+            _that.id,
+            _that.name,
+            _that.nameEn,
+            _that.latitude,
+            _that.longitude,
+            _that.line,
+            _that.sequence,
+            _that.address,
+            _that.transfer);
+      case _:
+        return null;
+    }
+  }
+}
+
 /// @nodoc
 @JsonSerializable()
-class _$MetroStationImpl implements _MetroStation {
-  const _$MetroStationImpl(
+class _MetroStation implements MetroStation {
+  const _MetroStation(
       {required this.id,
       required this.name,
       required this.nameEn,
@@ -2929,9 +5110,8 @@ class _$MetroStationImpl implements _MetroStation {
       required this.sequence,
       this.address,
       this.transfer});
-
-  factory _$MetroStationImpl.fromJson(Map<String, dynamic> json) =>
-      _$$MetroStationImplFromJson(json);
+  factory _MetroStation.fromJson(Map<String, dynamic> json) =>
+      _$MetroStationFromJson(json);
 
   @override
   final String id;
@@ -2945,7 +5125,6 @@ class _$MetroStationImpl implements _MetroStation {
   final double longitude;
   @override
   final String line;
-// 'red', 'orange'
   @override
   final int sequence;
   @override
@@ -2953,16 +5132,26 @@ class _$MetroStationImpl implements _MetroStation {
   @override
   final String? transfer;
 
+  /// Create a copy of MetroStation
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'MetroStation(id: $id, name: $name, nameEn: $nameEn, latitude: $latitude, longitude: $longitude, line: $line, sequence: $sequence, address: $address, transfer: $transfer)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$MetroStationCopyWith<_MetroStation> get copyWith =>
+      __$MetroStationCopyWithImpl<_MetroStation>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$MetroStationToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$MetroStationImpl &&
+            other is _MetroStation &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.nameEn, nameEn) || other.nameEn == nameEn) &&
@@ -2978,268 +5167,494 @@ class _$MetroStationImpl implements _MetroStation {
                 other.transfer == transfer));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, id, name, nameEn, latitude,
-      longitude, line, sequence, address, transfer);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$MetroStationImplCopyWith<_$MetroStationImpl> get copyWith =>
-      __$$MetroStationImplCopyWithImpl<_$MetroStationImpl>(this, _$identity);
+  int get hashCode {
+    return Object.hash(runtimeType, id, name, nameEn, latitude, longitude, line,
+        sequence, address, transfer);
+  }
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$$MetroStationImplToJson(
-      this,
-    );
+  String toString() {
+    return 'MetroStation(id: $id, name: $name, nameEn: $nameEn, latitude: $latitude, longitude: $longitude, line: $line, sequence: $sequence, address: $address, transfer: $transfer)';
   }
 }
 
-abstract class _MetroStation implements MetroStation {
-  const factory _MetroStation(
-      {required final String id,
-      required final String name,
-      required final String nameEn,
-      required final double latitude,
-      required final double longitude,
-      required final String line,
-      required final int sequence,
-      final String? address,
-      final String? transfer}) = _$MetroStationImpl;
-
-  factory _MetroStation.fromJson(Map<String, dynamic> json) =
-      _$MetroStationImpl.fromJson;
-
-  @override
-  String get id;
-  @override
-  String get name;
-  @override
-  String get nameEn;
-  @override
-  double get latitude;
-  @override
-  double get longitude;
-  @override
-  String get line;
-  @override // 'red', 'orange'
-  int get sequence;
-  @override
-  String? get address;
-  @override
-  String? get transfer;
-  @override
-  @JsonKey(ignore: true)
-  _$$MetroStationImplCopyWith<_$MetroStationImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-MetroRealtime _$MetroRealtimeFromJson(Map<String, dynamic> json) {
-  return _MetroRealtime.fromJson(json);
-}
-
 /// @nodoc
-mixin _$MetroRealtime {
-  String get lineId =>
-      throw _privateConstructorUsedError; // 'R', 'O', 'RK', 'OT'
-  String get lineName => throw _privateConstructorUsedError;
-  String get stationId => throw _privateConstructorUsedError;
-  String get stationName => throw _privateConstructorUsedError;
-  String get tripHeadSign => throw _privateConstructorUsedError; // 往程方向
-  String get destinationStationId => throw _privateConstructorUsedError;
-  String get destinationStationName => throw _privateConstructorUsedError;
-  int get estimateTime => throw _privateConstructorUsedError; // 秒
-  int get serviceStatus => throw _privateConstructorUsedError; // 0: 正常, 其他: 異常
-  String? get srcUpdateTime => throw _privateConstructorUsedError;
-
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $MetroRealtimeCopyWith<MetroRealtime> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $MetroRealtimeCopyWith<$Res> {
-  factory $MetroRealtimeCopyWith(
-          MetroRealtime value, $Res Function(MetroRealtime) then) =
-      _$MetroRealtimeCopyWithImpl<$Res, MetroRealtime>;
+abstract mixin class _$MetroStationCopyWith<$Res>
+    implements $MetroStationCopyWith<$Res> {
+  factory _$MetroStationCopyWith(
+          _MetroStation value, $Res Function(_MetroStation) _then) =
+      __$MetroStationCopyWithImpl;
+  @override
   @useResult
   $Res call(
-      {String lineId,
-      String lineName,
-      String stationId,
-      String stationName,
-      String tripHeadSign,
-      String destinationStationId,
-      String destinationStationName,
-      int estimateTime,
-      int serviceStatus,
-      String? srcUpdateTime});
+      {String id,
+      String name,
+      String nameEn,
+      double latitude,
+      double longitude,
+      String line,
+      int sequence,
+      String? address,
+      String? transfer});
 }
 
 /// @nodoc
-class _$MetroRealtimeCopyWithImpl<$Res, $Val extends MetroRealtime>
-    implements $MetroRealtimeCopyWith<$Res> {
-  _$MetroRealtimeCopyWithImpl(this._value, this._then);
+class __$MetroStationCopyWithImpl<$Res>
+    implements _$MetroStationCopyWith<$Res> {
+  __$MetroStationCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final _MetroStation _self;
+  final $Res Function(_MetroStation) _then;
 
-  @pragma('vm:prefer-inline')
+  /// Create a copy of MetroStation
+  /// with the given fields replaced by the non-null parameter values.
   @override
+  @pragma('vm:prefer-inline')
   $Res call({
-    Object? lineId = null,
-    Object? lineName = null,
-    Object? stationId = null,
-    Object? stationName = null,
-    Object? tripHeadSign = null,
-    Object? destinationStationId = null,
-    Object? destinationStationName = null,
-    Object? estimateTime = null,
-    Object? serviceStatus = null,
-    Object? srcUpdateTime = freezed,
+    Object? id = null,
+    Object? name = null,
+    Object? nameEn = null,
+    Object? latitude = null,
+    Object? longitude = null,
+    Object? line = null,
+    Object? sequence = null,
+    Object? address = freezed,
+    Object? transfer = freezed,
   }) {
-    return _then(_value.copyWith(
-      lineId: null == lineId
-          ? _value.lineId
-          : lineId // ignore: cast_nullable_to_non_nullable
+    return _then(_MetroStation(
+      id: null == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
               as String,
-      lineName: null == lineName
-          ? _value.lineName
-          : lineName // ignore: cast_nullable_to_non_nullable
+      name: null == name
+          ? _self.name
+          : name // ignore: cast_nullable_to_non_nullable
               as String,
-      stationId: null == stationId
-          ? _value.stationId
-          : stationId // ignore: cast_nullable_to_non_nullable
+      nameEn: null == nameEn
+          ? _self.nameEn
+          : nameEn // ignore: cast_nullable_to_non_nullable
               as String,
-      stationName: null == stationName
-          ? _value.stationName
-          : stationName // ignore: cast_nullable_to_non_nullable
+      latitude: null == latitude
+          ? _self.latitude
+          : latitude // ignore: cast_nullable_to_non_nullable
+              as double,
+      longitude: null == longitude
+          ? _self.longitude
+          : longitude // ignore: cast_nullable_to_non_nullable
+              as double,
+      line: null == line
+          ? _self.line
+          : line // ignore: cast_nullable_to_non_nullable
               as String,
-      tripHeadSign: null == tripHeadSign
-          ? _value.tripHeadSign
-          : tripHeadSign // ignore: cast_nullable_to_non_nullable
-              as String,
-      destinationStationId: null == destinationStationId
-          ? _value.destinationStationId
-          : destinationStationId // ignore: cast_nullable_to_non_nullable
-              as String,
-      destinationStationName: null == destinationStationName
-          ? _value.destinationStationName
-          : destinationStationName // ignore: cast_nullable_to_non_nullable
-              as String,
-      estimateTime: null == estimateTime
-          ? _value.estimateTime
-          : estimateTime // ignore: cast_nullable_to_non_nullable
+      sequence: null == sequence
+          ? _self.sequence
+          : sequence // ignore: cast_nullable_to_non_nullable
               as int,
-      serviceStatus: null == serviceStatus
-          ? _value.serviceStatus
-          : serviceStatus // ignore: cast_nullable_to_non_nullable
-              as int,
-      srcUpdateTime: freezed == srcUpdateTime
-          ? _value.srcUpdateTime
-          : srcUpdateTime // ignore: cast_nullable_to_non_nullable
+      address: freezed == address
+          ? _self.address
+          : address // ignore: cast_nullable_to_non_nullable
               as String?,
-    ) as $Val);
-  }
-}
-
-/// @nodoc
-abstract class _$$MetroRealtimeImplCopyWith<$Res>
-    implements $MetroRealtimeCopyWith<$Res> {
-  factory _$$MetroRealtimeImplCopyWith(
-          _$MetroRealtimeImpl value, $Res Function(_$MetroRealtimeImpl) then) =
-      __$$MetroRealtimeImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call(
-      {String lineId,
-      String lineName,
-      String stationId,
-      String stationName,
-      String tripHeadSign,
-      String destinationStationId,
-      String destinationStationName,
-      int estimateTime,
-      int serviceStatus,
-      String? srcUpdateTime});
-}
-
-/// @nodoc
-class __$$MetroRealtimeImplCopyWithImpl<$Res>
-    extends _$MetroRealtimeCopyWithImpl<$Res, _$MetroRealtimeImpl>
-    implements _$$MetroRealtimeImplCopyWith<$Res> {
-  __$$MetroRealtimeImplCopyWithImpl(
-      _$MetroRealtimeImpl _value, $Res Function(_$MetroRealtimeImpl) _then)
-      : super(_value, _then);
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? lineId = null,
-    Object? lineName = null,
-    Object? stationId = null,
-    Object? stationName = null,
-    Object? tripHeadSign = null,
-    Object? destinationStationId = null,
-    Object? destinationStationName = null,
-    Object? estimateTime = null,
-    Object? serviceStatus = null,
-    Object? srcUpdateTime = freezed,
-  }) {
-    return _then(_$MetroRealtimeImpl(
-      lineId: null == lineId
-          ? _value.lineId
-          : lineId // ignore: cast_nullable_to_non_nullable
-              as String,
-      lineName: null == lineName
-          ? _value.lineName
-          : lineName // ignore: cast_nullable_to_non_nullable
-              as String,
-      stationId: null == stationId
-          ? _value.stationId
-          : stationId // ignore: cast_nullable_to_non_nullable
-              as String,
-      stationName: null == stationName
-          ? _value.stationName
-          : stationName // ignore: cast_nullable_to_non_nullable
-              as String,
-      tripHeadSign: null == tripHeadSign
-          ? _value.tripHeadSign
-          : tripHeadSign // ignore: cast_nullable_to_non_nullable
-              as String,
-      destinationStationId: null == destinationStationId
-          ? _value.destinationStationId
-          : destinationStationId // ignore: cast_nullable_to_non_nullable
-              as String,
-      destinationStationName: null == destinationStationName
-          ? _value.destinationStationName
-          : destinationStationName // ignore: cast_nullable_to_non_nullable
-              as String,
-      estimateTime: null == estimateTime
-          ? _value.estimateTime
-          : estimateTime // ignore: cast_nullable_to_non_nullable
-              as int,
-      serviceStatus: null == serviceStatus
-          ? _value.serviceStatus
-          : serviceStatus // ignore: cast_nullable_to_non_nullable
-              as int,
-      srcUpdateTime: freezed == srcUpdateTime
-          ? _value.srcUpdateTime
-          : srcUpdateTime // ignore: cast_nullable_to_non_nullable
+      transfer: freezed == transfer
+          ? _self.transfer
+          : transfer // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }
 }
 
 /// @nodoc
+mixin _$MetroRealtime {
+  String get lineId;
+  String get lineName;
+  String get stationId;
+  String get stationName;
+  String get tripHeadSign;
+  String get destinationStationId;
+  String get destinationStationName;
+  int get estimateTime;
+  int get serviceStatus;
+  String? get srcUpdateTime;
+
+  /// Create a copy of MetroRealtime
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $MetroRealtimeCopyWith<MetroRealtime> get copyWith =>
+      _$MetroRealtimeCopyWithImpl<MetroRealtime>(
+          this as MetroRealtime, _$identity);
+
+  /// Serializes this MetroRealtime to a JSON map.
+  Map<String, dynamic> toJson();
+
+  @override
+  bool operator ==(Object other) {
+    final _this = this as MetroRealtime;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is MetroRealtime &&
+            (identical(other.lineId, _this.lineId) ||
+                other.lineId == _this.lineId) &&
+            (identical(other.lineName, _this.lineName) ||
+                other.lineName == _this.lineName) &&
+            (identical(other.stationId, _this.stationId) ||
+                other.stationId == _this.stationId) &&
+            (identical(other.stationName, _this.stationName) ||
+                other.stationName == _this.stationName) &&
+            (identical(other.tripHeadSign, _this.tripHeadSign) ||
+                other.tripHeadSign == _this.tripHeadSign) &&
+            (identical(
+                    other.destinationStationId, _this.destinationStationId) ||
+                other.destinationStationId == _this.destinationStationId) &&
+            (identical(other.destinationStationName,
+                    _this.destinationStationName) ||
+                other.destinationStationName == _this.destinationStationName) &&
+            (identical(other.estimateTime, _this.estimateTime) ||
+                other.estimateTime == _this.estimateTime) &&
+            (identical(other.serviceStatus, _this.serviceStatus) ||
+                other.serviceStatus == _this.serviceStatus) &&
+            (identical(other.srcUpdateTime, _this.srcUpdateTime) ||
+                other.srcUpdateTime == _this.srcUpdateTime));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as MetroRealtime;
+    return Object.hash(
+        runtimeType,
+        _this.lineId,
+        _this.lineName,
+        _this.stationId,
+        _this.stationName,
+        _this.tripHeadSign,
+        _this.destinationStationId,
+        _this.destinationStationName,
+        _this.estimateTime,
+        _this.serviceStatus,
+        _this.srcUpdateTime);
+  }
+
+  @override
+  String toString() {
+    final _this = this as MetroRealtime;
+    return 'MetroRealtime(lineId: ${_this.lineId}, lineName: ${_this.lineName}, stationId: ${_this.stationId}, stationName: ${_this.stationName}, tripHeadSign: ${_this.tripHeadSign}, destinationStationId: ${_this.destinationStationId}, destinationStationName: ${_this.destinationStationName}, estimateTime: ${_this.estimateTime}, serviceStatus: ${_this.serviceStatus}, srcUpdateTime: ${_this.srcUpdateTime})';
+  }
+}
+
+/// @nodoc
+abstract mixin class $MetroRealtimeCopyWith<$Res> {
+  factory $MetroRealtimeCopyWith(
+          MetroRealtime value, $Res Function(MetroRealtime) _then) =
+      _$MetroRealtimeCopyWithImpl;
+  @useResult
+  $Res call(
+      {String lineId,
+      String lineName,
+      String stationId,
+      String stationName,
+      String tripHeadSign,
+      String destinationStationId,
+      String destinationStationName,
+      int estimateTime,
+      int serviceStatus,
+      String? srcUpdateTime});
+}
+
+/// @nodoc
+class _$MetroRealtimeCopyWithImpl<$Res>
+    implements $MetroRealtimeCopyWith<$Res> {
+  _$MetroRealtimeCopyWithImpl(this._self, this._then);
+
+  final MetroRealtime _self;
+  final $Res Function(MetroRealtime) _then;
+
+  /// Create a copy of MetroRealtime
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? lineId = null,
+    Object? lineName = null,
+    Object? stationId = null,
+    Object? stationName = null,
+    Object? tripHeadSign = null,
+    Object? destinationStationId = null,
+    Object? destinationStationName = null,
+    Object? estimateTime = null,
+    Object? serviceStatus = null,
+    Object? srcUpdateTime = freezed,
+  }) {
+    return _then(MetroRealtime(
+      lineId: null == lineId
+          ? _self.lineId
+          : lineId // ignore: cast_nullable_to_non_nullable
+              as String,
+      lineName: null == lineName
+          ? _self.lineName
+          : lineName // ignore: cast_nullable_to_non_nullable
+              as String,
+      stationId: null == stationId
+          ? _self.stationId
+          : stationId // ignore: cast_nullable_to_non_nullable
+              as String,
+      stationName: null == stationName
+          ? _self.stationName
+          : stationName // ignore: cast_nullable_to_non_nullable
+              as String,
+      tripHeadSign: null == tripHeadSign
+          ? _self.tripHeadSign
+          : tripHeadSign // ignore: cast_nullable_to_non_nullable
+              as String,
+      destinationStationId: null == destinationStationId
+          ? _self.destinationStationId
+          : destinationStationId // ignore: cast_nullable_to_non_nullable
+              as String,
+      destinationStationName: null == destinationStationName
+          ? _self.destinationStationName
+          : destinationStationName // ignore: cast_nullable_to_non_nullable
+              as String,
+      estimateTime: null == estimateTime
+          ? _self.estimateTime
+          : estimateTime // ignore: cast_nullable_to_non_nullable
+              as int,
+      serviceStatus: null == serviceStatus
+          ? _self.serviceStatus
+          : serviceStatus // ignore: cast_nullable_to_non_nullable
+              as int,
+      srcUpdateTime: freezed == srcUpdateTime
+          ? _self.srcUpdateTime
+          : srcUpdateTime // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
+}
+
+/// Adds pattern-matching-related methods to [MetroRealtime].
+extension MetroRealtimePatterns on MetroRealtime {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_MetroRealtime value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _MetroRealtime() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_MetroRealtime value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _MetroRealtime():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_MetroRealtime value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _MetroRealtime() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            String lineId,
+            String lineName,
+            String stationId,
+            String stationName,
+            String tripHeadSign,
+            String destinationStationId,
+            String destinationStationName,
+            int estimateTime,
+            int serviceStatus,
+            String? srcUpdateTime)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _MetroRealtime() when $default != null:
+        return $default(
+            _that.lineId,
+            _that.lineName,
+            _that.stationId,
+            _that.stationName,
+            _that.tripHeadSign,
+            _that.destinationStationId,
+            _that.destinationStationName,
+            _that.estimateTime,
+            _that.serviceStatus,
+            _that.srcUpdateTime);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            String lineId,
+            String lineName,
+            String stationId,
+            String stationName,
+            String tripHeadSign,
+            String destinationStationId,
+            String destinationStationName,
+            int estimateTime,
+            int serviceStatus,
+            String? srcUpdateTime)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _MetroRealtime():
+        return $default(
+            _that.lineId,
+            _that.lineName,
+            _that.stationId,
+            _that.stationName,
+            _that.tripHeadSign,
+            _that.destinationStationId,
+            _that.destinationStationName,
+            _that.estimateTime,
+            _that.serviceStatus,
+            _that.srcUpdateTime);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            String lineId,
+            String lineName,
+            String stationId,
+            String stationName,
+            String tripHeadSign,
+            String destinationStationId,
+            String destinationStationName,
+            int estimateTime,
+            int serviceStatus,
+            String? srcUpdateTime)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _MetroRealtime() when $default != null:
+        return $default(
+            _that.lineId,
+            _that.lineName,
+            _that.stationId,
+            _that.stationName,
+            _that.tripHeadSign,
+            _that.destinationStationId,
+            _that.destinationStationName,
+            _that.estimateTime,
+            _that.serviceStatus,
+            _that.srcUpdateTime);
+      case _:
+        return null;
+    }
+  }
+}
+
+/// @nodoc
 @JsonSerializable()
-class _$MetroRealtimeImpl implements _MetroRealtime {
-  const _$MetroRealtimeImpl(
+class _MetroRealtime implements MetroRealtime {
+  const _MetroRealtime(
       {required this.lineId,
       required this.lineName,
       required this.stationId,
@@ -3250,13 +5665,11 @@ class _$MetroRealtimeImpl implements _MetroRealtime {
       required this.estimateTime,
       required this.serviceStatus,
       this.srcUpdateTime});
-
-  factory _$MetroRealtimeImpl.fromJson(Map<String, dynamic> json) =>
-      _$$MetroRealtimeImplFromJson(json);
+  factory _MetroRealtime.fromJson(Map<String, dynamic> json) =>
+      _$MetroRealtimeFromJson(json);
 
   @override
   final String lineId;
-// 'R', 'O', 'RK', 'OT'
   @override
   final String lineName;
   @override
@@ -3265,30 +5678,37 @@ class _$MetroRealtimeImpl implements _MetroRealtime {
   final String stationName;
   @override
   final String tripHeadSign;
-// 往程方向
   @override
   final String destinationStationId;
   @override
   final String destinationStationName;
   @override
   final int estimateTime;
-// 秒
   @override
   final int serviceStatus;
-// 0: 正常, 其他: 異常
   @override
   final String? srcUpdateTime;
 
+  /// Create a copy of MetroRealtime
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'MetroRealtime(lineId: $lineId, lineName: $lineName, stationId: $stationId, stationName: $stationName, tripHeadSign: $tripHeadSign, destinationStationId: $destinationStationId, destinationStationName: $destinationStationName, estimateTime: $estimateTime, serviceStatus: $serviceStatus, srcUpdateTime: $srcUpdateTime)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$MetroRealtimeCopyWith<_MetroRealtime> get copyWith =>
+      __$MetroRealtimeCopyWithImpl<_MetroRealtime>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$MetroRealtimeToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$MetroRealtimeImpl &&
+            other is _MetroRealtime &&
             (identical(other.lineId, lineId) || other.lineId == lineId) &&
             (identical(other.lineName, lineName) ||
                 other.lineName == lineName) &&
@@ -3310,241 +5730,413 @@ class _$MetroRealtimeImpl implements _MetroRealtime {
                 other.srcUpdateTime == srcUpdateTime));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      lineId,
-      lineName,
-      stationId,
-      stationName,
-      tripHeadSign,
-      destinationStationId,
-      destinationStationName,
-      estimateTime,
-      serviceStatus,
-      srcUpdateTime);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$MetroRealtimeImplCopyWith<_$MetroRealtimeImpl> get copyWith =>
-      __$$MetroRealtimeImplCopyWithImpl<_$MetroRealtimeImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$MetroRealtimeImplToJson(
-      this,
-    );
+  int get hashCode {
+    return Object.hash(
+        runtimeType,
+        lineId,
+        lineName,
+        stationId,
+        stationName,
+        tripHeadSign,
+        destinationStationId,
+        destinationStationName,
+        estimateTime,
+        serviceStatus,
+        srcUpdateTime);
   }
-}
-
-abstract class _MetroRealtime implements MetroRealtime {
-  const factory _MetroRealtime(
-      {required final String lineId,
-      required final String lineName,
-      required final String stationId,
-      required final String stationName,
-      required final String tripHeadSign,
-      required final String destinationStationId,
-      required final String destinationStationName,
-      required final int estimateTime,
-      required final int serviceStatus,
-      final String? srcUpdateTime}) = _$MetroRealtimeImpl;
-
-  factory _MetroRealtime.fromJson(Map<String, dynamic> json) =
-      _$MetroRealtimeImpl.fromJson;
 
   @override
-  String get lineId;
-  @override // 'R', 'O', 'RK', 'OT'
-  String get lineName;
-  @override
-  String get stationId;
-  @override
-  String get stationName;
-  @override
-  String get tripHeadSign;
-  @override // 往程方向
-  String get destinationStationId;
-  @override
-  String get destinationStationName;
-  @override
-  int get estimateTime;
-  @override // 秒
-  int get serviceStatus;
-  @override // 0: 正常, 其他: 異常
-  String? get srcUpdateTime;
-  @override
-  @JsonKey(ignore: true)
-  _$$MetroRealtimeImplCopyWith<_$MetroRealtimeImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-LRTStation _$LRTStationFromJson(Map<String, dynamic> json) {
-  return _LRTStation.fromJson(json);
-}
-
-/// @nodoc
-mixin _$LRTStation {
-  String get id => throw _privateConstructorUsedError;
-  String get name => throw _privateConstructorUsedError;
-  String get nameEn => throw _privateConstructorUsedError;
-  double get latitude => throw _privateConstructorUsedError;
-  double get longitude => throw _privateConstructorUsedError;
-  int get sequence => throw _privateConstructorUsedError;
-  String? get address => throw _privateConstructorUsedError;
-
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $LRTStationCopyWith<LRTStation> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $LRTStationCopyWith<$Res> {
-  factory $LRTStationCopyWith(
-          LRTStation value, $Res Function(LRTStation) then) =
-      _$LRTStationCopyWithImpl<$Res, LRTStation>;
-  @useResult
-  $Res call(
-      {String id,
-      String name,
-      String nameEn,
-      double latitude,
-      double longitude,
-      int sequence,
-      String? address});
-}
-
-/// @nodoc
-class _$LRTStationCopyWithImpl<$Res, $Val extends LRTStation>
-    implements $LRTStationCopyWith<$Res> {
-  _$LRTStationCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = null,
-    Object? name = null,
-    Object? nameEn = null,
-    Object? latitude = null,
-    Object? longitude = null,
-    Object? sequence = null,
-    Object? address = freezed,
-  }) {
-    return _then(_value.copyWith(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      name: null == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
-              as String,
-      nameEn: null == nameEn
-          ? _value.nameEn
-          : nameEn // ignore: cast_nullable_to_non_nullable
-              as String,
-      latitude: null == latitude
-          ? _value.latitude
-          : latitude // ignore: cast_nullable_to_non_nullable
-              as double,
-      longitude: null == longitude
-          ? _value.longitude
-          : longitude // ignore: cast_nullable_to_non_nullable
-              as double,
-      sequence: null == sequence
-          ? _value.sequence
-          : sequence // ignore: cast_nullable_to_non_nullable
-              as int,
-      address: freezed == address
-          ? _value.address
-          : address // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
+  String toString() {
+    return 'MetroRealtime(lineId: $lineId, lineName: $lineName, stationId: $stationId, stationName: $stationName, tripHeadSign: $tripHeadSign, destinationStationId: $destinationStationId, destinationStationName: $destinationStationName, estimateTime: $estimateTime, serviceStatus: $serviceStatus, srcUpdateTime: $srcUpdateTime)';
   }
 }
 
 /// @nodoc
-abstract class _$$LRTStationImplCopyWith<$Res>
-    implements $LRTStationCopyWith<$Res> {
-  factory _$$LRTStationImplCopyWith(
-          _$LRTStationImpl value, $Res Function(_$LRTStationImpl) then) =
-      __$$LRTStationImplCopyWithImpl<$Res>;
+abstract mixin class _$MetroRealtimeCopyWith<$Res>
+    implements $MetroRealtimeCopyWith<$Res> {
+  factory _$MetroRealtimeCopyWith(
+          _MetroRealtime value, $Res Function(_MetroRealtime) _then) =
+      __$MetroRealtimeCopyWithImpl;
   @override
   @useResult
   $Res call(
-      {String id,
-      String name,
-      String nameEn,
-      double latitude,
-      double longitude,
-      int sequence,
-      String? address});
+      {String lineId,
+      String lineName,
+      String stationId,
+      String stationName,
+      String tripHeadSign,
+      String destinationStationId,
+      String destinationStationName,
+      int estimateTime,
+      int serviceStatus,
+      String? srcUpdateTime});
 }
 
 /// @nodoc
-class __$$LRTStationImplCopyWithImpl<$Res>
-    extends _$LRTStationCopyWithImpl<$Res, _$LRTStationImpl>
-    implements _$$LRTStationImplCopyWith<$Res> {
-  __$$LRTStationImplCopyWithImpl(
-      _$LRTStationImpl _value, $Res Function(_$LRTStationImpl) _then)
-      : super(_value, _then);
+class __$MetroRealtimeCopyWithImpl<$Res>
+    implements _$MetroRealtimeCopyWith<$Res> {
+  __$MetroRealtimeCopyWithImpl(this._self, this._then);
 
-  @pragma('vm:prefer-inline')
+  final _MetroRealtime _self;
+  final $Res Function(_MetroRealtime) _then;
+
+  /// Create a copy of MetroRealtime
+  /// with the given fields replaced by the non-null parameter values.
   @override
+  @pragma('vm:prefer-inline')
   $Res call({
-    Object? id = null,
-    Object? name = null,
-    Object? nameEn = null,
-    Object? latitude = null,
-    Object? longitude = null,
-    Object? sequence = null,
-    Object? address = freezed,
+    Object? lineId = null,
+    Object? lineName = null,
+    Object? stationId = null,
+    Object? stationName = null,
+    Object? tripHeadSign = null,
+    Object? destinationStationId = null,
+    Object? destinationStationName = null,
+    Object? estimateTime = null,
+    Object? serviceStatus = null,
+    Object? srcUpdateTime = freezed,
   }) {
-    return _then(_$LRTStationImpl(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
+    return _then(_MetroRealtime(
+      lineId: null == lineId
+          ? _self.lineId
+          : lineId // ignore: cast_nullable_to_non_nullable
               as String,
-      name: null == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
+      lineName: null == lineName
+          ? _self.lineName
+          : lineName // ignore: cast_nullable_to_non_nullable
               as String,
-      nameEn: null == nameEn
-          ? _value.nameEn
-          : nameEn // ignore: cast_nullable_to_non_nullable
+      stationId: null == stationId
+          ? _self.stationId
+          : stationId // ignore: cast_nullable_to_non_nullable
               as String,
-      latitude: null == latitude
-          ? _value.latitude
-          : latitude // ignore: cast_nullable_to_non_nullable
-              as double,
-      longitude: null == longitude
-          ? _value.longitude
-          : longitude // ignore: cast_nullable_to_non_nullable
-              as double,
-      sequence: null == sequence
-          ? _value.sequence
-          : sequence // ignore: cast_nullable_to_non_nullable
+      stationName: null == stationName
+          ? _self.stationName
+          : stationName // ignore: cast_nullable_to_non_nullable
+              as String,
+      tripHeadSign: null == tripHeadSign
+          ? _self.tripHeadSign
+          : tripHeadSign // ignore: cast_nullable_to_non_nullable
+              as String,
+      destinationStationId: null == destinationStationId
+          ? _self.destinationStationId
+          : destinationStationId // ignore: cast_nullable_to_non_nullable
+              as String,
+      destinationStationName: null == destinationStationName
+          ? _self.destinationStationName
+          : destinationStationName // ignore: cast_nullable_to_non_nullable
+              as String,
+      estimateTime: null == estimateTime
+          ? _self.estimateTime
+          : estimateTime // ignore: cast_nullable_to_non_nullable
               as int,
-      address: freezed == address
-          ? _value.address
-          : address // ignore: cast_nullable_to_non_nullable
+      serviceStatus: null == serviceStatus
+          ? _self.serviceStatus
+          : serviceStatus // ignore: cast_nullable_to_non_nullable
+              as int,
+      srcUpdateTime: freezed == srcUpdateTime
+          ? _self.srcUpdateTime
+          : srcUpdateTime // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }
 }
 
 /// @nodoc
+mixin _$LRTStation {
+  String get id;
+  String get name;
+  String get nameEn;
+  double get latitude;
+  double get longitude;
+  int get sequence;
+  String? get address;
+
+  /// Create a copy of LRTStation
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $LRTStationCopyWith<LRTStation> get copyWith =>
+      _$LRTStationCopyWithImpl<LRTStation>(this as LRTStation, _$identity);
+
+  /// Serializes this LRTStation to a JSON map.
+  Map<String, dynamic> toJson();
+
+  @override
+  bool operator ==(Object other) {
+    final _this = this as LRTStation;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is LRTStation &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            (identical(other.name, _this.name) || other.name == _this.name) &&
+            (identical(other.nameEn, _this.nameEn) ||
+                other.nameEn == _this.nameEn) &&
+            (identical(other.latitude, _this.latitude) ||
+                other.latitude == _this.latitude) &&
+            (identical(other.longitude, _this.longitude) ||
+                other.longitude == _this.longitude) &&
+            (identical(other.sequence, _this.sequence) ||
+                other.sequence == _this.sequence) &&
+            (identical(other.address, _this.address) ||
+                other.address == _this.address));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode {
+    final _this = this as LRTStation;
+    return Object.hash(runtimeType, _this.id, _this.name, _this.nameEn,
+        _this.latitude, _this.longitude, _this.sequence, _this.address);
+  }
+
+  @override
+  String toString() {
+    final _this = this as LRTStation;
+    return 'LRTStation(id: ${_this.id}, name: ${_this.name}, nameEn: ${_this.nameEn}, latitude: ${_this.latitude}, longitude: ${_this.longitude}, sequence: ${_this.sequence}, address: ${_this.address})';
+  }
+}
+
+/// @nodoc
+abstract mixin class $LRTStationCopyWith<$Res> {
+  factory $LRTStationCopyWith(
+          LRTStation value, $Res Function(LRTStation) _then) =
+      _$LRTStationCopyWithImpl;
+  @useResult
+  $Res call(
+      {String id,
+      String name,
+      String nameEn,
+      double latitude,
+      double longitude,
+      int sequence,
+      String? address});
+}
+
+/// @nodoc
+class _$LRTStationCopyWithImpl<$Res> implements $LRTStationCopyWith<$Res> {
+  _$LRTStationCopyWithImpl(this._self, this._then);
+
+  final LRTStation _self;
+  final $Res Function(LRTStation) _then;
+
+  /// Create a copy of LRTStation
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? name = null,
+    Object? nameEn = null,
+    Object? latitude = null,
+    Object? longitude = null,
+    Object? sequence = null,
+    Object? address = freezed,
+  }) {
+    return _then(LRTStation(
+      id: null == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      name: null == name
+          ? _self.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String,
+      nameEn: null == nameEn
+          ? _self.nameEn
+          : nameEn // ignore: cast_nullable_to_non_nullable
+              as String,
+      latitude: null == latitude
+          ? _self.latitude
+          : latitude // ignore: cast_nullable_to_non_nullable
+              as double,
+      longitude: null == longitude
+          ? _self.longitude
+          : longitude // ignore: cast_nullable_to_non_nullable
+              as double,
+      sequence: null == sequence
+          ? _self.sequence
+          : sequence // ignore: cast_nullable_to_non_nullable
+              as int,
+      address: freezed == address
+          ? _self.address
+          : address // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
+}
+
+/// Adds pattern-matching-related methods to [LRTStation].
+extension LRTStationPatterns on LRTStation {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_LRTStation value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _LRTStation() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_LRTStation value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _LRTStation():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_LRTStation value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _LRTStation() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(String id, String name, String nameEn, double latitude,
+            double longitude, int sequence, String? address)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _LRTStation() when $default != null:
+        return $default(_that.id, _that.name, _that.nameEn, _that.latitude,
+            _that.longitude, _that.sequence, _that.address);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(String id, String name, String nameEn, double latitude,
+            double longitude, int sequence, String? address)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _LRTStation():
+        return $default(_that.id, _that.name, _that.nameEn, _that.latitude,
+            _that.longitude, _that.sequence, _that.address);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(String id, String name, String nameEn, double latitude,
+            double longitude, int sequence, String? address)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _LRTStation() when $default != null:
+        return $default(_that.id, _that.name, _that.nameEn, _that.latitude,
+            _that.longitude, _that.sequence, _that.address);
+      case _:
+        return null;
+    }
+  }
+}
+
+/// @nodoc
 @JsonSerializable()
-class _$LRTStationImpl implements _LRTStation {
-  const _$LRTStationImpl(
+class _LRTStation implements LRTStation {
+  const _LRTStation(
       {required this.id,
       required this.name,
       required this.nameEn,
@@ -3552,9 +6144,8 @@ class _$LRTStationImpl implements _LRTStation {
       required this.longitude,
       required this.sequence,
       this.address});
-
-  factory _$LRTStationImpl.fromJson(Map<String, dynamic> json) =>
-      _$$LRTStationImplFromJson(json);
+  factory _LRTStation.fromJson(Map<String, dynamic> json) =>
+      _$LRTStationFromJson(json);
 
   @override
   final String id;
@@ -3571,16 +6162,26 @@ class _$LRTStationImpl implements _LRTStation {
   @override
   final String? address;
 
+  /// Create a copy of LRTStation
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'LRTStation(id: $id, name: $name, nameEn: $nameEn, latitude: $latitude, longitude: $longitude, sequence: $sequence, address: $address)';
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$LRTStationCopyWith<_LRTStation> get copyWith =>
+      __$LRTStationCopyWithImpl<_LRTStation>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$LRTStationToJson(
+      this,
+    );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$LRTStationImpl &&
+            other is _LRTStation &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.nameEn, nameEn) || other.nameEn == nameEn) &&
@@ -3593,341 +6194,578 @@ class _$LRTStationImpl implements _LRTStation {
             (identical(other.address, address) || other.address == address));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType, id, name, nameEn, latitude, longitude, sequence, address);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$LRTStationImplCopyWith<_$LRTStationImpl> get copyWith =>
-      __$$LRTStationImplCopyWithImpl<_$LRTStationImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$LRTStationImplToJson(
-      this,
-    );
+  int get hashCode {
+    return Object.hash(
+        runtimeType, id, name, nameEn, latitude, longitude, sequence, address);
   }
-}
-
-abstract class _LRTStation implements LRTStation {
-  const factory _LRTStation(
-      {required final String id,
-      required final String name,
-      required final String nameEn,
-      required final double latitude,
-      required final double longitude,
-      required final int sequence,
-      final String? address}) = _$LRTStationImpl;
-
-  factory _LRTStation.fromJson(Map<String, dynamic> json) =
-      _$LRTStationImpl.fromJson;
 
   @override
-  String get id;
-  @override
-  String get name;
-  @override
-  String get nameEn;
-  @override
-  double get latitude;
-  @override
-  double get longitude;
-  @override
-  int get sequence;
-  @override
-  String? get address;
-  @override
-  @JsonKey(ignore: true)
-  _$$LRTStationImplCopyWith<_$LRTStationImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-mixin _$TransportState {
-  List<BusRoute> get busRoutes => throw _privateConstructorUsedError;
-  List<BusRealtime> get busRealtime => throw _privateConstructorUsedError;
-  List<BikeStation> get bikeStations => throw _privateConstructorUsedError;
-  List<TrafficInfo> get trafficInfos => throw _privateConstructorUsedError;
-  List<MetroStation> get metroStations => throw _privateConstructorUsedError;
-  List<MetroRealtime> get metroRealtime => throw _privateConstructorUsedError;
-  List<LRTStation> get lrtStations => throw _privateConstructorUsedError;
-  String? get selectedRouteId => throw _privateConstructorUsedError;
-  String? get selectedStopId => throw _privateConstructorUsedError;
-  bool get isLoadingRoutes => throw _privateConstructorUsedError;
-  bool get isLoadingRealtime => throw _privateConstructorUsedError;
-  bool get isLoadingBikes => throw _privateConstructorUsedError;
-  bool get isLoadingTraffic => throw _privateConstructorUsedError;
-  bool get isLoadingMetro => throw _privateConstructorUsedError;
-  bool get isLoadingLRT => throw _privateConstructorUsedError;
-  String? get error => throw _privateConstructorUsedError;
-
-  @JsonKey(ignore: true)
-  $TransportStateCopyWith<TransportState> get copyWith =>
-      throw _privateConstructorUsedError;
-}
-
-/// @nodoc
-abstract class $TransportStateCopyWith<$Res> {
-  factory $TransportStateCopyWith(
-          TransportState value, $Res Function(TransportState) then) =
-      _$TransportStateCopyWithImpl<$Res, TransportState>;
-  @useResult
-  $Res call(
-      {List<BusRoute> busRoutes,
-      List<BusRealtime> busRealtime,
-      List<BikeStation> bikeStations,
-      List<TrafficInfo> trafficInfos,
-      List<MetroStation> metroStations,
-      List<MetroRealtime> metroRealtime,
-      List<LRTStation> lrtStations,
-      String? selectedRouteId,
-      String? selectedStopId,
-      bool isLoadingRoutes,
-      bool isLoadingRealtime,
-      bool isLoadingBikes,
-      bool isLoadingTraffic,
-      bool isLoadingMetro,
-      bool isLoadingLRT,
-      String? error});
-}
-
-/// @nodoc
-class _$TransportStateCopyWithImpl<$Res, $Val extends TransportState>
-    implements $TransportStateCopyWith<$Res> {
-  _$TransportStateCopyWithImpl(this._value, this._then);
-
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? busRoutes = null,
-    Object? busRealtime = null,
-    Object? bikeStations = null,
-    Object? trafficInfos = null,
-    Object? metroStations = null,
-    Object? metroRealtime = null,
-    Object? lrtStations = null,
-    Object? selectedRouteId = freezed,
-    Object? selectedStopId = freezed,
-    Object? isLoadingRoutes = null,
-    Object? isLoadingRealtime = null,
-    Object? isLoadingBikes = null,
-    Object? isLoadingTraffic = null,
-    Object? isLoadingMetro = null,
-    Object? isLoadingLRT = null,
-    Object? error = freezed,
-  }) {
-    return _then(_value.copyWith(
-      busRoutes: null == busRoutes
-          ? _value.busRoutes
-          : busRoutes // ignore: cast_nullable_to_non_nullable
-              as List<BusRoute>,
-      busRealtime: null == busRealtime
-          ? _value.busRealtime
-          : busRealtime // ignore: cast_nullable_to_non_nullable
-              as List<BusRealtime>,
-      bikeStations: null == bikeStations
-          ? _value.bikeStations
-          : bikeStations // ignore: cast_nullable_to_non_nullable
-              as List<BikeStation>,
-      trafficInfos: null == trafficInfos
-          ? _value.trafficInfos
-          : trafficInfos // ignore: cast_nullable_to_non_nullable
-              as List<TrafficInfo>,
-      metroStations: null == metroStations
-          ? _value.metroStations
-          : metroStations // ignore: cast_nullable_to_non_nullable
-              as List<MetroStation>,
-      metroRealtime: null == metroRealtime
-          ? _value.metroRealtime
-          : metroRealtime // ignore: cast_nullable_to_non_nullable
-              as List<MetroRealtime>,
-      lrtStations: null == lrtStations
-          ? _value.lrtStations
-          : lrtStations // ignore: cast_nullable_to_non_nullable
-              as List<LRTStation>,
-      selectedRouteId: freezed == selectedRouteId
-          ? _value.selectedRouteId
-          : selectedRouteId // ignore: cast_nullable_to_non_nullable
-              as String?,
-      selectedStopId: freezed == selectedStopId
-          ? _value.selectedStopId
-          : selectedStopId // ignore: cast_nullable_to_non_nullable
-              as String?,
-      isLoadingRoutes: null == isLoadingRoutes
-          ? _value.isLoadingRoutes
-          : isLoadingRoutes // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isLoadingRealtime: null == isLoadingRealtime
-          ? _value.isLoadingRealtime
-          : isLoadingRealtime // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isLoadingBikes: null == isLoadingBikes
-          ? _value.isLoadingBikes
-          : isLoadingBikes // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isLoadingTraffic: null == isLoadingTraffic
-          ? _value.isLoadingTraffic
-          : isLoadingTraffic // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isLoadingMetro: null == isLoadingMetro
-          ? _value.isLoadingMetro
-          : isLoadingMetro // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isLoadingLRT: null == isLoadingLRT
-          ? _value.isLoadingLRT
-          : isLoadingLRT // ignore: cast_nullable_to_non_nullable
-              as bool,
-      error: freezed == error
-          ? _value.error
-          : error // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
+  String toString() {
+    return 'LRTStation(id: $id, name: $name, nameEn: $nameEn, latitude: $latitude, longitude: $longitude, sequence: $sequence, address: $address)';
   }
 }
 
 /// @nodoc
-abstract class _$$TransportStateImplCopyWith<$Res>
-    implements $TransportStateCopyWith<$Res> {
-  factory _$$TransportStateImplCopyWith(_$TransportStateImpl value,
-          $Res Function(_$TransportStateImpl) then) =
-      __$$TransportStateImplCopyWithImpl<$Res>;
+abstract mixin class _$LRTStationCopyWith<$Res>
+    implements $LRTStationCopyWith<$Res> {
+  factory _$LRTStationCopyWith(
+          _LRTStation value, $Res Function(_LRTStation) _then) =
+      __$LRTStationCopyWithImpl;
   @override
   @useResult
   $Res call(
-      {List<BusRoute> busRoutes,
-      List<BusRealtime> busRealtime,
-      List<BikeStation> bikeStations,
-      List<TrafficInfo> trafficInfos,
-      List<MetroStation> metroStations,
-      List<MetroRealtime> metroRealtime,
-      List<LRTStation> lrtStations,
-      String? selectedRouteId,
-      String? selectedStopId,
-      bool isLoadingRoutes,
-      bool isLoadingRealtime,
-      bool isLoadingBikes,
-      bool isLoadingTraffic,
-      bool isLoadingMetro,
-      bool isLoadingLRT,
-      String? error});
+      {String id,
+      String name,
+      String nameEn,
+      double latitude,
+      double longitude,
+      int sequence,
+      String? address});
 }
 
 /// @nodoc
-class __$$TransportStateImplCopyWithImpl<$Res>
-    extends _$TransportStateCopyWithImpl<$Res, _$TransportStateImpl>
-    implements _$$TransportStateImplCopyWith<$Res> {
-  __$$TransportStateImplCopyWithImpl(
-      _$TransportStateImpl _value, $Res Function(_$TransportStateImpl) _then)
-      : super(_value, _then);
+class __$LRTStationCopyWithImpl<$Res> implements _$LRTStationCopyWith<$Res> {
+  __$LRTStationCopyWithImpl(this._self, this._then);
 
-  @pragma('vm:prefer-inline')
+  final _LRTStation _self;
+  final $Res Function(_LRTStation) _then;
+
+  /// Create a copy of LRTStation
+  /// with the given fields replaced by the non-null parameter values.
   @override
+  @pragma('vm:prefer-inline')
   $Res call({
-    Object? busRoutes = null,
-    Object? busRealtime = null,
-    Object? bikeStations = null,
-    Object? trafficInfos = null,
-    Object? metroStations = null,
-    Object? metroRealtime = null,
-    Object? lrtStations = null,
-    Object? selectedRouteId = freezed,
-    Object? selectedStopId = freezed,
-    Object? isLoadingRoutes = null,
-    Object? isLoadingRealtime = null,
-    Object? isLoadingBikes = null,
-    Object? isLoadingTraffic = null,
-    Object? isLoadingMetro = null,
-    Object? isLoadingLRT = null,
-    Object? error = freezed,
+    Object? id = null,
+    Object? name = null,
+    Object? nameEn = null,
+    Object? latitude = null,
+    Object? longitude = null,
+    Object? sequence = null,
+    Object? address = freezed,
   }) {
-    return _then(_$TransportStateImpl(
-      busRoutes: null == busRoutes
-          ? _value._busRoutes
-          : busRoutes // ignore: cast_nullable_to_non_nullable
-              as List<BusRoute>,
-      busRealtime: null == busRealtime
-          ? _value._busRealtime
-          : busRealtime // ignore: cast_nullable_to_non_nullable
-              as List<BusRealtime>,
-      bikeStations: null == bikeStations
-          ? _value._bikeStations
-          : bikeStations // ignore: cast_nullable_to_non_nullable
-              as List<BikeStation>,
-      trafficInfos: null == trafficInfos
-          ? _value._trafficInfos
-          : trafficInfos // ignore: cast_nullable_to_non_nullable
-              as List<TrafficInfo>,
-      metroStations: null == metroStations
-          ? _value._metroStations
-          : metroStations // ignore: cast_nullable_to_non_nullable
-              as List<MetroStation>,
-      metroRealtime: null == metroRealtime
-          ? _value._metroRealtime
-          : metroRealtime // ignore: cast_nullable_to_non_nullable
-              as List<MetroRealtime>,
-      lrtStations: null == lrtStations
-          ? _value._lrtStations
-          : lrtStations // ignore: cast_nullable_to_non_nullable
-              as List<LRTStation>,
-      selectedRouteId: freezed == selectedRouteId
-          ? _value.selectedRouteId
-          : selectedRouteId // ignore: cast_nullable_to_non_nullable
-              as String?,
-      selectedStopId: freezed == selectedStopId
-          ? _value.selectedStopId
-          : selectedStopId // ignore: cast_nullable_to_non_nullable
-              as String?,
-      isLoadingRoutes: null == isLoadingRoutes
-          ? _value.isLoadingRoutes
-          : isLoadingRoutes // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isLoadingRealtime: null == isLoadingRealtime
-          ? _value.isLoadingRealtime
-          : isLoadingRealtime // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isLoadingBikes: null == isLoadingBikes
-          ? _value.isLoadingBikes
-          : isLoadingBikes // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isLoadingTraffic: null == isLoadingTraffic
-          ? _value.isLoadingTraffic
-          : isLoadingTraffic // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isLoadingMetro: null == isLoadingMetro
-          ? _value.isLoadingMetro
-          : isLoadingMetro // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isLoadingLRT: null == isLoadingLRT
-          ? _value.isLoadingLRT
-          : isLoadingLRT // ignore: cast_nullable_to_non_nullable
-              as bool,
-      error: freezed == error
-          ? _value.error
-          : error // ignore: cast_nullable_to_non_nullable
+    return _then(_LRTStation(
+      id: null == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      name: null == name
+          ? _self.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String,
+      nameEn: null == nameEn
+          ? _self.nameEn
+          : nameEn // ignore: cast_nullable_to_non_nullable
+              as String,
+      latitude: null == latitude
+          ? _self.latitude
+          : latitude // ignore: cast_nullable_to_non_nullable
+              as double,
+      longitude: null == longitude
+          ? _self.longitude
+          : longitude // ignore: cast_nullable_to_non_nullable
+              as double,
+      sequence: null == sequence
+          ? _self.sequence
+          : sequence // ignore: cast_nullable_to_non_nullable
+              as int,
+      address: freezed == address
+          ? _self.address
+          : address // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }
 }
 
 /// @nodoc
+mixin _$TransportState {
+  List<BusRoute> get busRoutes;
+  List<BusRealtime> get busRealtime;
+  List<BikeStation> get bikeStations;
+  List<TrafficInfo> get trafficInfos;
+  List<MetroStation> get metroStations;
+  List<MetroRealtime> get metroRealtime;
+  List<LRTStation> get lrtStations;
+  String? get selectedRouteId;
+  String? get selectedStopId;
+  bool get isLoadingRoutes;
+  bool get isLoadingRealtime;
+  bool get isLoadingBikes;
+  bool get isLoadingTraffic;
+  bool get isLoadingMetro;
+  bool get isLoadingLRT;
+  String? get error;
 
-class _$TransportStateImpl implements _TransportState {
-  const _$TransportStateImpl(
-      {final List<BusRoute> busRoutes = const [],
-      final List<BusRealtime> busRealtime = const [],
-      final List<BikeStation> bikeStations = const [],
-      final List<TrafficInfo> trafficInfos = const [],
-      final List<MetroStation> metroStations = const [],
-      final List<MetroRealtime> metroRealtime = const [],
-      final List<LRTStation> lrtStations = const [],
+  /// Create a copy of TransportState
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $TransportStateCopyWith<TransportState> get copyWith =>
+      _$TransportStateCopyWithImpl<TransportState>(
+          this as TransportState, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    final _this = this as TransportState;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is TransportState &&
+            const DeepCollectionEquality()
+                .equals(other.busRoutes, _this.busRoutes) &&
+            const DeepCollectionEquality()
+                .equals(other.busRealtime, _this.busRealtime) &&
+            const DeepCollectionEquality()
+                .equals(other.bikeStations, _this.bikeStations) &&
+            const DeepCollectionEquality()
+                .equals(other.trafficInfos, _this.trafficInfos) &&
+            const DeepCollectionEquality()
+                .equals(other.metroStations, _this.metroStations) &&
+            const DeepCollectionEquality()
+                .equals(other.metroRealtime, _this.metroRealtime) &&
+            const DeepCollectionEquality()
+                .equals(other.lrtStations, _this.lrtStations) &&
+            (identical(other.selectedRouteId, _this.selectedRouteId) ||
+                other.selectedRouteId == _this.selectedRouteId) &&
+            (identical(other.selectedStopId, _this.selectedStopId) ||
+                other.selectedStopId == _this.selectedStopId) &&
+            (identical(other.isLoadingRoutes, _this.isLoadingRoutes) ||
+                other.isLoadingRoutes == _this.isLoadingRoutes) &&
+            (identical(other.isLoadingRealtime, _this.isLoadingRealtime) ||
+                other.isLoadingRealtime == _this.isLoadingRealtime) &&
+            (identical(other.isLoadingBikes, _this.isLoadingBikes) ||
+                other.isLoadingBikes == _this.isLoadingBikes) &&
+            (identical(other.isLoadingTraffic, _this.isLoadingTraffic) ||
+                other.isLoadingTraffic == _this.isLoadingTraffic) &&
+            (identical(other.isLoadingMetro, _this.isLoadingMetro) ||
+                other.isLoadingMetro == _this.isLoadingMetro) &&
+            (identical(other.isLoadingLRT, _this.isLoadingLRT) ||
+                other.isLoadingLRT == _this.isLoadingLRT) &&
+            (identical(other.error, _this.error) ||
+                other.error == _this.error));
+  }
+
+  @override
+  int get hashCode {
+    final _this = this as TransportState;
+    return Object.hash(
+        runtimeType,
+        const DeepCollectionEquality().hash(_this.busRoutes),
+        const DeepCollectionEquality().hash(_this.busRealtime),
+        const DeepCollectionEquality().hash(_this.bikeStations),
+        const DeepCollectionEquality().hash(_this.trafficInfos),
+        const DeepCollectionEquality().hash(_this.metroStations),
+        const DeepCollectionEquality().hash(_this.metroRealtime),
+        const DeepCollectionEquality().hash(_this.lrtStations),
+        _this.selectedRouteId,
+        _this.selectedStopId,
+        _this.isLoadingRoutes,
+        _this.isLoadingRealtime,
+        _this.isLoadingBikes,
+        _this.isLoadingTraffic,
+        _this.isLoadingMetro,
+        _this.isLoadingLRT,
+        _this.error);
+  }
+
+  @override
+  String toString() {
+    final _this = this as TransportState;
+    return 'TransportState(busRoutes: ${_this.busRoutes}, busRealtime: ${_this.busRealtime}, bikeStations: ${_this.bikeStations}, trafficInfos: ${_this.trafficInfos}, metroStations: ${_this.metroStations}, metroRealtime: ${_this.metroRealtime}, lrtStations: ${_this.lrtStations}, selectedRouteId: ${_this.selectedRouteId}, selectedStopId: ${_this.selectedStopId}, isLoadingRoutes: ${_this.isLoadingRoutes}, isLoadingRealtime: ${_this.isLoadingRealtime}, isLoadingBikes: ${_this.isLoadingBikes}, isLoadingTraffic: ${_this.isLoadingTraffic}, isLoadingMetro: ${_this.isLoadingMetro}, isLoadingLRT: ${_this.isLoadingLRT}, error: ${_this.error})';
+  }
+}
+
+/// @nodoc
+abstract mixin class $TransportStateCopyWith<$Res> {
+  factory $TransportStateCopyWith(
+          TransportState value, $Res Function(TransportState) _then) =
+      _$TransportStateCopyWithImpl;
+  @useResult
+  $Res call(
+      {List<BusRoute> busRoutes,
+      List<BusRealtime> busRealtime,
+      List<BikeStation> bikeStations,
+      List<TrafficInfo> trafficInfos,
+      List<MetroStation> metroStations,
+      List<MetroRealtime> metroRealtime,
+      List<LRTStation> lrtStations,
+      String? selectedRouteId,
+      String? selectedStopId,
+      bool isLoadingRoutes,
+      bool isLoadingRealtime,
+      bool isLoadingBikes,
+      bool isLoadingTraffic,
+      bool isLoadingMetro,
+      bool isLoadingLRT,
+      String? error});
+}
+
+/// @nodoc
+class _$TransportStateCopyWithImpl<$Res>
+    implements $TransportStateCopyWith<$Res> {
+  _$TransportStateCopyWithImpl(this._self, this._then);
+
+  final TransportState _self;
+  final $Res Function(TransportState) _then;
+
+  /// Create a copy of TransportState
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? busRoutes = null,
+    Object? busRealtime = null,
+    Object? bikeStations = null,
+    Object? trafficInfos = null,
+    Object? metroStations = null,
+    Object? metroRealtime = null,
+    Object? lrtStations = null,
+    Object? selectedRouteId = freezed,
+    Object? selectedStopId = freezed,
+    Object? isLoadingRoutes = null,
+    Object? isLoadingRealtime = null,
+    Object? isLoadingBikes = null,
+    Object? isLoadingTraffic = null,
+    Object? isLoadingMetro = null,
+    Object? isLoadingLRT = null,
+    Object? error = freezed,
+  }) {
+    return _then(TransportState(
+      busRoutes: null == busRoutes
+          ? _self.busRoutes
+          : busRoutes // ignore: cast_nullable_to_non_nullable
+              as List<BusRoute>,
+      busRealtime: null == busRealtime
+          ? _self.busRealtime
+          : busRealtime // ignore: cast_nullable_to_non_nullable
+              as List<BusRealtime>,
+      bikeStations: null == bikeStations
+          ? _self.bikeStations
+          : bikeStations // ignore: cast_nullable_to_non_nullable
+              as List<BikeStation>,
+      trafficInfos: null == trafficInfos
+          ? _self.trafficInfos
+          : trafficInfos // ignore: cast_nullable_to_non_nullable
+              as List<TrafficInfo>,
+      metroStations: null == metroStations
+          ? _self.metroStations
+          : metroStations // ignore: cast_nullable_to_non_nullable
+              as List<MetroStation>,
+      metroRealtime: null == metroRealtime
+          ? _self.metroRealtime
+          : metroRealtime // ignore: cast_nullable_to_non_nullable
+              as List<MetroRealtime>,
+      lrtStations: null == lrtStations
+          ? _self.lrtStations
+          : lrtStations // ignore: cast_nullable_to_non_nullable
+              as List<LRTStation>,
+      selectedRouteId: freezed == selectedRouteId
+          ? _self.selectedRouteId
+          : selectedRouteId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      selectedStopId: freezed == selectedStopId
+          ? _self.selectedStopId
+          : selectedStopId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      isLoadingRoutes: null == isLoadingRoutes
+          ? _self.isLoadingRoutes
+          : isLoadingRoutes // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isLoadingRealtime: null == isLoadingRealtime
+          ? _self.isLoadingRealtime
+          : isLoadingRealtime // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isLoadingBikes: null == isLoadingBikes
+          ? _self.isLoadingBikes
+          : isLoadingBikes // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isLoadingTraffic: null == isLoadingTraffic
+          ? _self.isLoadingTraffic
+          : isLoadingTraffic // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isLoadingMetro: null == isLoadingMetro
+          ? _self.isLoadingMetro
+          : isLoadingMetro // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isLoadingLRT: null == isLoadingLRT
+          ? _self.isLoadingLRT
+          : isLoadingLRT // ignore: cast_nullable_to_non_nullable
+              as bool,
+      error: freezed == error
+          ? _self.error
+          : error // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
+}
+
+/// Adds pattern-matching-related methods to [TransportState].
+extension TransportStatePatterns on TransportState {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_TransportState value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _TransportState() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_TransportState value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _TransportState():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_TransportState value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _TransportState() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            List<BusRoute> busRoutes,
+            List<BusRealtime> busRealtime,
+            List<BikeStation> bikeStations,
+            List<TrafficInfo> trafficInfos,
+            List<MetroStation> metroStations,
+            List<MetroRealtime> metroRealtime,
+            List<LRTStation> lrtStations,
+            String? selectedRouteId,
+            String? selectedStopId,
+            bool isLoadingRoutes,
+            bool isLoadingRealtime,
+            bool isLoadingBikes,
+            bool isLoadingTraffic,
+            bool isLoadingMetro,
+            bool isLoadingLRT,
+            String? error)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _TransportState() when $default != null:
+        return $default(
+            _that.busRoutes,
+            _that.busRealtime,
+            _that.bikeStations,
+            _that.trafficInfos,
+            _that.metroStations,
+            _that.metroRealtime,
+            _that.lrtStations,
+            _that.selectedRouteId,
+            _that.selectedStopId,
+            _that.isLoadingRoutes,
+            _that.isLoadingRealtime,
+            _that.isLoadingBikes,
+            _that.isLoadingTraffic,
+            _that.isLoadingMetro,
+            _that.isLoadingLRT,
+            _that.error);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            List<BusRoute> busRoutes,
+            List<BusRealtime> busRealtime,
+            List<BikeStation> bikeStations,
+            List<TrafficInfo> trafficInfos,
+            List<MetroStation> metroStations,
+            List<MetroRealtime> metroRealtime,
+            List<LRTStation> lrtStations,
+            String? selectedRouteId,
+            String? selectedStopId,
+            bool isLoadingRoutes,
+            bool isLoadingRealtime,
+            bool isLoadingBikes,
+            bool isLoadingTraffic,
+            bool isLoadingMetro,
+            bool isLoadingLRT,
+            String? error)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _TransportState():
+        return $default(
+            _that.busRoutes,
+            _that.busRealtime,
+            _that.bikeStations,
+            _that.trafficInfos,
+            _that.metroStations,
+            _that.metroRealtime,
+            _that.lrtStations,
+            _that.selectedRouteId,
+            _that.selectedStopId,
+            _that.isLoadingRoutes,
+            _that.isLoadingRealtime,
+            _that.isLoadingBikes,
+            _that.isLoadingTraffic,
+            _that.isLoadingMetro,
+            _that.isLoadingLRT,
+            _that.error);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            List<BusRoute> busRoutes,
+            List<BusRealtime> busRealtime,
+            List<BikeStation> bikeStations,
+            List<TrafficInfo> trafficInfos,
+            List<MetroStation> metroStations,
+            List<MetroRealtime> metroRealtime,
+            List<LRTStation> lrtStations,
+            String? selectedRouteId,
+            String? selectedStopId,
+            bool isLoadingRoutes,
+            bool isLoadingRealtime,
+            bool isLoadingBikes,
+            bool isLoadingTraffic,
+            bool isLoadingMetro,
+            bool isLoadingLRT,
+            String? error)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _TransportState() when $default != null:
+        return $default(
+            _that.busRoutes,
+            _that.busRealtime,
+            _that.bikeStations,
+            _that.trafficInfos,
+            _that.metroStations,
+            _that.metroRealtime,
+            _that.lrtStations,
+            _that.selectedRouteId,
+            _that.selectedStopId,
+            _that.isLoadingRoutes,
+            _that.isLoadingRealtime,
+            _that.isLoadingBikes,
+            _that.isLoadingTraffic,
+            _that.isLoadingMetro,
+            _that.isLoadingLRT,
+            _that.error);
+      case _:
+        return null;
+    }
+  }
+}
+
+/// @nodoc
+
+class _TransportState implements TransportState {
+  const _TransportState(
+      {List<BusRoute> busRoutes = const [],
+      List<BusRealtime> busRealtime = const [],
+      List<BikeStation> bikeStations = const [],
+      List<TrafficInfo> trafficInfos = const [],
+      List<MetroStation> metroStations = const [],
+      List<MetroRealtime> metroRealtime = const [],
+      List<LRTStation> lrtStations = const [],
       this.selectedRouteId,
       this.selectedStopId,
       this.isLoadingRoutes = false,
@@ -4033,30 +6871,33 @@ class _$TransportStateImpl implements _TransportState {
   @override
   final String? error;
 
+  /// Create a copy of TransportState
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  String toString() {
-    return 'TransportState(busRoutes: $busRoutes, busRealtime: $busRealtime, bikeStations: $bikeStations, trafficInfos: $trafficInfos, metroStations: $metroStations, metroRealtime: $metroRealtime, lrtStations: $lrtStations, selectedRouteId: $selectedRouteId, selectedStopId: $selectedStopId, isLoadingRoutes: $isLoadingRoutes, isLoadingRealtime: $isLoadingRealtime, isLoadingBikes: $isLoadingBikes, isLoadingTraffic: $isLoadingTraffic, isLoadingMetro: $isLoadingMetro, isLoadingLRT: $isLoadingLRT, error: $error)';
-  }
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$TransportStateCopyWith<_TransportState> get copyWith =>
+      __$TransportStateCopyWithImpl<_TransportState>(this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$TransportStateImpl &&
+            other is _TransportState &&
             const DeepCollectionEquality()
-                .equals(other._busRoutes, _busRoutes) &&
+                .equals(other.busRoutes, _busRoutes) &&
             const DeepCollectionEquality()
-                .equals(other._busRealtime, _busRealtime) &&
+                .equals(other.busRealtime, _busRealtime) &&
             const DeepCollectionEquality()
-                .equals(other._bikeStations, _bikeStations) &&
+                .equals(other.bikeStations, _bikeStations) &&
             const DeepCollectionEquality()
-                .equals(other._trafficInfos, _trafficInfos) &&
+                .equals(other.trafficInfos, _trafficInfos) &&
             const DeepCollectionEquality()
-                .equals(other._metroStations, _metroStations) &&
+                .equals(other.metroStations, _metroStations) &&
             const DeepCollectionEquality()
-                .equals(other._metroRealtime, _metroRealtime) &&
+                .equals(other.metroRealtime, _metroRealtime) &&
             const DeepCollectionEquality()
-                .equals(other._lrtStations, _lrtStations) &&
+                .equals(other.lrtStations, _lrtStations) &&
             (identical(other.selectedRouteId, selectedRouteId) ||
                 other.selectedRouteId == selectedRouteId) &&
             (identical(other.selectedStopId, selectedStopId) ||
@@ -4077,86 +6918,157 @@ class _$TransportStateImpl implements _TransportState {
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      const DeepCollectionEquality().hash(_busRoutes),
-      const DeepCollectionEquality().hash(_busRealtime),
-      const DeepCollectionEquality().hash(_bikeStations),
-      const DeepCollectionEquality().hash(_trafficInfos),
-      const DeepCollectionEquality().hash(_metroStations),
-      const DeepCollectionEquality().hash(_metroRealtime),
-      const DeepCollectionEquality().hash(_lrtStations),
-      selectedRouteId,
-      selectedStopId,
-      isLoadingRoutes,
-      isLoadingRealtime,
-      isLoadingBikes,
-      isLoadingTraffic,
-      isLoadingMetro,
-      isLoadingLRT,
-      error);
+  int get hashCode {
+    return Object.hash(
+        runtimeType,
+        const DeepCollectionEquality().hash(_busRoutes),
+        const DeepCollectionEquality().hash(_busRealtime),
+        const DeepCollectionEquality().hash(_bikeStations),
+        const DeepCollectionEquality().hash(_trafficInfos),
+        const DeepCollectionEquality().hash(_metroStations),
+        const DeepCollectionEquality().hash(_metroRealtime),
+        const DeepCollectionEquality().hash(_lrtStations),
+        selectedRouteId,
+        selectedStopId,
+        isLoadingRoutes,
+        isLoadingRealtime,
+        isLoadingBikes,
+        isLoadingTraffic,
+        isLoadingMetro,
+        isLoadingLRT,
+        error);
+  }
 
-  @JsonKey(ignore: true)
+  @override
+  String toString() {
+    return 'TransportState(busRoutes: $busRoutes, busRealtime: $busRealtime, bikeStations: $bikeStations, trafficInfos: $trafficInfos, metroStations: $metroStations, metroRealtime: $metroRealtime, lrtStations: $lrtStations, selectedRouteId: $selectedRouteId, selectedStopId: $selectedStopId, isLoadingRoutes: $isLoadingRoutes, isLoadingRealtime: $isLoadingRealtime, isLoadingBikes: $isLoadingBikes, isLoadingTraffic: $isLoadingTraffic, isLoadingMetro: $isLoadingMetro, isLoadingLRT: $isLoadingLRT, error: $error)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$TransportStateCopyWith<$Res>
+    implements $TransportStateCopyWith<$Res> {
+  factory _$TransportStateCopyWith(
+          _TransportState value, $Res Function(_TransportState) _then) =
+      __$TransportStateCopyWithImpl;
+  @override
+  @useResult
+  $Res call(
+      {List<BusRoute> busRoutes,
+      List<BusRealtime> busRealtime,
+      List<BikeStation> bikeStations,
+      List<TrafficInfo> trafficInfos,
+      List<MetroStation> metroStations,
+      List<MetroRealtime> metroRealtime,
+      List<LRTStation> lrtStations,
+      String? selectedRouteId,
+      String? selectedStopId,
+      bool isLoadingRoutes,
+      bool isLoadingRealtime,
+      bool isLoadingBikes,
+      bool isLoadingTraffic,
+      bool isLoadingMetro,
+      bool isLoadingLRT,
+      String? error});
+}
+
+/// @nodoc
+class __$TransportStateCopyWithImpl<$Res>
+    implements _$TransportStateCopyWith<$Res> {
+  __$TransportStateCopyWithImpl(this._self, this._then);
+
+  final _TransportState _self;
+  final $Res Function(_TransportState) _then;
+
+  /// Create a copy of TransportState
+  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  _$$TransportStateImplCopyWith<_$TransportStateImpl> get copyWith =>
-      __$$TransportStateImplCopyWithImpl<_$TransportStateImpl>(
-          this, _$identity);
+  $Res call({
+    Object? busRoutes = null,
+    Object? busRealtime = null,
+    Object? bikeStations = null,
+    Object? trafficInfos = null,
+    Object? metroStations = null,
+    Object? metroRealtime = null,
+    Object? lrtStations = null,
+    Object? selectedRouteId = freezed,
+    Object? selectedStopId = freezed,
+    Object? isLoadingRoutes = null,
+    Object? isLoadingRealtime = null,
+    Object? isLoadingBikes = null,
+    Object? isLoadingTraffic = null,
+    Object? isLoadingMetro = null,
+    Object? isLoadingLRT = null,
+    Object? error = freezed,
+  }) {
+    return _then(_TransportState(
+      busRoutes: null == busRoutes
+          ? _self._busRoutes
+          : busRoutes // ignore: cast_nullable_to_non_nullable
+              as List<BusRoute>,
+      busRealtime: null == busRealtime
+          ? _self._busRealtime
+          : busRealtime // ignore: cast_nullable_to_non_nullable
+              as List<BusRealtime>,
+      bikeStations: null == bikeStations
+          ? _self._bikeStations
+          : bikeStations // ignore: cast_nullable_to_non_nullable
+              as List<BikeStation>,
+      trafficInfos: null == trafficInfos
+          ? _self._trafficInfos
+          : trafficInfos // ignore: cast_nullable_to_non_nullable
+              as List<TrafficInfo>,
+      metroStations: null == metroStations
+          ? _self._metroStations
+          : metroStations // ignore: cast_nullable_to_non_nullable
+              as List<MetroStation>,
+      metroRealtime: null == metroRealtime
+          ? _self._metroRealtime
+          : metroRealtime // ignore: cast_nullable_to_non_nullable
+              as List<MetroRealtime>,
+      lrtStations: null == lrtStations
+          ? _self._lrtStations
+          : lrtStations // ignore: cast_nullable_to_non_nullable
+              as List<LRTStation>,
+      selectedRouteId: freezed == selectedRouteId
+          ? _self.selectedRouteId
+          : selectedRouteId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      selectedStopId: freezed == selectedStopId
+          ? _self.selectedStopId
+          : selectedStopId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      isLoadingRoutes: null == isLoadingRoutes
+          ? _self.isLoadingRoutes
+          : isLoadingRoutes // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isLoadingRealtime: null == isLoadingRealtime
+          ? _self.isLoadingRealtime
+          : isLoadingRealtime // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isLoadingBikes: null == isLoadingBikes
+          ? _self.isLoadingBikes
+          : isLoadingBikes // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isLoadingTraffic: null == isLoadingTraffic
+          ? _self.isLoadingTraffic
+          : isLoadingTraffic // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isLoadingMetro: null == isLoadingMetro
+          ? _self.isLoadingMetro
+          : isLoadingMetro // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isLoadingLRT: null == isLoadingLRT
+          ? _self.isLoadingLRT
+          : isLoadingLRT // ignore: cast_nullable_to_non_nullable
+              as bool,
+      error: freezed == error
+          ? _self.error
+          : error // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
 }
 
-abstract class _TransportState implements TransportState {
-  const factory _TransportState(
-      {final List<BusRoute> busRoutes,
-      final List<BusRealtime> busRealtime,
-      final List<BikeStation> bikeStations,
-      final List<TrafficInfo> trafficInfos,
-      final List<MetroStation> metroStations,
-      final List<MetroRealtime> metroRealtime,
-      final List<LRTStation> lrtStations,
-      final String? selectedRouteId,
-      final String? selectedStopId,
-      final bool isLoadingRoutes,
-      final bool isLoadingRealtime,
-      final bool isLoadingBikes,
-      final bool isLoadingTraffic,
-      final bool isLoadingMetro,
-      final bool isLoadingLRT,
-      final String? error}) = _$TransportStateImpl;
-
-  @override
-  List<BusRoute> get busRoutes;
-  @override
-  List<BusRealtime> get busRealtime;
-  @override
-  List<BikeStation> get bikeStations;
-  @override
-  List<TrafficInfo> get trafficInfos;
-  @override
-  List<MetroStation> get metroStations;
-  @override
-  List<MetroRealtime> get metroRealtime;
-  @override
-  List<LRTStation> get lrtStations;
-  @override
-  String? get selectedRouteId;
-  @override
-  String? get selectedStopId;
-  @override
-  bool get isLoadingRoutes;
-  @override
-  bool get isLoadingRealtime;
-  @override
-  bool get isLoadingBikes;
-  @override
-  bool get isLoadingTraffic;
-  @override
-  bool get isLoadingMetro;
-  @override
-  bool get isLoadingLRT;
-  @override
-  String? get error;
-  @override
-  @JsonKey(ignore: true)
-  _$$TransportStateImplCopyWith<_$TransportStateImpl> get copyWith =>
-      throw _privateConstructorUsedError;
-}
+// dart format on

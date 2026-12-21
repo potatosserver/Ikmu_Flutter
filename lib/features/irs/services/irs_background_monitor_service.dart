@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, debugPrint, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:hooks_riverpod/legacy.dart';
 import 'package:intl/intl.dart';
 import 'package:mqtt_client/mqtt_client.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
@@ -121,6 +122,7 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
   static const String _host = 'mbms.kmu.edu.tw';
   static const int _port = 1883;
   static const Duration _reconnectInterval = Duration(seconds: 15);
+  static const Duration _maxReconnectInterval = Duration(seconds: 300);
   static const Duration _windowCheckInterval = Duration(minutes: 1);
 
   /// 上課前／下課後緩衝時間（分鐘）
@@ -130,6 +132,7 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
   StreamSubscription<List<MqttReceivedMessage<MqttMessage?>>>? _subscription;
   Timer? _reconnectTimer;
   Timer? _windowCheckTimer;
+  int _reconnectAttempts = 0;
   bool _manualStop = false;
   Set<String> _subscribedKeys = <String>{};
 
@@ -548,6 +551,7 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
           .withClientIdentifier(clientId)
           .startClean();
       client.onConnected = () {
+        _reconnectAttempts = 0;
         _stopReconnectTimer();
         state = state.copyWith(isConnected: true);
         _subscribeWatchedTopics(client, courses);
@@ -847,7 +851,11 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
 
   void _scheduleReconnect() {
     _stopReconnectTimer();
-    _reconnectTimer = Timer(_reconnectInterval, () {
+    final exponent = _reconnectAttempts.clamp(0, 5);
+    final delaySec = (_reconnectInterval.inSeconds * (1 << exponent))
+        .clamp(_reconnectInterval.inSeconds, _maxReconnectInterval.inSeconds);
+    if (_reconnectAttempts < 5) _reconnectAttempts++;
+    _reconnectTimer = Timer(Duration(seconds: delaySec), () {
       if (!_manualStop && state.enabled && state.activeCourses.isNotEmpty) {
         unawaited(_syncMonitoring());
       }
@@ -857,6 +865,7 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
   void _stopReconnectTimer() {
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
+    if (_manualStop) _reconnectAttempts = 0;
   }
 
   Future<void> _disconnectMqtt() async {

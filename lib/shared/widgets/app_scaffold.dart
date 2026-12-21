@@ -4,7 +4,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -14,14 +13,18 @@ import '../../core/config/app_environment.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/services/update_checker_service.dart';
 import '../../core/ui/responsive.dart';
+import '../../routing/app_router.dart' show currentRootRouteNameNotifier;
 import 'github_update_alert_dialog.dart';
 
 /// 應用主 Scaffold - 底部導航 + 頁面內容
 class AppScaffold extends ConsumerStatefulWidget {
   const AppScaffold({
-    required this.child, super.key,
+    required this.router,
+    required this.child,
+    super.key,
   });
 
+  final GoRouter router;
   final Widget child;
 
   @override
@@ -31,7 +34,19 @@ class AppScaffold extends ConsumerStatefulWidget {
 class _AppScaffoldState extends ConsumerState<AppScaffold> {
   // 當前選中的標籤索引
   int _currentIndex = 0;
-  DateTime? _lastBackPressedAt;
+  bool _showNav = false;
+  bool _hasTabHighlight = true;
+
+  static const Set<String> _navVisibleRoutes = {
+    RoutePaths.home,
+    RoutePaths.mail,
+    RoutePaths.schedule,
+    RoutePaths.irs,
+    RoutePaths.settings,
+    RoutePaths.calendar,
+    RoutePaths.news,
+    RoutePaths.campusLinks,
+  };
 
   // 主要功能頁面路由對應
   final List<_NavItem> _navItems = const [
@@ -70,10 +85,12 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
   @override
   void initState() {
     super.initState();
+    widget.router.routerDelegate.addListener(_onRouteChanged);
+    rootNavigatorCoveredNotifier.addListener(_onRouteChanged);
+    currentRootRouteNameNotifier.addListener(_onRouteChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _updateIndexFromRoute();
-        unawaited(_checkStartupUpdate());
       }
     });
   }
@@ -117,62 +134,67 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
     }
   }
 
-  GoRouterDelegate? _routerDelegate;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final delegate = GoRouter.of(context).routerDelegate;
-    if (_routerDelegate != delegate) {
-      _routerDelegate?.removeListener(_onRouteChanged);
-      _routerDelegate = delegate;
-      _routerDelegate?.addListener(_onRouteChanged);
-    }
-    _updateIndexFromRoute();
-  }
-
   @override
   void dispose() {
-    _routerDelegate?.removeListener(_onRouteChanged);
+    widget.router.routerDelegate.removeListener(_onRouteChanged);
+    rootNavigatorCoveredNotifier.removeListener(_onRouteChanged);
+    currentRootRouteNameNotifier.removeListener(_onRouteChanged);
     super.dispose();
   }
 
   void _onRouteChanged() {
-    if (mounted) _updateIndexFromRoute();
+    if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _updateIndexFromRoute();
+    });
   }
 
-  String _currentLocation(BuildContext context) {
-    final config = GoRouter.of(context).routerDelegate.currentConfiguration;
+  String _currentLocation() {
+    final config = widget.router.routerDelegate.currentConfiguration;
     if (config.isNotEmpty) {
       return config.last.matchedLocation;
     }
-    return GoRouterState.of(context).matchedLocation;
+    return widget.router.state.matchedLocation;
   }
 
   void _updateIndexFromRoute() {
-    final location = _currentLocation(context);
+    final location = _currentLocation();
     int nextIndex = 0;
+    bool nextHasHighlight = location == _navItems[0].path;
     for (int i = 1; i < _navItems.length; i++) {
       if (location.startsWith(_navItems[i].path)) {
         nextIndex = i;
+        nextHasHighlight = true;
         break;
       }
     }
-    if (_currentIndex != nextIndex) {
-      setState(() => _currentIndex = nextIndex);
+    final nextShowNav =
+        !rootNavigatorCoveredNotifier.value &&
+        _navVisibleRoutes.contains(location);
+    if (nextShowNav) {
+      unawaited(_checkStartupUpdate());
+    }
+    if (_currentIndex != nextIndex ||
+        _showNav != nextShowNav ||
+        _hasTabHighlight != nextHasHighlight) {
+      setState(() {
+        _currentIndex = nextIndex;
+        _showNav = nextShowNav;
+        _hasTabHighlight = nextHasHighlight;
+      });
     }
   }
 
   void _onTap(int index) {
     final path = _navItems[index].path;
-    final current = _currentLocation(context);
+    final current = _currentLocation();
     if (current != path) {
       if (index == 0) {
-        context.go(path);
-      } else if (GoRouter.of(context).canPop()) {
-        context.pushReplacement(path);
+        widget.router.go(path);
+      } else if (widget.router.canPop()) {
+        widget.router.pushReplacement(path);
       } else {
-        context.push(path);
+        widget.router.push(path);
       }
     }
     setState(() => _currentIndex = index);
@@ -195,42 +217,11 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
     }
   }
 
-  void _handleSystemBack(BuildContext context, AppLocalizations l10n) {
-    final router = GoRouter.of(context);
-    if (router.canPop()) {
-      router.pop();
-      return;
-    }
-
-    final location = _currentLocation(context);
-
-    // 若目前不在首頁，先回到首頁，不可直接關閉 App
-    if (location != RoutePaths.home) {
-      context.go(RoutePaths.home);
-      return;
-    }
-
-    // 3. 已在首頁根節點：2 秒內連按兩次返回鍵才退出 App，避免誤觸關閉
-    final now = DateTime.now();
-    if (_lastBackPressedAt == null ||
-        now.difference(_lastBackPressedAt!) > const Duration(seconds: 2)) {
-      _lastBackPressedAt = now;
-      final messenger = ScaffoldMessenger.of(context);
-      messenger.hideCurrentSnackBar();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(l10n.pressBackAgainToExit),
-          duration: const Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      return;
-    }
-    SystemNavigator.pop();
-  }
-
   @override
   Widget build(BuildContext context) {
+    if (!_showNav) {
+      return widget.child;
+    }
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final useRail = context.useNavigationRail;
@@ -245,6 +236,7 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
                 selectedIndex: _currentIndex,
                 onDestinationSelected: _onTap,
                 extended: false,
+                useIndicator: _hasTabHighlight,
                 groupAlignment: 0.0,
                 labelType: NavigationRailLabelType.all,
                 backgroundColor: theme.colorScheme.surface,
@@ -268,7 +260,7 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
                     .map(
                       (item) => NavigationRailDestination(
                         icon: Icon(item.icon),
-                        selectedIcon: Icon(item.activeIcon),
+                        selectedIcon: Icon(_hasTabHighlight ? item.activeIcon : item.icon),
                         label: Text(_localizedLabel(item.path, l10n)),
                       ),
                     )
@@ -289,11 +281,12 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
         bottomNavigationBar: NavigationBar(
           selectedIndex: _currentIndex,
           onDestinationSelected: _onTap,
+          indicatorColor: _hasTabHighlight ? null : Colors.transparent,
           destinations: _navItems
               .map(
                 (item) => NavigationDestination(
                   icon: Icon(item.icon),
-                  selectedIcon: Icon(item.activeIcon),
+                  selectedIcon: Icon(_hasTabHighlight ? item.activeIcon : item.icon),
                   label: _localizedLabel(item.path, l10n),
                 ),
               )
@@ -304,33 +297,7 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
       );
     }
 
-    return BackButtonListener(
-      onBackButtonPressed: () async {
-        // 若有彈窗、BottomSheet 或透過 rootNavigator push 的頁面（如信件內文／內建瀏覽器／掃描頁），
-        // 直接由 rootNavigator 執行 maybePop，避免落回 GoRouterDelegate 誤 pop ShellRoute 回首頁
-        final rootNav = Navigator.of(context, rootNavigator: true);
-        if (rootNav.canPop()) {
-          await rootNav.maybePop();
-          return true;
-        }
-        // 若 GoRouter 堆疊中有子頁面（如設定子頁、公告內文），交由 GoRouter pop
-        if (GoRouter.of(context).canPop()) {
-          return false;
-        }
-        // 其餘皆處於 ShellRoute 分頁層級：由 _handleSystemBack 逐步退回至首頁，阻止直接關閉 App
-        _handleSystemBack(context, l10n);
-        return true;
-      },
-      child: PopScope(
-        canPop: GoRouter.of(context).canPop(),
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) {
-            _handleSystemBack(context, l10n);
-          }
-        },
-        child: scaffold,
-      ),
-    );
+    return scaffold;
   }
 }
 

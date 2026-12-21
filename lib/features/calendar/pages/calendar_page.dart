@@ -229,7 +229,7 @@ class CalendarState {
 }
 
 /// 行事曆 Notifier
-class CalendarNotifier extends AutoDisposeNotifier<CalendarState> {
+class CalendarNotifier extends Notifier<CalendarState> {
   late final Endpoints _endpoints;
   late final CacheService _cache;
 
@@ -425,7 +425,7 @@ class CalendarNotifier extends AutoDisposeNotifier<CalendarState> {
   }
 
   Future<List<CalendarEvent>> _loadMonthEvents(DateTime month) async {
-    final userId = ref.read(authControllerProvider).userId;
+    final userId = ref.read(currentUserIdProvider);
     if (AppEnvironment.isWebSimulator || ReviewDemoAccount.isDemoUser(userId)) {
       return ReviewDemoAccount.demoCalendarEvents(month);
     }
@@ -509,7 +509,7 @@ class CalendarNotifier extends AutoDisposeNotifier<CalendarState> {
 }
 
 final calendarProvider =
-    AutoDisposeNotifierProvider<CalendarNotifier, CalendarState>(() {
+    NotifierProvider.autoDispose<CalendarNotifier, CalendarState>(() {
   return CalendarNotifier();
 });
 
@@ -523,7 +523,7 @@ class CalendarPage extends ConsumerWidget {
     final notifier = ref.read(calendarProvider.notifier);
 
     final l10n = AppLocalizations.of(context);
-    if (ref.watch(authControllerProvider).isOfflineBypass) {
+    if (ref.watch(isOfflineBypassProvider)) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.navCalendar)),
         body: OfflineLockedView(featureName: l10n.navCalendar),

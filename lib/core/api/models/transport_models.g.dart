@@ -6,8 +6,7 @@ part of 'transport_models.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$BusRouteImpl _$$BusRouteImplFromJson(Map<String, dynamic> json) =>
-    _$BusRouteImpl(
+_BusRoute _$BusRouteFromJson(Map<String, dynamic> json) => _BusRoute(
       id: json['id'] as String,
       name: json['name'] as String,
       shortName: json['shortName'] as String?,
@@ -22,8 +21,7 @@ _$BusRouteImpl _$$BusRouteImplFromJson(Map<String, dynamic> json) =>
       interval: (json['interval'] as num?)?.toInt(),
     );
 
-Map<String, dynamic> _$$BusRouteImplToJson(_$BusRouteImpl instance) =>
-    <String, dynamic>{
+Map<String, dynamic> _$BusRouteToJson(_BusRoute instance) => <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
       'shortName': instance.shortName,
@@ -35,8 +33,7 @@ Map<String, dynamic> _$$BusRouteImplToJson(_$BusRouteImpl instance) =>
       'interval': instance.interval,
     };
 
-_$BusStopImpl _$$BusStopImplFromJson(Map<String, dynamic> json) =>
-    _$BusStopImpl(
+_BusStop _$BusStopFromJson(Map<String, dynamic> json) => _BusStop(
       id: json['id'] as String,
       name: json['name'] as String,
       sequence: (json['sequence'] as num).toInt(),
@@ -46,8 +43,7 @@ _$BusStopImpl _$$BusStopImplFromJson(Map<String, dynamic> json) =>
       address: json['address'] as String?,
     );
 
-Map<String, dynamic> _$$BusStopImplToJson(_$BusStopImpl instance) =>
-    <String, dynamic>{
+Map<String, dynamic> _$BusStopToJson(_BusStop instance) => <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
       'sequence': instance.sequence,
@@ -57,8 +53,7 @@ Map<String, dynamic> _$$BusStopImplToJson(_$BusStopImpl instance) =>
       'address': instance.address,
     };
 
-_$BusRealtimeImpl _$$BusRealtimeImplFromJson(Map<String, dynamic> json) =>
-    _$BusRealtimeImpl(
+_BusRealtime _$BusRealtimeFromJson(Map<String, dynamic> json) => _BusRealtime(
       routeId: json['routeId'] as String,
       stopId: json['stopId'] as String,
       stopName: json['stopName'] as String,
@@ -70,7 +65,7 @@ _$BusRealtimeImpl _$$BusRealtimeImplFromJson(Map<String, dynamic> json) =>
       isArriving: json['isArriving'] as bool? ?? false,
     );
 
-Map<String, dynamic> _$$BusRealtimeImplToJson(_$BusRealtimeImpl instance) =>
+Map<String, dynamic> _$BusRealtimeToJson(_BusRealtime instance) =>
     <String, dynamic>{
       'routeId': instance.routeId,
       'stopId': instance.stopId,
@@ -83,41 +78,37 @@ Map<String, dynamic> _$$BusRealtimeImplToJson(_$BusRealtimeImpl instance) =>
       'isArriving': instance.isArriving,
     };
 
-_$BusRouteResponseImpl _$$BusRouteResponseImplFromJson(
-        Map<String, dynamic> json) =>
-    _$BusRouteResponseImpl(
+_BusRouteResponse _$BusRouteResponseFromJson(Map<String, dynamic> json) =>
+    _BusRouteResponse(
       success: json['success'] as bool,
       message: json['message'] as String,
       data: json['data'] as List<dynamic>? ?? const [],
     );
 
-Map<String, dynamic> _$$BusRouteResponseImplToJson(
-        _$BusRouteResponseImpl instance) =>
+Map<String, dynamic> _$BusRouteResponseToJson(_BusRouteResponse instance) =>
     <String, dynamic>{
       'success': instance.success,
       'message': instance.message,
       'data': instance.data,
     };
 
-_$BusRealtimeResponseImpl _$$BusRealtimeResponseImplFromJson(
-        Map<String, dynamic> json) =>
-    _$BusRealtimeResponseImpl(
+_BusRealtimeResponse _$BusRealtimeResponseFromJson(Map<String, dynamic> json) =>
+    _BusRealtimeResponse(
       success: json['success'] as bool,
       message: json['message'] as String,
       data: json['data'] as List<dynamic>? ?? const [],
     );
 
-Map<String, dynamic> _$$BusRealtimeResponseImplToJson(
-        _$BusRealtimeResponseImpl instance) =>
+Map<String, dynamic> _$BusRealtimeResponseToJson(
+        _BusRealtimeResponse instance) =>
     <String, dynamic>{
       'success': instance.success,
       'message': instance.message,
       'data': instance.data,
     };
 
-_$BusStopResponseImpl _$$BusStopResponseImplFromJson(
-        Map<String, dynamic> json) =>
-    _$BusStopResponseImpl(
+_BusStopResponse _$BusStopResponseFromJson(Map<String, dynamic> json) =>
+    _BusStopResponse(
       success: json['success'] as bool,
       message: json['message'] as String,
       stops: (json['stops'] as List<dynamic>?)
@@ -126,32 +117,29 @@ _$BusStopResponseImpl _$$BusStopResponseImplFromJson(
           const [],
     );
 
-Map<String, dynamic> _$$BusStopResponseImplToJson(
-        _$BusStopResponseImpl instance) =>
+Map<String, dynamic> _$BusStopResponseToJson(_BusStopResponse instance) =>
     <String, dynamic>{
       'success': instance.success,
       'message': instance.message,
       'stops': instance.stops,
     };
 
-_$BikeStationResponseImpl _$$BikeStationResponseImplFromJson(
-        Map<String, dynamic> json) =>
-    _$BikeStationResponseImpl(
+_BikeStationResponse _$BikeStationResponseFromJson(Map<String, dynamic> json) =>
+    _BikeStationResponse(
       success: json['success'] as bool,
       message: json['message'] as String,
       data: json['data'] as List<dynamic>? ?? const [],
     );
 
-Map<String, dynamic> _$$BikeStationResponseImplToJson(
-        _$BikeStationResponseImpl instance) =>
+Map<String, dynamic> _$BikeStationResponseToJson(
+        _BikeStationResponse instance) =>
     <String, dynamic>{
       'success': instance.success,
       'message': instance.message,
       'data': instance.data,
     };
 
-_$TrafficInfoImpl _$$TrafficInfoImplFromJson(Map<String, dynamic> json) =>
-    _$TrafficInfoImpl(
+_TrafficInfo _$TrafficInfoFromJson(Map<String, dynamic> json) => _TrafficInfo(
       id: json['id'] as String,
       title: json['title'] as String,
       description: json['description'] as String?,
@@ -164,7 +152,7 @@ _$TrafficInfoImpl _$$TrafficInfoImplFromJson(Map<String, dynamic> json) =>
       updatedAt: json['updatedAt'] as String?,
     );
 
-Map<String, dynamic> _$$TrafficInfoImplToJson(_$TrafficInfoImpl instance) =>
+Map<String, dynamic> _$TrafficInfoToJson(_TrafficInfo instance) =>
     <String, dynamic>{
       'id': instance.id,
       'title': instance.title,
@@ -178,24 +166,23 @@ Map<String, dynamic> _$$TrafficInfoImplToJson(_$TrafficInfoImpl instance) =>
       'updatedAt': instance.updatedAt,
     };
 
-_$TrafficInfoResponseImpl _$$TrafficInfoResponseImplFromJson(
-        Map<String, dynamic> json) =>
-    _$TrafficInfoResponseImpl(
+_TrafficInfoResponse _$TrafficInfoResponseFromJson(Map<String, dynamic> json) =>
+    _TrafficInfoResponse(
       success: json['success'] as bool,
       message: json['message'] as String,
       data: json['data'] as List<dynamic>? ?? const [],
     );
 
-Map<String, dynamic> _$$TrafficInfoResponseImplToJson(
-        _$TrafficInfoResponseImpl instance) =>
+Map<String, dynamic> _$TrafficInfoResponseToJson(
+        _TrafficInfoResponse instance) =>
     <String, dynamic>{
       'success': instance.success,
       'message': instance.message,
       'data': instance.data,
     };
 
-_$MetroStationImpl _$$MetroStationImplFromJson(Map<String, dynamic> json) =>
-    _$MetroStationImpl(
+_MetroStation _$MetroStationFromJson(Map<String, dynamic> json) =>
+    _MetroStation(
       id: json['id'] as String,
       name: json['name'] as String,
       nameEn: json['nameEn'] as String,
@@ -207,7 +194,7 @@ _$MetroStationImpl _$$MetroStationImplFromJson(Map<String, dynamic> json) =>
       transfer: json['transfer'] as String?,
     );
 
-Map<String, dynamic> _$$MetroStationImplToJson(_$MetroStationImpl instance) =>
+Map<String, dynamic> _$MetroStationToJson(_MetroStation instance) =>
     <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
@@ -220,8 +207,8 @@ Map<String, dynamic> _$$MetroStationImplToJson(_$MetroStationImpl instance) =>
       'transfer': instance.transfer,
     };
 
-_$MetroRealtimeImpl _$$MetroRealtimeImplFromJson(Map<String, dynamic> json) =>
-    _$MetroRealtimeImpl(
+_MetroRealtime _$MetroRealtimeFromJson(Map<String, dynamic> json) =>
+    _MetroRealtime(
       lineId: json['lineId'] as String,
       lineName: json['lineName'] as String,
       stationId: json['stationId'] as String,
@@ -234,7 +221,7 @@ _$MetroRealtimeImpl _$$MetroRealtimeImplFromJson(Map<String, dynamic> json) =>
       srcUpdateTime: json['srcUpdateTime'] as String?,
     );
 
-Map<String, dynamic> _$$MetroRealtimeImplToJson(_$MetroRealtimeImpl instance) =>
+Map<String, dynamic> _$MetroRealtimeToJson(_MetroRealtime instance) =>
     <String, dynamic>{
       'lineId': instance.lineId,
       'lineName': instance.lineName,
@@ -248,8 +235,7 @@ Map<String, dynamic> _$$MetroRealtimeImplToJson(_$MetroRealtimeImpl instance) =>
       'srcUpdateTime': instance.srcUpdateTime,
     };
 
-_$LRTStationImpl _$$LRTStationImplFromJson(Map<String, dynamic> json) =>
-    _$LRTStationImpl(
+_LRTStation _$LRTStationFromJson(Map<String, dynamic> json) => _LRTStation(
       id: json['id'] as String,
       name: json['name'] as String,
       nameEn: json['nameEn'] as String,
@@ -259,7 +245,7 @@ _$LRTStationImpl _$$LRTStationImplFromJson(Map<String, dynamic> json) =>
       address: json['address'] as String?,
     );
 
-Map<String, dynamic> _$$LRTStationImplToJson(_$LRTStationImpl instance) =>
+Map<String, dynamic> _$LRTStationToJson(_LRTStation instance) =>
     <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
