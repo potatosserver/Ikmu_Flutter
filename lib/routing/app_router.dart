@@ -14,6 +14,7 @@ import '../../features/auth/pages/welcome_page.dart';
 import '../../features/home/pages/home_page.dart';
 import '../../features/calendar/pages/calendar_page.dart';
 import '../../features/courses/pages/my_schedule_page.dart';
+import '../../features/courses/pages/wac_grades_page.dart';
 import '../../features/campus_info/pages/campus_links_page.dart';
 import '../../features/campus_info/pages/qr_scanner_page.dart';
 import '../../features/campus_info/pages/news_detail_page.dart';
@@ -94,6 +95,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   // 確保啟動時即開始讀取設定旗標
   ref.read(classReminderProvider);
+  ref.read(examSuiteEnabledProvider);
 
   return GoRouter(
       initialLocation: RoutePaths.splash,
@@ -189,6 +191,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: RoutePaths.calendar,
               pageBuilder: (context, state) => _materialPage(state, const CalendarPage()),
+            ),
+
+            // 成績查詢
+            GoRoute(
+              path: RoutePaths.grades,
+              pageBuilder: (context, state) => _materialPage(state, const WacGradesPage()),
             ),
 
             // 校園信箱

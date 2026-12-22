@@ -2033,4 +2033,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeGuestUser => 'Test User';
+
+  @override
+  String get mailUndo => 'Undo';
 }

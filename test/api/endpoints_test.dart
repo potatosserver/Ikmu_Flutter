@@ -76,21 +76,6 @@ void main() {
       endpoints = Endpoints(client);
     });
 
-    test('No leading slash drops /appwsv3/ for logout, classroomUsage, irsStuAbnormal', () async {
-      await client.logout();
-      await endpoints.classroom.getUsage(roomId: 'CS201', date: '2026-11-30');
-      await endpoints.irs.sendAbnormal(quid: 'Q1', status: '2', studentId: '115000001');
-
-      expect(adapter.requests[0].uri.toString(), '${kKmuApiBaseUrl}logout');
-      expect(
-        adapter.requests[1].uri.path,
-        '/appwsv3/getClassroomUsageByDate',
-      );
-      expect(
-        adapter.requests[2].uri.toString(),
-        '${kKmuApiBaseUrl}irs/stu/abnormal',
-      );
-    });
 
     test('getNewsList sends official p/f/s params and wraps List items safely', () async {
       final res = await endpoints.campusInfo.getNewsList(

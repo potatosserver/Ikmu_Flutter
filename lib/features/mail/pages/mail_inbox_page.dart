@@ -15,9 +15,39 @@ import 'package:intl/intl.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../models/mail_models.dart';
 import '../providers/mail_providers.dart';
+import '../widgets/mail_drawer.dart';
 import '../widgets/mail_settings_sheet.dart';
+import '../widgets/mail_swipe_settings_sheet.dart';
 import 'mail_compose_page.dart';
 import 'mail_detail_page.dart';
+
+void _showMailSnackBarWidget(BuildContext context, SnackBar snackBar) {
+  ScaffoldMessenger.of(context)
+    ..clearSnackBars()
+    ..showSnackBar(
+      SnackBar(
+        content: snackBar.content,
+        action: snackBar.action,
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.fromLTRB(16, 0, 88, 16),
+        duration: const Duration(seconds: 3),
+      ),
+    );
+}
+
+void _showMailSnackBar(
+  BuildContext context,
+  String message, {
+  SnackBarAction? action,
+}) {
+  _showMailSnackBarWidget(
+    context,
+    SnackBar(
+      content: Text(message),
+      action: action,
+    ),
+  );
+}
 
 class MailInboxPage extends ConsumerStatefulWidget {
   const MailInboxPage({super.key});
@@ -78,24 +108,6 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
     }
   }
 
-  IconData _folderIcon(MailFolderType type) {
-    switch (type) {
-      case MailFolderType.inbox:
-        return Icons.inbox_outlined;
-      case MailFolderType.starred:
-        return Icons.star_outline_rounded;
-      case MailFolderType.sent:
-        return Icons.send_outlined;
-      case MailFolderType.drafts:
-        return Icons.drafts_outlined;
-      case MailFolderType.junk:
-        return Icons.report_gmailerrorred_outlined;
-      case MailFolderType.trash:
-        return Icons.delete_outline_rounded;
-      case MailFolderType.custom:
-        return Icons.folder_outlined;
-    }
-  }
 
   String _formatRelativeDate(DateTime dt, AppLocalizations l10n) {
     final now = DateTime.now();
@@ -162,7 +174,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
 
     return Scaffold(
       key: _scaffoldKey,
-      drawer: _buildDrawer(context, state, notifier, l10n),
+      drawer: MailDrawer(state: state, notifier: notifier),
       appBar: state.isSelectionMode
           ? _buildSelectionAppBar(context, state, notifier, l10n)
           : null,
@@ -295,10 +307,15 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
                   ],
                 ),
               ),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: M3ConnectedButtonGroup<MailFilter>(
+              if (state.messages.isNotEmpty ||
+                  state.filter != MailFilter.all ||
+                  state.searchQuery.isNotEmpty)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: M3ConnectedButtonGroup<MailFilter>(
                   items: [
                     M3ConnectedButtonItem<MailFilter>(
                       value: MailFilter.all,
@@ -320,7 +337,8 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
                   selectedValue: state.filter,
                   onSelected: notifier.setFilter,
                 ),
-              ),
+                ),
+                ),
               const SizedBox(height: 4),
             ],
 
@@ -389,7 +407,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
             onPressed: () async {
               await notifier.restoreFromTrash(selectedList);
               if (!context.mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
+              _showMailSnackBarWidget(context, 
                 SnackBar(
                   content: Text(AppLocalizations.of(context).l10nUi_2f5dbae7(selectedList.length)),
                 ),
@@ -413,7 +431,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
             }
             await notifier.deleteMessages(selectedList);
             if (!context.mounted) return;
-            ScaffoldMessenger.of(context).showSnackBar(
+            _showMailSnackBarWidget(context, 
               SnackBar(
                 content: Text(isInTrash ? AppLocalizations.of(context).l10nUi_0acb6831 : l10n.mailDeleted),
               ),
@@ -444,13 +462,13 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
             } else if (value == 'move_inbox') {
               await notifier.restoreFromTrash(selectedList);
               if (!context.mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
+              _showMailSnackBarWidget(context, 
                 SnackBar(
                   content: Text(AppLocalizations.of(context).l10nUi_ebd7834b(selectedList.length)),
                 ),
               );
             } else if (value == 'swipe_settings') {
-              await _showSwipeSettingsSheet(context);
+              await MailSwipeSettingsSheet.show(context);
             }
           },
           itemBuilder: (ctx) => <PopupMenuEntry<String>>[
@@ -620,7 +638,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
                     if (confirmed != true) return;
                     await notifier.emptyTrash();
                     if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    _showMailSnackBarWidget(context, 
                       SnackBar(content: Text(AppLocalizations.of(context).l10nUi_4d2d110f)),
                     );
                   },
@@ -783,21 +801,6 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
     );
   }
 
-  String _swipeActionLabel(MailSwipeAction action) {
-    final l10n = AppLocalizations.of(context);
-    switch (action) {
-      case MailSwipeAction.toggleRead:
-        return l10n.mailSwipeToggleRead;
-      case MailSwipeAction.delete:
-        return l10n.mailDeleteAction;
-      case MailSwipeAction.toggleStar:
-        return l10n.mailSwipeToggleStar;
-      case MailSwipeAction.moveToInbox:
-        return l10n.mailSwipeMoveToInbox;
-      case MailSwipeAction.none:
-        return l10n.mailSwipeNone;
-    }
-  }
 
   IconData _swipeActionIcon(
     MailSwipeAction action, {
@@ -941,7 +944,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
           case MailSwipeAction.moveToInbox:
             if (state.currentFolder.type == MailFolderType.inbox) {
               if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
+                _showMailSnackBarWidget(context, 
                   SnackBar(content: Text(AppLocalizations.of(context).l10nUi_cb5835aa)),
                 );
               }
@@ -962,18 +965,32 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
             ? rightAction
             : leftAction;
         if (action == MailSwipeAction.moveToInbox) {
+          final sourcePath = state.currentFolder.path;
           await notifier.restoreFromTrash(<int>[msg.uid]);
           if (!context.mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(AppLocalizations.of(context).l10nUi_af0f4fb1)),
+          _showMailSnackBar(
+            context,
+            AppLocalizations.of(context).l10nUi_af0f4fb1,
+            action: SnackBarAction(
+              label: l10n.mailUndo,
+              onPressed: () =>
+                  notifier.moveMessages(<int>[msg.uid], sourcePath),
+            ),
           );
         } else if (action == MailSwipeAction.delete) {
           await notifier.deleteMessages(<int>[msg.uid]);
           if (!context.mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(isInTrash ? AppLocalizations.of(context).l10nUi_0acb6831 : l10n.mailDeleted),
-            ),
+          _showMailSnackBar(
+            context,
+            isInTrash
+                ? AppLocalizations.of(context).l10nUi_0acb6831
+                : l10n.mailDeleted,
+            action: isInTrash
+                ? null
+                : SnackBarAction(
+                    label: l10n.mailUndo,
+                    onPressed: () => notifier.restoreFromTrash(<int>[msg.uid]),
+                  ),
           );
         }
       },
@@ -1129,254 +1146,5 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
     );
   }
 
-  Widget _buildDrawer(
-    BuildContext context,
-    MailState state,
-    MailNotifier notifier,
-    AppLocalizations l10n,
-  ) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final selectedIdx = state.folders
-        .indexWhere((f) => f.path == state.currentFolder.path);
 
-    return NavigationDrawer(
-      selectedIndex: selectedIdx >= 0 ? selectedIdx : 0,
-      onDestinationSelected: (idx) {
-        Navigator.pop(context);
-        if (idx >= 0 && idx < state.folders.length) {
-          notifier.selectFolder(state.folders[idx]);
-        }
-      },
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  CircleAvatar(
-                    radius: 20,
-                    backgroundColor: cs.primaryContainer,
-                    child: Icon(
-                      Icons.mail_outline_rounded,
-                      color: cs.onPrimaryContainer,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      l10n.mailTitle,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Text(
-                state.config?.email ?? '',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: cs.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const Divider(indent: 16, endIndent: 16),
-        ...state.folders.map((f) {
-          final isSelected = f.path == state.currentFolder.path;
-          final displayCount = _drawerFolderCount(f);
-          return NavigationDrawerDestination(
-            icon: Icon(_folderIcon(f.type)),
-            label: Expanded(
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _localizedFolderName(f, l10n),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (displayCount > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 8, right: 12),
-                      child: Text(
-                        displayCount > 999 ? '999+' : '$displayCount',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          fontSize: 13,
-                          color: isSelected
-                              ? cs.onSecondaryContainer
-                              : cs.onSurfaceVariant,
-                          fontWeight: (isSelected || f.unreadCount > 0)
-                              ? FontWeight.w700
-                              : FontWeight.w600,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          );
-        }),
-        const Divider(indent: 16, endIndent: 16),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-          child: ListTile(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(28),
-            ),
-            leading: const Icon(Icons.swipe_rounded),
-            title: Text(l10n.mailSwipeSettingsTitle),
-            onTap: () {
-              Navigator.pop(context);
-              _showSwipeSettingsSheet(context);
-            },
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-          child: ListTile(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(28),
-            ),
-            leading: const Icon(Icons.tune_rounded),
-            title: Text(l10n.mailSettingsTitle),
-            onTap: () {
-              Navigator.pop(context);
-              MailSettingsSheet.show(context);
-            },
-          ),
-        ),
-      ],
-    );
-  }
-
-  int _drawerFolderCount(MailFolder folder) {
-    switch (folder.type) {
-      case MailFolderType.inbox:
-        return folder.unreadCount;
-      case MailFolderType.drafts:
-        return folder.totalCount;
-      case MailFolderType.junk:
-        return folder.unreadCount > 0 ? folder.unreadCount : folder.totalCount;
-      case MailFolderType.trash:
-      case MailFolderType.custom:
-        return folder.unreadCount;
-      case MailFolderType.sent:
-      case MailFolderType.starred:
-        return 0;
-    }
-  }
-
-  Future<void> _showSwipeSettingsSheet(BuildContext context) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: false,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (ctx) {
-        return Consumer(
-          builder: (context, ref, _) {
-            final theme = Theme.of(context);
-            final cs = theme.colorScheme;
-            final state = ref.watch(mailProvider);
-            final notifier = ref.read(mailProvider.notifier);
-
-            Widget buildActionSection({
-              required IconData icon,
-              required String title,
-              required MailSwipeAction selected,
-              required ValueChanged<MailSwipeAction> onSelected,
-            }) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(icon, size: 20, color: cs.primary),
-                      const SizedBox(width: 8),
-                      Text(
-                        title,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: MailSwipeAction.values.map((action) {
-                      final isChosen = selected == action;
-                      return ChoiceChip(
-                        avatar: Icon(
-                          _swipeActionIcon(action),
-                          size: 18,
-                          color: isChosen
-                              ? cs.onSecondaryContainer
-                              : cs.onSurfaceVariant,
-                        ),
-                        label: Text(_swipeActionLabel(action)),
-                        selected: isChosen,
-                        showCheckmark: false,
-                        onSelected: (_) => onSelected(action),
-                      );
-                    }).toList(),
-                  ),
-                ],
-              );
-            }
-
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppLocalizations.of(context).mailSwipeCustomizeTitle,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      AppLocalizations.of(context).mailSwipeCustomizeDesc,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    buildActionSection(
-                      icon: Icons.swipe_right_rounded,
-                      title: AppLocalizations.of(context).mailSwipeRight,
-                      selected: state.swipeRightAction,
-                      onSelected: (action) =>
-                          notifier.setSwipeActions(rightAction: action),
-                    ),
-                    const SizedBox(height: 20),
-                    buildActionSection(
-                      icon: Icons.swipe_left_rounded,
-                      title: AppLocalizations.of(context).mailSwipeLeft,
-                      selected: state.swipeLeftAction,
-                      onSelected: (action) =>
-                          notifier.setSwipeActions(leftAction: action),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
 }

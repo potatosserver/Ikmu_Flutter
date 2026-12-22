@@ -34,9 +34,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   String _versionShort = 'v${AppConstants.version}';
   String _versionText =
       '${AppConstants.appName} v${AppConstants.version} (Build ${AppConstants.buildNumber})';
-  int? _cachedEntriesCount;
-  bool _isClearingCache = false;
-  bool _isResettingApp = false;
   bool _isCheckingUpdate = false;
 
   @override
@@ -75,7 +72,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         total += await cache.length(box);
       }
       if (!mounted) return;
-      setState(() => _cachedEntriesCount = total);
+      // cache stats moved to StorageCachePage
     } catch (_) {}
   }
 
@@ -103,11 +100,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final themeMode = ref.watch(themeModeProvider);
     final appLocale = ref.watch(localeProvider);
     final authState = ref.watch(authControllerProvider);
-    final isEn = Localizations.localeOf(context).languageCode == 'en';
 
     return Scaffold(
       appBar: AppBar(
-        automaticallyImplyLeading: false,
         title: Text(l10n.navSettings),
         foregroundColor: cs.onSurface,
         elevation: 0,
@@ -279,63 +274,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     );
   }
 
-  void _showAboutDialog(BuildContext context, AppLocalizations l10n) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    showDialog<void>(
-      context: context,
-      useRootNavigator: false,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.settingsAboutApp),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.appSubtitle,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: cs.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Icon(Icons.info_outline_rounded,
-                    size: 18, color: cs.onSurfaceVariant),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    _versionText,
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Icon(Icons.storefront_outlined,
-                    size: 18, color: cs.onSurfaceVariant),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Channel: ${AppEnvironment.displayChannel}',
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-        actions: [
-          FilledButton.tonal(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.commonClose),
-          ),
-        ],
-      ),
-    );
-  }
 
   Future<void> _checkForUpdates(AppLocalizations l10n) async {
     setState(() => _isCheckingUpdate = true);
@@ -457,53 +395,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     );
   }
 
-  void _showProfileDialog(
-    BuildContext context,
-    AuthState authState,
-    AppLocalizations l10n,
-  ) {
-    final profile = authState.userProfile;
-
-    showDialog<void>(
-      context: context,
-      useRootNavigator: false,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.settingsProfile),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _InfoRow(
-              label: l10n.profileNameLabel,
-              value: profile?.userName.isNotEmpty == true
-                  ? profile!.userName
-                  : '-',
-            ),
-            const SizedBox(height: 10),
-            _InfoRow(
-              label: l10n.profileIdLabel,
-              value: authState.userId ?? '-',
-            ),
-            const SizedBox(height: 10),
-            _InfoRow(
-              label: l10n.profileRoleLabel,
-              value: profile?.userType.isNotEmpty == true
-                  ? (profile!.userType == AppLocalizations.of(context).profileStudentRole
-                      ? l10n.profileStudentRole
-                      : profile.userType)
-                  : l10n.profileStudentRole,
-            ),
-          ],
-        ),
-        actions: [
-          FilledButton.tonal(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.commonClose),
-          ),
-        ],
-      ),
-    );
-  }
 
   void _showResetPasswordDialog(
     BuildContext context,
@@ -699,7 +590,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   }
 
   Future<void> _performClearCache(AppLocalizations l10n) async {
-    setState(() => _isClearingCache = true);
     try {
       final cache = ref.read(cacheServiceProvider);
       await Future.wait(_clearableBoxes.map(cache.clear));
@@ -715,7 +605,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         SnackBar(content: Text('Error: $e')),
       );
     } finally {
-      if (mounted) setState(() => _isClearingCache = false);
     }
   }
 
@@ -750,7 +639,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   }
 
   Future<void> _performClearAllAppData() async {
-    setState(() => _isResettingApp = true);
     try {
       // 1. 清除所有離線快取（課表、行事曆、場地、新聞等）
       final cache = ref.read(cacheServiceProvider);
@@ -785,36 +673,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         SnackBar(content: Text('Error: $e')),
       );
     } finally {
-      if (mounted) setState(() => _isResettingApp = false);
     }
   }
 
-  void _showInfoDialog(
-    BuildContext context, {
-    required AppLocalizations l10n,
-    required String title,
-    required String content,
-  }) {
-    showDialog<void>(
-      context: context,
-      useRootNavigator: false,
-      builder: (ctx) => AlertDialog(
-        title: Text(title),
-        content: SingleChildScrollView(
-          child: Text(
-            content,
-            style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(height: 1.55),
-          ),
-        ),
-        actions: [
-          FilledButton.tonal(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.commonClose),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _InfoRow extends StatelessWidget {

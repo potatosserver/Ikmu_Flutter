@@ -2,6 +2,7 @@
 // 透過背景 WAC Session 登入取得 Cookie，呼叫 https://wac.kmu.edu.tw/qur/api/a1/api0035.php
 // 回傳格式：{ "qr_data": "<base64>", "expires_at": <unix_seconds> }
 
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,6 +34,9 @@ class WacGateQrService {
   WacGateQrService._();
   static final WacGateQrService instance = WacGateQrService._();
 
+  static const String wacUserAgent =
+      'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36';
+
   static const String _loginUrl =
       'https://wac.kmu.edu.tw/loginnew.php?PNO=tea/team0023.php&usertype=stu&lang=zh';
   static const String _loginPostUrl = 'https://wac.kmu.edu.tw/loginchk.php';
@@ -43,8 +47,7 @@ class WacGateQrService {
       connectTimeout: const Duration(seconds: 12),
       receiveTimeout: const Duration(seconds: 12),
       headers: <String, dynamic>{
-        'User-Agent':
-            'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
+        'User-Agent': wacUserAgent,
       },
       followRedirects: false,
       validateStatus: (status) => status != null && status < 500,
@@ -53,6 +56,8 @@ class WacGateQrService {
 
   final Map<String, String> _cookies = <String, String>{};
   String? _loggedInUserId;
+  Future<void>? _loginInFlight;
+  String? _loginInFlightUserId;
 
   /// 登出或切換帳號時清除快取的 WAC Session Cookie
   void clearSession() {
@@ -60,7 +65,57 @@ class WacGateQrService {
     _loggedInUserId = null;
   }
 
-  /// 確保已取得有效的 WAC Session Cookie Header（供課表目錄等需要 WAC 登入的查詢使用）
+  /// 確保單一進行中的 WAC 登入（避免門禁 QR、成績查詢同時觸發重複登入）
+  Future<void> _ensureLoggedIn({
+    required String userId,
+    required String password,
+    bool forceRelogin = false,
+  }) async {
+    final uid = userId.trim();
+    if (uid.isEmpty || password.isEmpty) return;
+
+    if (!forceRelogin && _loginInFlight != null && _loginInFlightUserId == uid) {
+      await _loginInFlight;
+      return;
+    }
+
+    if (_loggedInUserId != uid || forceRelogin) {
+      clearSession();
+    }
+    if (_cookies.isNotEmpty) return;
+
+    final future = _loginWac(userId: uid, password: password);
+    _loginInFlight = future;
+    _loginInFlightUserId = uid;
+    try {
+      await future;
+    } finally {
+      if (identical(_loginInFlight, future)) {
+        _loginInFlight = null;
+        _loginInFlightUserId = null;
+      }
+    }
+  }
+
+  /// 背景預熱 WAC Session（App 登入成功後呼叫，讓門禁 QR、成績查詢與內建瀏覽器秒開）
+  void prewarmSession({
+    required String userId,
+    required String password,
+  }) {
+    final uid = userId.trim();
+    if (uid.isEmpty ||
+        password.isEmpty ||
+        AppEnvironment.isWebSimulator ||
+        ReviewDemoAccount.isDemoUser(uid)) {
+      return;
+    }
+    if (_loggedInUserId == uid && _cookies.isNotEmpty) return;
+    unawaited(
+      _ensureLoggedIn(userId: uid, password: password).catchError((_) {}),
+    );
+  }
+
+  /// 確保已取得有效的 WAC Session Cookie Header（供課表目錄、成績查詢等需要 WAC 登入的查詢使用）
   Future<Map<String, String>> ensureSessionCookieHeader({
     required String userId,
     required String password,
@@ -70,12 +125,11 @@ class WacGateQrService {
     if (uid.isEmpty || password.isEmpty) {
       return const <String, String>{};
     }
-    if (_loggedInUserId != uid || forceRelogin) {
-      clearSession();
-    }
-    if (_cookies.isEmpty) {
-      await _loginWac(userId: uid, password: password);
-    }
+    await _ensureLoggedIn(
+      userId: uid,
+      password: password,
+      forceRelogin: forceRelogin,
+    );
     return Map<String, String>.from(_cookieHeader);
   }
 
@@ -238,7 +292,7 @@ class WacGateQrService {
     }
 
     _loggedInUserId = userId;
-    await _syncCookiesToWebView();
+    unawaited(_syncCookiesToWebView());
   }
 
   /// 將已登入的 WAC Session Cookie 同步寫入內建瀏覽器（WebViewCookieManager），
@@ -282,6 +336,9 @@ class WacGateQrService {
     }
   }
 
+  /// 將 WAC Big5/UTF-8 回應位元組解碼為字串
+  Future<String> decodeWacHtml(List<int> bytes) => _decodeWacHtml(bytes);
+
   Future<String> _decodeWacHtml(List<int> bytes) async {
     try {
       return utf8.decode(bytes);
@@ -291,7 +348,7 @@ class WacGateQrService {
           'com.potatossever.ikmuplus/irs_monitor',
         ).invokeMethod<String>('decodeCharset', <String, dynamic>{
           'bytes': Uint8List.fromList(bytes),
-          'charset': 'Big5',
+          'charset': 'MS950',
         });
         if (decoded != null && decoded.isNotEmpty) return decoded;
       } catch (_) {}

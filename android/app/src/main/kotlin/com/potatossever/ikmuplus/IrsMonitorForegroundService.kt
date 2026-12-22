@@ -61,6 +61,9 @@ class IrsMonitorForegroundService : Service() {
         @Volatile
         var activeConnectedClassId: String? = null
 
+        @Volatile
+        var activeConnectedTeacherNo: String? = null
+
         data class OngoingNotificationSpec(
             val title: String,
             val content: String,
@@ -88,9 +91,26 @@ class IrsMonitorForegroundService : Service() {
         var manualIrsCourseName: String = ""
             private set
 
-        fun updateManualIrsSession(context: Context, active: Boolean, courseName: String) {
+        var manualIrsClassId: String? = null
+            private set
+        var manualIrsTeacherNo: String? = null
+            private set
+        var manualIrsExpireAtMillis: Long = 0L
+            private set
+
+        fun updateManualIrsSession(
+            context: Context,
+            active: Boolean,
+            courseName: String,
+            classId: String = "",
+            teacherNo: String = "",
+            expireAtMillis: Long = 0L,
+        ) {
             manualIrsActive = active
             manualIrsCourseName = courseName
+            manualIrsClassId = if (active && classId.isNotEmpty()) classId else null
+            manualIrsTeacherNo = if (active && teacherNo.isNotEmpty()) teacherNo else null
+            manualIrsExpireAtMillis = if (active && expireAtMillis > 0L) expireAtMillis else 0L
             if (isRunning) {
                 val config = IrsMonitorConfigStore.load(context)
                 val spec = buildUnifiedNotificationSpec(
@@ -535,6 +555,13 @@ class IrsMonitorForegroundService : Service() {
 
     private fun evaluateAndSyncMqtt() {
         val now = System.currentTimeMillis()
+        if (manualIrsActive && manualIrsExpireAtMillis > 0L && now >= manualIrsExpireAtMillis) {
+            manualIrsActive = false
+            manualIrsCourseName = ""
+            manualIrsClassId = null
+            manualIrsTeacherNo = null
+            manualIrsExpireAtMillis = 0L
+        }
         val config = IrsMonitorConfigStore.load(applicationContext)
 
         // 檢查是否到達「課前 10 分鐘上課提醒」時間點
@@ -594,7 +621,7 @@ class IrsMonitorForegroundService : Service() {
                 // MQTT 3.1/3.1.1 clientId 上限 23 字元（避免舊版 Broker 拒絕連線）
                 val ts = SimpleDateFormat("HHmmss", Locale.US).format(Date())
                 val uidShort = userId.takeLast(10)
-                val clientId = "bg${uidShort}_$ts"
+                val clientId = "nbg${uidShort}_$ts"
                 val client = MqttClient(BROKER_URI, clientId, MemoryPersistence())
                 val options = MqttConnectOptions().apply {
                     isCleanSession = true
@@ -683,6 +710,7 @@ class IrsMonitorForegroundService : Service() {
             lastSubscribedAtMillis = System.currentTimeMillis()
             isMqttConnected = true
             activeConnectedClassId = targets.firstOrNull()?.classId
+            activeConnectedTeacherNo = targets.firstOrNull()?.teacherNo
             Log.i(TAG, "Subscribed to ${topics.size} topics: $topics")
         } catch (e: Exception) {
             Log.e(TAG, "MQTT subscribe failed: ${e.message}")
@@ -706,6 +734,8 @@ class IrsMonitorForegroundService : Service() {
         val old = mqttClient
         mqttClient = null
         isMqttConnected = false
+        activeConnectedClassId = null
+        activeConnectedTeacherNo = null
         currentSubscribedKeys = emptySet()
         if (old != null) {
             try {
@@ -1148,7 +1178,7 @@ class IrsMonitorForegroundService : Service() {
         progressMax: Int = 0,
         progressCurrent: Int = 0,
     ): Notification {
-        val targetRoute = if (activeWindows.isNotEmpty()) "/irs" else "/schedule"
+        val targetRoute = if (activeWindows.isNotEmpty() || manualIrsActive || isMqttConnected) "/irs" else "/schedule"
         val launchIntent = Intent(this, MainActivity::class.java).apply {
             action = "com.potatossever.ikmuplus.OPEN_ONGOING_MONITOR"
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or

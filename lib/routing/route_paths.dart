@@ -34,6 +34,9 @@ class RoutePaths {
   /// 我的課表
   static const String schedule = '/schedule';
 
+  /// 成績查詢
+  static const String grades = '/grades';
+
   // ===========================================
   // 校園資訊
   // ===========================================

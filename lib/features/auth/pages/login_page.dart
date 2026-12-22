@@ -416,7 +416,6 @@ Future<void> _showForgotPasswordDialog(
       builder: (ctx, setDialogState) {
         final theme = Theme.of(ctx);
         final colorScheme = theme.colorScheme;
-        final isEn = Localizations.localeOf(ctx).languageCode == 'en';
 
         return AlertDialog(
           title: Text(AppLocalizations.of(context).l10nAuto_87050f4d),

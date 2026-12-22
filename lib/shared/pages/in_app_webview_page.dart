@@ -4,12 +4,14 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import '../../core/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../../core.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/services/exam_suite_script_service.dart';
 
 enum WebAutoLoginStrategy {
@@ -55,7 +57,7 @@ class WebAutoLoginConfig {
   }
 }
 
-class InAppWebViewPage extends StatefulWidget {
+class InAppWebViewPage extends ConsumerStatefulWidget {
   const InAppWebViewPage({
     required this.url,
     required this.title,
@@ -92,10 +94,10 @@ class InAppWebViewPage extends StatefulWidget {
   }
 
   @override
-  State<InAppWebViewPage> createState() => _InAppWebViewPageState();
+  ConsumerState<InAppWebViewPage> createState() => _InAppWebViewPageState();
 }
 
-class _InAppWebViewPageState extends State<InAppWebViewPage> {
+class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
   static const String _desktopUserAgent =
       'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
@@ -108,7 +110,9 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
   String _currentUrl = '';
   bool _canGoBack = false;
   bool _canGoForward = false;
-  bool _didAttemptAutoLogin = false;
+  final Map<WebAutoLoginStrategy, DateTime> _lastAutoLoginAttempt =
+      <WebAutoLoginStrategy, DateTime>{};
+  static const Duration _autoLoginCooldown = Duration(seconds: 12);
   bool _isAutoLoggingIn = false;
   bool _isEditingUrl = false;
   bool _desktopMode = false;
@@ -174,8 +178,8 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
               _canGoBack = canBack;
               _canGoForward = canForward;
               if (_isAutoLoggingIn &&
-                  !(widget.autoLogin != null &&
-                      widget.autoLogin!.matchesUrl(url))) {
+                  (!url.toLowerCase().contains('login') ||
+                      Uri.tryParse(url)?.host.toLowerCase() != 'wac.kmu.edu.tw')) {
                 _isAutoLoggingIn = false;
               }
             });
@@ -281,19 +285,78 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
     } catch (_) {}
   }
 
-  Future<void> _tryAutoLoginIfMatched(String url) async {
-    final cfg = widget.autoLogin;
-    if (cfg == null || !cfg.isValid || _didAttemptAutoLogin) return;
-    if (!cfg.matchesUrl(url)) return;
+  WebAutoLoginConfig? _resolveAutoLoginConfig(String rawUrl) {
+    final explicit = widget.autoLogin;
+    if (explicit != null && explicit.isValid && explicit.matchesUrl(rawUrl)) {
+      return explicit;
+    }
 
-    _didAttemptAutoLogin = true;
+    final creds = ref.read(currentUserCredentialsProvider);
+    if (creds == null) return null;
+    final userId = (creds['userId'] ?? '').trim();
+    final password = creds['password'] ?? '';
+    if (userId.isEmpty || password.isEmpty) return null;
+
+    final uri = Uri.tryParse(rawUrl);
+    if (uri == null || uri.scheme.toLowerCase() != 'https') return null;
+    final host = uri.host.toLowerCase();
+
+    if (host == 'wac.kmu.edu.tw') {
+      return WebAutoLoginConfig(
+        allowedHost: 'wac.kmu.edu.tw',
+        requiredPathPrefix: '',
+        userId: userId,
+        password: password,
+        strategy: WebAutoLoginStrategy.wac,
+      );
+    }
+
+    if (host == 'wm.kmu.edu.tw') {
+      return WebAutoLoginConfig(
+        allowedHost: 'wm.kmu.edu.tw',
+        requiredPathPrefix: '',
+        userId: userId,
+        password: password,
+        strategy: WebAutoLoginStrategy.elearning,
+      );
+    }
+
+    return null;
+  }
+
+  Future<void> _tryAutoLoginIfMatched(String url) async {
+    final cfg = _resolveAutoLoginConfig(url);
+    if (cfg == null || !cfg.isValid) return;
+
+    final lastAttempt = _lastAutoLoginAttempt[cfg.strategy];
+    if (lastAttempt != null &&
+        DateTime.now().difference(lastAttempt) < _autoLoginCooldown) {
+      return;
+    }
 
     if (cfg.strategy == WebAutoLoginStrategy.wac) {
+      try {
+        final hasForm = await _controller.runJavaScriptReturningResult('''
+          (function() {
+            return !!(
+              document.getElementById('userid') &&
+              document.getElementById('password') &&
+              document.getElementById('login-form')
+            );
+          })();
+        ''');
+        final formPresent = hasForm == true || hasForm.toString() == 'true';
+        if (!formPresent) return;
+      } catch (_) {
+        return;
+      }
+      _lastAutoLoginAttempt[WebAutoLoginStrategy.wac] = DateTime.now();
       await _runWacAutoLogin(cfg);
       return;
     }
 
     if (cfg.strategy == WebAutoLoginStrategy.elearning) {
+      _lastAutoLoginAttempt[WebAutoLoginStrategy.elearning] = DateTime.now();
       await _runElearningAutoLogin(cfg);
     }
   }
@@ -600,11 +663,11 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
       _sawIntermediateUrlAfterBack = true;
 
       // 若已自動登入 WAC 後按返回落回 loginnew.php，自動跳過登入頁或直接退出瀏覽器
-      final cfg = widget.autoLogin;
-      if (_didAttemptAutoLogin &&
+      final cfg = _resolveAutoLoginConfig(url);
+      if (_lastAutoLoginAttempt.containsKey(WebAutoLoginStrategy.wac) &&
           cfg != null &&
           cfg.strategy == WebAutoLoginStrategy.wac &&
-          cfg.matchesUrl(url)) {
+          url.toLowerCase().contains('login')) {
         if (_backBounceCount >= 3) {
           _clearBackTracking();
           return;
@@ -707,7 +770,6 @@ class _InAppWebViewPageState extends State<InAppWebViewPage> {
   }
 
   Future<void> _copyUrl() async {
-    final isEn = Localizations.localeOf(context).languageCode == 'en';
     await Clipboard.setData(ClipboardData(text: _currentUrl));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(

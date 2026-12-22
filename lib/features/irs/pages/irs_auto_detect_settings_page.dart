@@ -4,6 +4,7 @@
 // - 顯示「上課中監控中 / 已排程待命 / 無課表時段」清楚狀態標籤
 // - 提供搜尋與全選／全部取消功能
 
+import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -64,6 +65,13 @@ class _IrsAutoDetectSettingsPageState
     WidgetsBinding.instance.addObserver(this);
     _refreshPermissions();
     _loadCourses();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(
+          ref.read(irsBackgroundMonitorProvider.notifier).refreshNativeStatus(),
+        );
+      }
+    });
   }
 
   @override
@@ -77,6 +85,9 @@ class _IrsAutoDetectSettingsPageState
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _refreshPermissions();
+      unawaited(
+        ref.read(irsBackgroundMonitorProvider.notifier).refreshNativeStatus(),
+      );
     }
   }
 
@@ -198,7 +209,6 @@ class _IrsAutoDetectSettingsPageState
     for (final c in matched) {
       if (c.weekday < 1 || c.weekday > 7) continue;
       if (c.startTime.isEmpty || c.endTime.isEmpty) continue;
-      final isEn = Localizations.localeOf(context).languageCode == 'en';
       final day = _weekdayName(AppLocalizations.of(context), c.weekday);
       final room = (c.classroom?.isNotEmpty == true) ? ' · ${c.classroom}' : '';
       labels.add('$day ${c.startTime}–${c.endTime}$room');
@@ -319,11 +329,15 @@ class _IrsAutoDetectSettingsPageState
       monitorState.watchedCourses,
       scheduleCourses,
     );
-    final allSelectableEntries =
-        grouped.expand((g) => g.entries).toList(growable: false);
-    final allSelected = allSelectableEntries.isNotEmpty &&
-        allSelectableEntries.every(
-          (e) => monitorState.isWatched(e.classId, e.teacherNo),
+    final allSelectableEntries = [
+      for (final g in grouped)
+        if (g.entries.isNotEmpty) g.entries.first,
+    ];
+    final allSelected = grouped.isNotEmpty &&
+        grouped.every(
+          (g) => g.entries.any(
+            (e) => monitorState.isWatched(e.classId, e.teacherNo),
+          ),
         );
     final allPermsReady = _notifGranted && (!_isAndroid || _batteryIgnored);
 
@@ -589,9 +603,7 @@ class _IrsAutoDetectSettingsPageState
                     (e) => monitorState.isWatched(e.classId, e.teacherNo),
                   )
                   .length;
-              final isAllChecked = selectedCount == group.entries.length;
-              final isPartiallyChecked =
-                  selectedCount > 0 && selectedCount < group.entries.length;
+              final isGroupSelected = selectedCount > 0;
               final isMonitoringNow = group.entries.any(
                 (e) => monitorState.isActive(e.classId, e.teacherNo),
               );
@@ -613,28 +625,34 @@ class _IrsAutoDetectSettingsPageState
                       InkWell(
                         borderRadius: BorderRadius.circular(12),
                         onTap: () {
-                          ref
-                              .read(irsBackgroundMonitorProvider.notifier)
-                              .setCoursesSelected(
-                                group.entries,
-                                selected: !isAllChecked,
-                              );
+                          final notifier =
+                              ref.read(irsBackgroundMonitorProvider.notifier);
+                          if (isGroupSelected) {
+                            notifier.setCoursesSelected(
+                              group.entries,
+                              selected: false,
+                            );
+                          } else if (group.entries.isNotEmpty) {
+                            notifier.toggleCourse(group.entries.first);
+                          }
                         },
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Checkbox(
-                              tristate: true,
-                              value: isAllChecked
-                                  ? true
-                                  : (isPartiallyChecked ? null : false),
+                              value: isGroupSelected,
                               onChanged: (_) {
-                                ref
-                                    .read(irsBackgroundMonitorProvider.notifier)
-                                    .setCoursesSelected(
-                                      group.entries,
-                                      selected: !isAllChecked,
-                                    );
+                                final notifier = ref.read(
+                                  irsBackgroundMonitorProvider.notifier,
+                                );
+                                if (isGroupSelected) {
+                                  notifier.setCoursesSelected(
+                                    group.entries,
+                                    selected: false,
+                                  );
+                                } else if (group.entries.isNotEmpty) {
+                                  notifier.toggleCourse(group.entries.first);
+                                }
                               },
                             ),
                             Expanded(
@@ -726,7 +744,7 @@ class _IrsAutoDetectSettingsPageState
                           ],
                         ),
                       ),
-                      // 若為多師共授課程，提供老師快速勾選晶片
+                      // 若為多師共授課程，提供單選老師晶片（同課程僅能選擇一位老師）
                       if (group.entries.length > 1) ...[
                         const SizedBox(height: 8),
                         Padding(
@@ -739,7 +757,7 @@ class _IrsAutoDetectSettingsPageState
                                 entry.classId,
                                 entry.teacherNo,
                               );
-                              return FilterChip(
+                              return ChoiceChip(
                                 side: BorderSide.none,
                                 selected: checked,
                                 label: Text(

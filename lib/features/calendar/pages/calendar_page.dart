@@ -3,17 +3,22 @@
 // 包含事件詳細資訊頁面
 
 import 'package:flutter/material.dart' hide DateUtils;
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../shared/widgets/m3_expressive.dart';
 import '../../../shared/widgets/offline_locked_view.dart';
 import 'package:flutter/gestures.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import '../../../core.dart';
 import '../../../core/auth/review_demo_account.dart';
 import '../../../core/config/app_environment.dart';
 import '../../../core/l10n/app_localizations.dart';
+
+import '../widgets/calendar_event_detail_page.dart';
+export '../widgets/calendar_event_detail_page.dart';
 
 /// 自動判斷是否需要跑馬燈的文字組件
 class AutoMarquee extends StatelessWidget {
@@ -39,6 +44,7 @@ class AutoMarquee extends StatelessWidget {
         )..layout(minWidth: 0, maxWidth: double.infinity);
 
         final textWidth = textPainter.width;
+        textPainter.dispose();
         final containerWidth = constraints.maxWidth;
 
         if (textWidth > containerWidth) {
@@ -84,6 +90,7 @@ class _BuiltinMarquee extends StatefulWidget {
 class _BuiltinMarqueeState extends State<_BuiltinMarquee>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  Timer? _startTimer;
 
   @override
   void initState() {
@@ -93,11 +100,17 @@ class _BuiltinMarqueeState extends State<_BuiltinMarquee>
     _controller = AnimationController(
       vsync: this,
       duration: Duration(milliseconds: ms),
-    )..repeat();
+    );
+    _startTimer = Timer(const Duration(milliseconds: 400), () {
+      if (mounted) {
+        _controller.repeat();
+      }
+    });
   }
 
   @override
   void dispose() {
+    _startTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -105,26 +118,28 @@ class _BuiltinMarqueeState extends State<_BuiltinMarquee>
   @override
   Widget build(BuildContext context) {
     final cycleWidth = widget.textWidth + widget.blankSpace;
-    return ClipRect(
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, child) {
-          final dx = -_controller.value * cycleWidth;
-          return Transform.translate(
-            offset: Offset(dx, 0),
-            child: child,
-          );
-        },
-        child: OverflowBox(
-          alignment: Alignment.centerLeft,
-          maxWidth: double.infinity,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(widget.text, style: widget.style, maxLines: 1),
-              SizedBox(width: widget.blankSpace),
-              Text(widget.text, style: widget.style, maxLines: 1),
-            ],
+    return RepaintBoundary(
+      child: ClipRect(
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            final dx = -_controller.value * cycleWidth;
+            return Transform.translate(
+              offset: Offset(dx, 0),
+              child: child,
+            );
+          },
+          child: OverflowBox(
+            alignment: Alignment.centerLeft,
+            maxWidth: double.infinity,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(widget.text, style: widget.style, maxLines: 1),
+                SizedBox(width: widget.blankSpace),
+                Text(widget.text, style: widget.style, maxLines: 1),
+              ],
+            ),
           ),
         ),
       ),
@@ -133,7 +148,7 @@ class _BuiltinMarqueeState extends State<_BuiltinMarquee>
 }
 
 /// Material 3 語意化行事曆事件色彩（支援淺/深色模式與高對比文字）
-Color _resolveCalendarEventColor(ColorScheme colorScheme, CalendarEvent event) {
+Color resolveCalendarEventColor(ColorScheme colorScheme, CalendarEvent event) {
   if (event.color != null && event.color!.isNotEmpty) {
     try {
       final colorStr = event.color!.replaceAll('#', '');
@@ -230,6 +245,7 @@ class CalendarState {
 
 /// 行事曆 Notifier
 class CalendarNotifier extends Notifier<CalendarState> {
+  static const String _viewPrefKey = 'kmu_calendar_view_v1';
   late final Endpoints _endpoints;
   late final CacheService _cache;
 
@@ -239,13 +255,30 @@ class CalendarNotifier extends Notifier<CalendarState> {
     _cache = ref.read(cacheServiceProvider);
 
     final now = DateTime.now();
-    Future.microtask(() => _loadEventsForView());
+    Future.microtask(() async {
+      await _loadSavedView();
+      await _loadEventsForView();
+    });
 
     return CalendarState(
       selectedDate: now,
       currentMonth: DateTime(now.year, now.month),
       isLoading: true,
     );
+  }
+
+  Future<void> _loadSavedView() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_viewPrefKey);
+      if (raw == null) return;
+      for (final v in CalendarView.values) {
+        if (v.name == raw && state.view != v) {
+          state = state.copyWith(view: v);
+          break;
+        }
+      }
+    } catch (_) {}
   }
 
   static DateTime getWeekStart(DateTime date) {
@@ -261,6 +294,9 @@ class CalendarNotifier extends Notifier<CalendarState> {
   void setView(CalendarView view) {
     final oldView = state.view;
     state = state.copyWith(view: view);
+    SharedPreferences.getInstance()
+        .then((prefs) => prefs.setString(_viewPrefKey, view.name))
+        .catchError((_) => false);
 
     final currentMonth = state.currentMonth;
     final selectedDate = state.selectedDate;
@@ -594,27 +630,11 @@ class CalendarPage extends ConsumerWidget {
   Widget _buildTitle(BuildContext context, CalendarState state) {
     final isEn = Localizations.localeOf(context).languageCode == 'en';
     final localeStr = isEn ? 'en_US' : 'zh_TW';
-    switch (state.view) {
-      case CalendarView.month:
-        final month = state.currentMonth ?? DateTime.now();
-        return Text(
-          DateFormat(AppLocalizations.of(context).l10nAuto_6d10c91f, localeStr).format(month),
-        );
-      case CalendarView.week:
-        final selected = state.selectedDate ?? DateTime.now();
-        final weekStart = CalendarNotifier.getWeekStart(selected);
-        final weekEnd = weekStart.add(const Duration(days: 6));
-        final fmt = isEn ? 'MMM d' : 'M/d';
-        return Text(
-          '${DateFormat(fmt, localeStr).format(weekStart)} - ${DateFormat(fmt, localeStr).format(weekEnd)}',
-        );
-      case CalendarView.day:
-        final selected = state.selectedDate ?? DateTime.now();
-        return Text(
-          DateFormat(AppLocalizations.of(context).l10nAuto_cd93d11d, localeStr)
-              .format(selected),
-        );
-    }
+    final targetDate = state.view == CalendarView.month
+        ? (state.currentMonth ?? DateTime.now())
+        : (state.selectedDate ?? state.currentMonth ?? DateTime.now());
+    final fmt = isEn ? 'MMM yyyy' : 'yyyy 年 M 月';
+    return Text(DateFormat(fmt, localeStr).format(targetDate));
   }
 
   Widget _buildError(
@@ -736,6 +756,8 @@ class _MonthViewState extends State<_MonthView> {
   late final PageController _pageController;
   late int _currentPage;
   late final DateTime _baseMonth; // 固定錨點月份，避免漂移
+  final ValueNotifier<bool> _isScrolling = ValueNotifier<bool>(false);
+  final Map<String, Map<DateTime, List<CalendarEvent>>> _monthEventsCache = {};
 
   @override
   void initState() {
@@ -748,11 +770,16 @@ class _MonthViewState extends State<_MonthView> {
   @override
   void didUpdateWidget(covariant _MonthView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.eventsByMonth != oldWidget.eventsByMonth) {
+      _monthEventsCache.clear();
+    }
     // 只有在外部主動變更月份時（非滑動造成）才做動畫切換
     final targetPage = _getPageFromMonth(widget.currentMonth);
     if (targetPage != _currentPage) {
       _currentPage = targetPage;
-      if (_pageController.hasClients) {
+      if (_pageController.hasClients &&
+          !_pageController.position.isScrollingNotifier.value &&
+          _pageController.page?.round() != _currentPage) {
         _pageController.animateToPage(
           _currentPage,
           duration: const Duration(milliseconds: 300),
@@ -764,6 +791,7 @@ class _MonthViewState extends State<_MonthView> {
 
   @override
   void dispose() {
+    _isScrolling.dispose();
     _pageController.dispose();
     super.dispose();
   }
@@ -803,16 +831,18 @@ class _MonthViewState extends State<_MonthView> {
   /// 從事件池取得指定月份的事件並按日期分組
   Map<DateTime, List<CalendarEvent>> _getEventsByDateForMonth(DateTime month) {
     final key = '${month.year}-${month.month.toString().padLeft(2, '0')}';
-    final monthEvents = widget.eventsByMonth[key] ?? [];
-    final eventsByDate = <DateTime, List<CalendarEvent>>{};
-    for (final event in monthEvents) {
-      final eventDay = event.eventDate;
-      if (eventDay != null) {
-        final date = DateTime(eventDay.year, eventDay.month, eventDay.day);
-        eventsByDate.putIfAbsent(date, () => []).add(event);
+    return _monthEventsCache.putIfAbsent(key, () {
+      final monthEvents = widget.eventsByMonth[key] ?? [];
+      final eventsByDate = <DateTime, List<CalendarEvent>>{};
+      for (final event in monthEvents) {
+        final eventDay = event.eventDate;
+        if (eventDay != null) {
+          final date = DateTime(eventDay.year, eventDay.month, eventDay.day);
+          eventsByDate.putIfAbsent(date, () => []).add(event);
+        }
       }
-    }
-    return eventsByDate;
+      return eventsByDate;
+    });
   }
 
   @override
@@ -849,14 +879,33 @@ class _MonthViewState extends State<_MonthView> {
         Expanded(
           child: Listener(
             onPointerSignal: _handleScroll,
-            child: PageView.builder(
-              controller: _pageController,
-              onPageChanged: _onPageChanged,
-              physics: const PageScrollPhysics(),
-              itemBuilder: (context, pageIndex) {
-                final month = _getMonthFromPage(pageIndex);
-                return _buildMonthGrid(context, month);
+            child: NotificationListener<ScrollNotification>(
+              onNotification: (notification) {
+                if (notification is ScrollStartNotification) {
+                  _isScrolling.value = true;
+                } else if (notification is ScrollEndNotification) {
+                  _isScrolling.value = false;
+                }
+                return false;
               },
+              child: PageView.builder(
+                controller: _pageController,
+                onPageChanged: _onPageChanged,
+                physics: const PageScrollPhysics(),
+                itemBuilder: (context, pageIndex) {
+                  final month = _getMonthFromPage(pageIndex);
+                  return ValueListenableBuilder<bool>(
+                    valueListenable: _isScrolling,
+                    builder: (context, scrolling, child) {
+                      return TickerMode(
+                        enabled: !scrolling && pageIndex == _currentPage,
+                        child: child!,
+                      );
+                    },
+                    child: RepaintBoundary(child: _buildMonthGrid(context, month)),
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -1038,7 +1087,7 @@ class _MonthDayCell extends StatelessWidget {
                     itemCount: events.length.clamp(0, 4),
                     itemBuilder: (context, index) {
                       final event = events[index];
-                      final eventColor = _resolveCalendarEventColor(theme.colorScheme, event);
+                      final eventColor = resolveCalendarEventColor(theme.colorScheme, event);
                       return InkWell(
                         onTap: () => onEventTap(event),
                         borderRadius: BorderRadius.circular(4),
@@ -1128,7 +1177,9 @@ class _WeekViewState extends State<_WeekView> {
     final targetPage = _getPageFromWeekStart(currentWeekStart);
     if (targetPage != _currentPage) {
       _currentPage = targetPage;
-      if (_pageController.hasClients) {
+      if (_pageController.hasClients &&
+          !_pageController.position.isScrollingNotifier.value &&
+          _pageController.page?.round() != _currentPage) {
         _pageController.animateToPage(
           _currentPage,
           duration: const Duration(milliseconds: 300),
@@ -1229,24 +1280,26 @@ class _WeekViewState extends State<_WeekView> {
                 final weekDays = _getWeekDays(weekStart);
                 final eventsByDate = _getEventsByDateForWeek(weekStart);
 
-                return ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: weekDays.map((day) {
-                    final isToday = CalendarNotifier.isSameDay(day, today);
-                    final isSelected =
-                        CalendarNotifier.isSameDay(day, widget.selectedDate);
-                    final dayEvents = eventsByDate[day] ?? [];
+                return RepaintBoundary(
+                  child: ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: weekDays.map((day) {
+                      final isToday = CalendarNotifier.isSameDay(day, today);
+                      final isSelected =
+                          CalendarNotifier.isSameDay(day, widget.selectedDate);
+                      final dayEvents = eventsByDate[day] ?? [];
 
-                    return _WeekDayColumn(
-                      date: day,
-                      isToday: isToday,
-                      isSelected: isSelected,
-                      events: dayEvents,
-                      onTap: () => widget.onDateSelected(day),
-                      onEventTap: widget.onEventTap,
-                      showDateHeader: true,
-                    );
-                  }).toList(),
+                      return _WeekDayColumn(
+                        date: day,
+                        isToday: isToday,
+                        isSelected: isSelected,
+                        events: dayEvents,
+                        onTap: () => widget.onDateSelected(day),
+                        onEventTap: widget.onEventTap,
+                        showDateHeader: true,
+                      );
+                    }).toList(),
+                  ),
                 );
               },
             ),
@@ -1394,7 +1447,9 @@ class _DayViewState extends State<_DayView> {
     final targetPage = _getPageFromDate(widget.selectedDate);
     if (targetPage != _currentPage) {
       _currentPage = targetPage;
-      if (_pageController.hasClients) {
+      if (_pageController.hasClients &&
+          !_pageController.position.isScrollingNotifier.value &&
+          _pageController.page?.round() != _currentPage) {
         _pageController.animateToPage(
           _currentPage,
           duration: const Duration(milliseconds: 300),
@@ -1479,19 +1534,21 @@ class _DayViewState extends State<_DayView> {
                 final isToday = CalendarNotifier.isSameDay(currentDate, today);
                 final dayEvents = _getDayEvents(currentDate);
 
-                return dayEvents.isEmpty
-                    ? _buildEmptyState(context, isToday)
-                    : ListView.builder(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: dayEvents.length,
-                        itemBuilder: (context, index) {
-                          final event = dayEvents[index];
-                          return _EventCard(
-                            event: event,
-                            onTap: () => widget.onEventTap(event),
-                          );
-                        },
-                      );
+                return RepaintBoundary(
+                  child: dayEvents.isEmpty
+                      ? _buildEmptyState(context, isToday)
+                      : ListView.builder(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: dayEvents.length,
+                          itemBuilder: (context, index) {
+                            final event = dayEvents[index];
+                            return _EventCard(
+                              event: event,
+                              onTap: () => widget.onEventTap(event),
+                            );
+                          },
+                        ),
+                );
               },
             ),
           ),
@@ -1540,7 +1597,7 @@ class _EventCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = _resolveCalendarEventColor(theme.colorScheme, event);
+    final color = resolveCalendarEventColor(theme.colorScheme, event);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -1640,274 +1697,6 @@ class _EventCard extends StatelessWidget {
 
 }
 
-/// 事件詳細資訊頁面
-class EventDetailPage extends ConsumerWidget {
-  const EventDetailPage({required this.event, super.key});
-
-  final CalendarEvent event;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final color = _resolveCalendarEventColor(theme.colorScheme, event);
-    final startTime = event.parsedStartTime != null
-        ? DateFormat('HH:mm').format(event.parsedStartTime!)
-        : null;
-    final endTime = event.parsedEndTime != null
-        ? DateFormat('HH:mm').format(event.parsedEndTime!)
-        : null;
-    final eventDate = event.eventDate;
-    final dateStr = eventDate != null
-        ? DateFormat('yyyy 年 M 月 d 日 EEEE', 'zh_TW').format(eventDate)
-        : '';
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_getEventTypeLabel(context, event.typeCode)),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.event, size: 16, color: color),
-                  const SizedBox(width: 6),
-                  Text(
-                    _getEventTypeLabel(context, event.typeCode),
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: color,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              event.title,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 24),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppLocalizations.of(context).calendarBasicInfo,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    _buildInfoRow(
-                      context,
-                      Icons.calendar_today,
-                      AppLocalizations.of(context).mailDateLabel,
-                      dateStr,
-                    ),
-                    if (startTime != null || endTime != null)
-                      _buildInfoRow(
-                        context,
-                        Icons.access_time,
-                        AppLocalizations.of(context).calendarTime,
-                        '${startTime ?? '--:--'} - ${endTime ?? '--:--'}',
-                      ),
-                    if (event.location != null && event.location!.isNotEmpty)
-                      _buildInfoRow(
-                        context,
-                        Icons.location_on,
-                        AppLocalizations.of(context).calendarLocation,
-                        event.location!,
-                      ),
-                    if (event.typeName != null && event.typeName!.isNotEmpty)
-                      _buildInfoRow(
-                        context,
-                        Icons.category,
-                        AppLocalizations.of(context).calendarType,
-                        event.typeName!,
-                      ),
-                    if (event.allDay)
-                      _buildInfoRow(
-                        context,
-                        Icons.all_inclusive,
-                        AppLocalizations.of(context).calendarAllDay,
-                        AppLocalizations.of(context).calendarYes,
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            if (event.info != null && event.info!.isNotEmpty ||
-                event.extendedInfo != null && event.extendedInfo!.isNotEmpty) ...[
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        AppLocalizations.of(context).calendarDescription,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      if (event.info != null && event.info!.isNotEmpty) ...[
-                        Text(
-                          event.info!,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            height: 1.5,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                      ],
-                      if (event.extendedInfo != null &&
-                          event.extendedInfo!.isNotEmpty) ...[
-                        Text(
-                          event.extendedInfo!,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            height: 1.5,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-            ],
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppLocalizations.of(context).calendarSystemInfo,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    _buildInfoRow(
-                      context,
-                      Icons.fingerprint,
-                      AppLocalizations.of(context).l10nUi_299874e1,
-                      event.id,
-                    ),
-                    if (event.sequence != null)
-                      _buildInfoRow(
-                        context,
-                        Icons.format_list_numbered,
-                        AppLocalizations.of(context).calendarSerialNo,
-                        event.sequence.toString(),
-                      ),
-                    if (event.color != null && event.color!.isNotEmpty)
-                      _buildInfoRow(
-                        context,
-                        Icons.palette,
-                        AppLocalizations.of(context).calendarColorCode,
-                        event.color!,
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInfoRow(
-    BuildContext context,
-    IconData icon,
-    String label,
-    String value,
-  ) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            icon,
-            size: 20,
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-
-  String _getEventTypeLabel(BuildContext context, String typeCode) {
-    switch (typeCode) {
-      case '1':
-        return AppLocalizations.of(context).l10nUi_9d947ec4;
-      case '2':
-        return AppLocalizations.of(context).l10nUi_665dfc0c;
-      case '3':
-        return AppLocalizations.of(context).l10nUi_ee298bc6;
-      case '4':
-        return AppLocalizations.of(context).l10nUi_1bb8a985;
-      case '5':
-        return AppLocalizations.of(context).l10nUi_0d98c747;
-      case 'EXAM':
-        return AppLocalizations.of(context).l10nUi_f2e04981;
-      case 'ASSIGNMENT':
-        return AppLocalizations.of(context).calendarTypeAssignment;
-      case 'MEETING':
-        return AppLocalizations.of(context).calendarTypeMeeting;
-      case 'HOLIDAY':
-        return AppLocalizations.of(context).calendarTypeHoliday;
-      default:
-        return AppLocalizations.of(context).calendarTypeEvent;
-    }
-  }
-}
 
 /// 事件晶片 (週檢視用)
 class _EventChip extends StatelessWidget {
@@ -1919,7 +1708,7 @@ class _EventChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = _resolveCalendarEventColor(theme.colorScheme, event);
+    final color = resolveCalendarEventColor(theme.colorScheme, event);
 
     return InkWell(
       onTap: onTap,

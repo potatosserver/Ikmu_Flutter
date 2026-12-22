@@ -93,13 +93,25 @@ class MainActivity : FlutterActivity() {
                 "getBackgroundMonitorStatus" -> {
                     result.success(
                         mapOf(
+                            "isRunning" to IrsMonitorForegroundService.isRunning,
                             "isConnected" to IrsMonitorForegroundService.isMqttConnected,
-                            "activeClassId" to IrsMonitorForegroundService.activeConnectedClassId,
+                            "manualActive" to IrsMonitorForegroundService.manualIrsActive,
+                            "activeClassId" to (IrsMonitorForegroundService.activeConnectedClassId ?: IrsMonitorForegroundService.manualIrsClassId),
+                            "activeTeacherNo" to (IrsMonitorForegroundService.activeConnectedTeacherNo ?: IrsMonitorForegroundService.manualIrsTeacherNo),
+                            "lastDetectedLabel" to IrsMonitorForegroundService.lastDetectedLabel,
                         ),
                     )
                 }
                 "stopBackgroundMonitorForDisconnect" -> {
                     IrsMonitorForegroundService.activeConnectedClassId = null
+                    IrsMonitorForegroundService.activeConnectedTeacherNo = null
+                    IrsMonitorForegroundService.updateManualIrsSession(
+                        applicationContext,
+                        false,
+                        "",
+                        "",
+                        "",
+                    )
                     stopService(Intent(this, IrsMonitorForegroundService::class.java))
                     result.success(true)
                 }
@@ -130,10 +142,16 @@ class MainActivity : FlutterActivity() {
                 "setManualIrsSession" -> {
                     val active = call.argument<Boolean>("active") ?: false
                     val courseName = call.argument<String>("courseName") ?: ""
+                    val classId = call.argument<String>("classId") ?: ""
+                    val teacherNo = call.argument<String>("teacherNo") ?: ""
+                    val disconnectAtMillis = call.argument<Number>("disconnectAtMillis")?.toLong() ?: 0L
                     IrsMonitorForegroundService.updateManualIrsSession(
                         applicationContext,
                         active,
                         courseName,
+                        classId,
+                        teacherNo,
+                        disconnectAtMillis,
                     )
                     result.success(true)
                 }

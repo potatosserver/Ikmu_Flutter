@@ -12,8 +12,6 @@ import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/legacy.dart';
 import 'package:intl/intl.dart';
-import 'package:mqtt_client/mqtt_client.dart';
-import 'package:mqtt_client/mqtt_server_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core.dart';
@@ -119,25 +117,12 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
   static const MethodChannel _nativeChannel =
       MethodChannel('com.potatossever.ikmuplus/irs_monitor');
 
-  static const String _host = 'mbms.kmu.edu.tw';
-  static const int _port = 1883;
-  static const Duration _reconnectInterval = Duration(seconds: 15);
-  static const Duration _maxReconnectInterval = Duration(seconds: 300);
   static const Duration _windowCheckInterval = Duration(minutes: 1);
 
   /// 上課前／下課後緩衝時間（分鐘）
   static const int classWindowBufferMinutes = 5;
 
-  MqttServerClient? _client;
-  StreamSubscription<List<MqttReceivedMessage<MqttMessage?>>>? _subscription;
-  Timer? _reconnectTimer;
   Timer? _windowCheckTimer;
-  int _reconnectAttempts = 0;
-  bool _manualStop = false;
-  Set<String> _subscribedKeys = <String>{};
-
-  /// 已通知過的 quid 快取，避免重複推播同一題
-  final Set<String> _notifiedQuids = <String>{};
 
   @override
   IrsBackgroundMonitorState build() {
@@ -161,8 +146,6 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
 
     ref.onDispose(() {
       _stopWindowTimer();
-      _stopReconnectTimer();
-      unawaited(_disconnectMqtt());
     });
 
     Future.microtask(_loadSavedConfig);
@@ -184,6 +167,8 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
                 Map<String, dynamic>.from(item),
               );
               if (c.classId.isNotEmpty && c.teacherNo.isNotEmpty) {
+                // 每門課僅保留單一監控老師，遷移舊版多選設定
+                courses.removeWhere((existing) => existing.classId == c.classId);
                 courses.add(c);
               }
             }
@@ -225,13 +210,14 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
     }
   }
 
-  /// 勾選／取消勾選要背景偵測的課程
+  /// 單選切換要背景偵測的課程老師（同課程同時僅允許選取單一老師）
   Future<void> toggleCourse(WatchedIrsCourse course) async {
     final current = List<WatchedIrsCourse>.from(state.watchedCourses);
     final idx = current.indexWhere((c) => c.key == course.key);
     if (idx >= 0) {
       current.removeAt(idx);
     } else {
+      current.removeWhere((c) => c.classId == course.classId);
       current.add(course);
     }
     state = state.copyWith(watchedCourses: current);
@@ -245,7 +231,7 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
     }
   }
 
-  /// 批次勾選或取消多筆（課程＋教師）項目（供共授課程一鍵勾選或全選使用）
+  /// 批次勾選或取消多筆（課程＋教師）項目（每門課僅保留單一老師）
   Future<void> setCoursesSelected(
     List<WatchedIrsCourse> targets, {
     required bool selected,
@@ -253,13 +239,12 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
     final current = List<WatchedIrsCourse>.from(state.watchedCourses);
     if (selected) {
       for (final target in targets) {
-        if (!current.any((c) => c.key == target.key)) {
-          current.add(target);
-        }
+        current.removeWhere((c) => c.classId == target.classId);
+        current.add(target);
       }
     } else {
-      final removeKeys = targets.map((t) => t.key).toSet();
-      current.removeWhere((c) => removeKeys.contains(c.key));
+      final removeClassIds = targets.map((t) => t.classId).toSet();
+      current.removeWhere((c) => removeClassIds.contains(c.classId));
     }
     state = state.copyWith(watchedCourses: current);
     await _persistConfig();
@@ -342,9 +327,8 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
     );
 
     // Android：交由原生 AlarmManager + IrsMonitorForegroundService (Paho MQTT) 獨立執行，
-    // 支援滑掉 App 與重開機自動排程喚醒，並避免重複開兩條背景 MQTT 連線。
+    // 支援滑掉 App 與重開機自動排程喚醒，並不再於 Dart 端建立背景 MQTT 連線。
     if (!kIsWeb && Platform.isAndroid) {
-      await _disconnectMqtt();
       final ansUserId = IrsMqttService.resolveAnsUserId(
         userId,
         auth.userProfile?.userType,
@@ -396,28 +380,41 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
       }
     }
 
+    // iOS / 非 Android：不再執行 Dart 背景 MQTT，僅保留課程狀態更新與 iOS 本地排程提醒
     if (activeNow.isEmpty) {
-      // 目前非所選課程上課時段 -> 進入待命狀態（停止前景服務與 MQTT，保留 1 分鐘排程計時器）
       await _enterStandby();
       return;
     }
-
-    final targetKeys = activeNow.map((c) => c.key).toSet();
-    final alreadyConnectedSameTargets = state.isConnected &&
-        _client?.connectionStatus?.state == MqttConnectionState.connected &&
-        _subscribedKeys.length == targetKeys.length &&
-        _subscribedKeys.containsAll(targetKeys);
-
     state = state.copyWith(activeCourses: activeNow);
-    if (alreadyConnectedSameTargets) return;
+  }
 
-    _manualStop = false;
-    await _startNativeForegroundService(activeNow);
-    await _connectAndSubscribe(
-      userId: userId,
-      userType: auth.userProfile?.userType,
-      courses: activeNow,
-    );
+  /// 主動從 Android 原生前景服務查詢最新執行與連線狀態，避免設定頁顯示舊狀態
+  Future<void> refreshNativeStatus() async {
+    if (kIsWeb || !Platform.isAndroid) return;
+    try {
+      final status = await _nativeChannel.invokeMapMethod<String, dynamic>(
+        'getBackgroundMonitorStatus',
+      );
+      final running = status?['isRunning'] == true;
+      final connected = status?['isConnected'] == true;
+      final lastDetected = status?['lastDetectedLabel']?.toString();
+      final activeNow = filterActiveWatchedCourses(
+        watchedCourses: state.watchedCourses,
+        scheduleCourses: ref.read(scheduleProvider).courses,
+        now: DateTime.now(),
+      );
+      state = state.copyWith(
+        activeCourses: activeNow,
+        isServiceRunning: running,
+        isConnected: connected,
+        lastDetectedLabel:
+            (lastDetected != null && lastDetected.isNotEmpty)
+                ? lastDetected
+                : state.lastDetectedLabel,
+      );
+    } catch (e) {
+      debugPrint('[IrsBgMonitor] 查詢原生監控狀態失敗: $e');
+    }
   }
 
   /// 將已勾選課程與課表時段配對後序列化，供 Android 原生 AlarmManager 與前景服務使用
@@ -466,12 +463,8 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
     return jsonEncode(windows);
   }
 
-  /// 進入待命（非上課時段）：關閉前景服務與 MQTT，但保留定期檢查排程
+  /// 進入待命（非上課時段）：關閉原生前景服務，但保留定期檢查排程
   Future<void> _enterStandby() async {
-    _manualStop = true;
-    _stopReconnectTimer();
-    _subscribedKeys = <String>{};
-    await _disconnectMqtt();
     await _stopNativeForegroundService();
     state = state.copyWith(
       activeCourses: const <WatchedIrsCourse>[],
@@ -503,23 +496,6 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
     await _enterStandby();
   }
 
-  Future<void> _startNativeForegroundService(
-    List<WatchedIrsCourse> courses,
-  ) async {
-    if (kIsWeb || !Platform.isAndroid) return;
-    try {
-      final names = courses.map((c) => c.className).take(2).join('、');
-      final suffix = courses.length > 2 ? ' 等 ${courses.length} 門課程' : '';
-      await _nativeChannel.invokeMethod<bool>('startService', <String, String>{
-        'title': 'i高醫 IRS 上課偵測中',
-        'content': '監控中：$names$suffix',
-      });
-      state = state.copyWith(isServiceRunning: true);
-    } catch (e) {
-      debugPrint('[IrsBgMonitor] 啟動 Android 前景服務失敗: $e');
-    }
-  }
-
   Future<void> _stopNativeForegroundService() async {
     if (kIsWeb || !Platform.isAndroid) return;
     try {
@@ -529,151 +505,6 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
     }
   }
 
-  Future<void> _connectAndSubscribe({
-    required String userId,
-    required String? userType,
-    required List<WatchedIrsCourse> courses,
-  }) async {
-    await _disconnectMqtt();
-
-    try {
-      final ansUserId = IrsMqttService.resolveAnsUserId(userId, userType);
-      final ts = DateFormat('HHmmss').format(DateTime.now());
-      final shortUid =
-          ansUserId.length > 10 ? ansUserId.substring(ansUserId.length - 10) : ansUserId;
-      final clientId = 'bg${shortUid}_$ts';
-
-      final client = MqttServerClient.withPort(_host, clientId, _port);
-      client.secure = false;
-      client.keepAlivePeriod = 60;
-      client.connectTimeoutPeriod = 10000;
-      client.connectionMessage = MqttConnectMessage()
-          .withClientIdentifier(clientId)
-          .startClean();
-      client.onConnected = () {
-        _reconnectAttempts = 0;
-        _stopReconnectTimer();
-        state = state.copyWith(isConnected: true);
-        _subscribeWatchedTopics(client, courses);
-      };
-      client.onDisconnected = () {
-        state = state.copyWith(isConnected: false);
-        if (!_manualStop && state.enabled && state.activeCourses.isNotEmpty) {
-          _scheduleReconnect();
-        }
-      };
-
-      _client = client;
-      await client.connect();
-
-      if (client.connectionStatus?.state != MqttConnectionState.connected) {
-        state = state.copyWith(isConnected: false);
-        _scheduleReconnect();
-      }
-    } catch (e) {
-      debugPrint('[IrsBgMonitor] 背景 MQTT 連線異常: $e');
-      state = state.copyWith(isConnected: false);
-      if (!_manualStop && state.enabled && state.activeCourses.isNotEmpty) {
-        _scheduleReconnect();
-      }
-    }
-  }
-
-  void _subscribeWatchedTopics(
-    MqttServerClient client,
-    List<WatchedIrsCourse> courses,
-  ) {
-    if (client.connectionStatus?.state != MqttConnectionState.connected) return;
-
-    _subscribedKeys = courses.map((c) => c.key).toSet();
-    for (final course in courses) {
-      client.subscribe(course.quickTopic, MqttQos.atLeastOnce);
-      client.subscribe(course.normalTopic, MqttQos.atLeastOnce);
-    }
-
-    _subscription?.cancel();
-    _subscription =
-        client.updates?.listen((List<MqttReceivedMessage<MqttMessage?>> events) {
-      for (final msg in events) {
-        final payloadMsg = msg.payload;
-        if (payloadMsg is! MqttPublishMessage) continue;
-
-        final payload = MqttPublishPayload.bytesToStringAsString(
-          payloadMsg.payload.message,
-        );
-        _handleIncomingMqtt(topic: msg.topic, payload: payload);
-      }
-    });
-  }
-
-  void _handleIncomingMqtt({
-    required String topic,
-    required String payload,
-  }) {
-    final parsed = IrsMqttMessage.fromRaw(payload, topic: topic);
-    if (parsed.msgType != IrsMqttMsgType.quickQuiz &&
-        parsed.msgType != IrsMqttMsgType.examPaper) {
-      return;
-    }
-
-    // 僅接受目前正處於上課緩衝區間內的課程
-    final course = matchCourseForTopic(topic, state.activeCourses);
-    if (course == null) return;
-
-    final rawJson = parsed.rawJson ?? const <String, dynamic>{};
-    final questionMap = parsed.question ?? rawJson;
-
-    // 過濾已逾時或過舊的題目（防範 Broker 無 retain 旗標的舊訊息重放）
-    if (isStaleOrExpiredQuestion(rawJson, questionMap, now: DateTime.now())) {
-      debugPrint('[IrsBgMonitor] 略過已逾時／過舊題目訊息: ${course.className}');
-      return;
-    }
-
-    // 過濾 seqList（對齊官方 IRSActivity.java:935，支援 String 與 List 格式）
-    final seqList = questionMap['seqList'] ?? rawJson['seqList'];
-    if (course.seqno != null && course.seqno!.isNotEmpty) {
-      if (seqList is String && seqList.trim().isNotEmpty) {
-        if (!seqList.contains(course.seqno!)) return;
-      } else if (seqList is List && seqList.isNotEmpty) {
-        final matched = seqList.any((e) => e?.toString() == course.seqno);
-        if (!matched) return;
-      }
-    }
-
-    final quid = questionMap['questionId']?.toString() ??
-        questionMap['quid']?.toString() ??
-        rawJson['quid']?.toString() ??
-        '';
-    final dedupeKey = quid.isNotEmpty
-        ? '${course.key}_$quid'
-        : '${course.key}_${payload.hashCode}';
-
-    if (_notifiedQuids.contains(dedupeKey)) return;
-    _notifiedQuids.add(dedupeKey);
-    if (_notifiedQuids.length > 100) {
-      _notifiedQuids.remove(_notifiedQuids.first);
-    }
-
-    final preview = extractQuestionPreview(questionMap, parsed.msgType);
-    final nowText = DateFormat('HH:mm').format(DateTime.now());
-    state = state.copyWith(
-      lastDetectedLabel: '$nowText · ${course.className}',
-    );
-
-    unawaited(
-      NotificationService.instance.showIrsQuestionNotification(
-        target: IrsNotificationTarget(
-          classId: course.classId,
-          teacherNo: course.teacherNo,
-          className: course.className,
-          teacherName: course.teacherName,
-          seqno: course.seqno,
-          quid: quid.isNotEmpty ? quid : null,
-        ),
-        questionPreview: preview,
-      ),
-    );
-  }
 
   /// 篩選出目前處於「上課前 5 分鐘至下課後 5 分鐘」的已勾選監聽課程
   static List<WatchedIrsCourse> filterActiveWatchedCourses({
@@ -849,38 +680,6 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
     return '老師已推送新的 IRS 題目，點擊立即前往作答';
   }
 
-  void _scheduleReconnect() {
-    _stopReconnectTimer();
-    final exponent = _reconnectAttempts.clamp(0, 5);
-    final delaySec = (_reconnectInterval.inSeconds * (1 << exponent))
-        .clamp(_reconnectInterval.inSeconds, _maxReconnectInterval.inSeconds);
-    if (_reconnectAttempts < 5) _reconnectAttempts++;
-    _reconnectTimer = Timer(Duration(seconds: delaySec), () {
-      if (!_manualStop && state.enabled && state.activeCourses.isNotEmpty) {
-        unawaited(_syncMonitoring());
-      }
-    });
-  }
-
-  void _stopReconnectTimer() {
-    _reconnectTimer?.cancel();
-    _reconnectTimer = null;
-    if (_manualStop) _reconnectAttempts = 0;
-  }
-
-  Future<void> _disconnectMqtt() async {
-    await _subscription?.cancel();
-    _subscription = null;
-    final old = _client;
-    _client = null;
-    if (old != null) {
-      old.onConnected = null;
-      old.onDisconnected = null;
-      try {
-        old.disconnect();
-      } catch (_) {}
-    }
-  }
 }
 
 /// IRS 背景自動偵測 Provider

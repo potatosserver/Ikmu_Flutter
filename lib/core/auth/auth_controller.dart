@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api/endpoints/endpoints.dart';
 import '../api/models.dart';
+import '../api/services/wac_gate_qr_service.dart';
 import '../config/app_environment.dart';
 import '../constants/api_constants.dart';
 import '../providers.dart';
@@ -172,14 +173,22 @@ class AuthController extends Notifier<AuthState> {
     }
 
     try {
-      final token = await _safeRead(_tokenKey);
-      final rememberMeStr = await _safeRead(_rememberMeKey);
-      final rememberMe = rememberMeStr == 'true';
+      final initialReads = await Future.wait<String?>(<Future<String?>>[
+        _safeRead(_tokenKey),
+        _safeRead(_rememberMeKey),
+      ]);
+      final token = initialReads[0];
+      final rememberMe = initialReads[1] == 'true';
 
       if (rememberMe) {
-        final userId = await _safeRead(_savedUserIdKey);
-        final password = await _safeRead(_savedPasswordKey);
-        final rawProfile = await _safeRead(_userProfileKey);
+        final credReads = await Future.wait<String?>(<Future<String?>>[
+          _safeRead(_savedUserIdKey),
+          _safeRead(_savedPasswordKey),
+          _safeRead(_userProfileKey),
+        ]);
+        final userId = credReads[0];
+        final password = credReads[1];
+        final rawProfile = credReads[2];
 
         UserProfile? cachedProfile;
         if (rawProfile != null && rawProfile.isNotEmpty) {
@@ -199,16 +208,11 @@ class AuthController extends Notifier<AuthState> {
             password: password,
             rememberMe: true,
           );
-          // 留出短暫時間讓使用者看到流暢的歡迎動畫，同時背景執行登入驗證
-          final results = await Future.wait<dynamic>([
-            login(
-              userId: userId,
-              password: password,
-              rememberMe: true,
-            ),
-            Future<void>.delayed(const Duration(milliseconds: 950)),
-          ]);
-          final ok = results.first == true;
+          final ok = await login(
+            userId: userId,
+            password: password,
+            rememberMe: true,
+          );
           if (!ok) {
             state = state.copyWith(isCheckingAutoLogin: false, isLoading: false);
           }
@@ -288,14 +292,6 @@ class AuthController extends Notifier<AuthState> {
         final userProfile = response.userInfo;
 
         if (token != null && userProfile != null) {
-          await _saveAuthData(
-            token: token,
-            userProfile: userProfile,
-            rememberMe: rememberMe,
-            userId: rememberMe ? userId : null,
-            password: rememberMe ? password : null,
-          );
-
           state = state.copyWith(
             isLoading: false,
             isCheckingAutoLogin: false,
@@ -310,6 +306,20 @@ class AuthController extends Notifier<AuthState> {
           );
           // 設定 IRS endpoint 的 userId (供學生歷史記錄 API 使用)
           ref.read(irsProvider.notifier).userId = userId;
+          // 背景寫入安全儲存區與預熱 WAC Session（不阻塞 UI 跳轉）
+          unawaited(
+            _saveAuthData(
+              token: token,
+              userProfile: userProfile,
+              rememberMe: rememberMe,
+              userId: rememberMe ? userId : null,
+              password: rememberMe ? password : null,
+            ),
+          );
+          WacGateQrService.instance.prewarmSession(
+            userId: userId,
+            password: password,
+          );
           return true;
         }
       }

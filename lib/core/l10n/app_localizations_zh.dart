@@ -1995,4 +1995,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get homeGuestUser => '測試用戶';
+
+  @override
+  String get mailUndo => '復原';
 }

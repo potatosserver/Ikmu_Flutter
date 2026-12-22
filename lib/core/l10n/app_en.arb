@@ -1070,5 +1070,6 @@
       }
     }
   },
-  "homeGuestUser": "Test User"
+  "homeGuestUser": "Test User",
+  "mailUndo": "Undo"
 }

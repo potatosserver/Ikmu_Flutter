@@ -6,7 +6,6 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core.dart';
 import '../../../shared/widgets/offline_locked_view.dart';
 import '../../../shared/widgets/m3_expressive.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 

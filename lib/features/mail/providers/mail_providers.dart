@@ -1,9 +1,6 @@
 // 高醫校內信箱 Riverpod 狀態管理
 // 支援自動帶入高醫登入帳密（u學號@kmu.edu.tw）、手動覆寫設定、分頁載入、多選批次操作與審查示範模式
 
-import 'dart:convert';
-import 'dart:typed_data';
-
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -15,6 +12,7 @@ import '../../../core/constants/api_constants.dart';
 import '../../../core/providers.dart';
 import '../models/mail_models.dart';
 import '../services/kmu_mail_service.dart';
+import 'mail_demo_data.dart';
 
 final kmuMailServiceProvider = Provider<KmuMailService>((ref) {
   final service = KmuMailService();
@@ -598,15 +596,26 @@ class MailNotifier extends StateNotifier<MailState> {
   Future<void> deleteMessages(List<int> uids) async {
     if (uids.isEmpty) return;
     final uidSet = uids.toSet();
+    final mailboxPath = _mailboxPathForUids(uids);
 
     final previous = state.messages;
+    final removed = previous.where((m) => uidSet.contains(m.uid)).toList();
+    final removedCount = removed.length;
+    final removedUnread = removed.where((m) => !m.isRead).length;
     final remaining =
         previous.where((m) => !uidSet.contains(m.uid)).toList();
     state = state.copyWith(
       messages: remaining,
+      totalCount: (state.totalCount - removedCount).clamp(0, 999999),
       selectedUids: const <int>{},
     );
-    _recomputeInboxUnread(previous, remaining);
+    _adjustFolderCounts(
+      sourcePath: mailboxPath,
+      targetPath: state.isInTrash ? null : state.trashMailboxPath,
+      count: removedCount,
+      unreadCount: removedUnread,
+      currentMessages: remaining,
+    );
 
     if (state.isDemoMode) {
       _demoStore = _demoStore.map((m) {
@@ -619,7 +628,6 @@ class MailNotifier extends StateNotifier<MailState> {
 
     final config = state.config;
     if (config == null) return;
-    final mailboxPath = _mailboxPathForUids(uids);
     try {
       await _service.deleteMessages(
         config: config,
@@ -644,13 +652,23 @@ class MailNotifier extends StateNotifier<MailState> {
     }
 
     final previous = state.messages;
+    final removed = previous.where((m) => uidSet.contains(m.uid)).toList();
+    final removedCount = removed.length;
+    final removedUnread = removed.where((m) => !m.isRead).length;
     final remaining =
         previous.where((m) => !uidSet.contains(m.uid)).toList();
     state = state.copyWith(
       messages: remaining,
+      totalCount: (state.totalCount - removedCount).clamp(0, 999999),
       selectedUids: const <int>{},
     );
-    _recomputeInboxUnread(previous, remaining);
+    _adjustFolderCounts(
+      sourcePath: sourcePath,
+      targetPath: targetMailboxPath,
+      count: removedCount,
+      unreadCount: removedUnread,
+      currentMessages: remaining,
+    );
 
     if (state.isDemoMode) {
       _demoStore = _demoStore.map((m) {
@@ -1040,6 +1058,55 @@ class MailNotifier extends StateNotifier<MailState> {
     state = state.copyWith(messages: next);
   }
 
+  void _adjustFolderCounts({
+    required String sourcePath,
+    String? targetPath,
+    required int count,
+    required int unreadCount,
+    required List<MailMessage> currentMessages,
+  }) {
+    if (count == 0 && unreadCount == 0) return;
+
+    final updatedFolders = state.folders.map((f) {
+      if (f.path == sourcePath) {
+        return f.copyWith(
+          totalCount: (f.totalCount - count).clamp(0, 999999),
+          unreadCount: (f.unreadCount - unreadCount).clamp(0, 999999),
+        );
+      }
+      if (targetPath != null &&
+          targetPath != sourcePath &&
+          f.path == targetPath) {
+        return f.copyWith(
+          totalCount: f.totalCount + count,
+          unreadCount: f.unreadCount + unreadCount,
+        );
+      }
+      return f;
+    }).toList();
+
+    final updatedCurrent = updatedFolders.firstWhere(
+      (f) => f.path == state.currentFolder.path,
+      orElse: () => state.currentFolder,
+    );
+
+    state = state.copyWith(
+      folders: updatedFolders,
+      currentFolder: updatedCurrent,
+    );
+
+    final email = state.config?.email;
+    if (!state.isDemoMode && email != null && email.isNotEmpty) {
+      _saveInboxCache(
+        email,
+        state.currentFolder.type == MailFolderType.inbox
+            ? currentMessages
+            : const <MailMessage>[],
+        folders: updatedFolders,
+      );
+    }
+  }
+
   void _recomputeInboxUnread(
     List<MailMessage> previousMessages,
     List<MailMessage> currentMessages,
@@ -1082,144 +1149,26 @@ class MailNotifier extends StateNotifier<MailState> {
   // ── 商店審查示範資料 ──────────────────────────────────────────
 
   void _initDemoData() {
-    final now = DateTime.now();
     if (_demoStore.isEmpty) {
-      _demoStore = <MailMessage>[
-        MailMessage(
-          uid: 1005,
-          sequenceId: 5,
-          mailboxPath: 'INBOX',
-          subject: '【教務處通知】114 學年度第二學期期中考週時程公告',
-          fromName: '高雄醫學大學教務處',
-          fromAddress: 'academic@kmu.edu.tw',
-          toAddresses: const <String>['u112000000@kmu.edu.tw'],
-          date: now.subtract(const Duration(minutes: 28)),
-          snippet: '各位同學好：本學期期中考試訂於第 9 週舉行，請同學提前確認各科考場與座位表...',
-          textBody:
-              '各位同學好：\n\n本學期期中考試訂於第 9 週舉行，請同學提前確認各科考場與座位表，並攜帶學生證應試。\n\n祝 學業順利\n高雄醫學大學教務處',
-          htmlBody: '''
-<p>各位同學好：</p>
-<p>本學期期中考試訂於 <b>第 9 週</b> 舉行，請同學提前確認各科考場與座位表，並攜帶學生證應試。</p>
-<ul>
-  <li>考試期間請遵守考場規則並關閉行動裝置電源。</li>
-  <li>若因公假或病假無法應試，請於考前至教務系統申請補考。</li>
-</ul>
-<p>祝 學業順利<br/><b>高雄醫學大學教務處</b></p>
-''',
-          isRead: false,
-          isStarred: true,
-          hasAttachments: true,
-          attachments: <MailAttachment>[
-            MailAttachment(
-              fileName: '114-2_Midterm_Schedule.txt',
-              mimeType: 'text/plain',
-              sizeBytes: 186,
-              bytes: Uint8List.fromList(
-                utf8.encode(
-                  'KMU 114-2 Midterm Exam Schedule\nWeek 9 (Mon - Fri)\nPlease bring your student ID card.',
-                ),
-              ),
-            ),
-          ],
-          isBodyLoaded: true,
-        ),
-        MailMessage(
-          uid: 1004,
-          sequenceId: 4,
-          mailboxPath: 'INBOX',
-          subject: 'Python 程式設計(II) 本週實作作業提醒',
-          fromName: '授課教師',
-          fromAddress: 'instructor@kmu.edu.tw',
-          toAddresses: const <String>['u112000000@kmu.edu.tw'],
-          date: now.subtract(const Duration(hours: 4)),
-          snippet: '提醒大家本週五晚上 23:59 前需繳交 Lab 06 程式碼與實驗報告...',
-          textBody:
-              '各位同學：\n\n提醒大家本週五晚上 23:59 前需繳交 Lab 06 程式碼與實驗報告，有任何問題歡迎回信或於課堂上提出。',
-          isRead: false,
-          isStarred: false,
-          isBodyLoaded: true,
-        ),
-        MailMessage(
-          uid: 1003,
-          sequenceId: 3,
-          mailboxPath: 'INBOX',
-          subject: '圖書資訊處：校內電子資源與圖書館延長開館通知',
-          fromName: 'KMU Library',
-          fromAddress: 'library@kmu.edu.tw',
-          toAddresses: const <String>['u112000000@kmu.edu.tw'],
-          date: now.subtract(const Duration(days: 1, hours: 2)),
-          snippet: '因應期中考週，本館自習區將於下週起延長開放至晚間 23:00...',
-          textBody:
-              '親愛的讀者您好：\n\n因應期中考週，本館自習區將於下週起延長開放至晚間 23:00，歡迎多加利用。',
-          isRead: true,
-          isStarred: false,
-          isBodyLoaded: true,
-        ),
-        MailMessage(
-          uid: 1002,
-          sequenceId: 2,
-          mailboxPath: 'Sent',
-          subject: 'Re: 分組專題討論時間確認',
-          fromName: 'Demo Student',
-          fromAddress: 'u112000000@kmu.edu.tw',
-          toAddresses: const <String>['teammate@kmu.edu.tw'],
-          date: now.subtract(const Duration(days: 2)),
-          snippet: '週三下午第三節下課後在圖書館討論室見！',
-          textBody: '沒問題，週三下午第三節下課後在圖書館討論室見！',
-          isRead: true,
-          isStarred: false,
-          isBodyLoaded: true,
-        ),
-      ];
+      _demoStore = MailDemoData.initialMessages(DateTime.now());
     }
-
-    const demoFolders = <MailFolder>[
-      MailFolder(
-        path: 'INBOX',
-        name: 'INBOX',
-        type: MailFolderType.inbox,
-        unreadCount: 2,
-        totalCount: 3,
-      ),
-      MailFolder(
-        path: '__STARRED__',
-        name: 'Starred',
-        type: MailFolderType.starred,
-      ),
-      MailFolder(
-        path: 'Sent',
-        name: 'Sent',
-        type: MailFolderType.sent,
-      ),
-      MailFolder(
-        path: 'Drafts',
-        name: 'Drafts',
-        type: MailFolderType.drafts,
-        totalCount: 1,
-      ),
-      MailFolder(
-        path: 'Trash',
-        name: 'Trash',
-        type: MailFolderType.trash,
-      ),
-    ];
-
-    state = MailState(
+    final folders = MailDemoData.initialFolders();
+    state = state.copyWith(
       config: const MailAccountConfig(
         email: 'u112000000@kmu.edu.tw',
         password: 'demo',
         displayName: 'Demo Student',
       ),
-      folders: demoFolders,
-      currentFolder: demoFolders.first,
+      folders: folders,
+      currentFolder: folders.first,
       messages: _demoStore.where((m) => m.mailboxPath == 'INBOX').toList(),
       totalCount: 3,
       hasMore: false,
       isLoading: false,
+      error: null,
       isDemoMode: true,
     );
   }
-
   void _applyDemoFolder(MailFolder folder) {
     final filtered = folder.type == MailFolderType.starred
         ? _demoStore.where((m) => m.isStarred).toList()

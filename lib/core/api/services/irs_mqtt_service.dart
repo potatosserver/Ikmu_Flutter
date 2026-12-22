@@ -111,6 +111,7 @@ class IrsMqttService {
   static const String _host = 'mbms.kmu.edu.tw';
   static const int _port = 1883;
   static const Duration _reconnectInterval = Duration(seconds: 10);
+  static const Duration _maxReconnectInterval = Duration(seconds: 300);
   static const Duration _pingInterval = Duration(seconds: 30);
   static const int _maxMissedPings = 2;
 
@@ -124,6 +125,8 @@ class IrsMqttService {
   Timer? _reconnectTimer;
   Timer? _pingTimer;
   int _missedPings = 0;
+  int _reconnectAttempts = 0;
+  bool _notifiedConnected = false;
   String? _lastUserId;
   String? _lastUserType;
   String? _lastClassId;
@@ -151,13 +154,18 @@ class IrsMqttService {
   }
 
   /// 依原生 IRSActivity.java 格式產生 clientId：{ansUserId}_{yyMMddHHmmss}
+  /// 並嚴格限制長度 ≤ 23 字元（避免舊版 MQTT 3.1/3.1.1 Broker 拒絕連線）
   static String buildClientId({
     required String userId,
     String? userType,
   }) {
     final ansUserId = resolveAnsUserId(userId, userType);
     final formattedTime = DateFormat('yyMMddHHmmss').format(DateTime.now());
-    return '${ansUserId}_$formattedTime';
+    final maxUidLen = 23 - 1 - formattedTime.length; // 10
+    final shortUid = ansUserId.length > maxUidLen
+        ? ansUserId.substring(ansUserId.length - maxUidLen)
+        : ansUserId;
+    return '${shortUid}_$formattedTime';
   }
 
   /// 連線到 MQTT Broker (tcp://mbms.kmu.edu.tw:1883)
@@ -189,8 +197,11 @@ class IrsMqttService {
       if (oldClient != null) {
         oldClient.onConnected = null;
         oldClient.onDisconnected = null;
+        oldClient.onSubscribed = null;
+        oldClient.onSubscribeFail = null;
         oldClient.disconnect();
       }
+      _notifiedConnected = false;
       _stopPingTimer();
 
       final clientId = (effectiveUserId != null && effectiveUserId.isNotEmpty)
@@ -214,10 +225,14 @@ class IrsMqttService {
 
       final state = client.connectionStatus;
       if (state != null && state.state == MqttConnectionState.connected) {
+        _reconnectAttempts = 0;
         _stopReconnectTimer();
-        onConnectionChanged?.call(true);
-        _startPingTimer();
-        _setupLifecycleListener();
+        if (!_notifiedConnected) {
+          _notifiedConnected = true;
+          onConnectionChanged?.call(true);
+          _startPingTimer();
+          _setupLifecycleListener();
+        }
         return true;
       } else {
         developer.log('[IrsMqttService] MQTT 連線失敗: ${state?.state}', name: 'IRS_MQTT');
@@ -237,10 +252,14 @@ class IrsMqttService {
 
   void _onConnected() {
     developer.log('[IrsMqttService] MQTT 已連線', name: 'IRS_MQTT');
+    _reconnectAttempts = 0;
     _stopReconnectTimer();
-    onConnectionChanged?.call(true);
-    _startPingTimer();
-    _setupLifecycleListener();
+    if (!_notifiedConnected) {
+      _notifiedConnected = true;
+      onConnectionChanged?.call(true);
+      _startPingTimer();
+      _setupLifecycleListener();
+    }
     // 連線成功後自動重訂閱上次的課程/老師（對齊 Java 重連機制）
     if (_lastClassId != null && _lastTeacherNo != null) {
       unawaited(_doSubscribe(classId: _lastClassId!, teacherNo: _lastTeacherNo!));
@@ -253,6 +272,7 @@ class IrsMqttService {
 
   void _onDisconnected() {
     developer.log('[IrsMqttService] MQTT 已斷線', name: 'IRS_MQTT');
+    _notifiedConnected = false;
     _stopPingTimer();
     if (!_isDisposed && !_manualDisconnect && _hasActiveSubscriptionTarget) {
       _scheduleReconnect();
@@ -463,6 +483,8 @@ class IrsMqttService {
   /// 主動斷線（停止自動重連，之後仍可再次呼叫 connect）
   void disconnect() {
     _manualDisconnect = true;
+    _notifiedConnected = false;
+    _reconnectAttempts = 0;
     _stopReconnectTimer();
     _stopPingTimer();
     _removeLifecycleListener();
@@ -472,6 +494,8 @@ class IrsMqttService {
     if (client != null) {
       client.onConnected = null;
       client.onDisconnected = null;
+      client.onSubscribed = null;
+      client.onSubscribeFail = null;
       client.disconnect();
     }
     _client = null;
@@ -524,17 +548,23 @@ class IrsMqttService {
     if (_isDisposed || _manualDisconnect || !_hasActiveSubscriptionTarget) {
       return;
     }
-    _reconnectTimer = Timer.periodic(_reconnectInterval, (_) async {
+    final exponent = _reconnectAttempts.clamp(0, 5);
+    final delaySec = (_reconnectInterval.inSeconds * (1 << exponent))
+        .clamp(_reconnectInterval.inSeconds, _maxReconnectInterval.inSeconds);
+    if (_reconnectAttempts < 5) _reconnectAttempts++;
+    developer.log('[IrsMqttService] 將於 $delaySec 秒後靜默嘗試重連...', name: 'IRS_MQTT');
+    _reconnectTimer = Timer(Duration(seconds: delaySec), () async {
       if (_isDisposed ||
           _manualDisconnect ||
           isConnected ||
           !_hasActiveSubscriptionTarget) {
-        _stopReconnectTimer();
         return;
       }
-      developer.log('[IrsMqttService] 靜默嘗試重連...', name: 'IRS_MQTT');
       // 背景自動重連採用 silent=true，避免無網路或切前景 DNS 尚未就緒時狂噴 SnackBar
-      await connect(silent: true);
+      final ok = await connect(silent: true);
+      if (!ok && !_isDisposed && !_manualDisconnect && _hasActiveSubscriptionTarget) {
+        _scheduleReconnect();
+      }
     });
   }
 

@@ -7,6 +7,7 @@
 // - 即時題目流程: 選課程/老師 -> SendIRSLoginData -> GetIRSCurrentData -> MQTT Connect & Subscribe
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io' show Platform;
 
 import 'package:device_info_plus/device_info_plus.dart';
@@ -15,7 +16,6 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../../../shared/widgets/offline_locked_view.dart';
 import 'package:flutter/services.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -34,6 +34,10 @@ import '../services/irs_background_monitor_service.dart';
 import '../services/irs_live_session_manager.dart';
 import '../utils/irs_course_recommender.dart';
 import '../../../core/api/services/irs_mqtt_service.dart';
+
+part 'irs_list_selector_part.dart';
+part 'irs_list_quiz_part.dart';
+part 'irs_list_extras_part.dart';
 
 class IrsListPage extends ConsumerStatefulWidget {
   const IrsListPage({super.key});
@@ -58,6 +62,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
   bool _isConnected = false;
   bool _isSubscribed = false;
   bool _isAutoConnecting = false;
+  bool _isRestoringSession = false;
   bool _isMultiQuestionExpanded = false;
 
   // 伺服器時間差 (秒) 與當前 secno
@@ -153,10 +158,12 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     }
 
     unawaited(_initDeviceMetadata());
+    if (!_isConnected && !_isSubscribed) {
+      unawaited(_primeRestoringFlag());
+    }
     // 延後至首幀繪製完成後再觸發 provider 更新與接續倒數，避免在 initState 內同步修改 Riverpod state
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      unawaited(_syncBackgroundMonitorConnection());
       if (_currentQuestion != null && !_hasAnswered) {
         final left = session.remainingQuestionSeconds;
         if (left > 0) {
@@ -168,30 +175,205 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     _startAutoSelectCheck();
   }
 
-  Future<void> _syncBackgroundMonitorConnection() async {
-    if (_isConnected || _isSubscribed) return;
+  static const String _kLastSessionKey = 'kmu_irs_last_session_v1';
+
+  Future<void> _saveLastSessionSnapshot() async {
+    final classId = _selectedClassId;
+    final teacherNo = _selectedTeacherNo;
+    if (classId == null || classId.isEmpty || teacherNo == null || teacherNo.isEmpty) {
+      return;
+    }
+    try {
+      String? className;
+      for (final c in _classes) {
+        if (c.id == classId) {
+          className = c.displayName;
+          break;
+        }
+      }
+      String? teacherName;
+      for (final t in _teachers) {
+        if (t.id == teacherNo) {
+          teacherName = t.name;
+          break;
+        }
+      }
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _kLastSessionKey,
+        jsonEncode({
+          'classId': classId,
+          'className': className,
+          'teacherNo': teacherNo,
+          'teacherName': teacherName,
+          'seqno': _currentSeqno,
+        }),
+      );
+    } catch (_) {}
+  }
+
+  Future<void> _clearLastSessionSnapshot() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_kLastSessionKey);
+    } catch (_) {}
+  }
+
+  Future<void> _primeRestoringFlag() async {
     try {
       final status = await const MethodChannel('com.potatossever.ikmuplus/irs_monitor')
           .invokeMapMethod<String, dynamic>('getBackgroundMonitorStatus');
-      final bgConnected = status?['isConnected'] == true;
+      final active = status?['isRunning'] == true ||
+          status?['isConnected'] == true ||
+          status?['manualActive'] == true;
       final activeClassId = status?['activeClassId'] as String?;
-      if (!bgConnected || activeClassId == null || activeClassId.isEmpty) {
+      final activeTeacherNo = status?['activeTeacherNo'] as String?;
+      if (!active || activeClassId == null || activeClassId.isEmpty) {
         return;
       }
-      if (!mounted) return;
-      final matched = _classes.where((c) => c.id == activeClassId).toList();
-      if (matched.isNotEmpty) {
+
+      String? cachedClassName;
+      String? cachedTeacherNo;
+      String? cachedTeacherName;
+      String? cachedSeqno;
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final raw = prefs.getString(_kLastSessionKey);
+        if (raw != null && raw.isNotEmpty) {
+          final map = jsonDecode(raw) as Map<String, dynamic>;
+          if (map['classId'] == activeClassId) {
+            cachedClassName = map['className'] as String?;
+            cachedTeacherNo = map['teacherNo'] as String?;
+            cachedTeacherName = map['teacherName'] as String?;
+            cachedSeqno = map['seqno'] as String?;
+          }
+        }
+      } catch (_) {}
+
+      final restoredTeacherNo =
+          (activeTeacherNo != null && activeTeacherNo.isNotEmpty)
+              ? activeTeacherNo
+              : cachedTeacherNo;
+
+      if (mounted && !_isConnected && !_isSubscribed) {
         setState(() {
+          _isRestoringSession = true;
           _selectedClassId = activeClassId;
-          _isConnected = true;
-          _isSubscribed = true;
+          if (_classes.every((c) => c.id != activeClassId)) {
+            _classes = [
+              IrsStudentClass(
+                id: activeClassId,
+                name: (cachedClassName != null && cachedClassName.isNotEmpty)
+                    ? cachedClassName
+                    : activeClassId,
+              ),
+              ..._classes,
+            ];
+          }
+          if (restoredTeacherNo != null && restoredTeacherNo.isNotEmpty) {
+            _selectedTeacherNo = restoredTeacherNo;
+            if (cachedSeqno != null && cachedSeqno.isNotEmpty) {
+              _currentSeqno = cachedSeqno;
+            }
+            if (_teachers.every((t) => t.id != restoredTeacherNo)) {
+              _teachers = [
+                IrsRealtimeTeacher(
+                  id: restoredTeacherNo,
+                  name: (cachedTeacherName != null && cachedTeacherName.isNotEmpty)
+                      ? cachedTeacherName
+                      : restoredTeacherNo,
+                  seqno: cachedSeqno,
+                ),
+                ..._teachers,
+              ];
+            }
+          }
         });
       }
     } catch (_) {}
   }
 
+  Future<void> _syncBackgroundMonitorConnection() async {
+    if (_isConnected || _isSubscribed) return;
+    try {
+      final status = await const MethodChannel('com.potatossever.ikmuplus/irs_monitor')
+          .invokeMapMethod<String, dynamic>('getBackgroundMonitorStatus');
+      final bgRunning = status?['isRunning'] == true;
+      final bgConnected = status?['isConnected'] == true;
+      final manualActive = status?['manualActive'] == true;
+      final activeClassId = status?['activeClassId'] as String?;
+      final activeTeacherNo = status?['activeTeacherNo'] as String?;
+      if ((!bgConnected && !bgRunning && !manualActive) ||
+          activeClassId == null ||
+          activeClassId.isEmpty) {
+        return;
+      }
+      if (!mounted) return;
+      final matched = _classes.where((c) => c.id == activeClassId).toList();
+      if (matched.isEmpty) return;
+
+      String? targetTeacherNo =
+          (activeTeacherNo != null && activeTeacherNo.isNotEmpty)
+              ? activeTeacherNo
+              : null;
+      if (targetTeacherNo == null) {
+        final watched = ref
+            .read(irsBackgroundMonitorProvider)
+            .watchedCourses
+            .where((w) => w.classId == activeClassId && w.teacherNo.isNotEmpty)
+            .toList();
+        if (watched.isNotEmpty) {
+          targetTeacherNo = watched.first.teacherNo;
+        }
+      }
+
+      if (_selectedClassId == activeClassId &&
+          _selectedTeacherNo != null &&
+          _selectedTeacherNo!.isNotEmpty) {
+        _ensureIrsUserIdSynced();
+        await ref.read(irsProvider.notifier).loadTeacherClasses(activeClassId);
+        if (!mounted) return;
+        final teachers =
+            _dedupeTeachers(ref.read(irsProvider).availableTeachers);
+        if (teachers.isNotEmpty) {
+          setState(() {
+            _teachers = teachers;
+            for (final t in teachers) {
+              if (t.id == _selectedTeacherNo && (t.seqno ?? '').isNotEmpty) {
+                _currentSeqno = t.seqno;
+                break;
+              }
+            }
+          });
+        }
+        await _autoConnectAndSubscribe(silent: true);
+      } else if (_selectedClassId != activeClassId) {
+        await _onClassChanged(
+          activeClassId,
+          preferredTeacherNo: targetTeacherNo,
+        );
+      } else if (_selectedTeacherNo == null || _selectedTeacherNo!.isEmpty) {
+        if (_teachers.isEmpty) {
+          await _onClassChanged(
+            activeClassId,
+            preferredTeacherNo: targetTeacherNo,
+          );
+        } else if (targetTeacherNo != null &&
+            _teachers.any((t) => t.id == targetTeacherNo)) {
+          await _onTeacherChanged(targetTeacherNo);
+        }
+      } else if (!_isConnected && !_isSubscribed) {
+        await _autoConnectAndSubscribe(silent: true);
+      }
+    } catch (_) {
+    } finally {
+      if (mounted && _isRestoringSession) {
+        setState(() => _isRestoringSession = false);
+      }
+    }
+  }
+
   Future<void> _handleDisconnectIrs() async {
-    final isEn = Localizations.localeOf(context).languageCode == 'en';
     final bgState = ref.read(irsBackgroundMonitorProvider);
     bool bgConnected = false;
     try {
@@ -230,6 +412,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     }
 
     await IrsLiveSessionManager.instance.disconnectAndClear();
+    unawaited(_clearLastSessionSnapshot());
     if (hasBgMonitor) {
       await ref.read(irsBackgroundMonitorProvider.notifier).setEnabled(enabled: false);
       try {
@@ -522,6 +705,8 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       final pendingTarget = ref.read(irsPendingNotificationTargetProvider);
       if (pendingTarget != null && pendingTarget.isValid) {
         unawaited(_applyNotificationTarget(pendingTarget));
+      } else {
+        unawaited(_syncBackgroundMonitorConnection());
       }
     } catch (e) {
       debugPrint('[IRS] 載入課程清單失敗或逾時: $e');
@@ -579,7 +764,10 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     }
   }
 
-  Future<void> _onClassChanged(String? classId) async {
+  Future<void> _onClassChanged(
+    String? classId, {
+    String? preferredTeacherNo,
+  }) async {
     debugPrint('[IRS] _onClassChanged: classId=$classId');
     if (_selectedClassId != null && _selectedClassId != classId) {
       try {
@@ -625,10 +813,31 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
           _isLoadingTeachers = false;
         });
 
-        // 自動選擇第一個老師並連線（如果只有一個老師）
-        if (_teachers.length == 1) {
-          debugPrint('[IRS] 單一老師自動選擇: ${_teachers.first.id}');
-          await _onTeacherChanged(_teachers.first.id);
+        // 依序自動選擇老師：1. 指定老師（背景監控中） 2. 背景監控已設定的老師 3. 僅有一位老師
+        String? autoTeacherId;
+        if (preferredTeacherNo != null &&
+            preferredTeacherNo.isNotEmpty &&
+            _teachers.any((t) => t.id == preferredTeacherNo)) {
+          autoTeacherId = preferredTeacherNo;
+        } else if (classId.isNotEmpty) {
+          final watched = ref
+              .read(irsBackgroundMonitorProvider)
+              .watchedCourses
+              .where((w) => w.classId == classId)
+              .toList();
+          for (final w in watched) {
+            if (_teachers.any((t) => t.id == w.teacherNo)) {
+              autoTeacherId = w.teacherNo;
+              break;
+            }
+          }
+        }
+        if (autoTeacherId == null && _teachers.length == 1) {
+          autoTeacherId = _teachers.first.id;
+        }
+        if (autoTeacherId != null) {
+          debugPrint('[IRS] 自動選擇老師並連線: $autoTeacherId');
+          await _onTeacherChanged(autoTeacherId);
         }
       } catch (e) {
         debugPrint('[IRS] 載入老師失敗: $e');
@@ -714,7 +923,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     return null;
   }
 
-  Future<void> _autoConnectAndSubscribe() async {
+  Future<void> _autoConnectAndSubscribe({bool silent = false}) async {
     if (_isAutoConnecting) return;
     if (_selectedClassId == null || _selectedTeacherNo == null) return;
 
@@ -749,10 +958,15 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       return;
     }
 
-    setState(() {
+    if (silent) {
       _isAutoConnecting = true;
       _nonClassTimeMessage = null;
-    });
+    } else {
+      setState(() {
+        _isAutoConnecting = true;
+        _nonClassTimeMessage = null;
+      });
+    }
 
     try {
       // 執行 IRS 登入與取得當前狀態 (對齊 IRSActivity.java SendIRSLoginData + GetIRSCurrentData)
@@ -829,6 +1043,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         _isSubscribed = true;
         _isAutoConnecting = false;
       });
+      unawaited(_saveLastSessionSnapshot());
       // 對齊官方 IRSActivity.java GetIRSCurrentQu：訂閱完成後主動拉取目前進行中的題目，
       // 確保點擊背景通知進入或中途切入時不會漏接已發出的即時題目
       unawaited(_fetchCurrentQuestion(silent: true));
@@ -908,6 +1123,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         _countdownTimer?.cancel();
         _ctCountdownTimer?.cancel();
         await IrsLiveSessionManager.instance.disconnectAndClear();
+    unawaited(_clearLastSessionSnapshot());
         if (!mounted) return false;
         setState(() {
           _secno = secno;
@@ -1750,7 +1966,11 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
 
   @override
   Widget build(BuildContext context) {
-    final bgMonitor = ref.watch(irsBackgroundMonitorProvider);
+    final hasActiveBgMonitor = ref.watch(
+      irsBackgroundMonitorProvider.select(
+        (s) => s.enabled && s.watchedCourses.isNotEmpty,
+      ),
+    );
     final theme = Theme.of(context);
 
     // 監聽通知點擊事件（即使已在 IRS 分頁也能即時切換至出題課程）
@@ -1767,7 +1987,6 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     if (ref.watch(isOfflineBypassProvider)) {
       return Scaffold(
         appBar: AppBar(
-          automaticallyImplyLeading: false,
           title: Text(l10n.irsTitle),
         ),
         body: OfflineLockedView(featureName: l10n.irsTitle),
@@ -1775,15 +1994,14 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     }
     return Scaffold(
       appBar: AppBar(
-        automaticallyImplyLeading: false,
         title: Text(l10n.irsTitle),
         actions: [
           IconButton(
             icon: Icon(
-              bgMonitor.enabled && bgMonitor.watchedCourses.isNotEmpty
+              hasActiveBgMonitor
                   ? Icons.notifications_active_rounded
                   : Icons.notifications_none_rounded,
-              color: bgMonitor.enabled && bgMonitor.watchedCourses.isNotEmpty
+              color: hasActiveBgMonitor
                   ? theme.colorScheme.primary
                   : null,
             ),
@@ -1889,1341 +2107,9 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     );
   }
 
-  Widget _buildNonClassTimeCard(ThemeData theme) {
-    final cs = theme.colorScheme;
-    final l10n = AppLocalizations.of(context);
-    final detail = l10n.irsNotClassTimeSubtitle;
-
-    return Card(
-      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      color: cs.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: cs.secondaryContainer,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.event_busy_rounded,
-                size: 32,
-                color: cs.onSecondaryContainer,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              l10n.irsNotClassTimeTitle,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: cs.onSurface,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              detail,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: cs.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 20),
-            FilledButton.tonalIcon(
-              onPressed: _isAutoConnecting ? null : _autoConnectAndSubscribe,
-              icon: const Icon(Icons.refresh_rounded),
-              label: Text(l10n.irsRecheck),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildClassTeacherSelector(ThemeData theme) {
-    final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context);
-    final currentClass =
-        _classes.where((c) => c.id == _selectedClassId).firstOrNull;
-    final currentTeacher = _teachers
-        .where((t) => t.teacherNo == _selectedTeacherNo)
-        .firstOrNull;
-
-    if (_isConnected && _isSubscribed) {
-      final isEn = locale.languageCode == 'en';
-      final courseLabel =
-          currentClass?.localizedName(locale) ?? _selectedClassId ?? '';
-      final teacherLabel =
-          currentTeacher?.localizedName(locale) ?? _selectedTeacherNo ?? '';
-      final summaryText = teacherLabel.isNotEmpty
-          ? '$courseLabel · $teacherLabel'
-          : courseLabel;
-
-      return Card(
-        margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          child: Row(
-            children: [
-              Icon(
-                Icons.school_outlined,
-                size: 18,
-                color: theme.colorScheme.primary,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  summaryText,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              FilledButton.tonalIcon(
-                onPressed: _handleDisconnectIrs,
-                icon: const Icon(Icons.link_off_rounded, size: 16),
-                label: Text(AppLocalizations.of(context).l10nAuto_5ab65111),
-                style: FilledButton.styleFrom(
-                  backgroundColor: theme.colorScheme.errorContainer,
-                  foregroundColor: theme.colorScheme.onErrorContainer,
-                  visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  minimumSize: const Size(0, 32),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return Card(
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text(
-                l10n.irsRealtimeSettings,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const Spacer(),
-              // 自動連線狀態指示
-              if (_isAutoConnecting)
-                const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              else if (_selectedClassId != null && _selectedTeacherNo != null)
-                IrsConnectionBadge(
-                  isConnected: _isConnected,
-                  label: l10n.irsDisconnected,
-                  color: theme.colorScheme.secondary,
-                ),
-            ],
-          ),
-          // 依手機時間與課表智慧推薦課程（受設定頁開關控制）
-          if (ref.watch(irsSmartRecommendProvider)) ...[
-            Builder(
-              builder: (context) {
-                final scheduleCourses = ref.watch(scheduleProvider).courses;
-                final recommendations = recommendIrsCourses(
-                  irsClasses: _classes,
-                  scheduleCourses: scheduleCourses,
-                );
-                if (recommendations.isEmpty) {
-                  return const SizedBox.shrink();
-                }
-                final colorScheme = Theme.of(context).colorScheme;
-                final textTheme = Theme.of(context).textTheme;
-                return Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer.withValues(alpha: 0.32),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.auto_awesome_rounded,
-                              size: 16,
-                              color: colorScheme.primary,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              l10n.irsSmartRecommendBanner,
-                              style: textTheme.labelMedium?.copyWith(
-                                color: colorScheme.primary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Column(
-                          children: recommendations.map((rec) {
-                            final isSelected =
-                                _selectedClassId == rec.irsClass.id;
-                            final isNow =
-                                rec.status == IrsRecommendStatus.inProgress;
-                            final subtitleParts = <String>[
-                              rec.statusLabel,
-                              if (rec.timeLabel.isNotEmpty) rec.timeLabel,
-                              if (rec.scheduleCourse.classroom?.isNotEmpty == true)
-                                rec.scheduleCourse.classroom!,
-                            ];
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 6),
-                              child: Material(
-                                color: isSelected
-                                    ? colorScheme.primaryContainer
-                                    : colorScheme.surfaceContainerLowest,
-                                borderRadius: BorderRadius.circular(14),
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(14),
-                                  onTap: () => _onClassChanged(rec.irsClass.id),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 10,
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          isSelected
-                                              ? Icons.check_circle_rounded
-                                              : (isNow
-                                                  ? Icons.play_circle_filled_rounded
-                                                  : Icons.schedule_rounded),
-                                          size: 20,
-                                          color: isSelected
-                                              ? colorScheme.onPrimaryContainer
-                                              : (isNow
-                                                  ? colorScheme.primary
-                                                  : colorScheme.onSurfaceVariant),
-                                        ),
-                                        const SizedBox(width: 10),
-                                        Expanded(
-                                          child: Text(
-                                            '${rec.irsClass.localizedName(Localizations.localeOf(context))} · ${subtitleParts.join(' ')}',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: textTheme.labelLarge?.copyWith(
-                                              color: isSelected
-                                                  ? colorScheme.onPrimaryContainer
-                                                  : colorScheme.onSurface,
-                                              fontWeight: isNow || isSelected
-                                                  ? FontWeight.w700
-                                                  : FontWeight.w500,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 6),
-                                        Icon(
-                                          Icons.chevron_right_rounded,
-                                          size: 18,
-                                          color: isSelected
-                                              ? colorScheme.onPrimaryContainer
-                                              : colorScheme.onSurfaceVariant,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ],
-          const SizedBox(height: 12),
-          // 課程選擇（防重複 ID、防 value 脫鉤，空清單時提供一鍵重新載入）
-          Builder(
-            builder: (context) {
-              final locale = Localizations.localeOf(context);
-              final isEn = locale.languageCode == 'en';
-              final uniqueClasses = _dedupeClasses(_classes);
-              final validClassId =
-                  uniqueClasses.any((c) => c.id == _selectedClassId)
-                      ? _selectedClassId
-                      : null;
-
-              if (uniqueClasses.isEmpty) {
-                return OutlinedButton.icon(
-                  onPressed: _isLoadingClasses ? null : _loadClasses,
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 52),
-                    alignment: Alignment.centerLeft,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                  ),
-                  icon: _isLoadingClasses
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.refresh_rounded, size: 20),
-                  label: Text(
-                    _isLoadingClasses
-                        ? (AppLocalizations.of(context).l10nAuto_f059dd67)
-                        : (AppLocalizations.of(context).l10nAuto_90e17999),
-                  ),
-                );
-              }
-
-              return DropdownButtonFormField<String>(
-                key: ValueKey<String>(
-                  'irs_class_${uniqueClasses.length}_${validClassId ?? ''}',
-                ),
-                value: validClassId,
-                isExpanded: true,
-                items: uniqueClasses.map((c) {
-                  return DropdownMenuItem<String>(
-                    value: c.id,
-                    child: Text(
-                      c.localizedName(locale),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  );
-                }).toList(),
-                onChanged: _onClassChanged,
-                decoration: InputDecoration(
-                  labelText: l10n.irsSelectCourse,
-                  prefixIcon: const Icon(Icons.school_outlined, size: 20),
-                  suffixIcon: _isLoadingClasses
-                      ? const Padding(
-                          padding: EdgeInsets.all(14),
-                          child: SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                        )
-                      : null,
-                ),
-              );
-            },
-          ),
-          if (currentClass != null &&
-              ((currentClass.startTime?.isNotEmpty == true) ||
-                  (currentClass.endTime?.isNotEmpty == true))) ...[
-            const SizedBox(height: 4),
-            Padding(
-              padding: const EdgeInsets.only(left: 12),
-              child: Text(
-                '${AppLocalizations.of(context).l10nAuto_cb5bcc55}${_formatTimeRange(currentClass.startTime ?? '', currentClass.endTime ?? '')}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-          ],
-
-          const SizedBox(height: 12),
-
-          // 老師選擇（防重複 ID、防 value 脫鉤，載入中顯示進度，失敗時可點擊重試）
-          Builder(
-            builder: (context) {
-              final locale = Localizations.localeOf(context);
-              final isEn = locale.languageCode == 'en';
-              final uniqueTeachers = _dedupeTeachers(_teachers);
-              final validTeacherNo = uniqueTeachers
-                      .any((t) => t.teacherNo == _selectedTeacherNo)
-                  ? _selectedTeacherNo
-                  : null;
-
-              if (_selectedClassId != null &&
-                  _selectedClassId!.isNotEmpty &&
-                  uniqueTeachers.isEmpty &&
-                  !_isLoadingTeachers) {
-                return OutlinedButton.icon(
-                  onPressed: () =>
-                      _reloadTeachersForSelectedClass(_selectedClassId!),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 52),
-                    alignment: Alignment.centerLeft,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                  ),
-                  icon: const Icon(Icons.refresh_rounded, size: 20),
-                  label: Text(
-                    AppLocalizations.of(context).l10nAuto_5f582762,
-                  ),
-                );
-              }
-
-              return DropdownButtonFormField<String>(
-                key: ValueKey<String>(
-                  'irs_teacher_${_selectedClassId ?? ''}_${uniqueTeachers.length}_${validTeacherNo ?? ''}',
-                ),
-                value: validTeacherNo,
-                isExpanded: true,
-                items: uniqueTeachers.map((t) {
-                  return DropdownMenuItem<String>(
-                    value: t.teacherNo,
-                    child: Text(
-                      t.localizedName(locale),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  );
-                }).toList(),
-                onChanged:
-                    uniqueTeachers.isEmpty ? null : _onTeacherChanged,
-                decoration: InputDecoration(
-                  labelText: l10n.irsSelectTeacher,
-                  prefixIcon: const Icon(Icons.person_outline, size: 20),
-                  suffixIcon: _isLoadingTeachers
-                      ? const Padding(
-                          padding: EdgeInsets.all(14),
-                          child: SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                        )
-                      : null,
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-      ),
-    );
-  }
-
-  Widget _buildRealtimeSection(ThemeData theme) {
-    final l10n = AppLocalizations.of(context);
-    return Card(
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.live_tv,
-                color: theme.colorScheme.primary,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  l10n.irsRealtimeQuiz,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              if (_selectedClassId == null || _selectedTeacherNo == null)
-                Text(
-                  l10n.irsSelectPrompt,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                )
-              else if (!_isSubscribed && !_isAutoConnecting)
-                OutlinedButton.icon(
-                  onPressed: _autoConnectAndSubscribe,
-                  icon: const Icon(Icons.cloud_upload, size: 18),
-                  label: Text(l10n.irsManualConnect),
-                )
-              else if (_isAutoConnecting)
-                Text(
-                  l10n.irsConnecting,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w500,
-                  ),
-                )
-              else
-                IrsConnectionBadge(
-                  isConnected: _isConnected,
-                  label: _isSubscribed ? l10n.irsConnected : l10n.irsConnecting,
-                  color: _isConnected
-                      ? theme.colorScheme.tertiary
-                      : theme.colorScheme.secondary,
-                ),
-            ],
-          ),
-
-          // 當前題目顯示區
-          if (_isSubscribed || _currentQuestion != null) ...[
-            const SizedBox(height: 12),
-            if (_currentQuestion != null)
-              _buildCurrentQuestionCard(theme)
-            else
-              Container(
-                width: double.infinity,
-                constraints: const BoxConstraints(minHeight: 220),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 32,
-                ),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.primaryContainer,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.hourglass_empty_rounded,
-                        size: 24,
-                        color: theme.colorScheme.onPrimaryContainer,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      l10n.irsWaitingQuestion,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ],
-      ),
-      ),
-    );
-  }
-
-  Widget _buildCurrentQuestionCard(ThemeData theme) {
-    final q = _currentQuestion!;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: theme.colorScheme.primary.withValues(alpha: 0.3),
-          width: 1.5,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  q.content,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              if (_periodCount > 0)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: _periodCount <= 10
-                        ? theme.colorScheme.error
-                        : theme.colorScheme.primary,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    '${_periodCount}s',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: theme.colorScheme.onPrimary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          if (_periodCount > 0) ...[
-            const SizedBox(height: 8),
-            LinearProgressIndicator(
-              value: _totalPeriod > 0
-                  ? (_periodCount / _totalPeriod).clamp(0.0, 1.0)
-                  : 0,
-              backgroundColor: theme.colorScheme.surfaceContainerHighest,
-              color: _periodCount <= 10
-                  ? theme.colorScheme.error
-                  : theme.colorScheme.primary,
-              minHeight: 4,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ],
-          const SizedBox(height: 12),
-          if (q.imagePath != null && q.imagePath!.isNotEmpty) ...[
-            GestureDetector(
-              onTap: () => unawaited(_showImageDialog(q.imagePath!)),
-              child: Container(
-                height: 140,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: theme.colorScheme.outlineVariant,
-                    width: 0.5,
-                  ),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    const Icon(Icons.image, size: 32),
-                    const SizedBox(height: 4),
-                    Text(AppLocalizations.of(context).l10nUi_42b71eab),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-          ],
-          if (q.type == 1)
-            _buildQuickQuizInputs(theme)
-          else if (q.type == 99)
-            _buildExamPaperInputs(theme, q)
-          else
-            _buildStandardQuestionInputs(theme, q),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildQuickQuizInputs(ThemeData theme) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: List<Widget>.generate(5, (index) {
-            final value = '${index + 1}';
-            return FilledButton.tonal(
-              onPressed:
-                  _isSubmitting ? null : () => _submitQuickAnswer(value),
-              child: Text(value),
-            );
-          }),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: TextField(
-                decoration: InputDecoration(
-                  hintText: AppLocalizations.of(context).l10nUi_a2fd3dfe,
-                  border: OutlineInputBorder(),
-                  isDense: true,
-                ),
-                onChanged: (v) => _textAnswer = v,
-              ),
-            ),
-            const SizedBox(width: 8),
-            FilledButton(
-              onPressed: _isSubmitting
-                  ? null
-                  : () => _submitQuickAnswer(_textAnswer),
-              child: Text(AppLocalizations.of(context).l10nAuto_8bd8c307),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStandardQuestionInputs(
-    ThemeData theme,
-    IrsRealtimeQuestion q,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        if (q.options.isNotEmpty) ...<Widget>[
-          Text(
-            AppLocalizations.of(context).l10nUi_308e00f0,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 8),
-          if (q.type == 3)
-            ...q.options.map((option) {
-              final isSelected = _selectedOptions[option.key] ?? false;
-              return CheckboxListTile(
-                value: isSelected,
-                onChanged: (_) => _toggleOption(option.key, isSingle: false),
-                title: Text(
-                  '${option.key}. ${option.value}',
-                  style: theme.textTheme.bodySmall,
-                ),
-                controlAffinity: ListTileControlAffinity.leading,
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-              );
-            })
-          else
-            RadioGroup<String>(
-              groupValue: _selectedOptions.entries
-                  .firstWhere(
-                    (e) => e.value,
-                    orElse: () => const MapEntry<String, bool>('', false),
-                  )
-                  .key,
-              onChanged: (value) {
-                if (value != null) _toggleOption(value, isSingle: true);
-              },
-              child: Column(
-                children: q.options.map((option) {
-                  return RadioListTile<String>(
-                    value: option.key,
-                    title: Text(
-                      '${option.key}. ${option.value}',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    controlAffinity: ListTileControlAffinity.leading,
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                  );
-                }).toList(),
-              ),
-            ),
-          const SizedBox(height: 12),
-        ],
-        if (q.type == 4) ...<Widget>[
-          TextField(
-            decoration: InputDecoration(
-              hintText: AppLocalizations.of(context).l10nUi_8ebb8847,
-              border: OutlineInputBorder(),
-              isDense: true,
-            ),
-            maxLines: 2,
-            onChanged: (v) => _textAnswer = v,
-          ),
-          const SizedBox(height: 12),
-        ],
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton.icon(
-            onPressed: _isSubmitting ? null : _submitAnswer,
-            icon: _isSubmitting
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.send, size: 18),
-            label: Text(_isSubmitting ? AppLocalizations.of(context).l10nUi_ba34bf4e : AppLocalizations.of(context).l10nUi_53c5b8b0),
-          ),
-        ),
-      ],
-    );
-  }
-
-  bool _isExamSubQuestionAnswered(IrsRealtimeSubQuestion sub) {
-    if (sub.questionType == '2') {
-      return (_examSingleAnswers[sub.subQuOrder] ?? '').isNotEmpty;
-    }
-    if (sub.questionType == '3') {
-      return (_examMultiAnswers[sub.subQuOrder] ?? <String>{}).isNotEmpty;
-    }
-    return (_examTextAnswers[sub.subQuOrder] ?? '').trim().isNotEmpty;
-  }
-
-  String _examSubTypeLabel(String type) {
-    switch (type) {
-      case '2':
-        return '單選';
-      case '3':
-        return '多選';
-      case '4':
-        return '填空';
-      default:
-        return AppLocalizations.of(context).l10nUi_6b078ba1;
-    }
-  }
-
-  Widget _buildExamPaperInputs(ThemeData theme, IrsRealtimeQuestion q) {
-    final cs = theme.colorScheme;
-    final total = q.subQuestions.length;
-    final answeredCount =
-        q.subQuestions.where(_isExamSubQuestionAnswered).length;
-    final progress = total > 0 ? answeredCount / total : 0.0;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        // 作答進度列
-        Container(
-          padding: const EdgeInsets.all(12),
-          margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(
-            color: cs.primaryContainer.withValues(alpha: 0.35),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Text(
-                    '試卷作答進度',
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: cs.onSurface,
-                    ),
-                  ),
-                  Text(
-                    '已完成 $answeredCount / $total 題',
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: answeredCount == total ? cs.tertiary : cs.primary,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(999),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 6,
-                  color: answeredCount == total ? cs.tertiary : cs.primary,
-                ),
-              ),
-            ],
-          ),
-        ),
-        ...q.subQuestions.asMap().entries.map((entry) {
-          final index = entry.key;
-          final sub = entry.value;
-          final isAnswered = _isExamSubQuestionAnswered(sub);
-          return Card(
-            elevation: 0,
-            margin: const EdgeInsets.only(bottom: 12),
-            color: cs.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: BorderSide(
-                color: isAnswered
-                    ? cs.tertiary.withValues(alpha: 0.55)
-                    : cs.outlineVariant,
-                width: isAnswered ? 1.2 : 1,
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: cs.secondaryContainer,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          _examSubTypeLabel(sub.questionType),
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: cs.onSecondaryContainer,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isAnswered
-                              ? cs.tertiaryContainer
-                              : cs.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Icon(
-                              isAnswered
-                                  ? Icons.check_circle_rounded
-                                  : Icons.radio_button_unchecked_rounded,
-                              size: 13,
-                              color: isAnswered
-                                  ? cs.onTertiaryContainer
-                                  : cs.onSurfaceVariant,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              isAnswered ? '已作答' : '未作答',
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: isAnswered
-                                    ? cs.onTertiaryContainer
-                                    : cs.onSurfaceVariant,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '${index + 1}. ${sub.description}',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      height: 1.4,
-                    ),
-                  ),
-                  if (sub.imgPath != null && sub.imgPath!.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      onPressed: () =>
-                          unawaited(_showImageDialog(sub.imgPath!)),
-                      icon: const Icon(Icons.image_outlined, size: 18),
-                      label: Text(AppLocalizations.of(context).l10nUi_d5ff8264),
-                    ),
-                  ],
-                  const SizedBox(height: 8),
-                  if (sub.questionType == '2')
-                    RadioGroup<String>(
-                      groupValue: _examSingleAnswers[sub.subQuOrder] ?? '',
-                      onChanged: (val) {
-                        if (val != null) {
-                          setState(
-                            () => _examSingleAnswers[sub.subQuOrder] = val,
-                          );
-                        }
-                      },
-                      child: Column(
-                        children: sub.options.map((opt) {
-                          return RadioListTile<String>(
-                            value: opt.key,
-                            title: Text('${opt.key}. ${opt.value}'),
-                            controlAffinity: ListTileControlAffinity.leading,
-                            contentPadding: EdgeInsets.zero,
-                            dense: true,
-                          );
-                        }).toList(),
-                      ),
-                    )
-                  else if (sub.questionType == '3')
-                    Column(
-                      children: sub.options.map((opt) {
-                        final selected =
-                            _examMultiAnswers[sub.subQuOrder] ?? <String>{};
-                        return CheckboxListTile(
-                          value: selected.contains(opt.key),
-                          onChanged: (checked) {
-                            setState(() {
-                              final set = Set<String>.from(selected);
-                              if (checked == true) {
-                                set.add(opt.key);
-                              } else {
-                                set.remove(opt.key);
-                              }
-                              _examMultiAnswers[sub.subQuOrder] = set;
-                            });
-                          },
-                          title: Text('${opt.key}. ${opt.value}'),
-                          controlAffinity: ListTileControlAffinity.leading,
-                          contentPadding: EdgeInsets.zero,
-                          dense: true,
-                        );
-                      }).toList(),
-                    )
-                  else
-                    TextField(
-                      decoration: InputDecoration(
-                        hintText: AppLocalizations.of(context).l10nUi_8ebb8847,
-                        border: OutlineInputBorder(),
-                        isDense: true,
-                      ),
-                      maxLines: 2,
-                      onChanged: (v) {
-                        setState(() {
-                          _examTextAnswers[sub.subQuOrder] = v;
-                        });
-                      },
-                    ),
-                ],
-              ),
-            ),
-          );
-        }),
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton.icon(
-            onPressed: _isSubmitting ? null : _submitAnswer,
-            icon: _isSubmitting
-                ? SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: cs.onPrimary,
-                    ),
-                  )
-                : const Icon(Icons.send_rounded),
-            label: Text(
-              _isSubmitting
-                  ? '送出中...'
-                  : '送出試卷（已完成 $answeredCount / $total 題）',
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 
   // 試卷用的答案暫存
   final Map<int, String> _examSingleAnswers = <int, String>{};
   final Map<int, Set<String>> _examMultiAnswers = <int, Set<String>>{};
   final Map<int, String> _examTextAnswers = <int, String>{};
-
-  Future<void> _showImageDialog(String imagePath) async {
-    final imageUrl =
-        imagePath.startsWith('http') ? imagePath : '$_irsImageBaseUrl$imagePath';
-    try {
-      final response = await Dio().get<List<int>>(
-        imageUrl,
-        options: Options(responseType: ResponseType.bytes),
-      );
-      final bytes = Uint8List.fromList(response.data ?? <int>[]);
-
-      if (!mounted) return;
-      unawaited(
-        showDialog<void>(
-          context: context,
-          useRootNavigator: false,
-          builder: (ctx) => Dialog(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                const SizedBox(height: 16),
-                const Text(
-                  '圖片題目',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 8),
-                InteractiveViewer(
-                  maxScale: 3.0,
-                  child: Image.memory(bytes),
-                ),
-                const SizedBox(height: 16),
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: Text(AppLocalizations.of(context).commonClose),
-                ),
-                const SizedBox(height: 8),
-              ],
-            ),
-          ),
-        ),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).l10nUi_45d1d843(e))),
-      );
-    }
-  }
-
-  Widget _buildPaperFillSection(ThemeData theme) {
-    final l10n = AppLocalizations.of(context);
-    final cs = theme.colorScheme;
-    final canSubmit =
-        (_canSubmitPaperFill || _ctPeriodCount > 0) && !_isSubmitting;
-
-    return Card(
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: () {
-              setState(() {
-                _isMultiQuestionExpanded = !_isMultiQuestionExpanded;
-              });
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Row(
-                children: <Widget>[
-                  Icon(Icons.edit_note_rounded, color: cs.primary, size: 22),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      l10n.irsPaperFillTitle(_paperFillControllers.length),
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  if (_ctPeriodCount > 0) ...[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _ctPeriodCount <= 30
-                            ? cs.errorContainer
-                            : cs.primaryContainer,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Icon(
-                            Icons.timer_outlined,
-                            size: 14,
-                            color: _ctPeriodCount <= 30
-                                ? cs.onErrorContainer
-                                : cs.onPrimaryContainer,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            _formatCountdown(_ctPeriodCount),
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: _ctPeriodCount <= 30
-                                  ? cs.onErrorContainer
-                                  : cs.onPrimaryContainer,
-                              fontWeight: FontWeight.w700,
-                              fontFeatures: const <FontFeature>[
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                  ],
-                  Icon(
-                    _isMultiQuestionExpanded
-                        ? Icons.expand_less_rounded
-                        : Icons.expand_more_rounded,
-                    color: cs.onSurfaceVariant,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (_isMultiQuestionExpanded) ...<Widget>[
-            const SizedBox(height: 12),
-          ...List<Widget>.generate(_paperFillControllers.length, (index) {
-            final isLast = index == _paperFillControllers.length - 1;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  Container(
-                    width: 28,
-                    height: 28,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: cs.primaryContainer,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Text(
-                      '${index + 1}',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: cs.onPrimaryContainer,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: TextField(
-                      controller: _paperFillControllers[index],
-                      textInputAction:
-                          isLast ? TextInputAction.done : TextInputAction.next,
-                      decoration: InputDecoration(
-                        hintText: l10n.irsPaperFillInputHint(index + 1),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 12,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
-          // 對齊官方 IRSActivity.java btn41 / btn42：可動態增減題數
-          Row(
-            children: <Widget>[
-              OutlinedButton.icon(
-                onPressed: _isSubmitting ? null : _addPaperFillField,
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: Text(l10n.irsPaperFillAddQuestion),
-              ),
-              const SizedBox(width: 8),
-              if (_paperFillControllers.length > 1)
-                TextButton.icon(
-                  onPressed: _isSubmitting ? null : _removePaperFillField,
-                  icon: const Icon(Icons.remove_rounded, size: 18),
-                  label: Text(l10n.irsPaperFillRemoveQuestion),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: canSubmit ? _submitPaperFillData : null,
-              icon: _isSubmitting
-                  ? SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: cs.onPrimary,
-                      ),
-                    )
-                  : const Icon(Icons.send_rounded),
-              label: Text(
-                _isSubmitting
-                    ? l10n.irsAskSending
-                    : (_ctPeriodCount > 0
-                        ? l10n.irsPaperFillSubmitAuto
-                        : l10n.irsPaperFillSubmit),
-              ),
-            ),
-          ),
-          ],
-        ],
-      ),
-      ),
-    );
-  }
-
-  Widget _buildAskTeacherSection(ThemeData theme) {
-    return Card(
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            AppLocalizations.of(context).irsAskTitle,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _askController,
-            decoration: InputDecoration(
-              hintText: AppLocalizations.of(context).irsAskHint,
-              border: const OutlineInputBorder(),
-            ),
-            maxLines: 3,
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: <Widget>[
-              Checkbox(
-                value: _isAnonymousAsk,
-                onChanged: (v) =>
-                    setState(() => _isAnonymousAsk = v ?? false),
-              ),
-              Text(
-                AppLocalizations.of(context).irsAskAnonymous,
-                style: theme.textTheme.bodyMedium,
-              ),
-              const Spacer(),
-              FilledButton.icon(
-                onPressed:
-                    _isSendingAsk ? null : _sendStudentAsk,
-                icon: _isSendingAsk
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.question_answer),
-                label: Text(
-                  _isSendingAsk
-                      ? AppLocalizations.of(context).irsAskSending
-                      : AppLocalizations.of(context).irsAskSend,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-      ),
-    );
-  }
-
-  String _formatTimeRange(String start, String end) {
-    try {
-      final startDate = DateTime.parse(start);
-      final endDate = DateTime.parse(end);
-      return '${startDate.month}/${startDate.day} ${startDate.hour}:${startDate.minute.toString().padLeft(2, '0')} - ${endDate.hour}:${endDate.minute.toString().padLeft(2, '0')}';
-    } catch (_) {
-      return '$start - $end';
-    }
-  }
 }

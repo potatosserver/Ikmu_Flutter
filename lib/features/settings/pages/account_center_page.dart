@@ -30,7 +30,6 @@ class AccountCenterPage extends ConsumerWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final isEn = Localizations.localeOf(context).languageCode == 'en';
     final l10n = AppLocalizations.of(context);
 
     final authState = ref.watch(authControllerProvider);

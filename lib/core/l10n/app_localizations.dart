@@ -3799,6 +3799,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Test User'**
   String get homeGuestUser;
+
+  /// No description provided for @mailUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get mailUndo;
 }
 
 class _AppLocalizationsDelegate

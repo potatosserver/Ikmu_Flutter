@@ -109,7 +109,6 @@ class _StorageCachePageState extends State<StorageCachePage> {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final isEn = Localizations.localeOf(context).languageCode == 'en';
     final cardColor = isDark ? cs.surfaceContainer : cs.surfaceContainerLowest;
 
     final coursesBytes = _boxBytes[CacheBoxes.courses.name] ?? 0;

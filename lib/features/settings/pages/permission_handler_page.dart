@@ -94,17 +94,18 @@ class _PermissionHandlerPageState extends State<PermissionHandlerPage>
   }
 
   Future<void> _requestPermission() async {
+    final l10n = AppLocalizations.of(context);
     final AppPermissionResult result;
     final String permLabel;
 
     switch (_currentType) {
       case AppPermissionType.notification:
         result = await _perm.requestNotification();
-        permLabel = AppLocalizations.of(context).irsBgPermNotif;
+        permLabel = l10n.irsBgPermNotif;
         break;
       case AppPermissionType.batteryOptimization:
         result = await _perm.requestIgnoreBatteryOptimization();
-        permLabel = AppLocalizations.of(context).irsBgPermBattery;
+        permLabel = l10n.irsBgPermBattery;
         break;
     }
 

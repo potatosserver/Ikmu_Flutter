@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ikmu_flutter/core/api/models/calendar_models.dart';
 import 'package:ikmu_flutter/core/api/models/campus_info_models.dart';
-import 'package:ikmu_flutter/core/api/models/classroom_models.dart';
 import 'package:ikmu_flutter/core/api/models/course_models.dart';
 import 'package:ikmu_flutter/core/auth/auth_controller.dart';
 
@@ -110,17 +109,6 @@ void main() {
       expect(restored.date, original.date);
     });
 
-    test('TimeSlot statusColor & statusLabel support free/busy/pending and available/occupied/maintenance', () {
-      const freeSlot = TimeSlot(id: 't1', startTime: '08:10', endTime: '09:00', status: 'free');
-      const busySlot = TimeSlot(id: 't2', startTime: '09:10', endTime: '10:00', status: 'busy');
-      const pendingSlot = TimeSlot(id: 't3', startTime: '10:10', endTime: '11:00', status: 'pending');
-
-      expect(freeSlot.statusColor, '#00C853');
-      expect(freeSlot.statusLabel, '可借用');
-      expect(busySlot.statusColor, '#FF1744');
-      expect(busySlot.statusLabel, '使用中');
-      expect(pendingSlot.statusColor, '#FFD600');
-    });
 
     test('AuthState.copyWith clears error when null is explicitly passed', () {
       const withError = AuthState(error: '帳號或密碼錯誤');

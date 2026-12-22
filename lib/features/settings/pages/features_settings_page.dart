@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'class_reminder_settings_page.dart';
 import '../../irs/pages/irs_auto_detect_settings_page.dart';
 import 'permission_handler_page.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../core.dart';
@@ -20,7 +19,6 @@ class FeaturesSettingsPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final irsSmartRecommend = ref.watch(irsSmartRecommendProvider);
     final examSuiteEnabled = ref.watch(examSuiteEnabledProvider);
-    final isEn = Localizations.localeOf(context).languageCode == 'en';
 
     return Scaffold(
       appBar: AppBar(

@@ -63,6 +63,9 @@ class IrsLiveSessionManager {
         <String, dynamic>{
           'active': active,
           'courseName': courseName,
+          'classId': selectedClassId ?? '',
+          'teacherNo': selectedTeacherNo ?? '',
+          'disconnectAtMillis': scheduledDisconnectAt?.millisecondsSinceEpoch ?? 0,
         },
       );
     } catch (_) {}
@@ -141,6 +144,7 @@ class IrsLiveSessionManager {
     if (seqno != null && seqno.isNotEmpty) {
       currentSeqno = seqno;
     }
+    _scheduleAutoDisconnect(endTime);
     if (isConnected) {
       unawaited(
         _syncManualIrsSessionToNative(
@@ -149,7 +153,6 @@ class IrsLiveSessionManager {
         ),
       );
     }
-    _scheduleAutoDisconnect(endTime);
   }
 
   /// 排程下課後 5 分鐘自動斷開連線

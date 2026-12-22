@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../shared/pages/legal_document_page.dart';
 import '../../../shared/widgets/github_icon.dart';
+import '../../../shared/widgets/instagram_icon.dart';
 import '../../../shared/widgets/google_play_icon.dart';
 import '../../../shared/widgets/kmu_logo.dart';
 import '../../../shared/widgets/m3_expressive.dart';
@@ -47,7 +48,6 @@ class _AboutPageState extends State<AboutPage> {
   Future<void> _showCreatorSheet(BuildContext context) async {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final isEn = Localizations.localeOf(context).languageCode == 'en';
 
     await showModalBottomSheet<void>(
       context: context,
@@ -98,43 +98,88 @@ class _AboutPageState extends State<AboutPage> {
                 ],
               ),
               const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: FilledButton.tonalIcon(
-                  onPressed: () {
-                    Navigator.of(sheetCtx).pop();
-                    _launch('https://github.com/potatosserver');
-                  },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: cs.primaryContainer,
-                    foregroundColor: cs.onPrimaryContainer,
-                    shape: const StadiumBorder(),
-                  ),
-                  icon: GitHubIcon(size: 20, color: cs.onPrimaryContainer),
-                  label: Text(AppLocalizations.of(context).l10nAuto_362561e5),
-                ),
+              _buildCreatorLinkButton(
+                sheetCtx: sheetCtx,
+                url: 'https://github.com/potatosserver',
+                bgColor: cs.primaryContainer,
+                fgColor: cs.onPrimaryContainer,
+                icon: GitHubIcon(size: 20, color: cs.onPrimaryContainer),
+                label: AppLocalizations.of(context).l10nAuto_362561e5,
+                theme: theme,
               ),
               const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: FilledButton.tonalIcon(
-                  onPressed: () {
-                    Navigator.of(sheetCtx).pop();
-                    _launch('https://potatosserver.github.io');
-                  },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: cs.secondaryContainer,
-                    foregroundColor: cs.onSecondaryContainer,
-                    shape: const StadiumBorder(),
-                  ),
-                  icon: const Icon(Icons.language_rounded, size: 20),
-                  label: Text(AppLocalizations.of(context).l10nAuto_9a476449),
+              _buildCreatorLinkButton(
+                sheetCtx: sheetCtx,
+                url: 'https://potatosserver.github.io',
+                bgColor: cs.secondaryContainer,
+                fgColor: cs.onSecondaryContainer,
+                icon: Icon(
+                  Icons.language_rounded,
+                  size: 20,
+                  color: cs.onSecondaryContainer,
                 ),
+                label: AppLocalizations.of(context).l10nAuto_9a476449,
+                theme: theme,
+              ),
+              const SizedBox(height: 10),
+              _buildCreatorLinkButton(
+                sheetCtx: sheetCtx,
+                url: 'https://www.instagram.com/andrewcho0531',
+                bgColor: cs.tertiaryContainer,
+                fgColor: cs.onTertiaryContainer,
+                icon: InstagramIcon(size: 20, color: cs.onTertiaryContainer),
+                label: 'Instagram',
+                theme: theme,
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCreatorLinkButton({
+    required BuildContext sheetCtx,
+    required String url,
+    required Color bgColor,
+    required Color fgColor,
+    required Widget icon,
+    required String label,
+    required ThemeData theme,
+  }) {
+    return SizedBox(
+      width: double.infinity,
+      height: 48,
+      child: FilledButton.tonal(
+        onPressed: () {
+          Navigator.of(sheetCtx).pop();
+          _launch(url);
+        },
+        style: FilledButton.styleFrom(
+          backgroundColor: bgColor,
+          foregroundColor: fgColor,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          shape: const StadiumBorder(),
+        ),
+        child: Row(
+          children: [
+            SizedBox(width: 24, child: Center(child: icon)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                label,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: fgColor,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Icon(
+              Icons.open_in_new_rounded,
+              size: 16,
+              color: fgColor.withValues(alpha: 0.7),
+            ),
+          ],
         ),
       ),
     );
@@ -145,7 +190,6 @@ class _AboutPageState extends State<AboutPage> {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final isEn = Localizations.localeOf(context).languageCode == 'en';
     final l10n = AppLocalizations.of(context);
     final cardColor = isDark ? cs.surfaceContainer : cs.surfaceContainerLowest;
 

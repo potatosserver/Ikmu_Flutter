@@ -17,7 +17,6 @@ class OfflineLockedView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final isEn = Localizations.localeOf(context).languageCode == 'en';
 
     return Center(
       child: Padding(

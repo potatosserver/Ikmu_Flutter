@@ -35,9 +35,10 @@ class FcmTokenService {
       final messaging = FirebaseMessaging.instance;
       if (!_refreshListening) {
         _refreshListening = true;
-        messaging.onTokenRefresh.listen(_onTokenRefresh);
+        messaging.onRegistered.listen(_onTokenRefresh);
       }
 
+      // ignore: deprecated_member_use
       _cachedToken = await messaging.getToken();
       if (kDebugMode && _cachedToken != null && _cachedToken!.length >= 8) {
         debugPrint('[FcmToken] Token: ${_cachedToken!.substring(0, 8)}...');

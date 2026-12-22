@@ -78,7 +78,6 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
 
   Future<void> _pickAndAnalyzeImage() async {
     if (_isAnalyzingImage || _hasHandledScan) return;
-    final isEn = Localizations.localeOf(context).languageCode == 'en';
     setState(() => _isAnalyzingImage = true);
 
     try {
@@ -146,7 +145,6 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
     await _scannerController.stop();
 
     if (!mounted) return;
-    final isEn = Localizations.localeOf(context).languageCode == 'en';
 
     final uri = Uri.tryParse(raw);
     final isHttp =
@@ -231,7 +229,6 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isEn = Localizations.localeOf(context).languageCode == 'en';
     final cs = Theme.of(context).colorScheme;
 
     return Scaffold(

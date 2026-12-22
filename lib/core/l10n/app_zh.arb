@@ -616,5 +616,6 @@
   "campusLinkElearningTitle": "數位學習平台",
   "campusLinkElearningSubtitle": "課程教材、作業繳交、線上測驗與課程公告",
   "irsAnswerConfirmPrefix": "答案：{answer}",
-  "homeGuestUser": "測試用戶"
+  "homeGuestUser": "測試用戶",
+  "mailUndo": "復原"
 }
