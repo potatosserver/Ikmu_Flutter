@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/l10n/app_localizations.dart';
 import '../../core/services/update_checker_service.dart';
+import '../../core/utils/logger.dart';
 
 class GithubUpdateAlertDialog extends StatelessWidget {
   const GithubUpdateAlertDialog({super.key, required this.release});
@@ -64,7 +65,7 @@ class GithubUpdateAlertDialog extends StatelessWidget {
             try {
               await launchUrl(uri, mode: LaunchMode.externalApplication);
             } catch (e) {
-              debugPrint('[UpdateDialog] 開啟更新連結失敗: $e');
+              logger.w('[UpdateDialog] 開啟更新連結失敗', error: e);
             }
             if (context.mounted) {
               Navigator.pop(context);

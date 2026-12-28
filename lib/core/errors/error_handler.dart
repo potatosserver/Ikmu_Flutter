@@ -1,8 +1,8 @@
 // 錯誤處理器
 
-import 'package:flutter/foundation.dart';
 import '../api/exceptions/api_exception.dart';
 import '../api/exceptions/network_exception.dart';
+import '../utils/logger.dart';
 
 /// 全域錯誤處理
 class ErrorHandler {
@@ -31,10 +31,7 @@ class ErrorHandler {
     }
     
     // 未知錯誤
-    if (kDebugMode) {
-      debugPrint('未處理的錯誤: $error');
-      if (stackTrace != null) debugPrint(stackTrace.toString());
-    }
+    logger.e('未處理的錯誤', error: error, stackTrace: stackTrace);
     
     return '發生未知錯誤，請稍後再試';
   }
@@ -68,10 +65,7 @@ class ErrorHandler {
     if (context != null) message.write('[$context] ');
     message.write(error.toString());
     
-    if (kDebugMode) {
-      debugPrint('[ERROR] $message');
-      if (stackTrace != null) debugPrint(stackTrace.toString());
-    }
+    logger.e(message.toString(), stackTrace: stackTrace);
     
     // TODO: 發送到錯誤監控服務
     // Sentry.captureException(error, stackTrace: stackTrace);

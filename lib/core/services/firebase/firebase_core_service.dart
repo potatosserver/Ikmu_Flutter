@@ -1,7 +1,9 @@
 // Firebase Core 初始化服務（冪等，Android / iOS 自動讀取 google-services.json / GoogleService-Info.plist）
 
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+
+import '../../utils/logger.dart';
 
 class FirebaseCoreService {
   FirebaseCoreService._();
@@ -23,14 +25,10 @@ class FirebaseCoreService {
 
       await Firebase.initializeApp();
       _initialized = true;
-      if (kDebugMode) {
-        debugPrint('[FirebaseCore] Firebase 初始化成功');
-      }
+      logger.d('[FirebaseCore] Firebase 初始化成功');
       return true;
     } catch (e) {
-      if (kDebugMode) {
-        debugPrint('[FirebaseCore] Firebase 尚未設定或初始化失敗（已略過）: $e');
-      }
+      logger.w('[FirebaseCore] Firebase 尚未設定或初始化失敗（已略過）', error: e);
       return false;
     }
   }

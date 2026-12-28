@@ -4,11 +4,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../core/config/app_environment.dart';
 import '../../core/services/update_checker_service.dart';
+import '../../core/utils/logger.dart';
 import 'github_update_alert_dialog.dart';
 
 /// 應用主 Scaffold - 啟動更新檢查 + 頁面內容
@@ -82,10 +83,20 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
         final release =
             result.githubRelease ?? await service.getLatestGithubRelease();
         if (release != null && mounted) {
-          await GithubUpdateAlertDialog.show(context, release);
+          final dialogContext =
+              widget.router.routerDelegate.navigatorKey.currentContext;
+          if (dialogContext != null && dialogContext.mounted) {
+            await GithubUpdateAlertDialog.show(dialogContext, release);
+          } else {
+            logger.w(
+              '[AppScaffold] 無法顯示 GitHub 更新彈窗：router navigatorKey currentContext 尚未就緒',
+            );
+          }
         }
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logger.w('[AppScaffold] 啟動更新檢查失敗', error: e, stackTrace: st);
+    }
   }
 
   @override

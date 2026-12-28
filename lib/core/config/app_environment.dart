@@ -36,9 +36,17 @@ class AppEnvironment {
   /// 是否為測試版本（`--dart-define=UPDATE_CHANNEL=test`）
   static bool get isTest => channel == 'test';
 
-  /// 給「關於」頁面顯示的可讀 channel 名稱
-  static String get displayChannel {
-    switch (channel) {
+  /// 將原始 channel 值格式化為可讀顯示名稱（供「關於」頁與測試共用）
+  ///
+  /// - `isWebSimulator` 為 `true`（涵蓋 `UPDATE_CHANNEL=web`、`WEB_DEMO_MODE=true` 或 `kIsWeb`）時顯示 `Web`
+  /// - 已知 channel 對照：`github` → `GitHub`、`google_play` → `Google Play`、`web` → `Web`、`test` → `Test`
+  static String formatDisplayChannel(
+    String rawChannel, {
+    bool isWebSimulator = false,
+  }) {
+    if (isWebSimulator) return 'Web';
+    final trimmed = rawChannel.trim();
+    switch (trimmed.toLowerCase()) {
       case 'github':
         return 'GitHub';
       case 'google_play':
@@ -48,7 +56,13 @@ class AppEnvironment {
       case 'test':
         return 'Test';
       default:
-        return _rawChannel;
+        return trimmed.isEmpty ? '—' : trimmed;
     }
   }
+
+  /// 給「關於」頁面顯示的可讀 channel 名稱
+  static String get displayChannel => formatDisplayChannel(
+        _rawChannel,
+        isWebSimulator: isWebSimulator,
+      );
 }

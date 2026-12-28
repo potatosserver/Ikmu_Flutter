@@ -95,6 +95,12 @@ jobs:
       - name: Generate L10n
         run: flutter gen-l10n
 
+      - name: Static Analysis
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run Unit & Widget Tests
+        run: flutter test
+
       - name: Decode Keystore and Build
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}

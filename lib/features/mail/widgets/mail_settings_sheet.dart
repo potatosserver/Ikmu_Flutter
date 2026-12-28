@@ -1,8 +1,9 @@
 // 高醫信箱帳號與 IMAP / SMTP 伺服器設定表單
 
 import 'package:flutter/material.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/app_environment.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../models/mail_models.dart';
 import '../providers/mail_providers.dart';
@@ -97,6 +98,14 @@ class _MailSettingsSheetState extends ConsumerState<MailSettingsSheet> {
       setState(() {
         _testSuccess = false;
         _testMessage = l10n.mailSettingsIncomplete;
+      });
+      return;
+    }
+
+    if (ref.read(mailProvider).isDemoMode || AppEnvironment.isWebSimulator) {
+      setState(() {
+        _testSuccess = true;
+        _testMessage = l10n.mailTestSuccess;
       });
       return;
     }

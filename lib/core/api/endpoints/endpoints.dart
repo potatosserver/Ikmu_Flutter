@@ -4,7 +4,6 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:ikmu_flutter/core/api/kmu_client.dart';
 import 'package:ikmu_flutter/core/auth/review_demo_account.dart';
 import 'package:ikmu_flutter/core/config/app_environment.dart';
@@ -12,6 +11,7 @@ import 'package:ikmu_flutter/core/constants/api_constants.dart';
 import 'package:ikmu_flutter/core/api/models.dart';
 import 'package:ikmu_flutter/core/utils/crypto_utils.dart';
 import 'package:ikmu_flutter/core/utils/date_utils.dart';
+import 'package:ikmu_flutter/core/utils/logger.dart';
 
 /// 認證端點
 class AuthEndpoint {
@@ -632,12 +632,12 @@ class IrsEndpoint {
   Future<List<IrsRealtimeTeacher>> getTeacherClasses({
     required String classId,
   }) async {
-    debugPrint('[IRS_ENDPOINT] getTeacherClasses: classId=$classId');
+    logger.d('[IRS_ENDPOINT] getTeacherClasses: classId=$classId');
     final response = await _client.post(
       ApiEndpoints.irsCurrentTeacherClass,
       data: <String, dynamic>{'classid': classId},
     );
-    debugPrint(
+    logger.d(
       '[IRS_ENDPOINT] 回傳: success=${response['success']}, data type=${response['data']?.runtimeType}',
     );
 
@@ -646,7 +646,7 @@ class IrsEndpoint {
           .whereType<Map>()
           .map((e) => IrsRealtimeTeacher.fromJson(Map<String, dynamic>.from(e)))
           .toList();
-      debugPrint('[IRS_ENDPOINT] 解析 List 完成: ${list.length} 筆');
+      logger.d('[IRS_ENDPOINT] 解析 List 完成: ${list.length} 筆');
       return list;
     }
     if (response['success'] == true && response['data'] is Map) {
@@ -658,7 +658,7 @@ class IrsEndpoint {
               (e) => IrsRealtimeTeacher.fromJson(Map<String, dynamic>.from(e)),
             )
             .toList();
-        debugPrint('[IRS_ENDPOINT] 解析 items 完成: ${list.length} 筆');
+        logger.d('[IRS_ENDPOINT] 解析 items 完成: ${list.length} 筆');
         return list;
       }
       if (data.values.isNotEmpty) {
@@ -668,11 +668,11 @@ class IrsEndpoint {
               (e) => IrsRealtimeTeacher.fromJson(Map<String, dynamic>.from(e)),
             )
             .toList();
-        debugPrint('[IRS_ENDPOINT] 解析 Map values 完成: ${list.length} 筆');
+        logger.d('[IRS_ENDPOINT] 解析 Map values 完成: ${list.length} 筆');
         return list;
       }
     }
-    debugPrint('[IRS_ENDPOINT] 回傳空陣列');
+    logger.d('[IRS_ENDPOINT] 回傳空陣列');
     return <IrsRealtimeTeacher>[];
   }
 

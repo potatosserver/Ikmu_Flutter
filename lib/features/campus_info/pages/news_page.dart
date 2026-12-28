@@ -1,12 +1,13 @@
 // 最新消息頁面（對齊官方四分頁：校園公告 / 學務公告 / 教務公告 / 我的收藏，採 Material 3 設計）
 
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/app_back_button.dart';
 import 'news_detail_page.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core.dart';
 import '../../../shared/widgets/offline_locked_view.dart';
 import '../../../shared/widgets/m3_expressive.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 
 import '../providers/news_providers.dart';
@@ -76,6 +77,7 @@ class _NewsPageState extends ConsumerState<NewsPage>
       return Scaffold(
         backgroundColor: cs.surface,
         appBar: AppBar(
+          leading: const AppBackButton(),
           backgroundColor: cs.surface,
           elevation: 0,
           title: Text(AppLocalizations.of(context).homeActionNews),
@@ -89,6 +91,7 @@ class _NewsPageState extends ConsumerState<NewsPage>
     return Scaffold(
       backgroundColor: cs.surface,
       appBar: AppBar(
+        leading: const AppBackButton(),
         backgroundColor: cs.surface,
         elevation: 0,
         title: _isSearching

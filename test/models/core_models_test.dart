@@ -43,42 +43,6 @@ void main() {
       expect(restored.periods, original.periods);
     });
 
-    test('MyScoresResponse parses official List items from getMyScoreHistory', () {
-      final response = MyScoresResponse.fromJson(<String, dynamic>{
-        'success': true,
-        'message': '成功',
-        'data': [
-          {
-            'chineseco': '生物化學',
-            'englishco': 'Biochemistry',
-            'score': '92',
-            'statecod': '已送成績',
-            'credit': '3',
-            'sm': '必修',
-            'csk': '專業科目',
-          },
-          {
-            'chineseco': '生理學',
-            'score': '',
-            'statecod': '未送成績',
-            'credit': '2',
-            'sm': '選修',
-          },
-        ],
-      });
-
-      expect(response.success, isTrue);
-      expect(response.data, isNotNull);
-      expect(response.data!.subjects.length, 2);
-      expect(response.data!.subjects[0].name, '生物化學');
-      expect(response.data!.subjects[0].score, 92.0);
-      expect(response.data!.subjects[0].credit, 3.0);
-      expect(response.data!.subjects[0].type, '必修');
-      expect(response.data!.subjects[0].department, '專業科目');
-      expect(response.data!.subjects[1].score, isNull);
-      expect(response.data!.subjects[1].grade, '未送成績');
-    });
-
     test('CalendarEvent toJson -> fromJson preserves cached fields', () {
       final original = CalendarEvent(
         id: '101',

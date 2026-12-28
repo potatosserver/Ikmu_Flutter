@@ -1,14 +1,16 @@
 // 最新消息詳情頁面（支援 HTML 內文渲染、收藏、外部開啟原文連結與附件點擊）
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../../../core/l10n/app_localizations.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../core/utils/html_sanitizer.dart';
 
 import '../../../core/api/models/campus_info_models.dart';
+import '../../../shared/widgets/app_back_button.dart';
 import '../providers/news_providers.dart';
 
 class NewsDetailPage extends ConsumerStatefulWidget {
@@ -58,7 +60,6 @@ class _NewsDetailPageState extends ConsumerState<NewsDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isEn = Localizations.localeOf(context).languageCode == 'en';
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final item = _item;
@@ -68,6 +69,7 @@ class _NewsDetailPageState extends ConsumerState<NewsDetailPage> {
     return Scaffold(
       backgroundColor: cs.surface,
       appBar: AppBar(
+        leading: const AppBackButton(),
         backgroundColor: cs.surface,
         elevation: 0,
         title: Text(AppLocalizations.of(context).l10nAuto_45c28f60),
@@ -155,13 +157,29 @@ class _NewsDetailPageState extends ConsumerState<NewsDetailPage> {
                         child: Center(child: CircularProgressIndicator()),
                       )
                     else if (item.content != null && item.content!.trim().isNotEmpty)
-                      _NewsHtmlBody(
-                        html: item.content!,
-                        textColor: cs.onSurface,
-                        linkColor: cs.primary,
-                        backgroundColor: cs.surfaceContainerLow,
-                        onTapUrl: _openUrl,
-                      )
+                      if (kIsWeb)
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: cs.surfaceContainerLow,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: SelectableText(
+                            _htmlToReadableText(item.content!),
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              height: 1.7,
+                              color: cs.onSurface,
+                            ),
+                          ),
+                        )
+                      else
+                        _NewsHtmlBody(
+                          html: item.content!,
+                          textColor: cs.onSurface,
+                          linkColor: cs.primary,
+                          backgroundColor: cs.surfaceContainerLow,
+                          onTapUrl: _openUrl,
+                        )
                     else if (item.summary != null && item.summary!.isNotEmpty)
                       SelectableText(
                         item.summary!,
@@ -208,6 +226,27 @@ class _NewsDetailPageState extends ConsumerState<NewsDetailPage> {
                   ],
                 ),
     );
+  }
+  String _htmlToReadableText(String rawHtml) {
+    final sanitized = HtmlSanitizer.sanitize(rawHtml);
+    final withBreaks = sanitized
+        .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
+        .replaceAll(RegExp(r'</p\s*>', caseSensitive: false), '\n\n')
+        .replaceAll(RegExp(r'<li[^>]*>', caseSensitive: false), '• ')
+        .replaceAll(RegExp(r'</li\s*>', caseSensitive: false), '\n')
+        .replaceAll(RegExp(r'<[^>]+>'), '')
+        .replaceAll('&nbsp;', ' ')
+        .replaceAll('&amp;', '&')
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .replaceAll('&quot;', '"')
+        .replaceAll('&#39;', "'");
+    return withBreaks
+        .split('\n')
+        .map((line) => line.trimRight())
+        .join('\n')
+        .replaceAll(RegExp(r'\n{3,}'), '\n\n')
+        .trim();
   }
 }
 

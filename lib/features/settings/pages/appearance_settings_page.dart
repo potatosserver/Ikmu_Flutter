@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/l10n/app_localizations.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers.dart';
 import '../../../shared/widgets/m3_expressive.dart';
@@ -192,11 +192,11 @@ class AppearanceSettingsPage extends ConsumerWidget {
                 subtitle: Text(
                   AppLocalizations.of(context).l10nAuto_7f6d2269,
                 ),
-                value: seedKey == 'dynamic',
+                value: seedKey == ThemeSeedKeyNotifier.dynamicKey,
                 onChanged: (enabled) {
                   ref
                       .read(themeSeedKeyProvider.notifier)
-                      .setSeedKey(enabled ? 'dynamic' : 'kmu_blue');
+                      .setDynamicEnabled(enabled: enabled);
                 },
               ),
               Padding(

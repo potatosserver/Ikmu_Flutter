@@ -1,8 +1,12 @@
 // 原生 WAC 成績查詢頁面（資料來源：wac.kmu.edu.tw/stu/stuaca/stuq0007.php）
 // 採用 Material 3 Expressive (M3E) Tonal 設計、下拉更新與完整中英文雙語支援。
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import '../../../shared/widgets/app_back_button.dart';
+import '../../../shared/widgets/offline_locked_view.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core.dart';
 import '../../../core/api/services/wac_grades_service.dart';
@@ -28,10 +32,23 @@ class _WacGradesPageState extends ConsumerState<WacGradesPage> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() => _loadGrades(forceRefresh: false));
+    if (!ref.read(isOfflineBypassProvider)) {
+      Future.microtask(() => _loadGrades(forceRefresh: false));
+    } else {
+      _isLoading = false;
+    }
   }
 
   Future<void> _loadGrades({required bool forceRefresh}) async {
+    if (ref.read(isOfflineBypassProvider)) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _error = null;
+        });
+      }
+      return;
+    }
     final creds = ref.read(currentUserCredentialsProvider);
     if (creds == null ||
         (creds['userId'] ?? '').trim().isEmpty ||
@@ -112,10 +129,36 @@ class _WacGradesPageState extends ConsumerState<WacGradesPage> {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final isEn = Localizations.localeOf(context).languageCode.startsWith('en');
+    final pageTitle = isEn ? 'Grades' : '成績查詢';
+
+    // 監聽認證狀態：離線模式於背景升級為正式登入，或憑證就緒時自動重載成績
+    ref.listen<AuthState>(authControllerProvider, (previous, next) {
+      final upgradedFromOffline = previous?.isOfflineBypass == true &&
+          !next.isOfflineBypass &&
+          next.isLoggedIn;
+      final tokenBecameReady = previous?.token == null &&
+          next.token != null &&
+          next.isLoggedIn &&
+          !next.isOfflineBypass;
+      if (upgradedFromOffline || tokenBecameReady) {
+        unawaited(_loadGrades(forceRefresh: false));
+      }
+    });
+
+    if (ref.watch(isOfflineBypassProvider)) {
+      return Scaffold(
+        appBar: AppBar(
+          leading: const AppBackButton(),
+          title: Text(pageTitle),
+        ),
+        body: OfflineLockedView(featureName: pageTitle),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEn ? 'Grades' : '成績查詢'),
+        leading: const AppBackButton(),
+        title: Text(pageTitle),
       ),
       body: RefreshIndicator(
         color: cs.primary,
@@ -474,7 +517,7 @@ class _WacGradesPageState extends ConsumerState<WacGradesPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  course.courseName,
+                  formatDisplayCourseName(course.courseName),
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -751,7 +794,7 @@ class _CourseGradeRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    course.courseName,
+                    formatDisplayCourseName(course.courseName),
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),

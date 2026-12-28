@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 
+import '../../config/app_environment.dart';
 import '../models/course_models.dart';
 
 /// wac CSV 單筆 (key: CSV 表頭中文欄位)
@@ -195,6 +196,9 @@ class WacCourseCatalog {
     Map<String, String>? cookieHeader,
     Duration timeout = const Duration(seconds: 60),
   }) async {
+    if (AppEnvironment.isWebSimulator) {
+      return WacCourseCatalog._(year: year, sem: sem, entries: const []);
+    }
     final client = dio ?? Dio();
     const url = 'https://wac.kmu.edu.tw/qur/qurq0006.php';
 
@@ -320,6 +324,9 @@ class WacCourseCatalog {
     Dio? dio,
     Duration timeout = const Duration(seconds: 15),
   }) async {
+    if (AppEnvironment.isWebSimulator) {
+      return WacCourseCatalog._(year: year, sem: sem, entries: const []);
+    }
     final uniqueSeqnos = seqnos.map((s) => s.trim()).where((s) => s.isNotEmpty).toSet().toList();
     if (uniqueSeqnos.isEmpty) {
       return WacCourseCatalog._(year: year, sem: sem, entries: const []);

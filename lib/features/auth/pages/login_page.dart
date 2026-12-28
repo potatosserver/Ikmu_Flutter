@@ -2,8 +2,7 @@
 // 使用 Material 3 設計、Riverpod 狀態管理、響應式佈局
 
 import 'package:flutter/material.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core.dart';
 import '../../../core/auth/review_demo_account.dart';
@@ -12,34 +11,54 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/ui/responsive.dart';
 import '../../../shared/widgets/kmu_logo.dart';
 
-class LoginPage extends HookConsumerWidget {
+class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final authState = ref.watch(authControllerProvider);
-    final authController = ref.read(authControllerProvider.notifier);
+  ConsumerState<LoginPage> createState() => _LoginPageState();
+}
 
+class _LoginPageState extends ConsumerState<LoginPage> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  late final TextEditingController _userIdController;
+  late final TextEditingController _passwordController;
+  late bool _rememberMe;
+  bool _obscurePassword = true;
+
+  @override
+  void initState() {
+    super.initState();
+    final authState = ref.read(authControllerProvider);
     final isWebSim = AppEnvironment.isWebSimulator;
-    final userIdController = useTextEditingController(
+    _userIdController = TextEditingController(
       text: isWebSim ? ReviewDemoAccount.userId : (authState.userId ?? ''),
     );
-    final passwordController = useTextEditingController(
+    _passwordController = TextEditingController(
       text: isWebSim ? ReviewDemoAccount.password : (authState.password ?? ''),
     );
-    final formKey = useMemoized(() => GlobalKey<FormState>());
-    final rememberMe = useState(isWebSim || authState.rememberMe);
-    final obscurePassword = useState(true);
+    _rememberMe = isWebSim || authState.rememberMe;
+  }
 
-    Future<void> handleLogin() async {
-      if (formKey.currentState?.validate() ?? false) {
-        await authController.login(
-          userId: userIdController.text.trim(),
-          password: passwordController.text,
-          rememberMe: rememberMe.value,
-        );
-      }
+  @override
+  void dispose() {
+    _userIdController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleLogin() async {
+    if (_formKey.currentState?.validate() ?? false) {
+      await ref.read(authControllerProvider.notifier).login(
+            userId: _userIdController.text.trim(),
+            password: _passwordController.text,
+            rememberMe: _rememberMe,
+          );
     }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final authState = ref.watch(authControllerProvider);
 
     return ResponsiveLayout(
       child: Scaffold(
@@ -67,7 +86,7 @@ class LoginPage extends HookConsumerWidget {
                         child: KeyedSubtree(
                           key: ValueKey(Localizations.localeOf(context).languageCode),
                           child: Form(
-                            key: formKey,
+                            key: _formKey,
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -131,7 +150,7 @@ class LoginPage extends HookConsumerWidget {
 
                           // 帳號輸入
                           TextFormField(
-                            controller: userIdController,
+                            controller: _userIdController,
                             decoration: InputDecoration(
                               labelText: AppLocalizations.of(context).loginAccountLabel,
                               prefixIcon: const Icon(Icons.person_outline),
@@ -160,24 +179,26 @@ class LoginPage extends HookConsumerWidget {
 
                           // 密碼輸入
                           TextFormField(
-                            controller: passwordController,
+                            controller: _passwordController,
                             decoration: InputDecoration(
                               labelText: AppLocalizations.of(context).loginPasswordLabel,
                               prefixIcon: const Icon(Icons.lock_outline),
                               suffixIcon: IconButton(
                                 icon: Icon(
-                                  obscurePassword.value
+                                  _obscurePassword
                                       ? Icons.visibility_outlined
                                       : Icons.visibility_off_outlined,
                                 ),
-                                onPressed: () => obscurePassword.value = !obscurePassword.value,
+                                onPressed: () => setState(
+                                  () => _obscurePassword = !_obscurePassword,
+                                ),
                               ),
                               contentPadding: const ResponsiveValue<EdgeInsetsGeometry>(
                                 mobile: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                                 desktop: EdgeInsets.symmetric(horizontal: 20, vertical: 18),
                               ).resolve(context),
                             ),
-                            obscureText: obscurePassword.value,
+                            obscureText: _obscurePassword,
                             validator: (value) {
                               if (value == null || value.isEmpty) {
                                 return AppLocalizations.of(context).loginPasswordRequired;
@@ -186,7 +207,7 @@ class LoginPage extends HookConsumerWidget {
                             },
                             textInputAction: TextInputAction.done,
                             enabled: !authState.isLoading,
-                            onFieldSubmitted: (_) => handleLogin(),
+                            onFieldSubmitted: (_) => _handleLogin(),
                             style: TextStyle(
                               fontSize: const ResponsiveValue<double>(
                                 mobile: 16,
@@ -208,17 +229,19 @@ class LoginPage extends HookConsumerWidget {
                                 borderRadius: BorderRadius.circular(8),
                                 onTap: authState.isLoading
                                     ? null
-                                    : () => rememberMe.value = !rememberMe.value,
+                                    : () => setState(() => _rememberMe = !_rememberMe),
                                 child: Padding(
                                   padding: const EdgeInsets.only(right: 6, top: 4, bottom: 4),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Checkbox(
-                                        value: rememberMe.value,
+                                        value: _rememberMe,
                                         onChanged: authState.isLoading
                                             ? null
-                                            : (value) => rememberMe.value = value ?? false,
+                                            : (value) => setState(
+                                                () => _rememberMe = value ?? false,
+                                              ),
                                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                         visualDensity: VisualDensity.compact,
                                       ),
@@ -238,7 +261,7 @@ class LoginPage extends HookConsumerWidget {
                                     : () => _showForgotPasswordDialog(
                                           context,
                                           ref,
-                                          initialEsno: userIdController.text.trim(),
+                                          initialEsno: _userIdController.text.trim(),
                                         ),
                                 style: TextButton.styleFrom(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -259,7 +282,7 @@ class LoginPage extends HookConsumerWidget {
                             width: double.infinity,
                             height: 48,
                             child: FilledButton(
-                              onPressed: authState.isLoading ? null : handleLogin,
+                              onPressed: authState.isLoading ? null : _handleLogin,
                               child: authState.isLoading
                                   ? SizedBox(
                                       height: 22,
@@ -274,8 +297,18 @@ class LoginPage extends HookConsumerWidget {
                                   : Text(AppLocalizations.of(context).loginSignIn),
                             ),
                           ),
-                          if (authState.error != null && !authState.isLoading) ...[
+                          if (authState.canEnterOffline) ...[
                             const SizedBox(height: 12),
+                            if (authState.isLoading) ...[
+                              Text(
+                                AppLocalizations.of(context).loginSlowOfflineHint,
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 8),
+                            ],
                             SizedBox(
                               width: double.infinity,
                               height: 44,

@@ -1071,5 +1071,9 @@
     }
   },
   "homeGuestUser": "Test User",
-  "mailUndo": "Undo"
+  "mailUndo": "Undo",
+  "mailPinShortcutTitle": "Add to Home Screen",
+  "mailPinShortcutRequested": "KMU Mail shortcut request sent. Please confirm on your home screen.",
+  "mailPinShortcutUnsupported": "This launcher does not support pinning shortcuts.",
+  "loginSlowOfflineHint": "School server is responding slowly. You can enter offline mode while sign-in continues in the background."
 }

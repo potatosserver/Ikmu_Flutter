@@ -70,8 +70,9 @@ extension _IrsListSelectorUi on _IrsListPageState {
         .firstOrNull;
 
     if (_isConnected && _isSubscribed) {
-      final courseLabel =
-          currentClass?.localizedName(locale) ?? _selectedClassId ?? '';
+      final courseLabel = formatDisplayCourseName(
+        currentClass?.localizedName(locale) ?? _selectedClassId ?? '',
+      );
       final teacherLabel =
           currentTeacher?.localizedName(locale) ?? _selectedTeacherNo ?? '';
       final summaryText = teacherLabel.isNotEmpty
@@ -148,9 +149,15 @@ extension _IrsListSelectorUi on _IrsListPageState {
                 )
               else if (_selectedClassId != null && _selectedTeacherNo != null)
                 IrsConnectionBadge(
-                  isConnected: _isConnected || _isRestoringSession,
-                  label: l10n.irsDisconnected,
-                  color: theme.colorScheme.secondary,
+                  isConnected: _isConnected,
+                  label: _isConnected
+                      ? l10n.irsConnected
+                      : (_isRestoringSession
+                          ? l10n.irsConnecting
+                          : l10n.irsDisconnected),
+                  color: (_isConnected || _isRestoringSession)
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.secondary,
                 ),
             ],
           ),
@@ -243,7 +250,7 @@ extension _IrsListSelectorUi on _IrsListPageState {
                                         const SizedBox(width: 10),
                                         Expanded(
                                           child: Text(
-                                            '${rec.irsClass.localizedName(Localizations.localeOf(context))} · ${subtitleParts.join(' ')}',
+                                            '${formatDisplayCourseName(rec.irsClass.localizedName(Localizations.localeOf(context)))} · ${subtitleParts.join(' ')}',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: textTheme.labelLarge?.copyWith(
@@ -323,7 +330,7 @@ extension _IrsListSelectorUi on _IrsListPageState {
                   return DropdownMenuItem<String>(
                     value: c.id,
                     child: Text(
-                      c.localizedName(locale),
+                      formatDisplayCourseName(c.localizedName(locale)),
                       overflow: TextOverflow.ellipsis,
                     ),
                   );

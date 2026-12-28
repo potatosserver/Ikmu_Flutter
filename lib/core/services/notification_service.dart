@@ -1,16 +1,17 @@
-// 本地通知服務：負責 IRS 新題目提醒通知與點擊深層導航至答題頁面
+// 本地通知服務：負責 FCM 前景推播、IRS 連線異常警示與原生通知點擊深層導航
 
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+
+import '../../routing/entry_navigation.dart';
+import '../utils/logger.dart';
 
 /// 點擊 IRS 題目通知後的導航目標
 class IrsNotificationTarget {
@@ -60,6 +61,9 @@ class NotificationService {
   static const String irsChannelId = 'irs_question_alerts';
   static const String irsChannelName = 'IRS 即時題目提醒';
   static const String irsChannelDesc = '背景偵測到課程發佈新的 IRS 即時題目時發出提醒通知';
+  static const String fcmChannelId = 'fcm_channel';
+  static const String fcmChannelName = 'FCM 推播通知';
+  static const String fcmChannelDesc = 'Ikmu Plus 系統公告與即時推播通知';
   static const MethodChannel _nativeMonitorChannel =
       MethodChannel('com.potatossever.ikmuplus/irs_monitor');
 
@@ -107,6 +111,53 @@ class NotificationService {
     return route;
   }
 
+  /// 外部入口統一分派目標路由（驗證白名單；已有監聽者直接派發，否則暫存供冷啟動消費）
+  bool handleExternalRoute(String? rawRoute) {
+    final normalized = normalizeEntryRoute(rawRoute);
+    if (normalized == null) return false;
+    if (_routeController.hasListener) {
+      _pendingRoute = null;
+      _pendingTarget = null;
+      _routeController.add(normalized);
+    } else {
+      _pendingRoute = normalized;
+      _pendingTarget = null;
+    }
+    return true;
+  }
+
+  /// 外部入口統一分派 IRS 題目通知目標（已有監聽者直接派發，否則暫存供冷啟動消費）
+  bool handleExternalIrsTarget(IrsNotificationTarget? target) {
+    if (target == null || !target.isValid) return false;
+    if (_tapController.hasListener) {
+      _pendingTarget = null;
+      _pendingRoute = null;
+      _tapController.add(target);
+    } else {
+      _pendingTarget = target;
+      _pendingRoute = null;
+    }
+    return true;
+  }
+
+  /// 統一解析本地通知 payload：同時支援白名單路由（如 `/irs`、FCM 路由）與 IRS JSON payload
+  void dispatchNotificationPayload(String? payload) {
+    if (payload == null) return;
+    final trimmed = payload.trim();
+    if (trimmed.isEmpty) return;
+
+    final normalizedRoute = normalizeEntryRoute(trimmed);
+    if (normalizedRoute != null) {
+      handleExternalRoute(normalizedRoute);
+      return;
+    }
+
+    final target = _parsePayload(trimmed);
+    if (target != null && target.isValid) {
+      handleExternalIrsTarget(target);
+    }
+  }
+
   /// 初始化本地通知（應於 main() 中呼叫一次）
   Future<void> initialize() async {
     if (_initialized || kIsWeb) return;
@@ -125,7 +176,7 @@ class NotificationService {
         onDidReceiveNotificationResponse: _handleNotificationResponse,
       );
 
-      // 建立 Android 高優先級通知頻道
+      // 建立 Android 高優先級通知頻道（IRS 題目提醒 + FCM 系統推播）
       final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>();
       await androidPlugin?.createNotificationChannel(
@@ -138,15 +189,20 @@ class NotificationService {
           enableVibration: true,
         ),
       );
+      await androidPlugin?.createNotificationChannel(
+        const AndroidNotificationChannel(
+          fcmChannelId,
+          fcmChannelName,
+          description: fcmChannelDesc,
+          importance: Importance.high,
+          playSound: true,
+        ),
+      );
 
-      // 檢查是否由點擊通知冷啟動
+      // 檢查是否由點擊本地通知冷啟動（支援 IRS JSON payload 與路由字串 payload）
       final launchDetails = await _plugin.getNotificationAppLaunchDetails();
       if (launchDetails?.didNotificationLaunchApp == true) {
-        final payload = launchDetails?.notificationResponse?.payload;
-        final target = _parsePayload(payload);
-        if (target != null && target.isValid) {
-          _pendingTarget = target;
-        }
+        dispatchNotificationPayload(launchDetails?.notificationResponse?.payload);
       }
 
       // 接聽原生 Android IRS 前景服務、上課提醒通知與桌面小工具點擊
@@ -154,73 +210,77 @@ class NotificationService {
         _nativeMonitorChannel.setMethodCallHandler((call) async {
           if (call.method == 'onNotificationTap') {
             final payload = call.arguments?.toString();
-            final target = _parsePayload(payload);
-            if (target != null && target.isValid) {
-              _pendingTarget = target;
-              _tapController.add(target);
-            }
+            dispatchNotificationPayload(payload);
+            return true;
           } else if (call.method == 'onTargetRoute') {
-            final route = call.arguments?.toString().trim();
-            if (route != null && _isAllowedTargetRoute(route)) {
-              _pendingRoute = route;
-              _routeController.add(route);
-            }
+            final route = call.arguments?.toString();
+            return handleExternalRoute(route);
           }
+          return null;
         });
         try {
           final nativePayload = await _nativeMonitorChannel
               .invokeMethod<String>('consumePendingNotificationPayload');
-          final target = _parsePayload(nativePayload);
-          if (target != null && target.isValid) {
-            _pendingTarget = target;
+          if (nativePayload != null && nativePayload.isNotEmpty) {
+            dispatchNotificationPayload(nativePayload);
           }
         } catch (e) {
-          debugPrint('[NotificationService] 讀取原生通知 payload 失敗: $e');
+          logger.w('[NotificationService] 讀取原生通知 payload 失敗', error: e);
         }
         try {
           final nativeRoute = await _nativeMonitorChannel
               .invokeMethod<String>('consumePendingTargetRoute');
-          final trimmed = nativeRoute?.trim();
-          if (trimmed != null && _isAllowedTargetRoute(trimmed)) {
-            _pendingRoute = trimmed;
+          if (nativeRoute != null && nativeRoute.isNotEmpty) {
+            handleExternalRoute(nativeRoute);
           }
         } catch (e) {
-          debugPrint('[NotificationService] 讀取原生目標路由失敗: $e');
+          logger.w('[NotificationService] 讀取原生目標路由失敗', error: e);
         }
       }
     } catch (e) {
-      debugPrint('[NotificationService] 初始化失敗: $e');
+      logger.w('[NotificationService] 初始化失敗', error: e);
     }
   }
 
-  /// 驗證原生 Intent 傳入的目標路由是否屬於合法白名單（防止外部惡意 Intent 導航）
-  bool _isAllowedTargetRoute(String route) {
-    const allowedPrefixes = <String>[
-      '/home',
-      '/schedule',
-      '/scores',
-      '/irs',
-      '/mail',
-      '/calendar',
-      '/classroom',
-      '/news',
-      '/campus-links',
-      '/traffic',
-      '/settings',
-    ];
-    if (!route.startsWith('/') || route.contains('://') || route.contains('..')) {
-      return false;
+  /// 顯示 FCM 前景推播本地通知（共用單一 plugin 實例，避免覆寫本地通知點擊回呼）
+  Future<void> showFcmNotification({
+    required String title,
+    required String body,
+    String? payload,
+  }) async {
+    if (kIsWeb) return;
+    if (!_initialized) {
+      await initialize();
     }
-    return allowedPrefixes.any(
-      (prefix) => route == prefix || route.startsWith('$prefix/'),
-    );
+    try {
+      await _plugin.show(
+        id: DateTime.now().millisecondsSinceEpoch.remainder(100000),
+        title: title,
+        body: body,
+        notificationDetails: const NotificationDetails(
+          android: AndroidNotificationDetails(
+            fcmChannelId,
+            fcmChannelName,
+            channelDescription: fcmChannelDesc,
+            importance: Importance.high,
+            priority: Priority.high,
+            playSound: true,
+          ),
+          iOS: DarwinNotificationDetails(
+            presentAlert: true,
+            presentBadge: true,
+            presentSound: true,
+          ),
+        ),
+        payload: payload,
+      );
+    } catch (e) {
+      logger.w('[NotificationService] 顯示 FCM 本地通知失敗', error: e);
+    }
   }
 
   void _handleNotificationResponse(NotificationResponse response) {
-    final target = _parsePayload(response.payload);
-    if (target == null || !target.isValid) return;
-    _pendingTarget = target;
-    _tapController.add(target);
+    dispatchNotificationPayload(response.payload);
   }
 
   IrsNotificationTarget? _parsePayload(String? payload) {
@@ -233,7 +293,7 @@ class NotificationService {
         );
       }
     } catch (e) {
-      debugPrint('[NotificationService] 解析通知 payload 失敗: $e');
+      logger.w('[NotificationService] 解析通知 payload 失敗', error: e);
     }
     return null;
   }
@@ -277,7 +337,7 @@ class NotificationService {
         payload: '/irs',
       );
     } catch (e) {
-      debugPrint('[NotificationService] 發送 IRS 連線警告通知失敗: $e');
+      logger.w('[NotificationService] 發送 IRS 連線警告通知失敗', error: e);
     }
   }
 
@@ -288,84 +348,6 @@ class NotificationService {
     try {
       await _plugin.cancel(id: 88001);
     } catch (_) {}
-  }
-
-  /// 顯示 IRS 新題目提醒通知
-  Future<void> showIrsQuestionNotification({
-    required IrsNotificationTarget target,
-    required String questionPreview,
-  }) async {
-    if (kIsWeb) return;
-    // App 在前景使用中時不彈出重複系統通知（畫面已即時顯示題目）
-    if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
-      return;
-    }
-    if (!_initialized) {
-      await initialize();
-    }
-
-    // 跨層去重：若原生背景服務或 Flutter 近期已通知過同一題，不再重複發送
-    final dedupKey = (target.quid != null && target.quid!.isNotEmpty)
-        ? '${target.classId}:${target.quid}'
-        : '${target.classId}:${questionPreview.trim().hashCode}';
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final nowMs = DateTime.now().millisecondsSinceEpoch;
-      final raw = prefs.getString('irs_notified_quiz_keys');
-      final Map<String, dynamic> map =
-          raw != null && raw.isNotEmpty ? (jsonDecode(raw) as Map<String, dynamic>) : {};
-      // 清除超過 10 分鐘的舊紀錄
-      map.removeWhere((_, v) => v is! int || nowMs - v > 10 * 60 * 1000);
-      if (map.containsKey(dedupKey)) {
-        return;
-      }
-      map[dedupKey] = nowMs;
-      await prefs.setString('irs_notified_quiz_keys', jsonEncode(map));
-    } catch (_) {}
-
-    final courseLabel =
-        target.className.isNotEmpty ? target.className : target.classId;
-    final title = 'IRS 新題目提醒 · $courseLabel';
-    final body = questionPreview.trim().isNotEmpty
-        ? questionPreview.trim()
-        : '老師已推送新題目，點擊立即前往作答';
-
-    final notificationId =
-        (target.quid?.hashCode ?? DateTime.now().millisecondsSinceEpoch)
-            .abs()
-            .remainder(100000);
-
-    try {
-      await _plugin.show(
-        id: notificationId,
-        title: title,
-        body: body,
-        notificationDetails: NotificationDetails(
-          android: AndroidNotificationDetails(
-            irsChannelId,
-            irsChannelName,
-            channelDescription: irsChannelDesc,
-            importance: Importance.max,
-            priority: Priority.high,
-            playSound: true,
-            enableVibration: true,
-            ticker: title,
-            styleInformation: BigTextStyleInformation(body),
-          ),
-          iOS: const DarwinNotificationDetails(
-            presentAlert: true,
-            presentBanner: true,
-            presentList: true,
-            presentBadge: true,
-            presentSound: true,
-            interruptionLevel: InterruptionLevel.timeSensitive,
-          ),
-        ),
-        payload: jsonEncode(target.toJson()),
-      );
-    } catch (e) {
-      debugPrint('[NotificationService] 顯示通知失敗: $e');
-    }
   }
 
   /// 請求 iOS 本地通知權限
@@ -454,7 +436,7 @@ class NotificationService {
         );
         idx++;
       } catch (e) {
-        debugPrint('[NotificationService] 排程 iOS 上課提醒失敗: $e');
+        logger.w('[NotificationService] 排程 iOS 上課提醒失敗', error: e);
       }
     }
   }

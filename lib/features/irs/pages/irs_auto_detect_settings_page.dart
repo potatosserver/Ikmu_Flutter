@@ -9,11 +9,13 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/models/course_models.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/services/permission_service.dart';
+import '../../../core/utils/course_name_formatter.dart';
+import '../../../shared/widgets/app_back_button.dart';
 import '../../../shared/widgets/setting_group_card.dart';
 import '../../courses/pages/my_schedule_page.dart';
 import '../../settings/pages/permission_handler_page.dart';
@@ -64,9 +66,9 @@ class _IrsAutoDetectSettingsPageState
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _refreshPermissions();
-    _loadCourses();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
+        unawaited(_loadCourses());
         unawaited(
           ref.read(irsBackgroundMonitorProvider.notifier).refreshNativeStatus(),
         );
@@ -299,7 +301,8 @@ class _IrsAutoDetectSettingsPageState
       if (aChecked != bChecked) return aChecked ? -1 : 1;
       // 3. 有課表時段優先
       if (a.hasSchedule != b.hasSchedule) return a.hasSchedule ? -1 : 1;
-      return a.className.compareTo(b.className);
+      return formatDisplayCourseName(a.className)
+          .compareTo(formatDisplayCourseName(b.className));
     });
 
     if (_searchQuery.trim().isNotEmpty) {
@@ -344,6 +347,7 @@ class _IrsAutoDetectSettingsPageState
     return Scaffold(
       backgroundColor: cs.surface,
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: Text(l10n.irsBgPageTitle),
         backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,
@@ -665,7 +669,9 @@ class _IrsAutoDetectSettingsPageState
                                       children: [
                                         Expanded(
                                           child: Text(
-                                            group.className,
+                                            formatDisplayCourseName(
+                                              group.className,
+                                            ),
                                             style: theme.textTheme.titleSmall
                                                 ?.copyWith(
                                               fontWeight: FontWeight.w700,

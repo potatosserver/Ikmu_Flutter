@@ -122,7 +122,10 @@ class WacGateQrService {
     bool forceRelogin = false,
   }) async {
     final uid = userId.trim();
-    if (uid.isEmpty || password.isEmpty) {
+    if (uid.isEmpty ||
+        password.isEmpty ||
+        AppEnvironment.isWebSimulator ||
+        ReviewDemoAccount.isDemoUser(uid)) {
       return const <String, String>{};
     }
     await _ensureLoggedIn(
@@ -363,6 +366,10 @@ class WacGateQrService {
   }) async {
     final trimmedId = userId.trim();
     if (trimmedId.isEmpty) return null;
+    if (AppEnvironment.isWebSimulator ||
+        ReviewDemoAccount.isDemoUser(trimmedId)) {
+      return ReviewDemoAccount.demoDeptGrade;
+    }
     final cacheKey = 'wac_dept_grade_v2_$trimmedId';
 
     try {

@@ -6,6 +6,8 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../auth/review_demo_account.dart';
+import '../../config/app_environment.dart';
 import 'wac_gate_qr_service.dart';
 
 /// 單學期成績統計摘要（對應 stuq0007.php 第一張成績總表）
@@ -228,6 +230,11 @@ class WacGradesService {
     bool forceRefresh = false,
   }) async {
     final trimmedId = userId.trim();
+    if (AppEnvironment.isWebSimulator ||
+        ReviewDemoAccount.isDemoUser(trimmedId)) {
+      return ReviewDemoAccount.demoGradesReport();
+    }
+
     final cacheKey = 'wac_grades_cache_v1_$trimmedId';
 
     if (!forceRefresh && trimmedId.isNotEmpty) {

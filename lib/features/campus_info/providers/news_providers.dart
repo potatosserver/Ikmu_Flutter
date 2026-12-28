@@ -2,15 +2,15 @@
 
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show debugPrint;
-import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:hooks_riverpod/legacy.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/api/models/campus_info_models.dart';
 import '../../../core/auth/review_demo_account.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/providers.dart';
+import '../../../core/utils/logger.dart';
 
 /// 官方 NewsActivity 分類代碼：1=校園公告, 2=學務公告, 4=教務公告
 class NewsCategoryCode {
@@ -124,7 +124,7 @@ class NewsNotifier extends StateNotifier<NewsState> {
         state = state.copyWith(bookmarks: list);
       }
     } catch (e) {
-      debugPrint('[NewsNotifier] 讀取收藏失敗: $e');
+      logger.w('[NewsNotifier] 讀取收藏失敗', error: e);
     }
   }
 
@@ -162,7 +162,7 @@ class NewsNotifier extends StateNotifier<NewsState> {
       );
       await prefs.setString(_bookmarksPrefKey, encoded);
     } catch (e) {
-      debugPrint('[NewsNotifier] 儲存收藏失敗: $e');
+      logger.w('[NewsNotifier] 儲存收藏失敗', error: e);
     }
   }
 
@@ -180,7 +180,7 @@ class NewsNotifier extends StateNotifier<NewsState> {
       _updateCategory(
         categoryCode,
         NewsCategoryState(
-          items: _demoNewsFor(categoryCode),
+          items: ReviewDemoAccount.demoNewsByCategory(categoryCode),
           page: 1,
           hasMore: false,
           isLoading: false,
@@ -321,11 +321,7 @@ class NewsNotifier extends StateNotifier<NewsState> {
   Future<NewsItem?> fetchDetail(String newsId, {NewsItem? fallback}) async {
     final userId = _ref.read(currentUserIdProvider);
     if (ReviewDemoAccount.isDemoUser(userId)) {
-      return fallback ??
-          _demoNewsFor(NewsCategoryCode.campus).firstWhere(
-            (e) => e.id == newsId,
-            orElse: () => _demoNewsFor(NewsCategoryCode.campus).first,
-          );
+      return ReviewDemoAccount.demoNewsDetail(newsId, fallback: fallback);
     }
     try {
       final res = await _ref
@@ -347,7 +343,7 @@ class NewsNotifier extends StateNotifier<NewsState> {
         );
       }
     } catch (e) {
-      debugPrint('[NewsNotifier] 取得詳情失敗: $e');
+      logger.w('[NewsNotifier] 取得詳情失敗', error: e);
     }
     return fallback;
   }
@@ -383,67 +379,5 @@ class NewsNotifier extends StateNotifier<NewsState> {
       _ => '校園公告',
     };
     return item.copyWith(category: categoryCode, categoryName: fallbackName);
-  }
-
-  List<NewsItem> _demoNewsFor(String code) {
-    switch (code) {
-      case NewsCategoryCode.studentAffairs:
-        return const <NewsItem>[
-          NewsItem(
-            id: 'demo_sa_1',
-            title: '【最新公告】宿舍創新館(B館)公共空間使用規則',
-            publishDate: '2026-12-01',
-            category: '2',
-            categoryName: '學務公告',
-            author: '學務處住宿輔導組',
-            content:
-                '<p>為維護住宿生公共空間使用品質，請同學遵守創新館(B館)自習區與交誼廳開放時間與清潔規範。</p>',
-          ),
-          NewsItem(
-            id: 'demo_sa_2',
-            title: '115 學年度獎助學金申請時程公告',
-            publishDate: '2026-11-28',
-            category: '2',
-            categoryName: '學務公告',
-            author: '學務處生活輔導組',
-            content: '<p>本學期校內外獎助學金已開放線上申請，請於截止日前備齊相關證明文件送交學務處。</p>',
-          ),
-        ];
-      case NewsCategoryCode.academicAffairs:
-        return const <NewsItem>[
-          NewsItem(
-            id: 'demo_aa_1',
-            title: '【教務公告】本學期期中考試週與停修申請時程提醒',
-            publishDate: '2026-12-02',
-            category: '4',
-            categoryName: '教務公告',
-            author: '教務處課務組',
-            content: '<p>提醒各位同學於規定期間內完成期中停修線上申請，逾期恕不受理。</p>',
-          ),
-        ];
-      default:
-        return const <NewsItem>[
-          NewsItem(
-            id: 'demo_c_1',
-            title: '【學術講座】美國杜克大學醫學院林慧觀院士蒞校演講',
-            publishDate: '2026-12-02',
-            category: '1',
-            categoryName: '校園公告',
-            author: '研究發展處',
-            content:
-                '<p>誠摯邀請全校師生參加本次學術專題講座，講題涵蓋精準醫學與癌症轉譯研究最新進展。</p>',
-            linkUrl: 'https://www.kmu.edu.tw',
-          ),
-          NewsItem(
-            id: 'demo_c_2',
-            title: '【最新公告】圖書館期中考週延長開館與席位管控規則說明',
-            publishDate: '2026-12-01',
-            category: '1',
-            categoryName: '校園公告',
-            author: '圖書資訊處',
-            content: '<p>因應期中考週，本館自習室延長開放至晚間 23:00，請善用線上席位預約系統。</p>',
-          ),
-        ];
-    }
   }
 }

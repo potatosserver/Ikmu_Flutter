@@ -1,13 +1,15 @@
 // 設定頁面（搬移自 YouBike-Flutter 的 SettingGroupCard 簡約 Material 3 風格，並支援完整 i18n）
 
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/app_back_button.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core.dart';
+import '../../../core/auth/review_demo_account.dart';
 import '../../../core/config/app_environment.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/services/class_reminder_service.dart';
@@ -23,58 +25,53 @@ import 'features_settings_page.dart';
 import '../../courses/pages/my_schedule_page.dart';
 
 class SettingsPage extends ConsumerStatefulWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({
+    super.key,
+    @visibleForTesting this.versionLoader,
+    @visibleForTesting this.isWebSimulatorOverride,
+  });
+
+  final Future<String?> Function()? versionLoader;
+  final bool? isWebSimulatorOverride;
 
   @override
   ConsumerState<SettingsPage> createState() => _SettingsPageState();
 }
 
 class _SettingsPageState extends ConsumerState<SettingsPage> {
-  String _versionOnly = AppConstants.version;
-  String _versionShort = 'v${AppConstants.version}';
-  String _versionText =
-      '${AppConstants.appName} v${AppConstants.version} (Build ${AppConstants.buildNumber})';
+  String _versionOnly = '';
+  String _versionShort = AboutBadgeResolver.unknownPlaceholder;
   bool _isCheckingUpdate = false;
+
+  bool get _isWebSimulator =>
+      widget.isWebSimulatorOverride ?? AppEnvironment.isWebSimulator;
 
   @override
   void initState() {
     super.initState();
     _loadPackageInfo();
-    _loadCacheStats();
   }
 
   Future<void> _loadPackageInfo() async {
     try {
-      final info = await PackageInfo.fromPlatform();
-      if (!mounted) return;
+      final rawVersion = widget.versionLoader != null
+          ? await widget.versionLoader!()
+          : (await PackageInfo.fromPlatform()).version;
+      final normalized = rawVersion?.split('+').first.trim() ?? '';
+      if (!mounted || normalized.isEmpty) return;
       setState(() {
-        _versionOnly = info.version.split('+').first;
-        _versionShort = 'v${info.version}';
-        _versionText =
-            '${AppConstants.appName} v${info.version} (Build ${info.buildNumber})';
+        _versionOnly = normalized;
+        _versionShort = 'v$normalized';
       });
     } catch (_) {}
   }
 
   static const List<CacheBoxes> _clearableBoxes = <CacheBoxes>[
     CacheBoxes.calendar,
-    CacheBoxes.classroom,
     CacheBoxes.courses,
     CacheBoxes.campusInfo,
     CacheBoxes.generic,
   ];
-
-  Future<void> _loadCacheStats() async {
-    try {
-      final cache = ref.read(cacheServiceProvider);
-      var total = 0;
-      for (final box in _clearableBoxes) {
-        total += await cache.length(box);
-      }
-      if (!mounted) return;
-      // cache stats moved to StorageCachePage
-    } catch (_) {}
-  }
 
   String _themeLabel(ThemeMode mode, AppLocalizations l10n) {
     switch (mode) {
@@ -103,6 +100,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: Text(l10n.navSettings),
         foregroundColor: cs.onSurface,
         elevation: 0,
@@ -164,7 +162,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       builder: (_) => AccountCenterPage(
                         onResetPassword: (ctx) => _showResetPasswordDialog(
                           ctx,
-                          authState.userId ?? '',
+                          ReviewDemoAccount.displayStudentId(
+                            authState.userId,
+                            authState.userProfile,
+                          ),
                           l10n,
                         ),
                         onClearCache: (ctx) => _showClearCacheDialog(ctx, l10n),
@@ -191,7 +192,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     ),
                   ),
                 ),
-                if (!AppEnvironment.isWeb)
+                if (!_isWebSimulator)
                   _buildItem(
                     icon: Icons.system_update_outlined,
                     title: l10n.settingsCheckUpdates,
@@ -206,7 +207,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                         ? null
                         : () => _checkForUpdates(l10n),
                   ),
-                if (AppEnvironment.isGooglePlay || AppEnvironment.isWeb)
+                if (AppEnvironment.isGooglePlay || _isWebSimulator)
                   ListTile(
                     leading: GooglePlayIcon(
                       size: 22,
@@ -288,8 +289,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
     final service = UpdateCheckerService();
     try {
+      var currentVersion = _versionOnly;
+      if (currentVersion.isEmpty) {
+        try {
+          currentVersion =
+              (await PackageInfo.fromPlatform()).version.split('+').first.trim();
+        } catch (_) {}
+      }
       final result = await service.checkForUpdate(
-        currentVersion: _versionOnly,
+        currentVersion: currentVersion,
       );
       if (!mounted) return;
       messenger.hideCurrentSnackBar();
@@ -310,7 +318,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         return;
       }
 
-      if (AppEnvironment.isGooglePlay || AppEnvironment.isWeb) {
+      if (AppEnvironment.isGooglePlay || _isWebSimulator) {
         messenger.showSnackBar(
           SnackBar(content: Text(l10n.updateAlreadyLatest)),
         );
@@ -594,7 +602,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       final cache = ref.read(cacheServiceProvider);
       await Future.wait(_clearableBoxes.map(cache.clear));
       ref.invalidate(scheduleProvider);
-      await _loadCacheStats();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.settingsClearCacheDone)),
@@ -676,38 +683,4 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     }
   }
 
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 96,
-          child: Text(
-            label,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }

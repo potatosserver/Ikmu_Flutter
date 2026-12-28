@@ -7,10 +7,12 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:enough_mail/enough_mail.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode, kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 
+import '../../../core/utils/logger.dart';
 import '../models/mail_models.dart';
+import 'mail_charset_decoder.dart';
 
 class MailFetchPageResult {
   const MailFetchPageResult({
@@ -177,7 +179,7 @@ class KmuMailService {
               inboxUnread = unread;
             }
           } catch (e) {
-            debugPrint('[KmuMailService] statusMailbox(${mb.path}) 失敗: $e');
+            logger.w('[KmuMailService] statusMailbox(${mb.path}) 失敗', error: e);
           }
         }
         folders.add(
@@ -384,21 +386,12 @@ class KmuMailService {
     var declaredCharset =
         part.getHeaderContentType()?.charset?.trim().toLowerCase() ?? '';
     if (declaredCharset.isEmpty && isHtml && fallback != null) {
-      final metaMatch = RegExp(
-        r'''charset\s*=\s*["']?([a-zA-Z0-9._-]+)''',
-        caseSensitive: false,
-      ).firstMatch(fallback);
-      if (metaMatch != null) {
-        declaredCharset = metaMatch.group(1)!.toLowerCase();
-      }
+      declaredCharset =
+          MailCharsetDecoder.extractHtmlMetaCharset(fallback) ?? '';
     }
 
     final hasReplacementChar = fallback != null && fallback.contains('\uFFFD');
-    final isNonUtf8 = declaredCharset.isNotEmpty &&
-        declaredCharset != 'utf-8' &&
-        declaredCharset != 'utf8' &&
-        declaredCharset != 'us-ascii' &&
-        declaredCharset != 'ascii';
+    final isNonUtf8 = MailCharsetDecoder.isNonUtf8Charset(declaredCharset);
 
     if (!isNonUtf8 && !hasReplacementChar) {
       return fallback;
@@ -413,11 +406,11 @@ class KmuMailService {
           part.getHeaderValue('content-transfer-encoding')?.trim().toLowerCase() ??
               '';
       if (transferEncoding == 'quoted-printable' ||
-          _looksLikeQuotedPrintable(bytes)) {
-        bytes = _decodeQuotedPrintableToBytes(bytes);
+          MailCharsetDecoder.looksLikeQuotedPrintable(bytes)) {
+        bytes = MailCharsetDecoder.decodeQuotedPrintableToBytes(bytes);
       }
 
-      final javaCharset = _normalizeJavaCharset(
+      final javaCharset = MailCharsetDecoder.normalizeJavaCharset(
         isNonUtf8 ? declaredCharset : 'big5',
       );
       final decoded = await _nativeChannel.invokeMethod<String>(
@@ -429,108 +422,15 @@ class KmuMailService {
       );
       if (decoded == null || decoded.isEmpty) return fallback;
 
-      final oldBad = _countReplacementChars(fallback ?? '');
-      final newBad = _countReplacementChars(decoded);
+      final oldBad = MailCharsetDecoder.countReplacementChars(fallback ?? '');
+      final newBad = MailCharsetDecoder.countReplacementChars(decoded);
       if (isNonUtf8 || newBad < oldBad) {
         return decoded;
       }
     } catch (e) {
-    if (kDebugMode) {
-      debugPrint('[KMU_MAIL] 原生字集解碼失敗 ($declaredCharset): $e');
-    }
+      logger.w('[KMU_MAIL] 原生字集解碼失敗 ($declaredCharset)', error: e);
     }
     return fallback;
-  }
-
-  String _normalizeJavaCharset(String raw) {
-    switch (raw.toLowerCase()) {
-      case 'big5':
-      case 'big-5':
-      case 'big5-hkscs':
-      case 'cp950':
-      case 'ms950':
-      case 'x-windows-950':
-      case 'csbig5':
-        return 'MS950';
-      case 'gb2312':
-      case 'gbk':
-      case 'gb18030':
-      case 'cp936':
-        return 'GB18030';
-      case 'shift_jis':
-      case 'shift-jis':
-      case 'sjis':
-      case 'ms932':
-        return 'Shift_JIS';
-      case 'euc-kr':
-      case 'ks_c_5601-1987':
-        return 'EUC-KR';
-      default:
-        return raw;
-    }
-  }
-
-  int _countReplacementChars(String s) {
-    int count = 0;
-    for (int i = 0; i < s.length; i++) {
-      if (s.codeUnitAt(i) == 0xFFFD) count++;
-    }
-    return count;
-  }
-
-  bool _looksLikeQuotedPrintable(Uint8List bytes) {
-    final sampleLen = bytes.length < 512 ? bytes.length : 512;
-    int hexHits = 0;
-    for (int i = 0; i < sampleLen - 2; i++) {
-      if (bytes[i] == 0x3D && // '='
-          _hexDigit(bytes[i + 1]) >= 0 &&
-          _hexDigit(bytes[i + 2]) >= 0) {
-        hexHits++;
-        if (hexHits >= 3) return true;
-      }
-    }
-    return false;
-  }
-
-  /// RFC 2045 Quoted-Printable 位元組還原（保留原始字集位元組供 Big5/MS950/GBK 正確解碼）
-  Uint8List _decodeQuotedPrintableToBytes(Uint8List input) {
-    final out = <int>[];
-    int i = 0;
-    final len = input.length;
-    while (i < len) {
-      final b = input[i];
-      if (b == 0x3D) {
-        // 軟換行 =\r\n 或 =\n
-        if (i + 1 < len && input[i + 1] == 0x0A) {
-          i += 2;
-          continue;
-        }
-        if (i + 2 < len && input[i + 1] == 0x0D && input[i + 2] == 0x0A) {
-          i += 3;
-          continue;
-        }
-        // =XX 十六進位位元組
-        if (i + 2 < len) {
-          final hi = _hexDigit(input[i + 1]);
-          final lo = _hexDigit(input[i + 2]);
-          if (hi >= 0 && lo >= 0) {
-            out.add((hi << 4) | lo);
-            i += 3;
-            continue;
-          }
-        }
-      }
-      out.add(b);
-      i++;
-    }
-    return Uint8List.fromList(out);
-  }
-
-  int _hexDigit(int codeUnit) {
-    if (codeUnit >= 0x30 && codeUnit <= 0x39) return codeUnit - 0x30; // 0-9
-    if (codeUnit >= 0x41 && codeUnit <= 0x46) return codeUnit - 0x41 + 10; // A-F
-    if (codeUnit >= 0x61 && codeUnit <= 0x66) return codeUnit - 0x61 + 10; // a-f
-    return -1;
   }
 
   /// 設定已讀／未讀狀態
@@ -593,7 +493,7 @@ class KmuMailService {
           await client.uidMove(seq, targetMailboxPath: trashMailboxPath);
           return;
         } catch (e) {
-          if (kDebugMode) debugPrint('[Mail] MOVE 失敗，改用 COPY+DELETE: $e');
+          logger.w('[Mail] MOVE 失敗，改用 COPY+DELETE', error: e);
           try {
             await client.uidCopy(seq, targetMailboxPath: trashMailboxPath);
           } catch (_) {}
@@ -630,7 +530,7 @@ class KmuMailService {
         await client.uidMove(seq, targetMailboxPath: targetMailboxPath);
         return;
       } catch (e) {
-        if (kDebugMode) debugPrint('[Mail] uidMove 失敗，改用 COPY+DELETE: $e');
+        logger.w('[Mail] uidMove 失敗，改用 COPY+DELETE', error: e);
         await client.uidCopy(seq, targetMailboxPath: targetMailboxPath);
         await client.uidStore(
           seq,
@@ -730,7 +630,7 @@ class KmuMailService {
           );
         });
       } catch (e) {
-        if (kDebugMode) debugPrint('[Mail] 寫入寄件備份失敗（信件已成功寄出）: $e');
+        logger.w('[Mail] 寫入寄件備份失敗（信件已成功寄出）', error: e);
       }
     }
   }

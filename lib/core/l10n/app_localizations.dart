@@ -3805,6 +3805,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo'**
   String get mailUndo;
+
+  /// No description provided for @mailPinShortcutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Home Screen'**
+  String get mailPinShortcutTitle;
+
+  /// No description provided for @mailPinShortcutRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'KMU Mail shortcut request sent. Please confirm on your home screen.'**
+  String get mailPinShortcutRequested;
+
+  /// No description provided for @mailPinShortcutUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This launcher does not support pinning shortcuts.'**
+  String get mailPinShortcutUnsupported;
+
+  /// No description provided for @loginSlowOfflineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'School server is responding slowly. You can enter offline mode while sign-in continues in the background.'**
+  String get loginSlowOfflineHint;
 }
 
 class _AppLocalizationsDelegate

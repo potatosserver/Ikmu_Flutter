@@ -12,15 +12,17 @@ import 'dart:io' show Platform;
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/app_back_button.dart';
 import '../../../shared/widgets/offline_locked_view.dart';
 import 'package:flutter/services.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core.dart';
+import '../controllers/irs_auto_connect_controller.dart';
 import '../widgets/irs_list_widgets.dart';
 import 'irs_auto_detect_settings_page.dart';
 import 'irs_history_page.dart';
@@ -42,6 +44,13 @@ part 'irs_list_extras_part.dart';
 class IrsListPage extends ConsumerStatefulWidget {
   const IrsListPage({super.key});
 
+  /// 判斷原生背景監控狀態是否處於排程或手動連線中。
+  @visibleForTesting
+  static bool isBackgroundMonitorActive(Map<String, dynamic>? status) {
+    return status?['scheduledActive'] == true ||
+        status?['manualActive'] == true;
+  }
+
   @override
   ConsumerState<IrsListPage> createState() => _IrsListPageState();
 }
@@ -53,6 +62,8 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
 
   IrsMqttService? _mqttService;
   Timer? _autoSelectTimer;
+  final IrsAutoConnectController _autoConnectController =
+      IrsAutoConnectController();
 
   String? _selectedClassId;
   String? _selectedTeacherNo;
@@ -61,7 +72,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
 
   bool _isConnected = false;
   bool _isSubscribed = false;
-  bool _isAutoConnecting = false;
+  bool get _isAutoConnecting => _autoConnectController.isAutoConnecting;
   bool _isRestoringSession = false;
   bool _isMultiQuestionExpanded = false;
 
@@ -84,13 +95,14 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
   bool _isLoadingTeachers = false;
   int _classesLoadSeq = 0;
   DateTime? _pausedAt;
-  int _periodCount = 0;
+  final ValueNotifier<int> _periodCountNotifier = ValueNotifier<int>(0);
   int _totalPeriod = 0;
   Timer? _countdownTimer;
   bool _hasAnswered = false;
 
   // 多題連答 (paperFill) 狀態
-  int _ctPeriodCount = 0;
+  final ValueNotifier<int> _ctPeriodCountNotifier = ValueNotifier<int>(0);
+  bool _hasPaperFillCountdown = false;
   Timer? _ctCountdownTimer;
   bool _canSubmitPaperFill = false;
   bool _canAskTeacher = false;
@@ -158,12 +170,13 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     }
 
     unawaited(_initDeviceMetadata());
-    if (!_isConnected && !_isSubscribed) {
+    if (!ref.read(isOfflineBypassProvider) && !_isConnected && !_isSubscribed) {
       unawaited(_primeRestoringFlag());
     }
-    // 延後至首幀繪製完成後再觸發 provider 更新與接續倒數，避免在 initState 內同步修改 Riverpod state
+    // 延後至首幀繪製完成後再觸發 provider 更新、自動偵測與接續倒數，避免在 initState 內同步修改 Riverpod state
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      if (ref.read(isOfflineBypassProvider)) return;
       if (_currentQuestion != null && !_hasAnswered) {
         final left = session.remainingQuestionSeconds;
         if (left > 0) {
@@ -171,8 +184,8 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         }
       }
       unawaited(_loadClasses());
+      _startAutoSelectCheck();
     });
-    _startAutoSelectCheck();
   }
 
   static const String _kLastSessionKey = 'kmu_irs_last_session_v1';
@@ -220,6 +233,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
   }
 
   Future<void> _primeRestoringFlag() async {
+    if (kIsWeb) return;
     try {
       final status = await const MethodChannel('com.potatossever.ikmuplus/irs_monitor')
           .invokeMapMethod<String, dynamic>('getBackgroundMonitorStatus');
@@ -294,75 +308,50 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
   }
 
   Future<void> _syncBackgroundMonitorConnection() async {
-    if (_isConnected || _isSubscribed) return;
+    if (kIsWeb) return;
     try {
-      final status = await const MethodChannel('com.potatossever.ikmuplus/irs_monitor')
-          .invokeMapMethod<String, dynamic>('getBackgroundMonitorStatus');
-      final bgRunning = status?['isRunning'] == true;
-      final bgConnected = status?['isConnected'] == true;
-      final manualActive = status?['manualActive'] == true;
-      final activeClassId = status?['activeClassId'] as String?;
-      final activeTeacherNo = status?['activeTeacherNo'] as String?;
-      if ((!bgConnected && !bgRunning && !manualActive) ||
-          activeClassId == null ||
-          activeClassId.isEmpty) {
-        return;
-      }
-      if (!mounted) return;
-      final matched = _classes.where((c) => c.id == activeClassId).toList();
-      if (matched.isEmpty) return;
+      final resolution =
+          await _autoConnectController.resolveBackgroundMonitorSync(
+        isConnected: _isConnected,
+        isSubscribed: _isSubscribed,
+        fetchMonitorStatus: () =>
+            const MethodChannel('com.potatossever.ikmuplus/irs_monitor')
+                .invokeMapMethod<String, dynamic>('getBackgroundMonitorStatus'),
+        watchedCourses: ref.read(irsBackgroundMonitorProvider).watchedCourses,
+        existingClasses: _classes,
+        currentSelectedClassId: _selectedClassId,
+        currentSelectedTeacherNo: _selectedTeacherNo,
+        currentSeqno: _currentSeqno,
+        onFallbackClassesReady: (classes) {
+          if (mounted) {
+            setState(() => _classes = classes);
+          }
+        },
+        loadTeachers: (activeClassId) async {
+          if (!mounted) return const <IrsRealtimeTeacher>[];
+          _ensureIrsUserIdSynced();
+          await ref.read(irsProvider.notifier).loadTeacherClasses(activeClassId);
+          if (!mounted) return const <IrsRealtimeTeacher>[];
+          return ref.read(irsProvider).availableTeachers;
+        },
+      );
+      if (resolution == null || !mounted) return;
 
-      String? targetTeacherNo =
-          (activeTeacherNo != null && activeTeacherNo.isNotEmpty)
-              ? activeTeacherNo
-              : null;
-      if (targetTeacherNo == null) {
-        final watched = ref
-            .read(irsBackgroundMonitorProvider)
-            .watchedCourses
-            .where((w) => w.classId == activeClassId && w.teacherNo.isNotEmpty)
-            .toList();
-        if (watched.isNotEmpty) {
-          targetTeacherNo = watched.first.teacherNo;
+      setState(() {
+        _selectedClassId = resolution.selectedClassId;
+        if (resolution.teachers.isNotEmpty) {
+          _teachers = resolution.teachers;
         }
-      }
+        if (resolution.selectedTeacherNo != null &&
+            resolution.selectedTeacherNo!.isNotEmpty) {
+          _selectedTeacherNo = resolution.selectedTeacherNo;
+        }
+        if (resolution.seqno != null && resolution.seqno!.isNotEmpty) {
+          _currentSeqno = resolution.seqno;
+        }
+      });
 
-      if (_selectedClassId == activeClassId &&
-          _selectedTeacherNo != null &&
-          _selectedTeacherNo!.isNotEmpty) {
-        _ensureIrsUserIdSynced();
-        await ref.read(irsProvider.notifier).loadTeacherClasses(activeClassId);
-        if (!mounted) return;
-        final teachers =
-            _dedupeTeachers(ref.read(irsProvider).availableTeachers);
-        if (teachers.isNotEmpty) {
-          setState(() {
-            _teachers = teachers;
-            for (final t in teachers) {
-              if (t.id == _selectedTeacherNo && (t.seqno ?? '').isNotEmpty) {
-                _currentSeqno = t.seqno;
-                break;
-              }
-            }
-          });
-        }
-        await _autoConnectAndSubscribe(silent: true);
-      } else if (_selectedClassId != activeClassId) {
-        await _onClassChanged(
-          activeClassId,
-          preferredTeacherNo: targetTeacherNo,
-        );
-      } else if (_selectedTeacherNo == null || _selectedTeacherNo!.isEmpty) {
-        if (_teachers.isEmpty) {
-          await _onClassChanged(
-            activeClassId,
-            preferredTeacherNo: targetTeacherNo,
-          );
-        } else if (targetTeacherNo != null &&
-            _teachers.any((t) => t.id == targetTeacherNo)) {
-          await _onTeacherChanged(targetTeacherNo);
-        }
-      } else if (!_isConnected && !_isSubscribed) {
+      if (resolution.shouldAutoConnect) {
         await _autoConnectAndSubscribe(silent: true);
       }
     } catch (_) {
@@ -379,7 +368,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     try {
       final status = await const MethodChannel('com.potatossever.ikmuplus/irs_monitor')
           .invokeMapMethod<String, dynamic>('getBackgroundMonitorStatus');
-      bgConnected = status?['isConnected'] == true;
+      bgConnected = IrsListPage.isBackgroundMonitorActive(status);
     } catch (_) {}
 
     final hasBgMonitor = bgState.enabled || bgConnected;
@@ -422,6 +411,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     }
     if (!mounted) return;
     _ctCountdownTimer?.cancel();
+    _ctPeriodCountNotifier.value = 0;
     setState(() {
       _isConnected = false;
       _isSubscribed = false;
@@ -436,7 +426,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       _canSubmitPaperFill = false;
       _canAskTeacher = false;
       _nonClassTimeMessage = null;
-      _ctPeriodCount = 0;
+      _hasPaperFillCountdown = false;
       _isMultiQuestionExpanded = false;
     });
   }
@@ -446,6 +436,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       final info = await PackageInfo.fromPlatform();
       _cachedAppVersion = info.version;
     } catch (_) {}
+    if (kIsWeb) return;
     try {
       final deviceInfo = DeviceInfoPlugin();
       if (Platform.isAndroid) {
@@ -526,8 +517,10 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
   }
 
   Future<void> _checkAndAutoConnect() async {
+    if (ref.read(isOfflineBypassProvider)) return;
     final now = DateTime.now();
     final authState = ref.read(authControllerProvider);
+    if (!authState.isLoggedIn || authState.isOfflineBypass) return;
     final userId = authState.userId;
     if (userId == null || userId.isEmpty) return;
 
@@ -570,27 +563,11 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     }
   }
 
-  List<IrsStudentClass> _dedupeClasses(List<IrsStudentClass> raw) {
-    final seen = <String>{};
-    final result = <IrsStudentClass>[];
-    for (final c in raw) {
-      if (c.id.isNotEmpty && seen.add(c.id)) {
-        result.add(c);
-      }
-    }
-    return result;
-  }
+  List<IrsStudentClass> _dedupeClasses(List<IrsStudentClass> raw) =>
+      IrsAutoConnectController.dedupeClasses(raw);
 
-  List<IrsRealtimeTeacher> _dedupeTeachers(List<IrsRealtimeTeacher> raw) {
-    final seen = <String>{};
-    final result = <IrsRealtimeTeacher>[];
-    for (final t in raw) {
-      if (t.teacherNo.isNotEmpty && seen.add(t.teacherNo)) {
-        result.add(t);
-      }
-    }
-    return result;
-  }
+  List<IrsRealtimeTeacher> _dedupeTeachers(List<IrsRealtimeTeacher> raw) =>
+      IrsAutoConnectController.dedupeTeachers(raw);
 
   /// 確保 irsProvider.notifier.userId 已同步自目前登入帳號（避免自動登入競態導致空清單）
   void _ensureIrsUserIdSynced() {
@@ -634,7 +611,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         }
       });
     } catch (e) {
-      debugPrint('[IRS] 重新載入老師清單失敗: $e');
+      logger.w('[IRS] 重新載入老師清單失敗', error: e);
     } finally {
       if (mounted) {
         setState(() => _isLoadingTeachers = false);
@@ -643,6 +620,14 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
   }
 
   Future<void> _loadClasses({bool silent = false}) async {
+    final authState = ref.read(authControllerProvider);
+    if (authState.isOfflineBypass || !authState.isLoggedIn) {
+      if (mounted && _isLoadingClasses) {
+        setState(() => _isLoadingClasses = false);
+      }
+      return;
+    }
+
     final seq = ++_classesLoadSeq;
     if (mounted && (!silent || _classes.isEmpty)) {
       setState(() => _isLoadingClasses = true);
@@ -655,28 +640,24 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         await notifier.loadCurrentClasses().timeout(const Duration(seconds: 12));
       } catch (e) {
         loadFailed = true;
-        debugPrint('[IRS] 首次載入課程清單失敗，準備嘗試刷新憑證: $e');
+        logger.w('[IRS] 首次載入課程清單失敗，準備嘗試刷新憑證', error: e);
       }
       if (!mounted || seq != _classesLoadSeq) return;
       var classes = _dedupeClasses(ref.read(irsProvider).currentClasses);
 
-      // 若 App 從背景返回導致 kmutoken 過期（回傳空清單或失敗），自動靜默重新登入換取新 token 並重試一次
+      // 若 App 從背景返回導致 kmutoken 過期（回傳空清單或失敗），靜默刷新工作階段換取新 token（不影響 isLoggedIn）
       if (classes.isEmpty || loadFailed) {
-        final authState = ref.read(authControllerProvider);
-        final uid = authState.userId?.trim() ?? '';
-        final pwd = authState.password ?? '';
-        if (uid.isNotEmpty &&
-            pwd.isNotEmpty &&
+        final latestAuth = ref.read(authControllerProvider);
+        final uid = latestAuth.userId?.trim() ?? '';
+        if (latestAuth.isLoggedIn &&
+            !latestAuth.isOfflineBypass &&
+            uid.isNotEmpty &&
             !ReviewDemoAccount.isDemoUser(uid)) {
-          debugPrint('[IRS] 偵測到課程清單為空或憑證可能過期，嘗試背景刷新 kmutoken...');
+          logger.d('[IRS] 偵測到課程清單為空或憑證可能過期，嘗試背景靜默刷新 kmutoken...');
           try {
             final ok = await ref
                 .read(authControllerProvider.notifier)
-                .login(
-                  userId: uid,
-                  password: pwd,
-                  rememberMe: authState.rememberMe,
-                )
+                .refreshSession()
                 .timeout(const Duration(seconds: 12));
             if (ok && mounted && seq == _classesLoadSeq) {
               _ensureIrsUserIdSynced();
@@ -687,7 +668,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
               classes = _dedupeClasses(ref.read(irsProvider).currentClasses);
             }
           } catch (e) {
-            debugPrint('[IRS] 背景刷新 kmutoken 失敗: $e');
+            logger.w('[IRS] 背景刷新 kmutoken 失敗', error: e);
           }
         }
       }
@@ -709,7 +690,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         unawaited(_syncBackgroundMonitorConnection());
       }
     } catch (e) {
-      debugPrint('[IRS] 載入課程清單失敗或逾時: $e');
+      logger.w('[IRS] 載入課程清單失敗或逾時', error: e);
     } finally {
       if (mounted && seq == _classesLoadSeq) {
         setState(() => _isLoadingClasses = false);
@@ -726,8 +707,17 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       await ref.read(irsProvider.notifier).loadCurrentClasses();
       if (!mounted) return;
       setState(() {
-        _classes = ref.read(irsProvider).currentClasses;
+        _classes = _dedupeClasses(ref.read(irsProvider).currentClasses);
       });
+    }
+
+    // 若目標課程尚未出現在即時課程清單中，補上 fallback 課程確保下拉選單正確顯示課名
+    final mergedClasses = IrsAutoConnectController.ensureNotificationTargetClass(
+      classes: _classes,
+      target: target,
+    );
+    if (mergedClasses.length != _classes.length) {
+      setState(() => _classes = mergedClasses);
     }
 
     // 選取課程（若尚未選或不同）
@@ -768,7 +758,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     String? classId, {
     String? preferredTeacherNo,
   }) async {
-    debugPrint('[IRS] _onClassChanged: classId=$classId');
+    logger.d('[IRS] _onClassChanged: classId=$classId');
     if (_selectedClassId != null && _selectedClassId != classId) {
       try {
         await _unsubscribe().timeout(
@@ -799,14 +789,14 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       try {
         _ensureIrsUserIdSynced();
         final notifier = ref.read(irsProvider.notifier);
-        debugPrint('[IRS] 正在載入老師列表...');
+        logger.d('[IRS] 正在載入老師列表...');
         await notifier.loadTeacherClasses(classId);
         if (!mounted) return;
         final teachers =
             _dedupeTeachers(ref.read(irsProvider).availableTeachers);
-        debugPrint('[IRS] 載入老師完成: ${teachers.length} 位');
+        logger.d('[IRS] 載入老師完成: ${teachers.length} 位');
         for (final t in teachers) {
-          debugPrint('[IRS]   老師: id=${t.id}, name=${t.name}');
+          logger.d('[IRS]   老師: id=${t.id}, name=${t.name}');
         }
         setState(() {
           _teachers = teachers;
@@ -814,33 +804,18 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         });
 
         // 依序自動選擇老師：1. 指定老師（背景監控中） 2. 背景監控已設定的老師 3. 僅有一位老師
-        String? autoTeacherId;
-        if (preferredTeacherNo != null &&
-            preferredTeacherNo.isNotEmpty &&
-            _teachers.any((t) => t.id == preferredTeacherNo)) {
-          autoTeacherId = preferredTeacherNo;
-        } else if (classId.isNotEmpty) {
-          final watched = ref
-              .read(irsBackgroundMonitorProvider)
-              .watchedCourses
-              .where((w) => w.classId == classId)
-              .toList();
-          for (final w in watched) {
-            if (_teachers.any((t) => t.id == w.teacherNo)) {
-              autoTeacherId = w.teacherNo;
-              break;
-            }
-          }
-        }
-        if (autoTeacherId == null && _teachers.length == 1) {
-          autoTeacherId = _teachers.first.id;
-        }
+        final autoTeacherId = IrsAutoConnectController.resolvePreferredTeacher(
+          classId: classId,
+          teachers: _teachers,
+          watchedCourses: ref.read(irsBackgroundMonitorProvider).watchedCourses,
+          preferredTeacherNo: preferredTeacherNo,
+        );
         if (autoTeacherId != null) {
-          debugPrint('[IRS] 自動選擇老師並連線: $autoTeacherId');
+          logger.d('[IRS] 自動選擇老師並連線: $autoTeacherId');
           await _onTeacherChanged(autoTeacherId);
         }
       } catch (e) {
-        debugPrint('[IRS] 載入老師失敗: $e');
+        logger.w('[IRS] 載入老師失敗', error: e);
         if (mounted) {
           setState(() => _isLoadingTeachers = false);
         }
@@ -888,7 +863,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     _examTextAnswers.clear();
     _textAnswer = '';
     _hasAnswered = false;
-    _periodCount = 0;
+    _periodCountNotifier.value = 0;
     _totalPeriod = 0;
     _countdownTimer?.cancel();
     IrsLiveSessionManager.instance.clearActiveQuestion();
@@ -924,17 +899,20 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
   }
 
   Future<void> _autoConnectAndSubscribe({bool silent = false}) async {
-    if (_isAutoConnecting) return;
     if (_selectedClassId == null || _selectedTeacherNo == null) return;
 
     final authState = ref.read(authControllerProvider);
     if (ReviewDemoAccount.isDemoUser(authState.userId)) {
+      if (_isAutoConnecting) return;
       final demoQ = ReviewDemoAccount.demoIrsRealtimeQuestion(_selectedClassId);
       final periodSec = demoQ.period > 0 ? demoQ.period : 120;
       final deadline = DateTime.now().add(Duration(seconds: periodSec));
       final session = IrsLiveSessionManager.instance;
       session.classes = List<IrsStudentClass>.from(_classes);
       session.teachers = List<IrsRealtimeTeacher>.from(_teachers);
+      session.selectedClassId = _selectedClassId;
+      session.selectedTeacherNo = _selectedTeacherNo;
+      session.canAskTeacher = true;
       session.isConnected = true;
       session.isSubscribed = true;
       session.currentQuestion = demoQ;
@@ -946,7 +924,8 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       setState(() {
         _isConnected = true;
         _isSubscribed = true;
-        _isAutoConnecting = false;
+        _canAskTeacher = true;
+        _nonClassTimeMessage = null;
         _currentQuestion = demoQ;
         _activeQuid = demoQ.id;
         _totalPeriod = periodSec;
@@ -958,106 +937,111 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       return;
     }
 
-    if (silent) {
-      _isAutoConnecting = true;
-      _nonClassTimeMessage = null;
-    } else {
-      setState(() {
-        _isAutoConnecting = true;
-        _nonClassTimeMessage = null;
-      });
-    }
+    await _autoConnectController.runAutoConnectGuarded(
+      () async {
+        try {
+          // 執行 IRS 登入與取得當前狀態 (對齊 IRSActivity.java SendIRSLoginData + GetIRSCurrentData)
+          final canConnect = await _irsLoginAndGetCurrent()
+              .timeout(const Duration(seconds: 12));
+          if (!canConnect || !mounted) return;
 
-    try {
-      // 執行 IRS 登入與取得當前狀態 (對齊 IRSActivity.java SendIRSLoginData + GetIRSCurrentData)
-      final canConnect =
-          await _irsLoginAndGetCurrent().timeout(const Duration(seconds: 12));
-      if (!canConnect || !mounted) return;
+          final mqttService = _getMqttService();
+          final currentAuth = ref.read(authControllerProvider);
+          final userId = currentAuth.userId;
+          if (userId == null || userId.isEmpty) {
+            throw Exception('使用者 ID 為空');
+          }
+          final connected = await mqttService
+              .connect(
+                userId: userId,
+                userType: currentAuth.userProfile?.userType,
+              )
+              .timeout(const Duration(seconds: 12));
+          if (!connected) {
+            if (mounted) {
+              setState(() {
+                _isConnected = false;
+                _isSubscribed = false;
+              });
+            }
+            return;
+          }
 
-      final mqttService = _getMqttService();
-      final authState = ref.read(authControllerProvider);
-      final userId = authState.userId;
-      if (userId == null || userId.isEmpty) {
-        throw Exception('使用者 ID 為空');
-      }
-      final connected = await mqttService
-          .connect(
-            userId: userId,
-            userType: authState.userProfile?.userType,
-          )
-          .timeout(const Duration(seconds: 12));
-      if (!connected) {
-        if (mounted) {
+          await mqttService
+              .subscribeToQuestion(
+                classId: _selectedClassId!,
+                teacherNo: _selectedTeacherNo!,
+              )
+              .timeout(const Duration(seconds: 12));
+          // 同步連線資訊至持久化工作階段（跨分頁保持連線 + 下課後 5 分鐘自動斷線 + 收到題目即通知）
+          String selectedClassName = _selectedClassId!;
+          for (final c in _classes) {
+            if (c.id == _selectedClassId) {
+              selectedClassName = c.displayName;
+              break;
+            }
+          }
+          String selectedTeacherName = _selectedTeacherNo!;
+          for (final t in _teachers) {
+            if (t.id == _selectedTeacherNo) {
+              selectedTeacherName = t.teacherName;
+              break;
+            }
+          }
+          final session = IrsLiveSessionManager.instance;
+          session.classes = List<IrsStudentClass>.from(_classes);
+          session.teachers = List<IrsRealtimeTeacher>.from(_teachers);
+          session.phoneTimeDiffSeconds = _phoneTimeDiffSeconds;
+          session.secno = _secno;
+          session.currentSeqno = _currentSeqno;
+          session.canAskTeacher = _canAskTeacher;
+          session.isConnected = true;
+          session.isSubscribed = true;
+          session.updateConnectionContext(
+            classId: _selectedClassId,
+            teacherNo: _selectedTeacherNo,
+            className: selectedClassName,
+            teacherName: selectedTeacherName,
+            endTime: _resolveSelectedClassEndTime(),
+            ansUserId: _getAnsUserId(),
+            isStudentRole: _isStudentRole(),
+            seqno: _currentSeqno,
+          );
+
+          if (!mounted) return;
           setState(() {
-            _isConnected = false;
-            _isSubscribed = false;
+            _isConnected = true;
+            _isSubscribed = true;
           });
+          unawaited(_saveLastSessionSnapshot());
+          // 對齊官方 IRSActivity.java GetIRSCurrentQu：訂閱完成後主動拉取目前進行中的題目，
+          // 確保點擊背景通知進入或中途切入時不會漏接已發出的即時題目
+          unawaited(_fetchCurrentQuestion(silent: true));
+        } catch (e) {
+          if (!mounted) return;
+          logger.w('[IRS] 自動連線失敗', error: e);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(AppLocalizations.of(context).l10nUi_c2f63eb3(e)),
+            ),
+          );
         }
-        return;
-      }
-
-      await mqttService
-          .subscribeToQuestion(
-            classId: _selectedClassId!,
-            teacherNo: _selectedTeacherNo!,
-          )
-          .timeout(const Duration(seconds: 12));
-      // 同步連線資訊至持久化工作階段（跨分頁保持連線 + 下課後 5 分鐘自動斷線 + 收到題目即通知）
-      String selectedClassName = _selectedClassId!;
-      for (final c in _classes) {
-        if (c.id == _selectedClassId) {
-          selectedClassName = c.displayName;
-          break;
+      },
+      onStateChanged: ({required bool isAutoConnecting}) {
+        if (!mounted) return;
+        if (isAutoConnecting) {
+          if (silent) {
+            _nonClassTimeMessage = null;
+          } else {
+            setState(() {
+              _nonClassTimeMessage = null;
+            });
+          }
+        } else {
+          setState(() {});
         }
-      }
-      String selectedTeacherName = _selectedTeacherNo!;
-      for (final t in _teachers) {
-        if (t.id == _selectedTeacherNo) {
-          selectedTeacherName = t.teacherName;
-          break;
-        }
-      }
-      final session = IrsLiveSessionManager.instance;
-      session.classes = List<IrsStudentClass>.from(_classes);
-      session.teachers = List<IrsRealtimeTeacher>.from(_teachers);
-      session.phoneTimeDiffSeconds = _phoneTimeDiffSeconds;
-      session.secno = _secno;
-      session.currentSeqno = _currentSeqno;
-      session.canAskTeacher = _canAskTeacher;
-      session.isConnected = true;
-      session.isSubscribed = true;
-      session.updateConnectionContext(
-        classId: _selectedClassId,
-        teacherNo: _selectedTeacherNo,
-        className: selectedClassName,
-        teacherName: selectedTeacherName,
-        endTime: _resolveSelectedClassEndTime(),
-        ansUserId: _getAnsUserId(),
-        isStudentRole: _isStudentRole(),
-        seqno: _currentSeqno,
-      );
-
-      if (!mounted) return;
-      setState(() {
-        _isConnected = true;
-        _isSubscribed = true;
-        _isAutoConnecting = false;
-      });
-      unawaited(_saveLastSessionSnapshot());
-      // 對齊官方 IRSActivity.java GetIRSCurrentQu：訂閱完成後主動拉取目前進行中的題目，
-      // 確保點擊背景通知進入或中途切入時不會漏接已發出的即時題目
-      unawaited(_fetchCurrentQuestion(silent: true));
-    } catch (e) {
-      if (!mounted) return;
-      debugPrint('[IRS] 自動連線失敗: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).l10nUi_c2f63eb3(e))),
-      );
-    } finally {
-      if (mounted) {
-        setState(() => _isAutoConnecting = false);
-      }
-    }
+      },
+    );
   }
 
   /// 步驟 1+2：SendIRSLoginData + GetIRSCurrentData (對齊 IRSActivity.java)
@@ -1074,7 +1058,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         bt: '',
       );
       if (!mounted) return false;
-      debugPrint('[IRS] applogin 結果: $loginResult');
+      logger.d('[IRS] applogin 結果: ${loginResult != null ? 'ok' : 'null'}');
     }
 
     final currentData = await notifier.getIRSCurrentData(
@@ -1083,7 +1067,9 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       teacherNo: _selectedTeacherNo!,
     );
     if (!mounted) return false;
-    debugPrint('[IRS] current 狀態: $currentData');
+    logger.d(
+      '[IRS] current 狀態: success=${currentData?['success']}, status=${currentData?['status']}',
+    );
 
     if (currentData == null) return true;
 
@@ -1122,6 +1108,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       if (isNonClassTime) {
         _countdownTimer?.cancel();
         _ctCountdownTimer?.cancel();
+        _ctPeriodCountNotifier.value = 0;
         await IrsLiveSessionManager.instance.disconnectAndClear();
     unawaited(_clearLastSessionSnapshot());
         if (!mounted) return false;
@@ -1133,7 +1120,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
           _activeQuid = null;
           _canSubmitPaperFill = false;
           _canAskTeacher = false;
-          _ctPeriodCount = 0;
+          _hasPaperFillCountdown = false;
           _nonClassTimeMessage = reason.isNotEmpty ? reason : '非上課時間';
         });
         return false;
@@ -1152,6 +1139,21 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
   /// 拉取目前進行中的題目（quType == "99" 取 examData，其餘取 quData）
   Future<void> _fetchCurrentQuestion({bool silent = false}) async {
     if (_selectedClassId == null || _selectedTeacherNo == null) return;
+    if (ReviewDemoAccount.isDemoUser(ref.read(authControllerProvider).userId)) {
+      final demoQ = ReviewDemoAccount.demoIrsRealtimeQuestion(_selectedClassId);
+      final periodSec = demoQ.period > 0 ? demoQ.period : 120;
+      if (!mounted) return;
+      setState(() {
+        _currentQuestion = demoQ;
+        _activeQuid = demoQ.id;
+        _totalPeriod = periodSec;
+        _hasAnswered = false;
+        _selectedOptions.clear();
+        _textAnswer = '';
+      });
+      _startCountdown(periodSec);
+      return;
+    }
     try {
       final data = await ref.read(endpointsProvider).irs.getCurrentQuestion(
             classId: _selectedClassId!,
@@ -1177,7 +1179,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         );
       }
     } catch (e) {
-      debugPrint('[IRS] 拉取目前題目失敗: $e');
+      logger.w('[IRS] 拉取目前題目失敗', error: e);
       if (!silent && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).l10nUi_a0e0c370(e))),
@@ -1188,13 +1190,26 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
 
   void _startPaperFillCountdown(int seconds) {
     _ctCountdownTimer?.cancel();
-    setState(() => _ctPeriodCount = seconds);
+    _ctPeriodCountNotifier.value = seconds;
+    final hasCountdown = seconds > 0;
+    if (_hasPaperFillCountdown != hasCountdown) {
+      setState(() => _hasPaperFillCountdown = hasCountdown);
+    }
+    if (!hasCountdown) return;
     _ctCountdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
-      if (_ctPeriodCount > 0) {
-        setState(() => _ctPeriodCount--);
+      final current = _ctPeriodCountNotifier.value;
+      if (current > 0) {
+        final next = current - 1;
+        _ctPeriodCountNotifier.value = next;
+        if (next == 0 && _hasPaperFillCountdown) {
+          setState(() => _hasPaperFillCountdown = false);
+        }
       } else {
         _ctCountdownTimer?.cancel();
+        if (_hasPaperFillCountdown) {
+          setState(() => _hasPaperFillCountdown = false);
+        }
         if (_canSubmitPaperFill) {
           unawaited(_submitPaperFillData(autoSubmit: true));
         }
@@ -1271,7 +1286,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         }
         break;
       case IrsMqttMsgType.answerConfirm:
-        debugPrint('[IRS] 收到作答訊息確認');
+        logger.d('[IRS] 收到作答訊息確認');
         break;
       case IrsMqttMsgType.studentAsk:
         _showInfoDialog(AppLocalizations.of(context).l10nUi_10507b53, message.rawPayload);
@@ -1280,10 +1295,10 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         _showInfoDialog(AppLocalizations.of(context).l10nUi_5f62e562, message.rawPayload);
         break;
       case IrsMqttMsgType.heartbeat:
-        debugPrint('[IRS] 收到心跳訊息 (98)');
+        logger.d('[IRS] 收到心跳訊息 (98)');
         break;
       case IrsMqttMsgType.unknown:
-        debugPrint('[IRS] 未知訊息類型: ${message.rawPayload}');
+        logger.d('[IRS] 未知訊息類型 (len=${message.rawPayload.length})');
         break;
     }
   }
@@ -1301,7 +1316,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         _currentSeqno!.isNotEmpty &&
         seqList.isNotEmpty &&
         !seqList.contains(_currentSeqno!)) {
-      debugPrint('[IRS] seqList 不包含 $_currentSeqno，忽略題目');
+      logger.d('[IRS] seqList 不包含 $_currentSeqno，忽略題目');
       return;
     }
 
@@ -1316,7 +1331,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
         return false;
       });
       if (!isAssigned) {
-        debugPrint('[IRS] 學生 $ansUserId 不在 assignStuList 內，忽略題目');
+        logger.d('[IRS] 學生 ${AppLogger.maskValue(ansUserId)} 不在 assignStuList 內，忽略題目');
         return;
       }
     }
@@ -1328,7 +1343,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       final diffSeconds =
           endTime.difference(DateTime.now()).inSeconds - _phoneTimeDiffSeconds;
       if (diffSeconds < 0) {
-        debugPrint('[IRS] 題目已逾時 (diff=$diffSeconds)，忽略');
+        logger.d('[IRS] 題目已逾時 (diff=$diffSeconds)，忽略');
         return;
       }
       if (periodSeconds <= 0 || diffSeconds < periodSeconds) {
@@ -1342,7 +1357,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       final answeredKey = '${ansUserId}_$questionId';
       final alreadyAnswered = prefs.getString(answeredKey) ?? '';
       if (alreadyAnswered.isNotEmpty) {
-        debugPrint('[IRS] 題目 $questionId 已經作答過，忽略');
+        logger.d('[IRS] 題目 $questionId 已經作答過，忽略');
         return;
       }
     } catch (_) {}
@@ -1352,7 +1367,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     if (questionId.isNotEmpty &&
         _activeQuid == questionId &&
         _currentQuestion != null) {
-      debugPrint('[IRS] 題目 $questionId 已在畫面作答中，忽略重複推播');
+      logger.d('[IRS] 題目 $questionId 已在畫面作答中，忽略重複推播');
       return;
     }
 
@@ -1386,14 +1401,13 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
 
     _startCountdown(periodSeconds);
 
-    // 同步題目狀態至持久化工作階段並觸發新題目通知（同題目會自動去重，不在監控清單內也會跳通知）
+    // 同步題目狀態至持久化工作階段（題目系統通知統一由 Android 原生前景服務發送）
     IrsLiveSessionManager.instance.recordActiveQuestion(
       question: question,
       remainingSeconds: periodSeconds,
       totalSeconds: question.period > 0 ? question.period : periodSeconds,
       answered: false,
     );
-    unawaited(IrsLiveSessionManager.instance.notifyQuestionIfNew(question));
 
     final snackKey = '${questionId}_${question.content}';
     if (snackKey != _lastSnackBarQuestionKey) {
@@ -1416,20 +1430,21 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
   void _startCountdown(int seconds) {
     _countdownTimer?.cancel();
     if (seconds <= 0) {
-      setState(() {
-        _periodCount = 0;
-        _totalPeriod = 0;
-      });
+      _periodCountNotifier.value = 0;
+      if (_totalPeriod != 0) {
+        setState(() => _totalPeriod = 0);
+      }
       return;
     }
-    setState(() {
-      _periodCount = seconds;
-      _totalPeriod = seconds;
-    });
+    _periodCountNotifier.value = seconds;
+    if (_totalPeriod != seconds) {
+      setState(() => _totalPeriod = seconds);
+    }
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
-      if (_periodCount > 0) {
-        setState(() => _periodCount--);
+      final current = _periodCountNotifier.value;
+      if (current > 0) {
+        _periodCountNotifier.value = current - 1;
       } else {
         _countdownTimer?.cancel();
         unawaited(_handleQuestionTimeout());
@@ -1439,7 +1454,9 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
 
   Future<void> _handleQuestionTimeout() async {
     final quid = _activeQuid;
-    if (quid != null && quid.isNotEmpty && !_hasAnswered) {
+    final isDemo =
+        ReviewDemoAccount.isDemoUser(ref.read(authControllerProvider).userId);
+    if (!isDemo && quid != null && quid.isNotEmpty && !_hasAnswered) {
       unawaited(
         ref.read(irsProvider.notifier).sendAbnormal(
               quid: quid,
@@ -1818,9 +1835,10 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       if (!mounted) return;
       if (ok) {
         _ctCountdownTimer?.cancel();
+        _ctPeriodCountNotifier.value = 0;
         setState(() {
           _canSubmitPaperFill = false;
-          _ctPeriodCount = 0;
+          _hasPaperFillCountdown = false;
         });
         if (autoSubmit) {
           await showDialog<void>(
@@ -1891,6 +1909,28 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       return;
     }
 
+    if (ReviewDemoAccount.isDemoUser(ref.read(authControllerProvider).userId)) {
+      String? teacherName;
+      for (final t in _teachers) {
+        if (t.id == _selectedTeacherNo) {
+          teacherName = t.name;
+          break;
+        }
+      }
+      ref.read(irsProvider.notifier).addDemoAskRecord(
+            courseId: _selectedClassId!,
+            content: text,
+            teacherName: teacherName,
+          );
+      _askController.clear();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).l10nUi_750fb373)),
+        );
+      }
+      return;
+    }
+
     setState(() => _isSendingAsk = true);
     try {
       final ok = await _getMqttService().sendStudentAsk(
@@ -1930,21 +1970,25 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
           _isSubmitting ||
           _isSendingAsk) {
         _classesLoadSeq++;
+        _autoConnectController.resetAutoConnecting();
         if (mounted) {
           setState(() {
             _isLoadingClasses = false;
             _isLoadingTeachers = false;
-            _isAutoConnecting = false;
             _isSubmitting = false;
             _isSendingAsk = false;
           });
         }
       }
+      if (ref.read(isOfflineBypassProvider)) return;
       final pausedAt = _pausedAt;
       if (_classes.isEmpty ||
           (pausedAt != null &&
               DateTime.now().difference(pausedAt).inSeconds >= 30)) {
         unawaited(_loadClasses(silent: _classes.isNotEmpty));
+      }
+      if (!_isConnected && !_isSubscribed) {
+        unawaited(_syncBackgroundMonitorConnection());
       }
     }
   }
@@ -1957,6 +2001,8 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     _countdownTimer?.cancel();
     _ctCountdownTimer?.cancel();
     _autoSelectTimer?.cancel();
+    _periodCountNotifier.dispose();
+    _ctPeriodCountNotifier.dispose();
     for (final c in _paperFillControllers) {
       c.dispose();
     }
@@ -1983,10 +2029,19 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
       },
     );
 
+    // 離線繞過模式在背景升級為正式登入後，自動載入課程並啟動偵測
+    ref.listen<bool>(isOfflineBypassProvider, (previous, next) {
+      if (previous == true && !next) {
+        unawaited(_loadClasses());
+        _startAutoSelectCheck();
+      }
+    });
+
     final l10n = AppLocalizations.of(context);
     if (ref.watch(isOfflineBypassProvider)) {
       return Scaffold(
         appBar: AppBar(
+          leading: const AppBackButton(),
           title: Text(l10n.irsTitle),
         ),
         body: OfflineLockedView(featureName: l10n.irsTitle),
@@ -1994,6 +2049,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
     }
     return Scaffold(
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: Text(l10n.irsTitle),
         actions: [
           IconButton(
@@ -2053,7 +2109,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                             SliverToBoxAdapter(
                               child: _buildRealtimeSection(theme),
                             ),
-                          if (_canSubmitPaperFill || _ctPeriodCount > 0)
+                          if (_canSubmitPaperFill || _hasPaperFillCountdown)
                             SliverToBoxAdapter(
                               child: _buildPaperFillSection(theme),
                             ),
@@ -2089,7 +2145,7 @@ class _IrsListPageState extends ConsumerState<IrsListPage>
                       SliverToBoxAdapter(
                         child: _buildRealtimeSection(theme),
                       ),
-                    if (_canSubmitPaperFill || _ctPeriodCount > 0)
+                    if (_canSubmitPaperFill || _hasPaperFillCountdown)
                       SliverToBoxAdapter(
                         child: _buildPaperFillSection(theme),
                       ),

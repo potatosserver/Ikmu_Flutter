@@ -2,7 +2,7 @@
 // 提供課前倒數提示、課前 10 分鐘上課提醒與上課中常駐顯示（整合 IRS 監控）三個獨立開關
 
 import 'package:flutter/material.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/services/class_reminder_service.dart';

@@ -7,10 +7,10 @@ import 'dart:convert';
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, debugPrint, defaultTargetPlatform, kIsWeb;
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/services.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:hooks_riverpod/legacy.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -128,6 +128,12 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
   IrsBackgroundMonitorState build() {
     ref.listen<AuthState>(authControllerProvider, (previous, next) {
       if (!next.isLoggedIn) {
+        final isFullLogout = previous?.isLoggedIn == true &&
+            (next.userId == null || next.userId!.isEmpty);
+        if (isFullLogout) {
+          state = const IrsBackgroundMonitorState();
+          unawaited(_persistConfig());
+        }
         unawaited(_stopAll());
       } else if (state.enabled && state.watchedCourses.isNotEmpty) {
         _ensureWindowTimer();
@@ -181,7 +187,7 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
         await _syncMonitoring();
       }
     } catch (e) {
-      debugPrint('[IrsBgMonitor] 讀取設定失敗: $e');
+      logger.w('[IrsBgMonitor] 讀取設定失敗', error: e);
     }
   }
 
@@ -194,7 +200,7 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
         jsonEncode(state.watchedCourses.map((c) => c.toJson()).toList()),
       );
     } catch (e) {
-      debugPrint('[IrsBgMonitor] 儲存設定失敗: $e');
+      logger.w('[IrsBgMonitor] 儲存設定失敗', error: e);
     }
   }
 
@@ -359,7 +365,7 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
                   : state.lastDetectedLabel,
         );
       } catch (e) {
-        debugPrint('[IrsBgMonitor] 同步原生排程與監控服務失敗: $e');
+        logger.w('[IrsBgMonitor] 同步原生排程與監控服務失敗', error: e);
       }
       return;
     }
@@ -413,7 +419,7 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
                 : state.lastDetectedLabel,
       );
     } catch (e) {
-      debugPrint('[IrsBgMonitor] 查詢原生監控狀態失敗: $e');
+      logger.w('[IrsBgMonitor] 查詢原生監控狀態失敗', error: e);
     }
   }
 
@@ -463,9 +469,8 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
     return jsonEncode(windows);
   }
 
-  /// 進入待命（非上課時段）：關閉原生前景服務，但保留定期檢查排程
+  /// 進入待命（非上課時段）：清空前景執行旗標，不主動呼叫 stopService 以免誤殺共用上課提醒
   Future<void> _enterStandby() async {
-    await _stopNativeForegroundService();
     state = state.copyWith(
       activeCourses: const <WatchedIrsCourse>[],
       isConnected: false,
@@ -474,6 +479,9 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
   }
 
   /// 完全停止（關閉功能、無課程或登出）
+  ///
+  /// Android 端透過 `syncConfig(enabled: false)` 交由原生 `IrsAlarmScheduler.rescheduleAndEvaluate`
+  /// 判斷是否停止服務，絕不額外呼叫無條件 `stopService`，避免誤殺共用的上課提醒鬧鐘與前景服務。
   Future<void> _stopAll() async {
     _stopWindowTimer();
     if (!kIsWeb && Platform.isAndroid) {
@@ -487,22 +495,17 @@ class IrsBackgroundMonitorNotifier extends Notifier<IrsBackgroundMonitorState> {
           },
         );
       } catch (e) {
-        debugPrint('[IrsBgMonitor] 清除原生排程失敗: $e');
+        logger.w('[IrsBgMonitor] 清除原生排程失敗', error: e);
       }
     }
     if (!kIsWeb && Platform.isIOS) {
       unawaited(NotificationService.instance.cancelIosClassReminders());
     }
-    await _enterStandby();
-  }
-
-  Future<void> _stopNativeForegroundService() async {
-    if (kIsWeb || !Platform.isAndroid) return;
-    try {
-      await _nativeChannel.invokeMethod<bool>('stopService');
-    } catch (e) {
-      debugPrint('[IrsBgMonitor] 停止 Android 前景服務失敗: $e');
-    }
+    state = state.copyWith(
+      activeCourses: const <WatchedIrsCourse>[],
+      isConnected: false,
+      isServiceRunning: false,
+    );
   }
 
 

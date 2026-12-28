@@ -4,9 +4,11 @@
 
 import 'dart:convert';
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 
+import '../auth/review_demo_account.dart';
+import '../config/app_environment.dart';
 import '../utils/crypto_utils.dart';
+import '../utils/logger.dart';
 import '../constants/api_constants.dart';
 import '../api/exceptions/api_exception.dart';
 
@@ -18,9 +20,11 @@ class KmuClient {
 
   String _currentUserId = '';
   String _currentToken = '';
+  int _loginSeq = 0;
 
   /// 設定當前使用者憑證 (供後續 API 使用)
   void setCredentials({required String userId, required String token}) {
+    ++_loginSeq;
     _currentUserId = userId;
     _currentToken = token;
     _updateAuthHeaders();
@@ -28,6 +32,7 @@ class KmuClient {
 
   /// 清除認證
   void clearCredentials() {
+    ++_loginSeq;
     _currentUserId = '';
     _currentToken = '';
     _dio.options.headers.remove('kmutoken');
@@ -104,6 +109,23 @@ class KmuClient {
     required String password,
     String? fcmToken,
   }) async {
+    if (AppEnvironment.isWebSimulator || ReviewDemoAccount.isDemoUser(userId)) {
+      ++_loginSeq;
+      _currentUserId = ReviewDemoAccount.userId;
+      _currentToken = ReviewDemoAccount.demoToken;
+      return <String, dynamic>{
+        'success': true,
+        'message': '【離線模擬模式】已略過校方登入請求',
+        'data': <String, dynamic>{
+          'token': ReviewDemoAccount.demoToken,
+          'userId': ReviewDemoAccount.demoStudentId,
+          'userName': ReviewDemoAccount.demoProfile.userName,
+          'userType': ReviewDemoAccount.demoProfile.userType,
+        },
+      };
+    }
+
+    final seq = ++_loginSeq;
     _currentUserId = userId;
     _currentToken = '';
 
@@ -118,9 +140,7 @@ class KmuClient {
     _dio.options.headers['Content-Type'] = 'application/x-www-form-urlencoded';
     _dio.options.headers['User-Agent'] = 'Dalvik/2.1.0 (Linux; U; Android 10; AOSP on IA Emulator Build/QSR1.190920.001)';
 
-    if (kDebugMode) {
-      debugPrint('[KmuClient] Login POST $kKmuApiBaseUrl${ApiEndpoints.login}');
-    }
+    logger.d('[KmuClient] Login POST $kKmuApiBaseUrl${ApiEndpoints.login}');
 
     try {
       // 依照 Python 格式: id, pw 加密後送 form-urlencoded
@@ -142,9 +162,7 @@ class KmuClient {
         data: formData,
       );
 
-      if (kDebugMode) {
-        debugPrint('[KmuClient] Login response status: ${response.statusCode}');
-      }
+      logger.d('[KmuClient] Login response status: ${response.statusCode}');
 
       if (response.statusCode == 200) {
         final data = _parseResponseData(response.data);
@@ -152,8 +170,11 @@ class KmuClient {
           final items = data['items'];
           if (items is Map && items['token'] != null) {
             final token = items['token'].toString();
-            _currentToken = token;
-            _updateAuthHeaders(); // 更新 headers 帶入 token
+            if (seq == _loginSeq) {
+              _currentUserId = userId;
+              _currentToken = token;
+              _updateAuthHeaders(); // 更新 headers 帶入 token
+            }
             return {
               'success': true,
               'message': data['reason']?.toString() ?? '登入成功',
@@ -166,22 +187,34 @@ class KmuClient {
           'message': data['reason']?.toString() ?? '登入失敗',
         };
       }
+      final statusCode = response.statusCode;
+      if (statusCode == 401) {
+        return {'success': false, 'message': '帳號或密碼錯誤'};
+      }
+      if (statusCode == 403) {
+        return {'success': false, 'message': '權限不足'};
+      }
+      if (statusCode == 429) {
+        return {'success': false, 'message': '請求過於頻繁，請稍後再試'};
+      }
+      if (statusCode != null && statusCode >= 500) {
+        return {
+          'success': false,
+          'message': '學校伺服器暫時異常 ($statusCode)，請稍後再試',
+        };
+      }
       return {
         'success': false,
-        'message': 'HTTP ${response.statusCode}: ${response.statusMessage}',
+        'message': 'HTTP $statusCode: ${response.statusMessage}',
       };
     } on DioException catch (e) {
-      if (kDebugMode) {
-        debugPrint('[KmuClient] DioException (${e.response?.statusCode}): ${e.message}');
-      }
+      logger.w('[KmuClient] DioException (${e.response?.statusCode}): ${e.message}');
       return {
         'success': false,
         'message': _extractDioError(e),
       };
     } catch (e) {
-      if (kDebugMode) {
-        debugPrint('[KmuClient] Login exception: ${e.runtimeType}');
-      }
+      logger.w('[KmuClient] Login exception: ${e.runtimeType}');
       return {
         'success': false,
         'message': '登入異常，請稍後再試',
@@ -191,6 +224,11 @@ class KmuClient {
 
   /// 登出
   Future<void> logout() async {
+    if (AppEnvironment.isWebSimulator ||
+        ReviewDemoAccount.isDemoUser(_currentUserId)) {
+      clearCredentials();
+      return;
+    }
     try {
       await _dio.post(ApiEndpoints.logout);
     } finally {
@@ -200,14 +238,19 @@ class KmuClient {
 
   /// GET 請求 - 對應 Python GET 方式 (query parameters)
   Future<Map<String, dynamic>> get(String path, {Map<String, dynamic>? queryParameters}) async {
+    if (AppEnvironment.isWebSimulator ||
+        ReviewDemoAccount.isDemoUser(_currentUserId)) {
+      logger.d('[KmuClient] 示範／Web 模擬器模式已攔截 GET $path');
+      return const <String, dynamic>{
+        'success': false,
+        'message': '示範模式不呼叫校方伺服器',
+        'data': null,
+      };
+    }
     try {
-      if (kDebugMode) {
-        debugPrint('[KmuClient] GET $path');
-      }
+      logger.d('[KmuClient] GET $path');
       final response = await _dio.get(path, queryParameters: queryParameters);
-      if (kDebugMode) {
-        debugPrint('[KmuClient] GET $path status: ${response.statusCode}');
-      }
+      logger.d('[KmuClient] GET $path status: ${response.statusCode}');
       return _handleResponse(response);
     } catch (e) {
       throw ApiException.fromError(e);
@@ -216,14 +259,19 @@ class KmuClient {
 
   /// POST 請求 - 對應 Python POST 方式 (form data)
   Future<Map<String, dynamic>> post(String path, {Map<String, dynamic>? data}) async {
+    if (AppEnvironment.isWebSimulator ||
+        ReviewDemoAccount.isDemoUser(_currentUserId)) {
+      logger.d('[KmuClient] 示範／Web 模擬器模式已攔截 POST $path');
+      return const <String, dynamic>{
+        'success': false,
+        'message': '示範模式不呼叫校方伺服器',
+        'data': null,
+      };
+    }
     try {
-      if (kDebugMode) {
-        debugPrint('[KmuClient] POST $path');
-      }
+      logger.d('[KmuClient] POST $path');
       final response = await _dio.post(path, data: data);
-      if (kDebugMode) {
-        debugPrint('[KmuClient] POST $path status: ${response.statusCode}');
-      }
+      logger.d('[KmuClient] POST $path status: ${response.statusCode}');
       return _handleResponse(response);
     } catch (e) {
       throw ApiException.fromError(e);
@@ -236,14 +284,19 @@ class KmuClient {
     Map<String, dynamic>? data,
     Options? options,
   }) async {
+    if (AppEnvironment.isWebSimulator ||
+        ReviewDemoAccount.isDemoUser(_currentUserId)) {
+      logger.d('[KmuClient] 示範／Web 模擬器模式已攔截 POST $path (custom options)');
+      return const <String, dynamic>{
+        'success': false,
+        'message': '示範模式不呼叫校方伺服器',
+        'data': null,
+      };
+    }
     try {
-      if (kDebugMode) {
-        debugPrint('[KmuClient] POST $path (custom options)');
-      }
+      logger.d('[KmuClient] POST $path (custom options)');
       final response = await _dio.post(path, data: data, options: options);
-      if (kDebugMode) {
-        debugPrint('[KmuClient] POST $path status: ${response.statusCode}');
-      }
+      logger.d('[KmuClient] POST $path status: ${response.statusCode}');
       return _handleResponse(response);
     } catch (e) {
       throw ApiException.fromError(e);
@@ -285,7 +338,14 @@ class KmuClient {
       } else if (data is Map && data['message'] != null) {
         return data['message'] as String;
       }
-      return 'HTTP ${e.response!.statusCode}: ${e.response!.statusMessage}';
+      final statusCode = e.response!.statusCode;
+      if (statusCode == 401) return '帳號或密碼錯誤';
+      if (statusCode == 403) return '權限不足';
+      if (statusCode == 429) return '請求過於頻繁，請稍後再試';
+      if (statusCode != null && statusCode >= 500) {
+        return '學校伺服器暫時異常 ($statusCode)，請稍後再試';
+      }
+      return 'HTTP $statusCode: ${e.response!.statusMessage}';
     }
     switch (e.type) {
       case DioExceptionType.connectionTimeout:

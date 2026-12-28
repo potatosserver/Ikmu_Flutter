@@ -306,7 +306,9 @@ class WeekScheduleGrid extends StatelessWidget {
                 children: [
                   // 課程名稱：置中，依語系自動顯示中／英文
                   Text(
-                    block.course.localizedName(Localizations.localeOf(context)),
+                    formatDisplayCourseName(
+                      block.course.localizedName(Localizations.localeOf(context)),
+                    ),
                     maxLines: block.spanPeriods > 1 ? 3 : 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,

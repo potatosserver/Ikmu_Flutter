@@ -1,37 +1,44 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../models/mail_models.dart';
 import '../providers/mail_providers.dart';
+import '../services/mail_shortcut_service.dart';
 import 'mail_settings_sheet.dart';
 import 'mail_swipe_settings_sheet.dart';
 
-/// Gmail 風格郵件資料夾側邊抽屜
-class MailDrawer extends StatelessWidget {
+/// Gmail 風格郵件資料夾側邊抽屜（僅於展開時獨立訂閱資料夾與信箱地址欄位）
+class MailDrawer extends ConsumerWidget {
   const MailDrawer({
     super.key,
-    required this.state,
-    required this.notifier,
+    this.onPinShortcut,
   });
 
-  final MailState state;
-  final MailNotifier notifier;
+  final VoidCallback? onPinShortcut;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
-    final selectedIdx = state.folders.indexWhere(
-      (f) => f.path == state.currentFolder.path,
+    final showPinShortcut = ref.watch(mailShortcutSupportedProvider);
+    final (folders, currentFolderPath, accountEmail) = ref.watch(
+      mailProvider.select(
+        (s) => (s.folders, s.currentFolder.path, s.config?.email ?? ''),
+      ),
+    );
+    final notifier = ref.read(mailProvider.notifier);
+    final selectedIdx = folders.indexWhere(
+      (f) => f.path == currentFolderPath,
     );
 
     return NavigationDrawer(
       selectedIndex: selectedIdx >= 0 ? selectedIdx : 0,
       onDestinationSelected: (index) {
         Navigator.pop(context);
-        if (index >= 0 && index < state.folders.length) {
-          notifier.selectFolder(state.folders[index]);
+        if (index >= 0 && index < folders.length) {
+          notifier.selectFolder(folders[index]);
         }
       },
       children: <Widget>[
@@ -63,7 +70,7 @@ class MailDrawer extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                state.config?.email ?? '',
+                accountEmail,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -74,8 +81,8 @@ class MailDrawer extends StatelessWidget {
           ),
         ),
         const Divider(indent: 16, endIndent: 16),
-        ...state.folders.map((f) {
-          final isSelected = f.path == state.currentFolder.path;
+        ...folders.map((f) {
+          final isSelected = f.path == currentFolderPath;
           final displayCount = _drawerFolderCount(f);
           return NavigationDrawerDestination(
             icon: Icon(_folderIcon(f.type)),
@@ -139,6 +146,21 @@ class MailDrawer extends StatelessWidget {
             },
           ),
         ),
+        if (showPinShortcut)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+            child: ListTile(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(28),
+              ),
+              leading: const Icon(Icons.add_to_home_screen_rounded),
+              title: Text(l10n.mailPinShortcutTitle),
+              onTap: () {
+                Navigator.pop(context);
+                onPinShortcut?.call();
+              },
+            ),
+          ),
       ],
     );
   }

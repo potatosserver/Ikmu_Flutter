@@ -3,8 +3,7 @@
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show debugPrint;
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core.dart';
 import '../../../core/auth/review_demo_account.dart';
@@ -164,13 +163,17 @@ class IrsNotifier extends Notifier<IrsState> {
 
   /// 載入學生課程列表
   Future<void> loadStudentClasses() async {
-    debugPrint('[IRS_PROVIDER] loadStudentClasses 開始');
+    logger.d('[IRS_PROVIDER] loadStudentClasses 開始');
     state = state.copyWith(isLoadingHistory: true, historyError: null);
 
     try {
       final authState = ref.read(authControllerProvider);
+      if (authState.isOfflineBypass || !authState.isLoggedIn) {
+        state = state.copyWith(isLoadingHistory: false);
+        return;
+      }
       final userId = authState.userId;
-      debugPrint('[IRS_PROVIDER] userId=$userId');
+      logger.d('[IRS_PROVIDER] userId=${AppLogger.maskValue(userId)}');
       if (userId == null || userId.isEmpty) {
         throw Exception('使用者 ID 為空，請先登入');
       }
@@ -186,29 +189,23 @@ class IrsNotifier extends Notifier<IrsState> {
       _endpoints.irs.userId = userId;
       var classes = await _endpoints.irs.getStudentClasses(userId: userId);
       if (classes.isEmpty) {
-        final pwd = authState.password ?? '';
-        if (pwd.isNotEmpty) {
-          final ok = await ref.read(authControllerProvider.notifier).login(
-                userId: userId,
-                password: pwd,
-                rememberMe: authState.rememberMe,
-              );
-          if (ok) {
-            _endpoints.irs.userId = userId;
-            classes = await _endpoints.irs.getStudentClasses(userId: userId);
-          }
+        final ok =
+            await ref.read(authControllerProvider.notifier).refreshSession();
+        if (ok) {
+          _endpoints.irs.userId = userId;
+          classes = await _endpoints.irs.getStudentClasses(userId: userId);
         }
       }
-      debugPrint('[IRS_PROVIDER] 載入課程完成: ${classes.length} 筆');
+      logger.d('[IRS_PROVIDER] 載入課程完成: ${classes.length} 筆');
       for (final c in classes) {
-        debugPrint('[IRS_PROVIDER]   課程: id=${c.id}, name=${c.displayName}');
+        logger.d('[IRS_PROVIDER]   課程: id=${c.id}, name=${c.displayName}');
       }
       state = state.copyWith(
         studentClasses: classes,
         isLoadingHistory: false,
       );
     } catch (e) {
-      debugPrint('[IRS_PROVIDER] 載入課程失敗: $e');
+      logger.w('[IRS_PROVIDER] 載入課程失敗', error: e);
       state = state.copyWith(
         isLoadingHistory: false,
         historyError: '載入課程失敗: $e',
@@ -218,14 +215,16 @@ class IrsNotifier extends Notifier<IrsState> {
 
   /// 載入當下上課中課程列表 (即時答題使用，對齊官方 MyKMUActivity -> irsCurrentClass/{userId})
   Future<void> loadCurrentClasses() async {
-    debugPrint('[IRS_PROVIDER] loadCurrentClasses 開始');
+    logger.d('[IRS_PROVIDER] loadCurrentClasses 開始');
     state = state.copyWith(isLoadingHistory: true, historyError: null);
 
     try {
       final authState = ref.read(authControllerProvider);
       final userId = authState.userId;
       final userType = authState.userProfile?.userType;
-      debugPrint('[IRS_PROVIDER] loadCurrentClasses userId=$userId, userType=$userType');
+      logger.d(
+        '[IRS_PROVIDER] loadCurrentClasses userId=${AppLogger.maskValue(userId)}, userType=$userType',
+      );
       if (userId == null || userId.isEmpty) {
         throw Exception('使用者 ID 為空，請先登入');
       }
@@ -243,9 +242,9 @@ class IrsNotifier extends Notifier<IrsState> {
         userId: userId,
         userType: userType,
       );
-      debugPrint('[IRS_PROVIDER] 載入當下課程完成: ${classes.length} 筆');
+      logger.d('[IRS_PROVIDER] 載入當下課程完成: ${classes.length} 筆');
       for (final c in classes) {
-        debugPrint(
+        logger.d(
           '[IRS_PROVIDER]   當下課程: id=${c.id}, name=${c.displayName}, teachers=${c.teacherList.length}',
         );
       }
@@ -254,7 +253,7 @@ class IrsNotifier extends Notifier<IrsState> {
         isLoadingHistory: false,
       );
     } catch (e) {
-      debugPrint('[IRS_PROVIDER] 載入當下課程失敗: $e');
+      logger.w('[IRS_PROVIDER] 載入當下課程失敗', error: e);
       state = state.copyWith(
         isLoadingHistory: false,
         historyError: '載入當下課程失敗: $e',
@@ -267,7 +266,7 @@ class IrsNotifier extends Notifier<IrsState> {
   /// 學生端老師清單直接位於 irsCurrentClass/{userId} 回傳課程的 teacherList；
   /// 教師端則直接使用課程本身的 teafno / teafnam / seqno。
   Future<void> loadTeacherClasses(String classId) async {
-    debugPrint('[IRS_PROVIDER] loadTeacherClasses: classId=$classId');
+    logger.d('[IRS_PROVIDER] loadTeacherClasses: classId=$classId');
 
     IrsStudentClass? selectedClass;
     for (final c in state.currentClasses) {
@@ -288,7 +287,7 @@ class IrsNotifier extends Notifier<IrsState> {
     if (selectedClass != null) {
       if (selectedClass.teacherList.isNotEmpty) {
         final teachers = selectedClass.teacherList;
-        debugPrint(
+        logger.d(
           '[IRS_PROVIDER] 從課程 teacherList 載入: ${teachers.length} 筆',
         );
         state = state.copyWith(availableTeachers: teachers);
@@ -303,19 +302,19 @@ class IrsNotifier extends Notifier<IrsState> {
             seqno: selectedClass.seqno,
           ),
         ];
-        debugPrint('[IRS_PROVIDER] 從課程 teafno 建構教師: ${teachers.first.id}');
+        logger.d('[IRS_PROVIDER] 從課程 teafno 建構教師: ${teachers.first.id}');
         state = state.copyWith(availableTeachers: teachers);
         return;
       }
     }
 
-    debugPrint('[IRS_PROVIDER] 該課程無對應教師清單');
+    logger.d('[IRS_PROVIDER] 該課程無對應教師清單');
     state = state.copyWith(availableTeachers: const <IrsRealtimeTeacher>[]);
   }
 
   /// 載入學生作答記錄
   Future<void> loadAnswerRecords(String courseId) async {
-    debugPrint('[IRS_PROVIDER] loadAnswerRecords: courseId=$courseId');
+    logger.d('[IRS_PROVIDER] loadAnswerRecords: courseId=$courseId');
     state = state.copyWith(isLoadingHistory: true, historyError: null);
 
     try {
@@ -333,13 +332,13 @@ class IrsNotifier extends Notifier<IrsState> {
       }
 
       final records = await _endpoints.irs.getAnswerRecords(courseId);
-      debugPrint('[IRS_PROVIDER] 載入作答記錄完成: ${records.length} 筆');
+      logger.d('[IRS_PROVIDER] 載入作答記錄完成: ${records.length} 筆');
       state = state.copyWith(
         answerRecords: records,
         isLoadingHistory: false,
       );
     } catch (e) {
-      debugPrint('[IRS_PROVIDER] 載入作答記錄失敗: $e');
+      logger.w('[IRS_PROVIDER] 載入作答記錄失敗', error: e);
       state = state.copyWith(
         isLoadingHistory: false,
         historyError: '載入作答記錄失敗: $e',
@@ -347,17 +346,54 @@ class IrsNotifier extends Notifier<IrsState> {
     }
   }
 
+  final Map<String, List<IrsAnswerRecord>> _demoExtraAsks =
+      <String, List<IrsAnswerRecord>>{};
+
+  /// 示範模式新增一筆學生提問，讓即時答題提問後在歷史紀錄看得到
+  void addDemoAskRecord({
+    required String courseId,
+    required String content,
+    String? teacherName,
+  }) {
+    final now = DateTime.now();
+    String two(int n) => n.toString().padLeft(2, '0');
+    final stamp = '${now.year}-${two(now.month)}-${two(now.day)} '
+        '${two(now.hour)}:${two(now.minute)}:${two(now.second)}';
+    final record = IrsAnswerRecord(
+      pid: 'demo_ask_${now.millisecondsSinceEpoch}',
+      cono: courseId,
+      teafNam: teacherName ?? '授課教師',
+      askTime: stamp,
+      askDesc: content,
+      replied: false,
+    );
+    final list = _demoExtraAsks.putIfAbsent(courseId, () => <IrsAnswerRecord>[]);
+    list.insert(0, record);
+    if (state.selectedCourseId == courseId) {
+      state = state.copyWith(
+        askRecords: <IrsAnswerRecord>[
+          ...list,
+          ...ReviewDemoAccount.demoIrsAskRecords(courseId),
+        ],
+      );
+    }
+  }
+
   /// 載入學生提問記錄
   Future<void> loadAskRecords(String courseId) async {
-    debugPrint('[IRS_PROVIDER] loadAskRecords: courseId=$courseId');
+    logger.d('[IRS_PROVIDER] loadAskRecords: courseId=$courseId');
     state = state.copyWith(isLoadingHistory: true, historyError: null);
 
     try {
       final authState = ref.read(authControllerProvider);
       final uid = authState.userId;
       if (ReviewDemoAccount.isDemoUser(uid)) {
+        final extra = _demoExtraAsks[courseId] ?? const <IrsAnswerRecord>[];
         state = state.copyWith(
-          askRecords: const <IrsAnswerRecord>[],
+          askRecords: <IrsAnswerRecord>[
+            ...extra,
+            ...ReviewDemoAccount.demoIrsAskRecords(courseId),
+          ],
           isLoadingHistory: false,
         );
         return;
@@ -367,13 +403,13 @@ class IrsNotifier extends Notifier<IrsState> {
       }
 
       final records = await _endpoints.irs.getAskRecords(courseId);
-      debugPrint('[IRS_PROVIDER] 載入提問記錄完成: ${records.length} 筆');
+      logger.d('[IRS_PROVIDER] 載入提問記錄完成: ${records.length} 筆');
       state = state.copyWith(
         askRecords: records,
         isLoadingHistory: false,
       );
     } catch (e) {
-      debugPrint('[IRS_PROVIDER] 載入提問記錄失敗: $e');
+      logger.w('[IRS_PROVIDER] 載入提問記錄失敗', error: e);
       state = state.copyWith(
         isLoadingHistory: false,
         historyError: '載入提問記錄失敗: $e',
@@ -395,7 +431,15 @@ class IrsNotifier extends Notifier<IrsState> {
       final authState = ref.read(authControllerProvider);
       final userId = authState.userId ?? '';
 
-      if (record.isExamPaper &&
+      if (ReviewDemoAccount.isDemoUser(userId)) {
+        if (record.isExamPaper) {
+          state = state.copyWith(
+            examDetail: ReviewDemoAccount.demoIrsExamDetail(record),
+            isLoadingExamDetail: false,
+          );
+          return;
+        }
+      } else if (record.isExamPaper &&
           (record.questionId ?? '').isNotEmpty &&
           userId.isNotEmpty) {
         final detail = await _endpoints.irs.getExamDetail(
@@ -600,6 +644,11 @@ class IrsNotifier extends Notifier<IrsState> {
     required String username,
     required Object answers,
   }) async {
+    if (ReviewDemoAccount.isDemoUser(ref.read(authControllerProvider).userId)) {
+      state = state.copyWith(isSubmitting: false, historyError: null);
+      return true;
+    }
+
     state = state.copyWith(isSubmitting: true, historyError: null);
 
     try {
@@ -640,6 +689,9 @@ class IrsNotifier extends Notifier<IrsState> {
   }) async {
     final authState = ref.read(authControllerProvider);
     final userId = authState.userId;
+    if (ReviewDemoAccount.isDemoUser(userId)) {
+      return const <String, dynamic>{'success': true, 'demo': true};
+    }
     final stuno =
         studentId.isNotEmpty ? studentId : (userId ?? '');
     if (stuno.isEmpty) {
@@ -662,6 +714,13 @@ class IrsNotifier extends Notifier<IrsState> {
   }) async {
     final authState = ref.read(authControllerProvider);
     final userId = authState.userId;
+    if (ReviewDemoAccount.isDemoUser(userId)) {
+      return const <String, dynamic>{
+        'success': true,
+        'status': '0',
+        'demo': true,
+      };
+    }
     final stuno =
         studentId.isNotEmpty ? studentId : (userId ?? '');
     if (stuno.isEmpty) {
@@ -683,6 +742,9 @@ class IrsNotifier extends Notifier<IrsState> {
   }) async {
     final authState = ref.read(authControllerProvider);
     final userId = authState.userId;
+    if (ReviewDemoAccount.isDemoUser(userId)) {
+      return null;
+    }
     final stuno =
         studentId.isNotEmpty ? studentId : (userId ?? '');
     if (stuno.isEmpty) {
@@ -703,6 +765,9 @@ class IrsNotifier extends Notifier<IrsState> {
     required String quid,
     String? msgType,
   }) async {
+    if (ReviewDemoAccount.isDemoUser(ref.read(authControllerProvider).userId)) {
+      return true;
+    }
     return _endpoints.irs.sendMqttMessage(
       topic: topic,
       msg: msg,
@@ -717,6 +782,9 @@ class IrsNotifier extends Notifier<IrsState> {
     required String status,
     required String studentId,
   }) async {
+    if (ReviewDemoAccount.isDemoUser(ref.read(authControllerProvider).userId)) {
+      return true;
+    }
     return _endpoints.irs.sendAbnormal(
       quid: quid,
       status: status,

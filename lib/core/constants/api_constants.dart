@@ -29,13 +29,6 @@ class ApiEndpoints {
   static const String calendar = 'getCalendarEvent';
   static const String calendarSearch = 'searchCalendarEvent';
   
-  // 場地查詢
-  static const String classroomCategory = 'getClassroomList';
-  static const String classroomList = 'getClassroomList';
-  static const String classroomDetail = 'getClassroomDetail';
-  static const String classroomUsage = 'getClassroomUsage';
-  static const String classroomUsageByDate = 'getClassroomUsageByDate';
-
   // 校園資訊
   static const String newsList = 'getNewsList';
   static const String newsDetail = 'getNewsDetail';
@@ -106,7 +99,6 @@ class AppConstants {
 enum CacheBoxes {
   auth,
   calendar,
-  classroom,
   courses,
   campusInfo,
   settings,
@@ -117,7 +109,6 @@ enum CacheBoxes {
 enum CacheTTL {
   auth(AppConstants.cacheTtlLong),           // 1 小時
   calendar(AppConstants.cacheTtlDay),        // 1 天
-  classroom(AppConstants.cacheTtlMedium),    // 30 分鐘
   courses(AppConstants.cacheTtlMonth),       // 1 個月 (30 天)
   campusInfo(AppConstants.cacheTtlMedium),   // 30 分鐘
   settings(AppConstants.cacheTtlDay),        // 1 天

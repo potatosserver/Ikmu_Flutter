@@ -7,8 +7,10 @@ import 'dart:math';
 import 'package:android_id/android_id.dart';
 import 'package:crypto/crypto.dart';
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../utils/logger.dart';
 
 class DeviceIdHelper {
   DeviceIdHelper._();
@@ -42,9 +44,7 @@ class DeviceIdHelper {
         }
       }
     } catch (e) {
-      if (kDebugMode) {
-        debugPrint('[DeviceIdHelper] 取得裝置資訊失敗: $e');
-      }
+      logger.w('[DeviceIdHelper] 取得裝置資訊失敗', error: e);
     }
 
     secureId ??= await _getOrCreateSecureFallbackId();

@@ -4,10 +4,11 @@
 import 'package:dio/dio.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../config/app_environment.dart';
+import '../../utils/logger.dart';
 import 'device_id_service.dart';
 import 'fcm_service.dart';
 import 'firebase_core_service.dart';
@@ -119,13 +120,9 @@ class FirestoreDeviceStatsService {
       );
 
       _hasReportedThisLaunch = true;
-      if (kDebugMode) {
-        debugPrint('[FirestoreDeviceStats] 裝置活躍狀態已同步至雲端');
-      }
+      logger.d('[FirestoreDeviceStats] 裝置活躍狀態已同步至雲端');
     } catch (e) {
-      if (kDebugMode) {
-        debugPrint('[FirestoreDeviceStats] 同步裝置狀態失敗: $e');
-      }
+      logger.w('[FirestoreDeviceStats] 同步裝置狀態失敗', error: e);
     }
   }
 
@@ -160,9 +157,7 @@ class FirestoreDeviceStatsService {
       await _dio.delete<void>(url, options: Options(headers: headers));
       _hasReportedThisLaunch = false;
     } catch (e) {
-      if (kDebugMode) {
-        debugPrint('[FirestoreDeviceStats] 刪除裝置紀錄失敗: $e');
-      }
+      logger.w('[FirestoreDeviceStats] 刪除裝置紀錄失敗', error: e);
     }
   }
 }

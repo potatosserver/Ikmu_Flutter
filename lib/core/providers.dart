@@ -5,8 +5,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:hooks_riverpod/legacy.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,6 +15,7 @@ import '../core/api/kmu_client.dart';
 import '../core/api/endpoints/endpoints.dart';
 import '../core/auth/auth_controller.dart';
 import '../core/cache/cache_service.dart';
+import '../core/api/services/wac_gate_qr_service.dart';
 import '../core/api/services/weather_service.dart';
 import 'constants/api_constants.dart';
 
@@ -51,6 +52,13 @@ final kmuClientProvider = Provider<KmuClient>((ref) {
 final endpointsProvider = Provider<Endpoints>((ref) {
   return Endpoints(ref.read(kmuClientProvider));
 }, name: 'endpointsProvider');
+
+/// WAC Session 背景預熱 Provider（測試時可覆寫避免觸發真實 HTTP 請求）
+final wacPrewarmSessionProvider =
+    Provider<void Function({required String userId, required String password})>(
+  (ref) => WacGateQrService.instance.prewarmSession,
+  name: 'wacPrewarmSessionProvider',
+);
 
 /// 認證控制器 Provider
 final authControllerProvider = NotifierProvider.autoDispose<AuthController, AuthState>(() {
@@ -102,11 +110,14 @@ final themeSeedKeyProvider =
 }, name: 'themeSeedKeyProvider');
 
 class ThemeSeedKeyNotifier extends StateNotifier<String> {
-  ThemeSeedKeyNotifier() : super('dynamic') {
-    _load();
+  ThemeSeedKeyNotifier() : super(dynamicKey) {
+    _loadFuture = _load();
   }
 
+  static const String dynamicKey = 'dynamic';
+  static const String defaultPresetKey = 'kmu_blue';
   static const String _prefKey = 'theme_seed_color_mode';
+  static const String _lastPresetPrefKey = 'theme_seed_last_preset';
 
   static const Map<String, Color> presets = <String, Color>{
     'kmu_blue': Color(0xFF0B57D0),
@@ -116,23 +127,76 @@ class ThemeSeedKeyNotifier extends StateNotifier<String> {
     'rose': Color(0xFF9B4058),
   };
 
+  late final Future<void> _loadFuture;
+  bool _loaded = false;
+  bool _hasExplicitUpdate = false;
+  bool _hasPresetUpdate = false;
+  String _lastPresetKey = defaultPresetKey;
+
+  /// 上一次選取的靜態色票鍵值（無紀錄時預設為 'kmu_blue'）
+  String get lastPresetKey => _lastPresetKey;
+
   Future<void> _load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final saved = prefs.getString(_prefKey);
-      if (saved != null &&
-          (saved == 'dynamic' || presets.containsKey(saved))) {
+      final savedLast = prefs.getString(_lastPresetPrefKey);
+
+      if (!_hasPresetUpdate) {
+        if (savedLast != null && presets.containsKey(savedLast)) {
+          _lastPresetKey = savedLast;
+        } else if (saved != null && presets.containsKey(saved)) {
+          _lastPresetKey = saved;
+        }
+      }
+
+      if (!_hasExplicitUpdate &&
+          mounted &&
+          saved != null &&
+          (saved == dynamicKey || presets.containsKey(saved))) {
         state = saved;
+      }
+    } catch (_) {
+    } finally {
+      _loaded = true;
+    }
+  }
+
+  Future<void> setSeedKey(String key) async {
+    if (key != dynamicKey && !presets.containsKey(key)) return;
+
+    final previousState = state;
+    _hasExplicitUpdate = true;
+    if (presets.containsKey(key)) {
+      _lastPresetKey = key;
+      _hasPresetUpdate = true;
+    }
+    if (mounted) {
+      state = key;
+    }
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_prefKey, key);
+      if (presets.containsKey(key)) {
+        await prefs.setString(_lastPresetPrefKey, key);
+      } else if (presets.containsKey(previousState) &&
+          prefs.getString(_lastPresetPrefKey) == null) {
+        await prefs.setString(_lastPresetPrefKey, previousState);
       }
     } catch (_) {}
   }
 
-  Future<void> setSeedKey(String key) async {
-    state = key;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_prefKey, key);
-    } catch (_) {}
+  /// 切換桌布動態取色：開啟時保留上次色票，關閉時還原上次色票（無紀錄時回退 kmu_blue）
+  Future<void> setDynamicEnabled({required bool enabled}) async {
+    if (enabled) {
+      await setSeedKey(dynamicKey);
+      return;
+    }
+    if (!_loaded && !_hasPresetUpdate) {
+      await _loadFuture;
+    }
+    await setSeedKey(_lastPresetKey);
   }
 }
 
@@ -326,7 +390,8 @@ class WeatherNotifier extends Notifier<WeatherState> {
 
     try {
       final weatherService = ref.read(weatherServiceProvider);
-      final data = await weatherService.fetchCurrentWeather();
+      final userId = ref.read(currentUserIdProvider);
+      final data = await weatherService.fetchCurrentWeather(userId: userId);
       state = state.copyWith(data: data, isLoading: false, error: null);
     } catch (e) {
       state = state.copyWith(

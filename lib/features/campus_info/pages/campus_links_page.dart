@@ -5,12 +5,14 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/app_back_button.dart';
 import '../../../core/l10n/app_localizations.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/auth/review_demo_account.dart';
+import '../../../core/config/app_environment.dart';
 import '../../../core/providers.dart';
 import '../../../shared/pages/in_app_webview_page.dart';
 import '../../../shared/widgets/setting_group_card.dart';
@@ -252,6 +254,7 @@ class _CampusLinksPageState extends ConsumerState<CampusLinksPage> {
     return Scaffold(
       backgroundColor: cs.surface,
       appBar: AppBar(
+        leading: const AppBackButton(),
         backgroundColor: cs.surface,
         elevation: 0,
         title: Text(AppLocalizations.of(context).homeActionLinks),
@@ -301,6 +304,10 @@ class _CampusLinksPageState extends ConsumerState<CampusLinksPage> {
     final cs = Theme.of(context).colorScheme;
     final targetUrl = link.localizedUrl(isEn: isEn);
     final host = Uri.tryParse(targetUrl)?.host ?? targetUrl;
+    final auth = ref.watch(authControllerProvider);
+    final showAutoLoginBadge = link.autoLoginStrategy != null &&
+        !AppEnvironment.isWebSimulator &&
+        !ReviewDemoAccount.isDemoUser(auth.userId);
 
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -324,7 +331,7 @@ class _CampusLinksPageState extends ConsumerState<CampusLinksPage> {
                   const TextStyle(fontWeight: FontWeight.w600, fontSize: 15.5),
             ),
           ),
-          if (link.autoLoginStrategy != null)
+          if (showAutoLoginBadge)
             Container(
               margin: const EdgeInsets.only(left: 6),
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),

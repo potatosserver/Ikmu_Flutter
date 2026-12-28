@@ -1,9 +1,9 @@
 // 路由配置
-// 使用 GoRouter 支援 Web 深層連結、重導向守衛
+// 使用 GoRouter 管理宣告式 push 導覽、深層連結與登入重導向守衛
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core.dart';
 import '../../core/l10n/app_localizations.dart';
@@ -30,46 +30,74 @@ import '../../features/settings/pages/permission_handler_page.dart';
 import '../../features/settings/pages/post_login_setup_page.dart';
 import '../../features/settings/pages/settings_page.dart';
 import '../../features/settings/pages/theme_selection_page.dart';
+import '../../shared/widgets/app_back_button.dart';
 
-final ValueNotifier<String?> currentRootRouteNameNotifier = ValueNotifier<String?>(null);
-
-MaterialPage<void> _materialPage(GoRouterState state, Widget child) =>
+MaterialPage<void> _materialPage(
+  GoRouterState state,
+  Widget child, {
+  bool fallbackToHomeOnBack = false,
+}) =>
     MaterialPage<void>(
       key: state.pageKey,
       name: state.matchedLocation,
-      child: child,
+      child: fallbackToHomeOnBack ? RouteHomeBackScope(child: child) : child,
     );
 
 class _RouterRefreshNotifier extends ChangeNotifier {
   void trigger() => notifyListeners();
 }
 
-class _RootNavigatorCoverObserver extends NavigatorObserver {
-  void _sync(Route<dynamic>? topRoute) {
-    rootNavigatorCoveredNotifier.value =
-        topRoute != null && topRoute.settings.name == null;
-    currentRootRouteNameNotifier.value = topRoute?.settings.name;
+/// 依目前認證狀態與初次設定進度決定 GoRouter 重導目標
+String? resolveAuthRedirect({
+  required AuthState auth,
+  required ClassReminderState reminder,
+  required String location,
+}) {
+  final isLoggedIn = auth.isLoggedIn;
+  final isCheckingAutoLogin = auth.isCheckingAutoLogin;
+  final isAuthRoute = location == RoutePaths.login;
+  final isSplashRoute = location == RoutePaths.splash;
+  final isWelcomeRoute = location == RoutePaths.welcome;
+  final isSetupRoute = location == RoutePaths.postLoginSetup;
+
+  // 1. 正在檢查或執行記住帳密自動登入（尚未登入也未進入離線模式）-> 留在動畫歡迎頁，不閃過登入表單
+  if (isCheckingAutoLogin && !isLoggedIn) {
+    return isSplashRoute ? null : RoutePaths.splash;
   }
 
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    _sync(route);
+  // 2. 已登入（含正式登入與離線繞過模式；背景升級為正式登入時維持在目前頁面不打斷）
+  if (isLoggedIn) {
+    if (!reminder.loaded) {
+      return isSplashRoute ? null : RoutePaths.splash;
+    }
+    // 允許從設定頁手動開啟查看歡迎頁
+    if (isWelcomeRoute) {
+      return null;
+    }
+    // 尚未完成或略過初次設定引導 -> 導向一站式設定引導頁
+    if (!reminder.postLoginSetupDone) {
+      if (isSetupRoute || location == RoutePaths.permissions) {
+        return null;
+      }
+      return RoutePaths.postLoginSetup;
+    }
+    if (isAuthRoute || isSplashRoute || isSetupRoute) {
+      return RoutePaths.home;
+    }
+    return null;
   }
 
-  @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    _sync(previousRoute);
+  // 3. 未登入：首次開啟先顯示歡迎頁，看過後再進登入頁
+  if (!reminder.loaded) {
+    return isSplashRoute ? null : RoutePaths.splash;
   }
-
-  @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    _sync(previousRoute);
+  if (!reminder.hasSeenWelcome) {
+    return isWelcomeRoute ? null : RoutePaths.welcome;
   }
-
-  @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
-    _sync(newRoute);
+  if (isAuthRoute || isWelcomeRoute) {
+    return null;
   }
+  return RoutePaths.login;
 }
 
 /// 路由 Provider
@@ -100,58 +128,11 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
       initialLocation: RoutePaths.splash,
       refreshListenable: refreshNotifier,
-      observers: [_RootNavigatorCoverObserver()],
-      redirect: (context, state) {
-        final auth = ref.read(authControllerProvider);
-        final reminder = ref.read(classReminderProvider);
-        final loc = state.matchedLocation;
-
-        final isLoggedIn = auth.isLoggedIn;
-        final isCheckingAutoLogin = auth.isCheckingAutoLogin;
-        final isAuthRoute = loc == RoutePaths.login;
-        final isSplashRoute = loc == RoutePaths.splash;
-        final isWelcomeRoute = loc == RoutePaths.welcome;
-        final isSetupRoute = loc == RoutePaths.postLoginSetup;
-
-        // 1. 正在檢查或執行記住帳密自動登入 -> 留在動畫歡迎頁，不閃過登入表單
-        if (isCheckingAutoLogin) {
-          return isSplashRoute ? null : RoutePaths.splash;
-        }
-
-        // 2. 已登入
-        if (isLoggedIn) {
-          if (!reminder.loaded) {
-            return isSplashRoute ? null : RoutePaths.splash;
-          }
-          // 允許從設定頁手動開啟查看歡迎頁
-          if (isWelcomeRoute) {
-            return null;
-          }
-          // 尚未完成或略過初次設定引導 -> 導向一站式設定引導頁
-          if (!reminder.postLoginSetupDone) {
-            if (isSetupRoute || loc == RoutePaths.permissions) {
-              return null;
-            }
-            return RoutePaths.postLoginSetup;
-          }
-          if (isAuthRoute || isSplashRoute || isSetupRoute) {
-            return RoutePaths.home;
-          }
-          return null;
-        }
-
-        // 3. 未登入：首次開啟先顯示歡迎頁，看過後再進登入頁
-        if (!reminder.loaded) {
-          return isSplashRoute ? null : RoutePaths.splash;
-        }
-        if (!reminder.hasSeenWelcome) {
-          return isWelcomeRoute ? null : RoutePaths.welcome;
-        }
-        if (isAuthRoute || isWelcomeRoute) {
-          return null;
-        }
-        return RoutePaths.login;
-      },
+      redirect: (context, state) => resolveAuthRedirect(
+        auth: ref.read(authControllerProvider),
+        reminder: ref.read(classReminderProvider),
+        location: state.matchedLocation,
+      ),
       routes: [
         // 啟動頁 / 自動登入動畫歡迎頁
         GoRoute(
@@ -164,7 +145,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           path: RoutePaths.welcome,
           pageBuilder: (context, state) {
             final fromSettings = state.uri.queryParameters['from'] == 'settings';
-            return _materialPage(state, WelcomePage(fromSettings: fromSettings));
+            return _materialPage(
+              state,
+              WelcomePage(fromSettings: fromSettings),
+              fallbackToHomeOnBack: fromSettings,
+            );
           },
         ),
 
@@ -180,7 +165,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           pageBuilder: (context, state) => _materialPage(state, const PostLoginSetupPage()),
         ),
 
-        // 主要功能頁面 (需登入，底部導航由外層 AppScaffold 固定提供)
+        // 主要功能頁面（需登入，由首頁以 push 導覽進入，子頁統一使用 AppBackButton 返回）
         // 首頁
         GoRoute(
               path: RoutePaths.home,
@@ -190,45 +175,77 @@ final routerProvider = Provider<GoRouter>((ref) {
             // 行事曆
             GoRoute(
               path: RoutePaths.calendar,
-              pageBuilder: (context, state) => _materialPage(state, const CalendarPage()),
+              pageBuilder: (context, state) => _materialPage(
+                state,
+                const CalendarPage(),
+                fallbackToHomeOnBack: true,
+              ),
             ),
 
             // 成績查詢
             GoRoute(
               path: RoutePaths.grades,
-              pageBuilder: (context, state) => _materialPage(state, const WacGradesPage()),
+              pageBuilder: (context, state) => _materialPage(
+                state,
+                const WacGradesPage(),
+                fallbackToHomeOnBack: true,
+              ),
             ),
 
             // 校園信箱
             GoRoute(
               path: RoutePaths.mail,
-              pageBuilder: (context, state) => _materialPage(state, const MailInboxPage()),
+              pageBuilder: (context, state) => _materialPage(
+                state,
+                const MailInboxPage(),
+                fallbackToHomeOnBack: true,
+              ),
             ),
 
             // 課務
             GoRoute(
               path: RoutePaths.schedule,
-              pageBuilder: (context, state) => _materialPage(state, const MySchedulePage()),
+              pageBuilder: (context, state) => _materialPage(
+                state,
+                const MySchedulePage(),
+                fallbackToHomeOnBack: true,
+              ),
             ),
 
             // IRS 答題系統
             GoRoute(
               path: RoutePaths.irs,
-              pageBuilder: (context, state) => _materialPage(state, const IrsListPage()),
+              pageBuilder: (context, state) => _materialPage(
+                state,
+                const IrsListPage(),
+                fallbackToHomeOnBack: true,
+              ),
             ),
             GoRoute(
               path: RoutePaths.irsHistory,
-              pageBuilder: (context, state) => _materialPage(state, const IrsHistoryPage()),
+              pageBuilder: (context, state) => _materialPage(
+                state,
+                const IrsHistoryPage(),
+                fallbackToHomeOnBack: true,
+              ),
             ),
             GoRoute(
               path: '${RoutePaths.irs}/detail',
-              pageBuilder: (context, state) => _materialPage(state, const IrsDetailPage()),
+              pageBuilder: (context, state) => _materialPage(
+                state,
+                const IrsDetailPage(),
+                fallbackToHomeOnBack: true,
+              ),
             ),
 
             // 校園資訊
             GoRoute(
               path: RoutePaths.news,
-              pageBuilder: (context, state) => _materialPage(state, const NewsPage()),
+              pageBuilder: (context, state) => _materialPage(
+                state,
+                const NewsPage(),
+                fallbackToHomeOnBack: true,
+              ),
             ),
             GoRoute(
               path: RoutePaths.newsDetail,
@@ -236,25 +253,41 @@ final routerProvider = Provider<GoRouter>((ref) {
                 final newsId = state.pathParameters['newsId'] ?? '';
                 final initialItem =
                     state.extra is NewsItem ? state.extra as NewsItem : null;
-                return _materialPage(state, NewsDetailPage(newsId: newsId, initialItem: initialItem));
+                return _materialPage(
+                  state,
+                  NewsDetailPage(newsId: newsId, initialItem: initialItem),
+                  fallbackToHomeOnBack: true,
+                );
               },
             ),
             // 常用網站（內建瀏覽器）
             GoRoute(
               path: RoutePaths.campusLinks,
-              pageBuilder: (context, state) => _materialPage(state, const CampusLinksPage()),
+              pageBuilder: (context, state) => _materialPage(
+                state,
+                const CampusLinksPage(),
+                fallbackToHomeOnBack: true,
+              ),
             ),
 
             // 設定
             GoRoute(
               path: RoutePaths.settings,
-              pageBuilder: (context, state) => _materialPage(state, const SettingsPage()),
+              pageBuilder: (context, state) => _materialPage(
+                state,
+                const SettingsPage(),
+                fallbackToHomeOnBack: true,
+              ),
             ),
 
       // 全螢幕 QR Code 掃描點名頁
       GoRoute(
         path: RoutePaths.qrScanner,
-        pageBuilder: (context, state) => _materialPage(state, const QrScannerPage()),
+        pageBuilder: (context, state) => _materialPage(
+          state,
+          const QrScannerPage(),
+          fallbackToHomeOnBack: true,
+        ),
       ),
 
       // 全螢幕權限授權引導頁（搬移自 YouBike-Flutter 設計）
@@ -265,31 +298,51 @@ final routerProvider = Provider<GoRouter>((ref) {
           final initialType = step == 'battery'
               ? AppPermissionType.batteryOptimization
               : AppPermissionType.notification;
-          return _materialPage(state, PermissionHandlerPage(
-            initialType: initialType,
-            returnToPrevious: true,
-          ));
+          return _materialPage(
+            state,
+            PermissionHandlerPage(
+              initialType: initialType,
+              returnToPrevious: true,
+            ),
+            fallbackToHomeOnBack: true,
+          );
         },
       ),
 
       // IRS 背景自動偵測設定頁
       GoRoute(
         path: RoutePaths.irsAutoDetect,
-        pageBuilder: (context, state) => _materialPage(state, const IrsAutoDetectSettingsPage()),
+        pageBuilder: (context, state) => _materialPage(
+          state,
+          const IrsAutoDetectSettingsPage(),
+          fallbackToHomeOnBack: true,
+        ),
       ),
 
       // 主題與語言選擇頁（YouBike-Flutter 風格）
       GoRoute(
         path: RoutePaths.settingsTheme,
-        pageBuilder: (context, state) => _materialPage(state, const ThemeSelectionPage()),
+        pageBuilder: (context, state) => _materialPage(
+          state,
+          const ThemeSelectionPage(),
+          fallbackToHomeOnBack: true,
+        ),
       ),
       GoRoute(
         path: RoutePaths.settingsLanguage,
-        pageBuilder: (context, state) => _materialPage(state, const LanguageSelectionPage()),
+        pageBuilder: (context, state) => _materialPage(
+          state,
+          const LanguageSelectionPage(),
+          fallbackToHomeOnBack: true,
+        ),
       ),
       GoRoute(
         path: RoutePaths.settingsClassReminders,
-        pageBuilder: (context, state) => _materialPage(state, const ClassReminderSettingsPage()),
+        pageBuilder: (context, state) => _materialPage(
+          state,
+          const ClassReminderSettingsPage(),
+          fallbackToHomeOnBack: true,
+        ),
       ),
     ],
     errorBuilder: (context, state) => _ErrorPage(error: state.error.toString()),

@@ -173,7 +173,7 @@ object ScheduleWidgetRenderer {
         manager.updateAppWidget(appWidgetId, views)
     }
 
-    private fun resolveIsEnglish(context: Context): Boolean {
+    internal fun resolveIsEnglish(context: Context): Boolean {
         val saved = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             .getString(KEY_LANG, "")
             .orEmpty()
@@ -493,7 +493,12 @@ object ScheduleWidgetRenderer {
                 canvas.drawRoundRect(rect, dp(density, 10f), dp(density, 10f), blockPaint)
 
                 val availW = max(dp(density, 10f), rect.width() - dp(density, 6f))
-                val nameText = TextUtils.ellipsize(c.name, courseNamePaint, availW, TextUtils.TruncateAt.END).toString()
+                val nameText = TextUtils.ellipsize(
+                    CourseNameFormatter.formatDisplayName(c.name),
+                    courseNamePaint,
+                    availW,
+                    TextUtils.TruncateAt.END,
+                ).toString()
                 canvas.drawText(nameText, rect.left + dp(density, 3.5f), rect.top + dp(density, 11f), courseNamePaint)
 
                 if (c.classroom.isNotEmpty() && rect.height() >= dp(density, 22f)) {
@@ -602,7 +607,12 @@ object ScheduleWidgetRenderer {
                 canvas.drawRoundRect(itemRect, dp(density, 14f), dp(density, 14f), itemPaint)
 
                 val availW = max(dp(density, 12f), itemRect.width() - dp(density, 10f))
-                val titleStr = TextUtils.ellipsize(c.name, namePaint, availW, TextUtils.TruncateAt.END).toString()
+                val titleStr = TextUtils.ellipsize(
+                    CourseNameFormatter.formatDisplayName(c.name),
+                    namePaint,
+                    availW,
+                    TextUtils.TruncateAt.END,
+                ).toString()
                 val meta = listOf(c.startTime, c.classroom).filter { it.isNotEmpty() }.joinToString(" · ")
                 val metaStr = TextUtils.ellipsize(meta, timePaint, availW, TextUtils.TruncateAt.END).toString()
 
@@ -688,7 +698,12 @@ object ScheduleWidgetRenderer {
             canvas.drawRoundRect(rect, dp(density, 16f), dp(density, 16f), itemPaint)
 
             val availW = max(dp(density, 20f), rect.width() - dp(density, 18f))
-            val titleStr = TextUtils.ellipsize(c.name, namePaint, availW, TextUtils.TruncateAt.END).toString()
+            val titleStr = TextUtils.ellipsize(
+                CourseNameFormatter.formatDisplayName(c.name),
+                namePaint,
+                availW,
+                TextUtils.TruncateAt.END,
+            ).toString()
             val timeRange = if (c.startTime.isNotEmpty() && c.endTime.isNotEmpty()) "${c.startTime}-${c.endTime}" else c.startTime
             val meta = listOf(timeRange, c.classroom).filter { it.isNotEmpty() }.joinToString(" · ")
             val metaStr = TextUtils.ellipsize(meta, metaPaint, availW, TextUtils.TruncateAt.END).toString()

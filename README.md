@@ -16,7 +16,6 @@
 - **Google Play 封閉測試計畫**：
   1. 加入測試群組：[Ikmu Plus Google Groups](https://groups.google.com/g/ikmu-plus)
   2. 接受測試邀請：[Google Play 測試計畫頁面](https://play.google.com/apps/testing/com.potatossever.ikmuplus)
-  3. 完整圖文步驟引導請見 [`CBT_Guide.html`](CBT_Guide.html)
 
 ---
 
@@ -45,7 +44,7 @@
 
 ### 🎨 體驗與設計
 - **完整雙語支援**：繁體中文 / English 即時切換，包含課表、教師姓名中英文精準分流、桌面小工具與上課提醒。
-- **Material Design 3**：高醫海洋藍主題、淺色／深色／系統主題切換，並針對平板與橫向螢幕提供自適應 `NavigationRail` 佈局。
+- **Material Design 3**：高醫海洋藍主題、淺色／深色／系統主題切換，採無底部導覽列的首頁快速入口 `push` 導覽架構，並針對平板與橫向螢幕提供自適應雙欄卡片與快速入口佈局。
 - **雙通道更新檢查**：依發行通道自動分流使用 **Google Play In-App Update** 或 **GitHub Releases** 檢查更新。
 
 ---
@@ -72,10 +71,10 @@ lib/
 │   ├── irs/                          # IRS 即時答題、背景監控設定與作答紀錄
 │   ├── mail/                         # 高醫 IMAP / SMTP 校園信箱
 │   └── settings/                     # 設定中心、初次設定引導、權限與主題語言管理
-├── routing/                          # GoRouter 路由表與守衛
+├── routing/                          # GoRouter push 路由表與登入守衛
 └── shared/
     ├── pages/                        # 仿 Chrome 內建瀏覽器 (InAppWebViewPage)
-    └── widgets/                      # AppScaffold (返回歷史導航)、設定分組卡片與更新彈窗
+    └── widgets/                      # AppScaffold (啟動更新檢查)、AppBackButton (統一返回導覽)、設定分組卡片與更新彈窗
 
 android/app/src/main/kotlin/com/potatossever/ikmuplus/
 ├── MainActivity.kt                   # 原生 MethodChannel 與通知／小工具深層連結

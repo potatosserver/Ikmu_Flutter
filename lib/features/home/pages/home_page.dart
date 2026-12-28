@@ -10,10 +10,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../campus_info/pages/qr_scanner_page.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core.dart';
+import '../../../core/auth/review_demo_account.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/ui/responsive.dart';
 import '../../../shared/widgets/m3_expressive.dart';
@@ -28,9 +29,14 @@ class HomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authState = ref.watch(authControllerProvider);
-    final userProfile = authState.userProfile;
-    final userId = authState.userId ?? '';
+    final (userName, userId) = ref.watch(
+      authControllerProvider.select(
+        (s) => (
+          s.userProfile?.userName,
+          ReviewDemoAccount.displayStudentId(s.userId, s.userProfile),
+        ),
+      ),
+    );
 
     final isWide = context.isWideAspect;
     final l10n = AppLocalizations.of(context);
@@ -105,18 +111,19 @@ class HomePage extends ConsumerWidget {
                         child: InkWell(
                           customBorder: const CircleBorder(),
                           onTap: () {
-                            final effectiveId = userId.trim().isNotEmpty
-                                ? userId.trim()
-                                : (ref.read(authControllerProvider).userId ?? '').trim();
+                            final auth = ref.read(authControllerProvider);
+                            final effectiveId = ReviewDemoAccount.displayStudentId(
+                              auth.userId,
+                              auth.userProfile,
+                            );
                             if (effectiveId.isEmpty) return;
                             showDigitalStudentIdDialog(
                               context,
                               userId: effectiveId,
-                              password:
-                                  ref.read(authControllerProvider).password ?? '',
-                              userName: userProfile?.userName ?? '',
-                              deptName: userProfile?.deptName ?? '',
-                              grade: userProfile?.grade ?? '',
+                              password: auth.password ?? '',
+                              userName: auth.userProfile?.userName ?? '',
+                              deptName: auth.userProfile?.deptName ?? '',
+                              grade: auth.userProfile?.grade ?? '',
                               isEn: isEn,
                             );
                           },
@@ -143,7 +150,7 @@ class HomePage extends ConsumerWidget {
                     children: [
                       Expanded(
                         child: _WelcomeSection(
-                          userName: userProfile?.userName ?? '',
+                          userName: userName ?? '',
                           userId: userId,
                           expandHeight: true,
                         ),
@@ -155,7 +162,7 @@ class HomePage extends ConsumerWidget {
                 )
               else ...[
                 _WelcomeSection(
-                  userName: userProfile?.userName ?? l10n.homeGuestUser,
+                  userName: userName ?? l10n.homeGuestUser,
                   userId: userId,
                 ),
                 const SizedBox(height: 12),
@@ -350,7 +357,7 @@ class _WelcomeSection extends ConsumerWidget {
         : (diffMin <= 90
             ? (AppLocalizations.of(context).l10nAuto_2493d9fc(diffMin))
             : (AppLocalizations.of(context).l10nAuto_95438b77));
-    final courseTitle = target.localizedName(locale);
+    final courseTitle = formatDisplayCourseName(target.localizedName(locale));
     final rawRoom = target.classroom?.trim() ?? '';
     final room = (rawRoom.isEmpty || rawRoom == '00') ? '' : rawRoom;
     final timeStr = '${target.startTime}–${target.endTime}';
@@ -360,7 +367,7 @@ class _WelcomeSection extends ConsumerWidget {
           ? cs.primaryContainer.withValues(alpha: 0.85)
           : cs.primaryContainer.withValues(alpha: 0.45),
       child: InkWell(
-        onTap: () => context.go(RoutePaths.schedule),
+        onTap: () => context.push(RoutePaths.schedule),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: expandHeight ? 88 : 0),
           child: Align(
@@ -463,7 +470,7 @@ class _WelcomeSection extends ConsumerWidget {
               ),
               if (isInClass || diffMin <= 10)
                 FilledButton.tonal(
-                  onPressed: () => context.go(RoutePaths.irs),
+                  onPressed: () => context.push(RoutePaths.irs),
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -498,16 +505,31 @@ class _WeatherCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final weatherState = ref.watch(weatherProvider);
+    final (isInitialLoading, error, data) = ref.watch(
+      weatherProvider.select(
+        (s) => (s.isLoading && s.data == null, s.error, s.data),
+      ),
+    );
     final notifier = ref.read(weatherProvider.notifier);
 
-    return _buildWeatherCard(context, ref, theme, weatherState, notifier);
+    return _buildWeatherCard(
+      context,
+      theme,
+      isInitialLoading: isInitialLoading,
+      error: error,
+      data: data,
+      notifier: notifier,
+    );
   }
 
-  Widget _buildWeatherCard(BuildContext context, WidgetRef ref, ThemeData theme,
-      WeatherState weatherState, WeatherNotifier notifier) {
-    final isInitialLoading = weatherState.isLoading && weatherState.data == null;
-
+  Widget _buildWeatherCard(
+    BuildContext context,
+    ThemeData theme, {
+    required bool isInitialLoading,
+    required String? error,
+    required WeatherData? data,
+    required WeatherNotifier notifier,
+  }) {
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -526,7 +548,7 @@ class _WeatherCard extends ConsumerWidget {
               )
 
             // 錯誤狀態
-            else if (weatherState.error != null)
+            else if (error != null)
               Center(
                 child: Padding(
                   padding: const EdgeInsets.all(32),
@@ -539,7 +561,7 @@ class _WeatherCard extends ConsumerWidget {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        weatherState.error!,
+                        error,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.error,
                         ),
@@ -557,17 +579,17 @@ class _WeatherCard extends ConsumerWidget {
               )
 
             // 天氣資料
-            else if (weatherState.data != null) ...[
+            else if (data != null) ...[
               if (expandHeight)
                 Expanded(
                   child: _WeatherContent(
-                    data: weatherState.data!,
+                    data: data,
                     theme: theme,
                     expandHeight: true,
                   ),
                 )
               else
-                _WeatherContent(data: weatherState.data!, theme: theme),
+                _WeatherContent(data: data, theme: theme),
             ],
           ],
         ),

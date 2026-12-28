@@ -9,12 +9,13 @@
 
 import 'package:flutter/material.dart';
 import '../../../shared/widgets/m3_expressive.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../models/mail_models.dart';
 import '../providers/mail_providers.dart';
+import '../services/mail_shortcut_service.dart';
 import '../widgets/mail_drawer.dart';
 import '../widgets/mail_settings_sheet.dart';
 import '../widgets/mail_swipe_settings_sheet.dart';
@@ -48,6 +49,23 @@ void _showMailSnackBar(
     ),
   );
 }
+
+typedef _MailInboxSlice = ({
+  MailFolder currentFolder,
+  bool isInTrash,
+  List<MailMessage> messages,
+  bool showInitialLoading,
+  String? visibleError,
+  bool isLoadingMore,
+  bool hasMore,
+  int totalCount,
+  String searchQuery,
+  MailFilter filter,
+  Set<int> selectedUids,
+  bool isDemoMode,
+  MailSwipeAction swipeRightAction,
+  MailSwipeAction swipeLeftAction,
+});
 
 class MailInboxPage extends ConsumerStatefulWidget {
   const MailInboxPage({super.key});
@@ -163,26 +181,65 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
     );
   }
 
+  Future<void> _pinMailShortcut() async {
+    final l10n = AppLocalizations.of(context);
+    final supported = ref.read(mailShortcutSupportedProvider);
+    final requested = await requestPinMailShortcut(
+      supportedOverride: supported,
+    );
+    if (!mounted) return;
+    _showMailSnackBar(
+      context,
+      requested
+          ? l10n.mailPinShortcutRequested
+          : l10n.mailPinShortcutUnsupported,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final state = ref.watch(mailProvider);
+    final state = ref.watch(
+      mailProvider.select<_MailInboxSlice>(
+        (s) => (
+          currentFolder: s.currentFolder,
+          isInTrash: s.isInTrash,
+          messages: s.messages,
+          showInitialLoading: s.isLoading && s.messages.isEmpty,
+          visibleError: s.messages.isEmpty ? s.error : null,
+          isLoadingMore: s.isLoadingMore,
+          hasMore: s.hasMore,
+          totalCount: s.totalCount,
+          searchQuery: s.searchQuery,
+          filter: s.filter,
+          selectedUids: s.selectedUids,
+          isDemoMode: s.isDemoMode,
+          swipeRightAction: s.swipeRightAction,
+          swipeLeftAction: s.swipeLeftAction,
+        ),
+      ),
+    );
+    final isSelectionMode = state.selectedUids.isNotEmpty;
     final notifier = ref.read(mailProvider.notifier);
-    final messages = state.filteredMessages;
+    final messages = MailState.filterMessages(
+      messages: state.messages,
+      filter: state.filter,
+      searchQuery: state.searchQuery,
+    );
 
     return Scaffold(
       key: _scaffoldKey,
-      drawer: MailDrawer(state: state, notifier: notifier),
-      appBar: state.isSelectionMode
+      drawer: MailDrawer(onPinShortcut: _pinMailShortcut),
+      appBar: isSelectionMode
           ? _buildSelectionAppBar(context, state, notifier, l10n)
           : null,
       body: SafeArea(
         child: Column(
           children: [
             // 非多選模式下顯示 Gmail 風格頂部搜尋列（左側選單鈕 + 中央無框膠囊搜尋 + 右側設定鈕）
-            if (!state.isSelectionMode)
+            if (!isSelectionMode)
               Padding(
                 padding: const EdgeInsets.fromLTRB(8, 10, 8, 6),
                 child: Row(
@@ -259,11 +316,11 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
               ),
 
             // 多選模式下顯示 Gmail 風格「☐ 全選」列
-            if (state.isSelectionMode)
+            if (isSelectionMode)
               _buildSelectAllBar(context, state, messages, notifier),
 
             // 目前資料夾標題與快速篩選 Chips（多選模式下收合以維持介面清爽）
-            if (!state.isSelectionMode) ...[
+            if (!isSelectionMode) ...[
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
                 child: Row(
@@ -362,7 +419,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
           ],
         ),
       ),
-      floatingActionButton: state.isSelectionMode
+      floatingActionButton: isSelectionMode
           ? null
           : FloatingActionButton(
               onPressed: () => _openCompose(),
@@ -374,7 +431,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
 
   PreferredSizeWidget _buildSelectionAppBar(
     BuildContext context,
-    MailState state,
+    _MailInboxSlice state,
     MailNotifier notifier,
     AppLocalizations l10n,
   ) {
@@ -516,7 +573,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
 
   Widget _buildSelectAllBar(
     BuildContext context,
-    MailState state,
+    _MailInboxSlice state,
     List<MailMessage> messages,
     MailNotifier notifier,
   ) {
@@ -690,7 +747,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
 
   Widget _buildBodyContent(
     BuildContext context,
-    MailState state,
+    _MailInboxSlice state,
     List<MailMessage> messages,
     MailNotifier notifier,
     AppLocalizations l10n,
@@ -698,11 +755,11 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
-    if (state.isLoading && state.messages.isEmpty) {
+    if (state.showInitialLoading) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (state.error != null && state.messages.isEmpty) {
+    if (state.visibleError != null) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(24),
@@ -723,7 +780,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            state.error!,
+            state.visibleError!,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: cs.onSurfaceVariant,
@@ -886,7 +943,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
     BuildContext context,
     MailMessage msg,
     bool isSelected,
-    MailState state,
+    _MailInboxSlice state,
     MailNotifier notifier,
     AppLocalizations l10n,
   ) {
@@ -895,9 +952,10 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
     final rightAction = state.swipeRightAction;
     final leftAction = state.swipeLeftAction;
     final isInTrash = state.isInTrash;
+    final isSelectionMode = state.selectedUids.isNotEmpty;
 
     DismissDirection swipeDirection;
-    if (state.isSelectionMode) {
+    if (isSelectionMode) {
       swipeDirection = DismissDirection.none;
     } else if (rightAction != MailSwipeAction.none &&
         leftAction != MailSwipeAction.none) {
@@ -1004,7 +1062,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () {
-              if (state.isSelectionMode) {
+              if (isSelectionMode) {
                 notifier.toggleSelection(msg.uid);
               } else {
                 _openDetail(msg);

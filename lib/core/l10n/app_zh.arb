@@ -617,5 +617,9 @@
   "campusLinkElearningSubtitle": "課程教材、作業繳交、線上測驗與課程公告",
   "irsAnswerConfirmPrefix": "答案：{answer}",
   "homeGuestUser": "測試用戶",
-  "mailUndo": "復原"
+  "mailUndo": "復原",
+  "mailPinShortcutTitle": "建立桌面圖示",
+  "mailPinShortcutRequested": "已送出「高醫信箱」桌面圖示請求，請在桌面確認",
+  "mailPinShortcutUnsupported": "此桌面不支援建立圖示",
+  "loginSlowOfflineHint": "學校伺服器回應較慢，可先以離線模式進入，背景將繼續嘗試登入。"
 }

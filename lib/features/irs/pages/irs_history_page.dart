@@ -6,8 +6,9 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/app_back_button.dart';
 import '../../../shared/widgets/m3_expressive.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core.dart';
 import '../../../core/l10n/app_localizations.dart';
@@ -43,6 +44,7 @@ class _IrsHistoryPageState extends ConsumerState<IrsHistoryPage> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: Text(l10n.irsHistoryTitle),
       ),
       body: state.isLoadingHistory && state.studentClasses.isEmpty
@@ -146,7 +148,9 @@ class _IrsHistoryPageState extends ConsumerState<IrsHistoryPage> {
                   return DropdownMenuItem<String>(
                     value: course.id,
                     child: Text(
-                      course.localizedName(Localizations.localeOf(context)),
+                      formatDisplayCourseName(
+                        course.localizedName(Localizations.localeOf(context)),
+                      ),
                       overflow: TextOverflow.ellipsis,
                     ),
                   );
@@ -189,7 +193,7 @@ class _IrsHistoryPageState extends ConsumerState<IrsHistoryPage> {
   }
 
   void _loadRecords(BuildContext context, IrsNotifier notifier, String courseId) {
-    debugPrint('[IRS_HISTORY] 選擇課程: $courseId，載入作答/提問記錄');
+    logger.d('[IRS_HISTORY] 選擇課程: $courseId，載入作答/提問記錄');
     notifier.loadAnswerRecords(courseId);
     notifier.loadAskRecords(courseId);
   }
@@ -268,7 +272,7 @@ class _IrsHistoryPageState extends ConsumerState<IrsHistoryPage> {
                               _showExamDetailDialog(context, latestState, record);
                             }
                           } catch (e) {
-                            debugPrint('[IRS_HISTORY] 載入詳情失敗: $e');
+                            logger.w('[IRS_HISTORY] 載入詳情失敗', error: e);
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(content: Text(AppLocalizations.of(context).l10nUi_f4035317(e))),
@@ -295,7 +299,7 @@ class _IrsHistoryPageState extends ConsumerState<IrsHistoryPage> {
                               _showExamDetailDialog(context, latestState, record);
                             }
                           } catch (e) {
-                            debugPrint('[IRS_HISTORY] 載入詳情失敗: $e');
+                            logger.w('[IRS_HISTORY] 載入詳情失敗', error: e);
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(content: Text(AppLocalizations.of(context).l10nUi_f4035317(e))),
@@ -391,7 +395,7 @@ class _RecordCard extends StatelessWidget {
                       (record.title?.isNotEmpty == true)
                           ? record.title!
                           : (record.courseName?.isNotEmpty == true
-                              ? record.courseName!
+                              ? formatDisplayCourseName(record.courseName!)
                               : AppLocalizations.of(context).irsHistoryRecordTitle),
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
@@ -571,7 +575,7 @@ void _showExamDetailDialog(BuildContext context, IrsState state, IrsAnswerRecord
                         children: [
                           Text(
                             record.courseName?.isNotEmpty == true
-                                ? record.courseName!
+                                ? formatDisplayCourseName(record.courseName!)
                                 : (record.courseId?.isNotEmpty == true
                                     ? record.courseId!
                                     : AppLocalizations.of(context).irsHistoryRecordTitle),

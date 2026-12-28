@@ -8,7 +8,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 
@@ -20,6 +20,7 @@ import 'core/services/firebase/firebase_service.dart';
 import 'core/services/notification_service.dart';
 import 'features/irs/services/irs_background_monitor_service.dart';
 import 'routing/app_router.dart';
+import 'routing/entry_navigation.dart';
 import 'shared/widgets/app_scaffold.dart';
 import 'core/ui/responsive.dart';
 
@@ -87,17 +88,13 @@ Future<void> _initFirebaseServices() async {
         providerApple: const AppleAppAttestProvider(),
       );
     } catch (e) {
-      if (kDebugMode) {
-        debugPrint('[Firebase] App Check 啟用失敗（略過）: $e');
-      }
+      logger.w('[Firebase] App Check 啟用失敗（略過）', error: e);
     }
 
     await FcmMessageHandler.instance.registerListeners();
     await FirestoreDeviceStatsService.instance.reportAppActive();
   } catch (e) {
-    if (kDebugMode) {
-      debugPrint('[Firebase] 啟動初始化失敗: $e');
-    }
+    logger.w('[Firebase] 啟動初始化失敗', error: e);
   }
 }
 
@@ -110,10 +107,10 @@ class IKmuApp extends ConsumerStatefulWidget {
 }
 
 class _IKmuAppState extends ConsumerState<IKmuApp> {
+  final EntryNavigationCoordinator _entryCoordinator =
+      EntryNavigationCoordinator();
   StreamSubscription<IrsNotificationTarget>? _notifSub;
   StreamSubscription<String>? _routeSub;
-  IrsNotificationTarget? _deferredIrsTarget;
-  String? _deferredRoute;
   Color? _dynamicSeedColor;
 
   @override
@@ -124,11 +121,11 @@ class _IKmuAppState extends ConsumerState<IKmuApp> {
     _routeSub = NotificationService.instance.onRouteTap.listen(_openTargetRoute);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final pendingTarget = NotificationService.instance.consumePendingTarget();
+      final pendingRoute = NotificationService.instance.consumePendingRoute();
       if (pendingTarget != null && pendingTarget.isValid) {
         _openIrsFromNotification(pendingTarget);
         return;
       }
-      final pendingRoute = NotificationService.instance.consumePendingRoute();
       if (pendingRoute != null && pendingRoute.isNotEmpty) {
         _openTargetRoute(pendingRoute);
       }
@@ -158,43 +155,39 @@ class _IKmuAppState extends ConsumerState<IKmuApp> {
 
   void _openIrsFromNotification(IrsNotificationTarget target) {
     if (!mounted) return;
-    ref.read(irsPendingNotificationTargetProvider.notifier).state = target;
-    if (_canDeepLinkNow()) {
-      _deferredIrsTarget = null;
-      _deferredRoute = null;
-      ref.read(routerProvider).go(RoutePaths.irs);
-    } else {
-      _deferredIrsTarget = target;
-    }
+    _entryCoordinator.handleIrsTarget(
+      target: target,
+      canNavigateNow: _canDeepLinkNow(),
+      readRouter: () => ref.read(routerProvider),
+      onSetIrsPendingTarget: (t) {
+        ref.read(irsPendingNotificationTargetProvider.notifier).state = t;
+      },
+    );
   }
 
   void _openTargetRoute(String route) {
-    if (!mounted || !route.startsWith('/')) return;
-    if (_canDeepLinkNow()) {
-      _deferredRoute = null;
-      ref.read(routerProvider).go(route);
-    } else {
-      _deferredRoute = route;
-    }
+    if (!mounted) return;
+    _entryCoordinator.handleTargetRoute(
+      rawRoute: route,
+      canNavigateNow: _canDeepLinkNow(),
+      readRouter: () => ref.read(routerProvider),
+    );
   }
 
   void _flushDeferredNavigation() {
-    if (!mounted || !_canDeepLinkNow()) return;
-    if (_deferredIrsTarget != null) {
-      final target = _deferredIrsTarget!;
-      _deferredIrsTarget = null;
-      _deferredRoute = null;
-      ref.read(irsPendingNotificationTargetProvider.notifier).state = target;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) ref.read(routerProvider).go(RoutePaths.irs);
-      });
-    } else if (_deferredRoute != null) {
-      final route = _deferredRoute!;
-      _deferredRoute = null;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) ref.read(routerProvider).go(route);
-      });
-    }
+    if (!mounted) return;
+    _entryCoordinator.flushDeferred(
+      canNavigateNow: () => mounted && _canDeepLinkNow(),
+      readRouter: () => ref.read(routerProvider),
+      onSetIrsPendingTarget: (t) {
+        ref.read(irsPendingNotificationTargetProvider.notifier).state = t;
+      },
+      schedule: (action) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) action();
+        });
+      },
+    );
   }
 
   @override
@@ -220,8 +213,14 @@ class _IKmuAppState extends ConsumerState<IKmuApp> {
       _flushDeferredNavigation();
     });
 
-    // 冷啟動自動登入或初次設定完成後，自動跳轉至待處理的通知／桌面小工具目標頁
-    ref.listen<AuthState>(authControllerProvider, (_, __) {
+    // 冷啟動自動登入或初次設定完成後，自動跳轉至待處理的通知／桌面小工具目標頁；
+    // 登出時主動清除尚未消費的延遲導航目標，避免換帳號後自動跳往舊帳號的通知頁。
+    ref.listen<AuthState>(authControllerProvider, (previous, next) {
+      if (previous?.isLoggedIn == true && !next.isLoggedIn) {
+        _entryCoordinator.clear();
+        ref.read(irsPendingNotificationTargetProvider.notifier).state = null;
+        return;
+      }
       _flushDeferredNavigation();
     });
     
@@ -284,27 +283,3 @@ class _IKmuAppState extends ConsumerState<IKmuApp> {
     );
   }
 }
-
-/// Logger 簡易實作（僅於 Debug 模式輸出，避免 Release 版洩漏內部訊息）
-class Logger {
-  void d(String msg) {
-    if (kDebugMode) debugPrint('[DEBUG] $msg');
-  }
-
-  void i(String msg) {
-    if (kDebugMode) debugPrint('[INFO] $msg');
-  }
-
-  void w(String msg) {
-    if (kDebugMode) debugPrint('[WARN] $msg');
-  }
-
-  void e(String msg, {StackTrace? stackTrace}) {
-    if (kDebugMode) {
-      debugPrint('[ERROR] $msg');
-      if (stackTrace != null) debugPrint(stackTrace.toString());
-    }
-  }
-}
-
-final logger = Logger();

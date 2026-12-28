@@ -3,7 +3,7 @@
 // 避免閃過登入表單畫面。
 
 import 'package:flutter/material.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
@@ -51,120 +51,140 @@ class AutoLoginWelcomePage extends ConsumerWidget {
         ),
         child: SafeArea(
           child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 28),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    // 校徽呼吸光暈動畫
-                    Stack(
-                      alignment: Alignment.center,
-                      children: <Widget>[
-                        Container(
-                          width: 148,
-                          height: 148,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: cs.primary.withValues(alpha: 0.10),
-                          ),
-                        ),
-                        Container(
-                          width: 120,
-                          height: 120,
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: cs.surface,
-                            boxShadow: <BoxShadow>[
-                              BoxShadow(
-                                color: cs.primary.withValues(alpha: 0.16),
-                                blurRadius: 24,
-                                offset: const Offset(0, 8),
-                              ),
-                            ],
-                          ),
-                          child: const KmuLogo(size: 104),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 28),
-
-                    // 品牌名稱或個人化歡迎詞
-                    if (hasCachedUser) ...<Widget>[
-                      Text(
-                        displayName != null && displayName.isNotEmpty
-                            ? l10n.homeWelcomeBack(displayName)
-                            : l10n.appTitle,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: cs.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      if (displayId != null && displayId.isNotEmpty)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: cs.primaryContainer.withValues(alpha: 0.7),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            displayDept != null && displayDept.isNotEmpty
-                                ? '$displayId · $displayDept'
-                                : displayId,
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              color: cs.onPrimaryContainer,
-                              fontWeight: FontWeight.w600,
+            child: SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      // 校徽呼吸光暈動畫
+                      Stack(
+                        alignment: Alignment.center,
+                        children: <Widget>[
+                          Container(
+                            width: 148,
+                            height: 148,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: cs.primary.withValues(alpha: 0.10),
                             ),
                           ),
+                          Container(
+                            width: 120,
+                            height: 120,
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: cs.surface,
+                              boxShadow: <BoxShadow>[
+                                BoxShadow(
+                                  color: cs.primary.withValues(alpha: 0.16),
+                                  blurRadius: 24,
+                                  offset: const Offset(0, 8),
+                                ),
+                              ],
+                            ),
+                            child: const KmuLogo(size: 104),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 28),
+
+                      // 品牌名稱或個人化歡迎詞
+                      if (hasCachedUser) ...<Widget>[
+                        Text(
+                          displayName != null && displayName.isNotEmpty
+                              ? l10n.homeWelcomeBack(displayName)
+                              : l10n.appTitle,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: cs.onSurface,
+                          ),
                         ),
-                    ] else ...<Widget>[
-                      Text(
-                        l10n.appTitle,
-                        style: theme.textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: cs.primary,
+                        const SizedBox(height: 10),
+                        if (displayId != null && displayId.isNotEmpty)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: cs.primaryContainer.withValues(alpha: 0.7),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              displayDept != null && displayDept.isNotEmpty
+                                  ? '$displayId · $displayDept'
+                                  : displayId,
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                color: cs.onPrimaryContainer,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                      ] else ...<Widget>[
+                        Text(
+                          l10n.appTitle,
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: cs.primary,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          l10n.appSubtitle,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+
+                      const SizedBox(height: 36),
+
+                      // 細緻進度條與狀態提示
+                      SizedBox(
+                        width: 180,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(999),
+                          child: LinearProgressIndicator(
+                            minHeight: 4,
+                            backgroundColor: cs.surfaceContainerHighest,
+                            color: cs.primary,
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 14),
                       Text(
-                        l10n.appSubtitle,
-                        style: theme.textTheme.bodyMedium?.copyWith(
+                        hasCachedUser
+                            ? l10n.autoLoginSigningIn
+                            : l10n.autoLoginChecking,
+                        style: theme.textTheme.bodySmall?.copyWith(
                           color: cs.onSurfaceVariant,
                         ),
                       ),
-                    ],
-
-                    const SizedBox(height: 36),
-
-                    // 細緻進度條與狀態提示
-                    SizedBox(
-                      width: 180,
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(999),
-                        child: LinearProgressIndicator(
-                          minHeight: 4,
-                          backgroundColor: cs.surfaceContainerHighest,
-                          color: cs.primary,
+                      if (authState.canEnterOffline) ...<Widget>[
+                        const SizedBox(height: 24),
+                        Text(
+                          l10n.loginSlowOfflineHint,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      hasCachedUser
-                          ? l10n.autoLoginSigningIn
-                          : l10n.autoLoginChecking,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+                        const SizedBox(height: 12),
+                        OutlinedButton.icon(
+                          onPressed: () => ref
+                              .read(authControllerProvider.notifier)
+                              .enterOfflineBypass(),
+                          icon: const Icon(Icons.cloud_off_rounded, size: 18),
+                          label: Text(l10n.l10nAuto_0e657c74),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ),
             ),

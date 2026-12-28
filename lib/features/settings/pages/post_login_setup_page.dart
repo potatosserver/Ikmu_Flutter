@@ -9,12 +9,13 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/models/course_models.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/services/class_reminder_service.dart';
 import '../../../core/services/permission_service.dart';
+import '../../../core/utils/course_name_formatter.dart';
 import '../../../routing/route_paths.dart';
 import '../../courses/pages/my_schedule_page.dart';
 import '../../irs/models/irs_models.dart';
@@ -336,7 +337,8 @@ class _PostLoginSetupPageState extends ConsumerState<PostLoginSetupPage>
       final bChecked = b.entries.any((e) => _selectedIrsCourses.containsKey(e.key));
       if (aChecked != bChecked) return aChecked ? -1 : 1;
       if (a.hasSchedule != b.hasSchedule) return a.hasSchedule ? -1 : 1;
-      return a.className.compareTo(b.className);
+      return formatDisplayCourseName(a.className)
+          .compareTo(formatDisplayCourseName(b.className));
     });
 
     if (_searchQuery.trim().isNotEmpty) {
@@ -355,7 +357,9 @@ class _PostLoginSetupPageState extends ConsumerState<PostLoginSetupPage>
     setState(() => _saving = true);
     await ref.read(classReminderProvider.notifier).markPostLoginSetupDone();
     if (!mounted) return;
-    context.go(RoutePaths.home);
+    if (GoRouterState.of(context).matchedLocation == RoutePaths.postLoginSetup) {
+      context.go(RoutePaths.home);
+    }
   }
 
   Future<void> _finishSetup() async {
@@ -380,7 +384,10 @@ class _PostLoginSetupPageState extends ConsumerState<PostLoginSetupPage>
 
       await ref.read(classReminderProvider.notifier).markPostLoginSetupDone();
       if (!mounted) return;
-      context.go(RoutePaths.home);
+      if (GoRouterState.of(context).matchedLocation ==
+          RoutePaths.postLoginSetup) {
+        context.go(RoutePaths.home);
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -1008,7 +1015,9 @@ class _PostLoginSetupPageState extends ConsumerState<PostLoginSetupPage>
                                       children: <Widget>[
                                         Expanded(
                                           child: Text(
-                                            group.className,
+                                            formatDisplayCourseName(
+                                              group.className,
+                                            ),
                                             style: theme.textTheme.titleSmall
                                                 ?.copyWith(
                                               fontWeight: FontWeight.w700,

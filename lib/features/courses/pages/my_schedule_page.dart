@@ -8,8 +8,9 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/app_back_button.dart';
 import 'package:flutter/services.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/models/course_models.dart';
 import '../../../core/api/models/common_models.dart';
@@ -18,9 +19,12 @@ import '../../../shared/widgets/m3_expressive.dart';
 import '../../../core/auth/review_demo_account.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../utils/schedule_widget_payload.dart';
 import '../widgets/week_schedule_grid.dart';
 export '../widgets/week_schedule_grid.dart';
 import '../../../core/providers.dart';
+import '../../../core/utils/course_name_formatter.dart';
+import '../../../core/utils/logger.dart';
 
 /// Intent for Ctrl+R (normal refresh)
 class _RefreshIntent extends Intent {
@@ -87,15 +91,17 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
     );
     _isFetching = false;
     if ((userId == null || userId.isEmpty) && !isOfflineBypass) {
-      debugPrint('[ScheduleNotifier] build() — 尚未登入，待登入後自動載入課表');
+      logger.d('[ScheduleNotifier] build() — 尚未登入，待登入後自動載入課表');
       return const ScheduleState(isLoading: false);
     }
-    debugPrint('[ScheduleNotifier] build() — 已登入 ($userId)，排程 _loadSchedule');
+    logger.d(
+      '[ScheduleNotifier] build() — 已登入 (${AppLogger.maskValue(userId)})，排程 _loadSchedule',
+    );
     scheduleMicrotask(() async {
       try {
         await _loadSchedule();
       } catch (e, st) {
-        debugPrint('[ScheduleNotifier] microtask error: $e\n$st');
+        logger.e('[ScheduleNotifier] microtask error', error: e, stackTrace: st);
       }
     });
     return const ScheduleState(isLoading: true);
@@ -118,11 +124,13 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
 
     try {
       final currentCredentials = ref.read(currentUserCredentialsProvider);
-      if (ReviewDemoAccount.isDemoUser(currentCredentials?['userId'])) {
+      final effectiveUserId =
+          currentCredentials?['userId'] ?? ref.read(currentUserIdProvider);
+      if (ReviewDemoAccount.isDemoUser(effectiveUserId)) {
         _processScheduleData(
           ReviewDemoAccount.demoScheduleData,
           ReviewDemoAccount.demoSemesters,
-          fallbackSemester: '115-1',
+          fallbackSemester: ReviewDemoAccount.currentSemesterId,
         );
         return;
       }
@@ -149,7 +157,7 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
             });
 
             if (data.courses.isNotEmpty && hasPeriods && hasValidYearSem) {
-              debugPrint(
+              logger.d(
                 '[ScheduleNotifier] 命中完整課表快取 (${data.courses.length} 門課)，直接顯示',
               );
               _processScheduleData(
@@ -159,10 +167,10 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
               );
               return;
             }
-            debugPrint('[ScheduleNotifier] 快取不完整，清除並重新下載');
+            logger.d('[ScheduleNotifier] 快取不完整，清除並重新下載');
             await cache.delete(CacheBoxes.courses, _cacheKey);
           } catch (e) {
-            debugPrint('[ScheduleNotifier] cache 解析失敗，清除: $e');
+            logger.w('[ScheduleNotifier] cache 解析失敗，清除', error: e);
             await cache.delete(CacheBoxes.courses, _cacheKey);
           }
         }
@@ -185,7 +193,7 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
         userId: userId,
         password: password,
       );
-      debugPrint('[ScheduleNotifier] 學期清單: ${semesters.length} 筆');
+      logger.d('[ScheduleNotifier] 學期清單: ${semesters.length} 筆');
 
       final response = await endpoints.courses.getSchedule(
         userId: userId,
@@ -226,15 +234,15 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
             },
             ttl: CacheTTL.courses,
           );
-          debugPrint('[ScheduleNotifier] 已寫入完整含節次課表快取');
+          logger.d('[ScheduleNotifier] 已寫入完整含節次課表快取');
         } catch (e) {
-          debugPrint('[ScheduleNotifier] 快取寫入失敗: $e');
+          logger.w('[ScheduleNotifier] 快取寫入失敗', error: e);
         }
       } else {
         throw Exception(response?.message ?? '取得課表失敗');
       }
     } catch (e) {
-      debugPrint('[ScheduleNotifier] 載入課表失敗: $e');
+      logger.w('[ScheduleNotifier] 載入課表失敗', error: e);
       state = state.copyWith(
         isLoading: false,
         isRefreshing: false,
@@ -275,7 +283,7 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
         await cache.delete(CacheBoxes.courses, catalogCacheKey);
         catalog = null;
       } else {
-        debugPrint('[ScheduleNotifier] wac 目錄從快取載入: ${catalog.length} 筆');
+        logger.d('[ScheduleNotifier] wac 目錄從快取載入: ${catalog.length} 筆');
       }
     }
 
@@ -286,7 +294,7 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
             .where((s) => s.isNotEmpty)
             .toSet()
             .toList();
-        debugPrint('[ScheduleNotifier] 正在透過公開 HTML 查詢 wac 課表時段: $year-$sem (${seqnos.length} 門)');
+        logger.d('[ScheduleNotifier] 正在透過公開 HTML 查詢 wac 課表時段: $year-$sem (${seqnos.length} 門)');
         catalog = await WacCourseCatalog.loadBySeqnos(
           year,
           sem,
@@ -306,7 +314,7 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
           );
         }
       } catch (e) {
-        debugPrint('[ScheduleNotifier] wac 目錄下載失敗: $e — 將以無節次模式顯示課表');
+        logger.w('[ScheduleNotifier] wac 目錄下載失敗（將以無節次模式顯示課表）', error: e);
         catalog = null;
       }
     }
@@ -396,34 +404,8 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
   ) async {
     if (kIsWeb || !Platform.isAndroid) return;
     try {
-      final colorMap = allocateCourseMacaronColors(courses);
       final lang = ref.read(localeProvider)?.languageCode ?? '';
-      // 僅同步具備實際排定上課時段的課程，避免無節次課程（如大學入門）套用預設週一 08:00-08:50
-      final scheduledCourses = courses.where((c) => c.hasScheduledTime);
-      final payload = scheduledCourses.map((c) {
-        final colorKey = normalizeCourseColorKey(c);
-        final colorIdx = colorMap[colorKey] ?? 0;
-        final pair = resolveCourseMacaronPair(c, colorMap);
-        return <String, dynamic>{
-          'id': c.id,
-          'name': c.name,
-          'englishName': c.englishco ?? '',
-          'classroom': c.classroom ?? '',
-          'teacher': c.localizedTeacher(const Locale('zh')) ?? '',
-          'englishTeacher': c.localizedTeacher(const Locale('en')) ?? '',
-          'weekday': c.weekday,
-          'startTime': c.startTime,
-          'endTime': c.endTime,
-          'periods': c.periods,
-          'colorIndex': colorIdx,
-          'lightBg': pair.lightBg.toARGB32(),
-          'lightFg': pair.lightFg.toARGB32(),
-          'lightBorder': pair.lightBorder.toARGB32(),
-          'darkBg': pair.darkBg.toARGB32(),
-          'darkFg': pair.darkFg.toARGB32(),
-          'darkBorder': pair.darkBorder.toARGB32(),
-        };
-      }).toList();
+      final payload = buildScheduleWidgetPayload(courses);
       await _widgetChannel.invokeMethod<bool>(
         'syncScheduleWidget',
         <String, dynamic>{
@@ -433,7 +415,7 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
         },
       );
     } catch (e) {
-      debugPrint('[ScheduleNotifier] 同步桌面小工具失敗: $e');
+      logger.w('[ScheduleNotifier] 同步桌面小工具失敗', error: e);
     }
   }
 
@@ -464,7 +446,9 @@ class ScheduleNotifier extends Notifier<ScheduleState> {
 
     late final Future<Map<String, dynamic>?> detailFuture;
     final credentials = ref.read(currentUserCredentialsProvider);
-    if (ReviewDemoAccount.isDemoUser(credentials?['userId'])) {
+    final effectiveUserId =
+        credentials?['userId'] ?? ref.read(currentUserIdProvider);
+    if (ReviewDemoAccount.isDemoUser(effectiveUserId)) {
       detailFuture = Future.value(ReviewDemoAccount.demoCourseDetail(course));
     } else if (seq.isNotEmpty) {
       if (credentials != null) {
@@ -759,7 +743,7 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
         );
       }
     } catch (e) {
-      debugPrint('[MySchedulePage] 匯出課表圖片失敗: $e');
+      logger.w('[MySchedulePage] 匯出課表圖片失敗', error: e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('${l10n.scheduleExportFailed}: $e')),
@@ -986,7 +970,7 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
         final exportLocale = Locale(isEn ? 'en' : 'zh');
         final nameTp = TextPainter(
           text: TextSpan(
-            text: c.localizedName(exportLocale),
+            text: formatDisplayCourseName(c.localizedName(exportLocale)),
             style: TextStyle(
               color: fg,
               fontSize: nameFontSize,
@@ -1148,18 +1132,19 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
           child: Actions(
             actions: <Type, Action<Intent>>{
               _RefreshIntent: CallbackAction<_RefreshIntent>(onInvoke: (_) {
-                debugPrint('[MySchedulePage] Ctrl+R triggered');
+                logger.d('[MySchedulePage] Ctrl+R triggered');
                 notifier.refresh();
                 return null;
               }),
               _ForceRefreshIntent: CallbackAction<_ForceRefreshIntent>(onInvoke: (_) {
-                debugPrint('[MySchedulePage] Ctrl+Shift+R triggered');
+                logger.d('[MySchedulePage] Ctrl+Shift+R triggered');
                 notifier.refresh(forceWacRefresh: true);
                 return null;
               }),
             },
             child: Scaffold(
               appBar: AppBar(
+                leading: const AppBackButton(),
                 title: Text(l10n.scheduleTitle),
                 bottom: state.isRefreshing && state.courses.isNotEmpty
                     ? const PreferredSize(
@@ -1348,7 +1333,7 @@ class _MySchedulePageState extends ConsumerState<MySchedulePage> {
                       return ListTile(
                         dense: true,
                         title: Text(
-                          c.localizedName(locale),
+                          formatDisplayCourseName(c.localizedName(locale)),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodyMedium?.copyWith(

@@ -2,15 +2,17 @@
 
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../core.dart';
+import '../../core/auth/review_demo_account.dart';
+import '../../core/config/app_environment.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/services/exam_suite_script_service.dart';
 
@@ -93,6 +95,60 @@ class InAppWebViewPage extends ConsumerStatefulWidget {
     );
   }
 
+  /// 解析目前網址對應的自動登入設定；示範帳號與 Web 模擬器一律回傳 null，避免送出假帳密到校方網站
+  @visibleForTesting
+  static WebAutoLoginConfig? resolveAutoLoginConfig({
+    required String rawUrl,
+    WebAutoLoginConfig? explicit,
+    Map<String, String>? credentials,
+    bool? isWebSimulatorOverride,
+  }) {
+    final isWebSim = isWebSimulatorOverride ?? AppEnvironment.isWebSimulator;
+    if (isWebSim) return null;
+
+    if (explicit != null) {
+      if (ReviewDemoAccount.isDemoUser(explicit.userId)) return null;
+      if (explicit.isValid && explicit.matchesUrl(rawUrl)) {
+        return explicit;
+      }
+    }
+
+    if (credentials == null) return null;
+    final userId = (credentials['userId'] ?? '').trim();
+    final password = credentials['password'] ?? '';
+    if (userId.isEmpty ||
+        password.isEmpty ||
+        ReviewDemoAccount.isDemoUser(userId)) {
+      return null;
+    }
+
+    final uri = Uri.tryParse(rawUrl);
+    if (uri == null || uri.scheme.toLowerCase() != 'https') return null;
+    final host = uri.host.toLowerCase();
+
+    if (host == 'wac.kmu.edu.tw') {
+      return WebAutoLoginConfig(
+        allowedHost: 'wac.kmu.edu.tw',
+        requiredPathPrefix: '',
+        userId: userId,
+        password: password,
+        strategy: WebAutoLoginStrategy.wac,
+      );
+    }
+
+    if (host == 'wm.kmu.edu.tw') {
+      return WebAutoLoginConfig(
+        allowedHost: 'wm.kmu.edu.tw',
+        requiredPathPrefix: '',
+        userId: userId,
+        password: password,
+        strategy: WebAutoLoginStrategy.elearning,
+      );
+    }
+
+    return null;
+  }
+
   @override
   ConsumerState<InAppWebViewPage> createState() => _InAppWebViewPageState();
 }
@@ -127,11 +183,35 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
   bool _allowPopOnBackTrap = false;
   int _backBounceCount = 0;
 
+  static const Set<String> _allowedExternalSchemes = <String>{
+    'mailto',
+    'tel',
+    'sms',
+  };
+
+  /// 與導覽攔截一致的 URL scheme 驗證與 HTTP -> HTTPS 升級
+  static Uri? _normalizeWebViewUri(String rawUrl) {
+    final uri = Uri.tryParse(rawUrl.trim());
+    if (uri == null) return null;
+    final scheme = uri.scheme.toLowerCase();
+    if (scheme == 'https' || scheme == 'about') {
+      return uri;
+    }
+    if (scheme == 'http') {
+      return uri.replace(scheme: 'https');
+    }
+    return null;
+  }
+
   @override
   void initState() {
     super.initState();
-    _currentUrl = widget.url;
-    _urlController = TextEditingController(text: widget.url);
+    final rawInitialUri = Uri.tryParse(widget.url.trim());
+    final initialScheme = rawInitialUri?.scheme.toLowerCase();
+    final safeInitialUri = _normalizeWebViewUri(widget.url);
+
+    _currentUrl = safeInitialUri?.toString() ?? 'about:blank';
+    _urlController = TextEditingController(text: _currentUrl);
     _urlFocusNode.addListener(_onUrlFocusChanged);
     _loadExamSuitePref();
 
@@ -165,7 +245,6 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
               _progress = 0.08;
             });
             _checkBackRedirectTrap(url);
-            _injectExamSuiteIfEnabled(url);
           },
           onPageFinished: (url) async {
             final canBack = await _controller.canGoBack();
@@ -202,8 +281,7 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
               return NavigationDecision.prevent;
             }
             // 僅允許安全外部通訊 Scheme，阻擋 file:/javascript:/intent: 等高風險 Scheme
-            const allowedExternalSchemes = <String>{'mailto', 'tel', 'sms'};
-            if (allowedExternalSchemes.contains(scheme)) {
+            if (_allowedExternalSchemes.contains(scheme)) {
               try {
                 await launchUrl(uri, mode: LaunchMode.externalApplication);
               } catch (_) {}
@@ -211,8 +289,25 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
             return NavigationDecision.prevent;
           },
         ),
-      )
-      ..loadRequest(Uri.parse(widget.url));
+      );
+
+    if (safeInitialUri != null) {
+      _controller.loadRequest(safeInitialUri);
+    } else if (rawInitialUri != null &&
+        initialScheme != null &&
+        _allowedExternalSchemes.contains(initialScheme)) {
+      _controller.loadRequest(Uri.parse('about:blank'));
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        try {
+          await launchUrl(rawInitialUri, mode: LaunchMode.externalApplication);
+        } catch (_) {}
+      });
+    } else {
+      logger.w(
+        '[InAppWebView] 已阻擋不安全的初始網址 scheme: ${initialScheme ?? 'invalid'}',
+      );
+      _controller.loadRequest(Uri.parse('about:blank'));
+    }
   }
 
   @override
@@ -286,42 +381,11 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
   }
 
   WebAutoLoginConfig? _resolveAutoLoginConfig(String rawUrl) {
-    final explicit = widget.autoLogin;
-    if (explicit != null && explicit.isValid && explicit.matchesUrl(rawUrl)) {
-      return explicit;
-    }
-
-    final creds = ref.read(currentUserCredentialsProvider);
-    if (creds == null) return null;
-    final userId = (creds['userId'] ?? '').trim();
-    final password = creds['password'] ?? '';
-    if (userId.isEmpty || password.isEmpty) return null;
-
-    final uri = Uri.tryParse(rawUrl);
-    if (uri == null || uri.scheme.toLowerCase() != 'https') return null;
-    final host = uri.host.toLowerCase();
-
-    if (host == 'wac.kmu.edu.tw') {
-      return WebAutoLoginConfig(
-        allowedHost: 'wac.kmu.edu.tw',
-        requiredPathPrefix: '',
-        userId: userId,
-        password: password,
-        strategy: WebAutoLoginStrategy.wac,
-      );
-    }
-
-    if (host == 'wm.kmu.edu.tw') {
-      return WebAutoLoginConfig(
-        allowedHost: 'wm.kmu.edu.tw',
-        requiredPathPrefix: '',
-        userId: userId,
-        password: password,
-        strategy: WebAutoLoginStrategy.elearning,
-      );
-    }
-
-    return null;
+    return InAppWebViewPage.resolveAutoLoginConfig(
+      rawUrl: rawUrl,
+      explicit: widget.autoLogin,
+      credentials: ref.read(currentUserCredentialsProvider),
+    );
   }
 
   Future<void> _tryAutoLoginIfMatched(String url) async {

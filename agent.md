@@ -10,14 +10,14 @@
 - **GitHub 儲存庫**：`https://github.com/potatosserver/Ikmu_Flutter`
 - **Firebase 專案**：`ikmu-plus`（Android App ID: `1:617795716078:android:1b1073364d04ebf99384ff`）
 - **目標平台**：**專攻 Android（含 GMS）**，不再維護 iOS、Web 與桌面版。
-- **已移除且不再維護的功能**：場地查詢（`classroom`）、成績檢視（`my_scores_page`）、交通資訊（`traffic_page`），切勿重新引入相關頁面、API 或文案。
+- **已移除且不再維護的功能**：場地查詢（`classroom`）、舊版 API 成績頁（`my_scores_page`）、交通資訊（`traffic_page`），切勿重新引入相關頁面、API 或文案。現行成績查詢頁為 WAC 原生實作 [wac_grades_page.dart](lib/features/courses/pages/wac_grades_page.dart)（`/grades`），須持續維護。
 - **溝通語言**：一律使用**繁體中文（zh-TW）**回覆。
 
 ---
 
 ## 2. 本機環境與編譯規範
 
-- **Flutter SDK 路徑**：`/home/user/development/flutter/bin/flutter`
+- **Flutter SDK 路徑**：`/home/user/flutter/flutter/bin/flutter`
 - **本機編譯前必先拉取遠端最新進度（防止版本號落後）**：
   `release-workflow.yml` 每次發佈都會在遠端自動升版 `pubspec.yaml`，因此本機編譯測試 APK／AAB 前務必先執行：
   ```bash
@@ -25,15 +25,15 @@
   ```
 - **修改程式碼後必做靜態分析**：
   ```bash
-  /home/user/development/flutter/bin/flutter analyze --no-fatal-infos
+  /home/user/flutter/flutter/bin/flutter analyze --no-fatal-infos
   ```
 - **修改多語系（`.arb`）後必做**：
   ```bash
-  /home/user/development/flutter/bin/flutter gen-l10n
+  /home/user/flutter/flutter/bin/flutter gen-l10n
   ```
 - **本機測試 APK 編譯（一律只編 `arm64-v8a`）**：
   ```bash
-  /home/user/development/flutter/bin/flutter build apk --release \
+  /home/user/flutter/flutter/bin/flutter build apk --release \
     --target-platform android-arm64 \
     --obfuscate --split-debug-info=build/app/outputs/symbols \
     --dart-define=UPDATE_CHANNEL=github
@@ -44,7 +44,7 @@
   ```
 - **本機編譯 Google Play AAB（僅在需要本機驗證時使用）**：
   ```bash
-  /home/user/development/flutter/bin/flutter build appbundle --release \
+  /home/user/flutter/flutter/bin/flutter build appbundle --release \
     --obfuscate --split-debug-info=build/app/outputs/symbols \
     --dart-define=UPDATE_CHANNEL=google_play
   ```
@@ -99,7 +99,8 @@
 ## 5. 關鍵架構與防踩雷守則
 
 ### UI 與設計
-- 遵循 **Material 3 Expressive Tonal** 風格（[app_theme.dart](lib/core/theme/app_theme.dart)）：無框 `20px` 圓角 Tonal 卡片、零陰影扁平化 AppBar、`secondaryContainer` 導覽列膠囊指示器。
+- 遵循 **Material 3 Expressive Tonal** 風格（[app_theme.dart](lib/core/theme/app_theme.dart)）：無框 `20px` 圓角 Tonal 卡片、零陰影扁平化 AppBar。
+- **導覽架構**：已移除底部導覽列；由首頁快速入口透過 GoRouter `push` 進入各功能頁，各子頁統一使用 [app_back_button.dart](lib/shared/widgets/app_back_button.dart)（`AppBackButton`，可 `pop` 時返回上一頁，冷啟動或深層連結無法 `pop` 時自動導回首頁），[app_scaffold.dart](lib/shared/widgets/app_scaffold.dart) 僅負責啟動自動更新檢查。
 
 ### Firebase 與隱私安全
 - 登入高醫 `/verify` API 時 `fcmToken` 一律傳 `null`（`ikmu-plus` 產生的 FCM token 僅寫入自己的 Firestore `device_stats`，絕不傳給學校伺服器）。

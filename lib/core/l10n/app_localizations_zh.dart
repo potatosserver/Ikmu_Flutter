@@ -1998,4 +1998,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mailUndo => '復原';
+
+  @override
+  String get mailPinShortcutTitle => '建立桌面圖示';
+
+  @override
+  String get mailPinShortcutRequested => '已送出「高醫信箱」桌面圖示請求，請在桌面確認';
+
+  @override
+  String get mailPinShortcutUnsupported => '此桌面不支援建立圖示';
+
+  @override
+  String get loginSlowOfflineHint => '學校伺服器回應較慢，可先以離線模式進入，背景將繼續嘗試登入。';
 }

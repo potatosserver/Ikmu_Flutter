@@ -10,14 +10,16 @@ import 'dart:convert';
 import 'dart:io' show Platform;
 import 'dart:ui' show Locale, PlatformDispatcher;
 
-import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api/models/course_models.dart';
 import '../auth/auth_controller.dart';
+import '../config/app_environment.dart';
 import '../providers.dart';
+import '../utils/logger.dart';
 import '../../features/courses/pages/my_schedule_page.dart';
 import 'notification_service.dart';
 
@@ -120,9 +122,11 @@ class ClassReminderNotifier extends Notifier<ClassReminderState> {
           prefs.getBool(_prefPreClassCountdown) ?? true;
       final enableTenMinAlert = prefs.getBool(_prefTenMinAlert) ?? true;
       final showInClassStatus = prefs.getBool(_prefInClassStatus) ?? true;
-      final hasSeenWelcome = prefs.getBool(_prefHasSeenWelcome) ?? false;
+      final defaultSkippedOnboarding = AppEnvironment.isWebSimulator;
+      final hasSeenWelcome =
+          prefs.getBool(_prefHasSeenWelcome) ?? defaultSkippedOnboarding;
       final postLoginSetupDone =
-          prefs.getBool(_prefPostLoginSetupDone) ?? false;
+          prefs.getBool(_prefPostLoginSetupDone) ?? defaultSkippedOnboarding;
 
       state = ClassReminderState(
         showPreClassCountdown: showPreClassCountdown,
@@ -138,7 +142,7 @@ class ClassReminderNotifier extends Notifier<ClassReminderState> {
         await _syncToPlatform(courses);
       }
     } catch (e) {
-      debugPrint('[ClassReminder] 讀取設定失敗: $e');
+      logger.w('[ClassReminder] 讀取設定失敗', error: e);
       state = state.copyWith(loaded: true);
     }
   }
@@ -161,7 +165,7 @@ class ClassReminderNotifier extends Notifier<ClassReminderState> {
       await prefs.setBool(_prefTenMinAlert, next.enableTenMinAlert);
       await prefs.setBool(_prefInClassStatus, next.showInClassStatus);
     } catch (e) {
-      debugPrint('[ClassReminder] 儲存設定失敗: $e');
+      logger.w('[ClassReminder] 儲存設定失敗', error: e);
     }
 
     final courses = ref.read(scheduleProvider).courses;
@@ -175,7 +179,7 @@ class ClassReminderNotifier extends Notifier<ClassReminderState> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_prefHasSeenWelcome, true);
     } catch (e) {
-      debugPrint('[ClassReminder] 儲存歡迎頁已讀旗標失敗: $e');
+      logger.w('[ClassReminder] 儲存歡迎頁已讀旗標失敗', error: e);
     }
   }
 
@@ -186,7 +190,7 @@ class ClassReminderNotifier extends Notifier<ClassReminderState> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_prefPostLoginSetupDone, true);
     } catch (e) {
-      debugPrint('[ClassReminder] 儲存初次設定完成旗標失敗: $e');
+      logger.w('[ClassReminder] 儲存初次設定完成旗標失敗', error: e);
     }
   }
 
@@ -238,7 +242,7 @@ class ClassReminderNotifier extends Notifier<ClassReminderState> {
           },
         );
       } catch (e) {
-        debugPrint('[ClassReminder] 同步 Android 原生上課提醒失敗: $e');
+        logger.w('[ClassReminder] 同步 Android 原生上課提醒失敗', error: e);
       }
       return;
     }

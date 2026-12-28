@@ -49,8 +49,7 @@ Future<void> showDigitalStudentIdDialog(
     if (!kIsWeb) {
       try {
         await _screenBrightnessChannel.invokeMethod<void>(
-          'setScreenBrightness',
-          <String, dynamic>{'brightness': -1.0},
+          'resetScreenBrightness',
         );
       } catch (_) {}
     }
@@ -93,10 +92,11 @@ class _GateQrDialogState extends State<_GateQrDialog> with SingleTickerProviderS
   void initState() {
     super.initState();
     _ringController = AnimationController(vsync: this, duration: const Duration(seconds: 30));
+    final trimmedGrade = widget.grade.trim();
     _resolvedDeptGrade = [
       if (widget.deptName.trim().isNotEmpty) widget.deptName.trim(),
-      if (widget.grade.trim().isNotEmpty)
-        AppLocalizations.of(context).l10nAuto_2590ff82(widget.grade.trim()),
+      if (trimmedGrade.isNotEmpty)
+        widget.isEn ? 'Year $trimmedGrade' : '$trimmedGrade 年級',
     ].join(' · ');
     unawaited(_loadCachedDeptGrade());
     unawaited(_fetchQr());

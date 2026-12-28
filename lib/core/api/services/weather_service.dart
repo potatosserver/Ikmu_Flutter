@@ -5,6 +5,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
+import '../../auth/review_demo_account.dart';
 import '../../config/app_environment.dart';
 import '../../constants/location_constants.dart';
 
@@ -231,18 +232,10 @@ class WeatherService {
   final Dio _dio;
 
   /// 取得當前天氣
-  Future<WeatherData> fetchCurrentWeather() async {
-    if (AppEnvironment.isWebSimulator) {
-      final hour = DateTime.now().hour;
-      return WeatherData(
-        temperature: 26.5,
-        apparentTemperature: 28.0,
-        relativeHumidity: 68,
-        windSpeed: 10.5,
-        weatherCode: 1,
-        isDay: hour >= 6 && hour < 18,
-        timezone: 'Asia/Taipei',
-      );
+  Future<WeatherData> fetchCurrentWeather({String? userId}) async {
+    if (AppEnvironment.isWebSimulator ||
+        ReviewDemoAccount.isDemoUser(userId)) {
+      return ReviewDemoAccount.demoWeatherData();
     }
 
     final params = {

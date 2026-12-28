@@ -3,11 +3,12 @@
 // 包含事件詳細資訊頁面
 
 import 'package:flutter/material.dart' hide DateUtils;
+import '../../../shared/widgets/app_back_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../shared/widgets/m3_expressive.dart';
 import '../../../shared/widgets/offline_locked_view.dart';
 import 'package:flutter/gestures.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
@@ -555,19 +556,44 @@ class CalendarPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(calendarProvider);
-    final notifier = ref.read(calendarProvider.notifier);
-
     final l10n = AppLocalizations.of(context);
     if (ref.watch(isOfflineBypassProvider)) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.navCalendar)),
+        appBar: AppBar(leading: const AppBackButton(), title: Text(l10n.navCalendar)),
         body: OfflineLockedView(featureName: l10n.navCalendar),
       );
     }
+
+    final (
+      view,
+      currentMonth,
+      selectedDate,
+      eventsByMonth,
+      showInitialLoading,
+      error,
+    ) = ref.watch(
+      calendarProvider.select(
+        (s) => (
+          s.view,
+          s.currentMonth,
+          s.selectedDate,
+          s.eventsByMonth,
+          s.isLoading && s.eventsByMonth.isEmpty,
+          s.error,
+        ),
+      ),
+    );
+    final notifier = ref.read(calendarProvider.notifier);
+
     return Scaffold(
       appBar: AppBar(
-        title: _buildTitle(context, state),
+        leading: const AppBackButton(),
+        title: _buildTitle(
+          context,
+          view: view,
+          currentMonth: currentMonth,
+          selectedDate: selectedDate,
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.today),
@@ -600,18 +626,25 @@ class CalendarPage extends ConsumerWidget {
                   icon: Icons.calendar_view_day,
                 ),
               ],
-              selectedValue: state.view,
+              selectedValue: view,
               onSelected: notifier.setView,
             ),
           ),
           Expanded(
             child: RefreshIndicator(
               onRefresh: notifier.refresh,
-              child: state.isLoading && state.eventsByMonth.isEmpty
+              child: showInitialLoading
                   ? const Center(child: CircularProgressIndicator())
-                  : state.error != null
-                      ? _buildError(context, state.error!, notifier)
-                      : _buildCalendarView(context, state, notifier),
+                  : error != null
+                      ? _buildError(context, error, notifier)
+                      : _buildCalendarView(
+                          context,
+                          view: view,
+                          currentMonth: currentMonth,
+                          selectedDate: selectedDate,
+                          eventsByMonth: eventsByMonth,
+                          notifier: notifier,
+                        ),
             ),
           ),
         ],
@@ -627,12 +660,17 @@ class CalendarPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildTitle(BuildContext context, CalendarState state) {
+  Widget _buildTitle(
+    BuildContext context, {
+    required CalendarView view,
+    required DateTime? currentMonth,
+    required DateTime? selectedDate,
+  }) {
     final isEn = Localizations.localeOf(context).languageCode == 'en';
     final localeStr = isEn ? 'en_US' : 'zh_TW';
-    final targetDate = state.view == CalendarView.month
-        ? (state.currentMonth ?? DateTime.now())
-        : (state.selectedDate ?? state.currentMonth ?? DateTime.now());
+    final targetDate = view == CalendarView.month
+        ? (currentMonth ?? DateTime.now())
+        : (selectedDate ?? currentMonth ?? DateTime.now());
     final fmt = isEn ? 'MMM yyyy' : 'yyyy 年 M 月';
     return Text(DateFormat(fmt, localeStr).format(targetDate));
   }
@@ -678,13 +716,19 @@ class CalendarPage extends ConsumerWidget {
   }
 
   Widget _buildCalendarView(
-      BuildContext context, CalendarState state, CalendarNotifier notifier) {
-    switch (state.view) {
+    BuildContext context, {
+    required CalendarView view,
+    required DateTime? currentMonth,
+    required DateTime? selectedDate,
+    required Map<String, List<CalendarEvent>> eventsByMonth,
+    required CalendarNotifier notifier,
+  }) {
+    switch (view) {
       case CalendarView.month:
         return _MonthView(
-          currentMonth: state.currentMonth ?? DateTime.now(),
-          selectedDate: state.selectedDate,
-          eventsByMonth: state.eventsByMonth,
+          currentMonth: currentMonth ?? DateTime.now(),
+          selectedDate: selectedDate,
+          eventsByMonth: eventsByMonth,
           onDateSelected: notifier.selectDate,
           onMonthChanged: notifier.changeMonth,
           onEventTap: (event) {
@@ -698,8 +742,8 @@ class CalendarPage extends ConsumerWidget {
         );
       case CalendarView.week:
         return _WeekView(
-          selectedDate: state.selectedDate ?? DateTime.now(),
-          eventsByMonth: state.eventsByMonth,
+          selectedDate: selectedDate ?? DateTime.now(),
+          eventsByMonth: eventsByMonth,
           onDateSelected: notifier.selectDate,
           onWeekChanged: notifier.changeWeek,
           onEventTap: (event) {
@@ -713,8 +757,8 @@ class CalendarPage extends ConsumerWidget {
         );
       case CalendarView.day:
         return _DayView(
-          selectedDate: state.selectedDate ?? DateTime.now(),
-          eventsByMonth: state.eventsByMonth,
+          selectedDate: selectedDate ?? DateTime.now(),
+          eventsByMonth: eventsByMonth,
           onDayChanged: notifier.changeDay,
           onEventTap: (event) {
             Navigator.push(

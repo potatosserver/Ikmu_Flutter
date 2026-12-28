@@ -6,8 +6,6 @@ extension _IrsListExtrasUi on _IrsListPageState {
   Widget _buildPaperFillSection(ThemeData theme) {
     final l10n = AppLocalizations.of(context);
     final cs = theme.colorScheme;
-    final canSubmit =
-        (_canSubmitPaperFill || _ctPeriodCount > 0) && !_isSubmitting;
 
     return Card(
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -37,46 +35,10 @@ extension _IrsListExtrasUi on _IrsListPageState {
                       ),
                     ),
                   ),
-                  if (_ctPeriodCount > 0) ...[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _ctPeriodCount <= 30
-                            ? cs.errorContainer
-                            : cs.primaryContainer,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Icon(
-                            Icons.timer_outlined,
-                            size: 14,
-                            color: _ctPeriodCount <= 30
-                                ? cs.onErrorContainer
-                                : cs.onPrimaryContainer,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            _formatCountdown(_ctPeriodCount),
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: _ctPeriodCount <= 30
-                                  ? cs.onErrorContainer
-                                  : cs.onPrimaryContainer,
-                              fontWeight: FontWeight.w700,
-                              fontFeatures: const <FontFeature>[
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                  ],
+                  IrsPaperFillCountdownChip(
+                    ctPeriodNotifier: _ctPeriodCountNotifier,
+                    formatCountdown: _formatCountdown,
+                  ),
                   Icon(
                     _isMultiQuestionExpanded
                         ? Icons.expand_less_rounded
@@ -155,25 +117,33 @@ extension _IrsListExtrasUi on _IrsListPageState {
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: canSubmit ? _submitPaperFillData : null,
-              icon: _isSubmitting
-                  ? SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: cs.onPrimary,
-                      ),
-                    )
-                  : const Icon(Icons.send_rounded),
-              label: Text(
-                _isSubmitting
-                    ? l10n.irsAskSending
-                    : (_ctPeriodCount > 0
-                        ? l10n.irsPaperFillSubmitAuto
-                        : l10n.irsPaperFillSubmit),
-              ),
+            child: ValueListenableBuilder<int>(
+              valueListenable: _ctPeriodCountNotifier,
+              builder: (context, ctPeriodCount, _) {
+                final canSubmit =
+                    (_canSubmitPaperFill || ctPeriodCount > 0) &&
+                        !_isSubmitting;
+                return FilledButton.icon(
+                  onPressed: canSubmit ? _submitPaperFillData : null,
+                  icon: _isSubmitting
+                      ? SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: cs.onPrimary,
+                          ),
+                        )
+                      : const Icon(Icons.send_rounded),
+                  label: Text(
+                    _isSubmitting
+                        ? l10n.irsAskSending
+                        : (ctPeriodCount > 0
+                            ? l10n.irsPaperFillSubmitAuto
+                            : l10n.irsPaperFillSubmit),
+                  ),
+                );
+              },
             ),
           ),
           ],

@@ -1,7 +1,7 @@
 // 語言選擇頁（搬移自 YouBike-Flutter 的 LanguageSelectionScreen 風格）
 
 import 'package:flutter/material.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core.dart';
 import '../../../core/l10n/app_localizations.dart';

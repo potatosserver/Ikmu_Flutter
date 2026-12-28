@@ -110,6 +110,12 @@ ios/Runner/GoogleService-Info.plist
 # Coverage
 coverage/
 
+# Graphify, CodeGraph & local scripts
+graphify-out/
+.graphifyignore
+.codegraph/
+scripts/
+
 # Symbols
 app.*.symbols
 

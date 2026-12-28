@@ -2,10 +2,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core.dart';
+import '../../../core/auth/review_demo_account.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../shared/widgets/m3_expressive.dart';
 import '../../../shared/widgets/setting_group_card.dart';
@@ -34,11 +35,22 @@ class AccountCenterPage extends ConsumerWidget {
 
     final authState = ref.watch(authControllerProvider);
     final profile = authState.userProfile;
-    final userId = (authState.userId ?? '').trim();
+    final userId = ReviewDemoAccount.displayStudentId(
+      authState.userId,
+      profile,
+    );
     final userName = (profile?.userName.isNotEmpty == true)
         ? profile!.userName
         : (userId.isNotEmpty ? userId : (AppLocalizations.of(context).l10nAuto_4e66ec8e));
-    final email = userId.isNotEmpty ? '$userId@gap.kmu.edu.tw' : '-';
+    final schoolEmail = (profile?.email?.trim().isNotEmpty == true)
+        ? profile!.email!.trim()
+        : (userId.isNotEmpty
+            ? '${userId.toLowerCase().startsWith('u') ? userId : 'u$userId'}@kmu.edu.tw'
+            : '-');
+    final gapEmail = userId.isNotEmpty
+        ? '${userId.toLowerCase().startsWith('u') ? userId : 'u$userId'}@gap.kmu.edu.tw'
+        : '-';
+    final email = schoolEmail;
     final cardColor = isDark ? cs.surfaceContainer : cs.surfaceContainerLowest;
 
     return Scaffold(
@@ -172,24 +184,17 @@ class AccountCenterPage extends ConsumerWidget {
               ListTile(
                 leading: Icon(Icons.mail_outline_rounded, color: cs.onSurfaceVariant),
                 title: Text(AppLocalizations.of(context).l10nAuto_d0b3084f),
-                subtitle: Text(
-                  userId.isNotEmpty
-                      ? '${userId.toLowerCase().startsWith('u') ? userId : 'u$userId'}@kmu.edu.tw'
-                      : email,
-                ),
+                subtitle: Text(schoolEmail),
                 trailing: Icon(
                   Icons.content_copy_rounded,
                   size: 18,
                   color: cs.onSurfaceVariant,
                 ),
                 onTap: () {
-                  final target = userId.isNotEmpty
-                      ? '${userId.toLowerCase().startsWith('u') ? userId : 'u$userId'}@kmu.edu.tw'
-                      : email;
-                  Clipboard.setData(ClipboardData(text: target));
+                  Clipboard.setData(ClipboardData(text: schoolEmail));
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(AppLocalizations.of(context).l10nAuto_ec94de8e(target)),
+                      content: Text(AppLocalizations.of(context).l10nAuto_ec94de8e(schoolEmail)),
                       duration: const Duration(seconds: 2),
                     ),
                   );
@@ -199,21 +204,17 @@ class AccountCenterPage extends ConsumerWidget {
                 ListTile(
                   leading: Icon(Icons.alternate_email_rounded, color: cs.onSurfaceVariant),
                   title: Text(AppLocalizations.of(context).l10nAuto_edcee96a),
-                  subtitle: Text(
-                    '${userId.toLowerCase().startsWith('u') ? userId : 'u$userId'}@gap.kmu.edu.tw',
-                  ),
+                  subtitle: Text(gapEmail),
                   trailing: Icon(
                     Icons.content_copy_rounded,
                     size: 18,
                     color: cs.onSurfaceVariant,
                   ),
                   onTap: () {
-                    final target =
-                        '${userId.toLowerCase().startsWith('u') ? userId : 'u$userId'}@gap.kmu.edu.tw';
-                    Clipboard.setData(ClipboardData(text: target));
+                    Clipboard.setData(ClipboardData(text: gapEmail));
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(AppLocalizations.of(context).l10nAuto_ec94de8e(target)),
+                        content: Text(AppLocalizations.of(context).l10nAuto_ec94de8e(gapEmail)),
                         duration: const Duration(seconds: 2),
                       ),
                     );

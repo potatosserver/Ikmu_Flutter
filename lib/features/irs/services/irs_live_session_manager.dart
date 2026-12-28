@@ -1,15 +1,17 @@
 // IRS 持續連線工作階段管理器（跨分頁保持 MQTT 連線）
 // - 切換分頁時不斷開連線，直到關閉 App、登出、手動斷開或下課後 5 分鐘自動斷開
-// - 只要處於連線狀態，收到新題目時即使該課程未加入背景監控清單，也立即發送本地推播通知
+// - 手動連線會同步至 Android 原生前景服務，由原生統一負責新題目推播與去重
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/api/services/irs_mqtt_service.dart';
 import '../../../core/services/notification_service.dart';
+import '../../../core/utils/course_name_formatter.dart';
+import '../../../core/utils/logger.dart';
 import '../models/irs_models.dart';
 
 class IrsLiveSessionManager {
@@ -46,7 +48,6 @@ class IrsLiveSessionManager {
   int totalPeriod = 0;
   bool hasAnswered = false;
 
-  String? _lastNotifiedQuid;
   bool _isManualDisconnect = false;
 
   static const MethodChannel _irsMonitorChannel =
@@ -65,6 +66,9 @@ class IrsLiveSessionManager {
           'courseName': courseName,
           'classId': selectedClassId ?? '',
           'teacherNo': selectedTeacherNo ?? '',
+          'teacherName': selectedTeacherName,
+          'seqno': currentSeqno ?? '',
+          'userId': ansUserId,
           'disconnectAtMillis': scheduledDisconnectAt?.millisecondsSinceEpoch ?? 0,
         },
       );
@@ -179,11 +183,11 @@ class IrsLiveSessionManager {
 
     scheduledDisconnectAt = disconnectAt;
     final delay = disconnectAt.difference(now);
-    debugPrint(
+    logger.d(
       '[IRS_LIVE] 已排程於下課後 5 分鐘 (${disconnectAt.hour.toString().padLeft(2, '0')}:${disconnectAt.minute.toString().padLeft(2, '0')}) 自動斷開連線',
     );
     _autoDisconnectTimer = Timer(delay, () {
-      debugPrint('[IRS_LIVE] 已達下課後 5 分鐘，自動斷開 IRS 連線');
+      logger.d('[IRS_LIVE] 已達下課後 5 分鐘，自動斷開 IRS 連線');
       unawaited(disconnectAndClear());
     });
   }
@@ -196,6 +200,7 @@ class IrsLiveSessionManager {
     scheduledDisconnectAt = null;
     await _mqttService?.unsubscribe();
     isSubscribed = false;
+    unawaited(_syncManualIrsSessionToNative(active: false));
   }
 
   /// 完整斷開連線並清空工作階段（登出、下課後 5 分鐘自動斷線、手動斷線時呼叫）
@@ -222,7 +227,6 @@ class IrsLiveSessionManager {
     questionDeadline = null;
     totalPeriod = 0;
     hasAnswered = false;
-    _lastNotifiedQuid = null;
 
     _uiOnConnectionChanged?.call(false);
   }
@@ -260,29 +264,6 @@ class IrsLiveSessionManager {
     return left > 0 ? left : 0;
   }
 
-  /// 針對收到的新題目發送本地通知（不限是否在背景監控清單內，同題目去重）
-  Future<void> notifyQuestionIfNew(IrsRealtimeQuestion question) async {
-    final quid = question.id.trim();
-    if (quid.isEmpty || quid == _lastNotifiedQuid) return;
-    final classId = selectedClassId ?? '';
-    final teacherNo = selectedTeacherNo ?? '';
-    if (classId.isEmpty || teacherNo.isEmpty) return;
-
-    _lastNotifiedQuid = quid;
-    final preview = question.content.trim();
-    await NotificationService.instance.showIrsQuestionNotification(
-      target: IrsNotificationTarget(
-        classId: classId,
-        teacherNo: teacherNo,
-        className: selectedClassName,
-        teacherName: selectedTeacherName,
-        seqno: currentSeqno,
-        quid: quid,
-      ),
-      questionPreview: preview,
-    );
-  }
-
   void _handleConnectionChanged(bool connected) {
     final wasConnected = isConnected;
     isConnected = connected;
@@ -307,9 +288,10 @@ class IrsLiveSessionManager {
       isSubscribed = false;
       unawaited(_syncManualIrsSessionToNative(active: false));
       if (wasConnected && !_isManualDisconnect) {
-        final courseLabel = selectedClassName.isNotEmpty
+        final rawCourse = selectedClassName.isNotEmpty
             ? selectedClassName
             : (selectedClassId ?? 'IRS');
+        final courseLabel = formatDisplayCourseName(rawCourse);
         unawaited(
           NotificationService.instance.showIrsConnectionAlertNotification(
             title: 'IRS 連線中斷警告',
@@ -323,9 +305,10 @@ class IrsLiveSessionManager {
 
   void _handleError(String error) {
     if (!_isManualDisconnect && error.trim().isNotEmpty) {
-      final courseLabel = selectedClassName.isNotEmpty
+      final rawCourse = selectedClassName.isNotEmpty
           ? selectedClassName
           : (selectedClassId ?? 'IRS');
+      final courseLabel = formatDisplayCourseName(rawCourse);
       unawaited(
         NotificationService.instance.showIrsConnectionAlertNotification(
           title: 'IRS 連線異常警告',
@@ -337,7 +320,7 @@ class IrsLiveSessionManager {
   }
 
   void _handleMqttMessage(IrsMqttMessage message) {
-    // 收到新題目時：無論目前是否停留在 IRS 分頁、也無論課程是否在監控清單中，皆檢查並推播通知
+    // 收到新題目時同步記錄至工作階段（切換分頁後返回仍可接續顯示與倒數；系統通知統一由原生負責）
     if ((message.msgType == IrsMqttMsgType.quickQuiz ||
             message.msgType == IrsMqttMsgType.examPaper) &&
         message.question != null) {
@@ -403,9 +386,6 @@ class IrsLiveSessionManager {
       totalSeconds: question.period > 0 ? question.period : periodSeconds,
       answered: false,
     );
-
-    // 6. 發送新題目本地通知（即使不在背景監控清單內也跳通知）
-    await notifyQuestionIfNew(question);
   }
 
   DateTime? _parseServerDateTime(String? raw) {

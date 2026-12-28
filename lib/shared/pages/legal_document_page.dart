@@ -1,6 +1,7 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../../core/config/app_environment.dart';
 import '../../core/l10n/app_localizations.dart';
-import 'package:http/http.dart' as http;
 
 enum LegalDocumentType {
   privacyPolicy,
@@ -22,6 +23,15 @@ class LegalDocumentPage extends StatefulWidget {
 class _LegalDocumentPageState extends State<LegalDocumentPage> {
   static const String _rawBase =
       'https://raw.githubusercontent.com/potatosserver/Ikmu_Flutter/main';
+
+  late final Dio _dio = Dio(
+    BaseOptions(
+      connectTimeout: const Duration(seconds: 12),
+      receiveTimeout: const Duration(seconds: 12),
+      responseType: ResponseType.plain,
+      validateStatus: (_) => true,
+    ),
+  );
 
   late bool _isEn;
   bool _initialized = false;
@@ -57,6 +67,45 @@ class _LegalDocumentPageState extends State<LegalDocumentPage> {
     }
   }
 
+  String _offlineFallbackMarkdown() {
+    if (widget.type == LegalDocumentType.privacyPolicy) {
+      return _isEn
+          ? '''
+# Privacy Policy (Offline Preview)
+
+Ikmu Plus connects directly to KMU campus systems when signed in with a real student or staff account.
+
+- **Web Simulator / Demo Mode**: Runs completely offline with local sample data and does not send credentials or requests to KMU servers.
+- **Local Storage**: Preferences and cached schedules remain on your device and can be cleared in Settings at any time.
+'''
+          : '''
+# 隱私權政策（離線預覽）
+
+Ikmu Plus 於正式登入時直接與高雄醫學大學校園系統連線，不經第三方伺服器轉存您的帳號密碼。
+
+- **Web 模擬器／展示模式**：全程使用本機示範資料運作，不會向校方伺服器送出憑證或任何真實 API 請求。
+- **本機資料**：介面偏好與快取資料僅保存於您的裝置，您可隨時於「設定 → 帳號管理中心」清除快取或全部資料。
+''';
+    }
+    return _isEn
+        ? '''
+# Terms of Service (Offline Preview)
+
+Ikmu Plus is an unofficial KMU campus companion app designed to improve mobile usability for students and faculty.
+
+- **Web Simulator / Demo Mode**: Provided solely for feature preview and store review using synthetic sample records.
+- **Official Records**: Always refer to KMU official portals (WAC / MyKMU) as the authoritative source for academic records.
+'''
+        : '''
+# 服務條款（離線預覽）
+
+Ikmu Plus 為高醫校園非官方輔助工具，旨在提供更順手的行動課表、成績、信箱與 IRS 互動體驗。
+
+- **Web 模擬器／展示模式**：僅供功能展示與商店審查體驗，所有課表、成績、信件與公告均為本機示範資料。
+- **正式資料依據**：所有選課、成績與公告內容仍以高雄醫學大學官方系統（WAC / MyKMU）為準。
+''';
+  }
+
   Future<void> _fetchDocument({bool showLoading = true}) async {
     if (showLoading && _content == null) {
       setState(() {
@@ -66,18 +115,26 @@ class _LegalDocumentPageState extends State<LegalDocumentPage> {
     } else if (_error != null) {
       setState(() => _error = null);
     }
+    if (AppEnvironment.isWebSimulator) {
+      setState(() {
+        _content = _offlineFallbackMarkdown();
+        _loading = false;
+        _error = null;
+      });
+      return;
+    }
     try {
-      final uri = Uri.parse('$_rawBase/$_fileName');
-      final res = await http.get(uri).timeout(const Duration(seconds: 12));
+      final res = await _dio.get<String>('$_rawBase/$_fileName');
       if (!mounted) return;
-      if (res.statusCode == 200 && res.body.trim().isNotEmpty) {
+      final body = res.data ?? '';
+      if (res.statusCode == 200 && body.trim().isNotEmpty) {
         setState(() {
-          _content = res.body;
+          _content = body;
           _loading = false;
         });
       } else {
         setState(() {
-          _error = 'HTTP ${res.statusCode}';
+          _error = 'HTTP ${res.statusCode ?? 'unknown'}';
           _loading = false;
         });
       }

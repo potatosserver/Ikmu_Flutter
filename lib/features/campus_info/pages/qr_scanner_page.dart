@@ -3,31 +3,36 @@
 import 'dart:async';
 
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/material.dart';
 import '../../../core/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../core/auth/review_demo_account.dart';
+import '../../../core/config/app_environment.dart';
 import '../../../core/providers.dart';
 import '../../../shared/pages/in_app_webview_page.dart';
+import '../../../shared/widgets/app_back_button.dart';
 
 class QrScannerPage extends ConsumerStatefulWidget {
-  const QrScannerPage({super.key});
+  const QrScannerPage({
+    super.key,
+    @visibleForTesting this.controller,
+    @visibleForTesting this.showCameraPreview = true,
+  });
+
+  final MobileScannerController? controller;
+  final bool showCameraPreview;
 
   @override
   ConsumerState<QrScannerPage> createState() => _QrScannerPageState();
 }
 
 class _QrScannerPageState extends ConsumerState<QrScannerPage> {
-  final MobileScannerController _scannerController = MobileScannerController(
-    detectionSpeed: DetectionSpeed.unrestricted,
-    facing: CameraFacing.back,
-    formats: const [BarcodeFormat.qrCode],
-    cameraResolution: const Size(1920, 1080),
-    autoZoom: true,
-  );
+  late final MobileScannerController _scannerController;
+  late final bool _ownsController;
 
   bool _hasHandledScan = false;
   bool _torchOn = false;
@@ -38,14 +43,34 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
   Timer? _focusTimer;
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.controller != null) {
+      _scannerController = widget.controller!;
+      _ownsController = false;
+    } else {
+      _scannerController = MobileScannerController(
+        detectionSpeed: DetectionSpeed.unrestricted,
+        facing: CameraFacing.back,
+        formats: const [BarcodeFormat.qrCode],
+        cameraResolution: const Size(1920, 1080),
+        autoZoom: true,
+      );
+      _ownsController = true;
+    }
+  }
+
+  @override
   void dispose() {
     _focusTimer?.cancel();
-    _scannerController.dispose();
+    if (_ownsController) {
+      _scannerController.dispose();
+    }
     super.dispose();
   }
 
   Future<void> _handleTapToFocus(TapUpDetails details, Size viewSize) async {
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     _focusTimer?.cancel();
     setState(() {
       _focusPoint = details.localPosition;
@@ -141,8 +166,12 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
   Future<void> _handleScannedRaw(String raw) async {
     if (_hasHandledScan) return;
     _hasHandledScan = true;
-    await HapticFeedback.mediumImpact();
-    await _scannerController.stop();
+    try {
+      await HapticFeedback.mediumImpact();
+    } catch (_) {}
+    try {
+      await _scannerController.stop();
+    } catch (_) {}
 
     if (!mounted) return;
 
@@ -187,6 +216,18 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
       }
 
       if (!mounted) return;
+      if (kIsWeb) {
+        await InAppWebViewPage.open(
+          context,
+          url: raw,
+          title: pageTitle,
+          autoLogin: autoLogin,
+        );
+        if (mounted) {
+          setState(() => _hasHandledScan = false);
+        }
+        return;
+      }
       await Navigator.of(context, rootNavigator: true).pushReplacement<void, void>(
         MaterialPageRoute<void>(
           builder: (_) => InAppWebViewPage(
@@ -223,7 +264,9 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
 
     if (mounted) {
       setState(() => _hasHandledScan = false);
-      await _scannerController.start();
+      try {
+        await _scannerController.start();
+      } catch (_) {}
     }
   }
 
@@ -235,6 +278,7 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
       backgroundColor: Colors.black,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
+        leading: const AppBackButton(),
         backgroundColor: Colors.black.withValues(alpha: 0.45),
         foregroundColor: Colors.white,
         iconTheme: const IconThemeData(color: Colors.white),
@@ -285,61 +329,69 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
                   (_baseZoomScale + (details.scale - 1.0) * 0.45).clamp(0.0, 1.0);
               _setZoom(next);
             },
-            child: MobileScanner(
-              controller: _scannerController,
-              onDetect: _onDetect,
-              errorBuilder: (context, error) {
-                final isPerm =
-                    error.errorCode == MobileScannerErrorCode.permissionDenied;
-                final title = isPerm
-                    ? (AppLocalizations.of(context).l10nAuto_e70bb0ff)
-                    : (AppLocalizations.of(context).l10nAuto_253caf61);
-                final detail = isPerm
-                    ? (AppLocalizations.of(context).l10nAuto_dd0d49b5)
-                    : (error.errorDetails?.message ??
-                        error.errorCode.message);
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.videocam_off_rounded,
-                          color: Colors.white70,
-                          size: 48,
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          title,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
+            child: widget.showCameraPreview
+                ? MobileScanner(
+                    controller: _scannerController,
+                    onDetect: _onDetect,
+                    errorBuilder: (context, error) {
+                      final isPerm = error.errorCode ==
+                          MobileScannerErrorCode.permissionDenied;
+                      final title = isPerm
+                          ? (AppLocalizations.of(context).l10nAuto_e70bb0ff)
+                          : (AppLocalizations.of(context).l10nAuto_253caf61);
+                      final detail = isPerm
+                          ? (AppLocalizations.of(context).l10nAuto_dd0d49b5)
+                          : (error.errorDetails?.message ??
+                              error.errorCode.message);
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 32),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.videocam_off_rounded,
+                                color: Colors.white70,
+                                size: 48,
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                title,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                detail,
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 13,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 20),
+                              FilledButton.icon(
+                                onPressed: () async {
+                                  try {
+                                    await _scannerController.start();
+                                  } catch (_) {}
+                                },
+                                icon: const Icon(Icons.refresh_rounded, size: 18),
+                                label: Text(
+                                  AppLocalizations.of(context).l10nAuto_3ebbd119,
+                                ),
+                              ),
+                            ],
                           ),
-                          textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          detail,
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 13,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 20),
-                        FilledButton.icon(
-                          onPressed: () => _scannerController.start(),
-                          icon: const Icon(Icons.refresh_rounded, size: 18),
-                          label: Text(AppLocalizations.of(context).l10nAuto_3ebbd119),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
+                      );
+                    },
+                  )
+                : const ColoredBox(color: Colors.black),
           ),
           // 半透明遮罩 + 精緻圓角 L 型掃描框（無移動橫線）
           IgnorePointer(
@@ -406,40 +458,69 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
                 ),
               ),
             ),
-          // 底部從相簿選圖快捷按鈕（雙指捏合即可縮放）
+          // 底部從相簿選圖快捷按鈕（示範／Web 模擬器額外提供模擬掃描按鈕）
           Positioned(
-            left: 0,
-            right: 0,
+            left: 16,
+            right: 16,
             bottom: 28,
             child: SafeArea(
               top: false,
-              child: Center(
-                child: FilledButton.tonalIcon(
-                  onPressed:
-                      _isAnalyzingImage ? null : _pickAndAnalyzeImage,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Colors.black.withValues(alpha: 0.65),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 12,
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 12,
+                runSpacing: 10,
+                children: [
+                  FilledButton.tonalIcon(
+                    onPressed:
+                        _isAnalyzingImage ? null : _pickAndAnalyzeImage,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.black.withValues(alpha: 0.65),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 12,
+                      ),
+                    ),
+                    icon: _isAnalyzingImage
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.photo_library_outlined, size: 20),
+                    label: Text(
+                      AppLocalizations.of(context).l10nAuto_c83372bc,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),
-                  icon: _isAnalyzingImage
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Icon(Icons.photo_library_outlined, size: 20),
-                  label: Text(
-                    AppLocalizations.of(context).l10nAuto_c83372bc,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ),
+                  if (AppEnvironment.isWebSimulator ||
+                      ReviewDemoAccount.isDemoUser(
+                        ref.watch(currentUserIdProvider),
+                      ))
+                    FilledButton.tonalIcon(
+                      onPressed: () => _handleScannedRaw(
+                        'KMU-DEMO-CHECKIN:115-1-1004:Python 程式設計 (II)',
+                      ),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: cs.primaryContainer,
+                        foregroundColor: cs.onPrimaryContainer,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 12,
+                        ),
+                      ),
+                      icon: const Icon(Icons.qr_code_2_rounded, size: 20),
+                      label: Text(
+                        Localizations.localeOf(context).languageCode == 'en'
+                            ? 'Simulate Scan'
+                            : '模擬掃描示範',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                ],
               ),
             ),
           ),

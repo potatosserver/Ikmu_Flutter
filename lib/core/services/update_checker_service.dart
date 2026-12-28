@@ -5,11 +5,12 @@
 import 'dart:io' show Platform;
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:in_app_update/in_app_update.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config/app_environment.dart';
+import '../utils/logger.dart';
 
 class UpdateCheckResult {
   const UpdateCheckResult({
@@ -174,7 +175,7 @@ class UpdateCheckerService {
       }
       return GithubReleaseInfo.fromJson(response.data!);
     } catch (e) {
-      debugPrint('[UpdateChecker] 取得 GitHub Release 失敗: $e');
+      logger.w('[UpdateChecker] 取得 GitHub Release 失敗', error: e);
       return null;
     }
   }

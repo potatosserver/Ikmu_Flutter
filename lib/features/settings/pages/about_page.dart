@@ -1,9 +1,13 @@
 // 關於 Ikmu Plus 頁面（仿 Metrolist-KMP Material 3 Expressive 排版）
 
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/config/app_environment.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../shared/pages/legal_document_page.dart';
 import '../../../shared/widgets/github_icon.dart';
@@ -15,27 +19,130 @@ import '../../../shared/widgets/setting_group_card.dart';
 import '../../auth/pages/welcome_page.dart';
 import 'changelog_page.dart';
 
+/// 關於頁頂部三顆資訊膠囊的格式化工具（支援 Android 與 Web 模擬器）
+class AboutBadgeResolver {
+  AboutBadgeResolver._();
+
+  /// 無法取得動態資訊時的佔位文字（避免回退到過時的常數版本或硬編碼架構）
+  static const String unknownPlaceholder = '—';
+
+  /// 格式化版本字串；空值或空白時回傳佔位文字，避免顯示過時版本
+  static String formatVersion(String? rawVersion) {
+    final normalized = rawVersion?.split('+').first.trim() ?? '';
+    return normalized.isEmpty ? unknownPlaceholder : normalized;
+  }
+
+  /// 格式化架構膠囊文字
+  ///
+  /// - Web 模擬器固定顯示 `Web Simulator`
+  /// - Android 取 `supportedAbis` 第一個非空項目並轉成大寫（例如 `arm64-v8a` → `ARM64-V8A`）
+  static String formatArchitecture({
+    required bool isWebSimulator,
+    Iterable<String>? supportedAbis,
+  }) {
+    if (isWebSimulator) {
+      return 'Web Simulator';
+    }
+    if (supportedAbis != null) {
+      for (final abi in supportedAbis) {
+        final trimmed = abi.trim();
+        if (trimmed.isNotEmpty) {
+          return trimmed.toUpperCase();
+        }
+      }
+    }
+    return unknownPlaceholder;
+  }
+
+  /// 格式化通道膠囊文字
+  static String formatChannel({
+    required String rawChannel,
+    required bool isWebSimulator,
+  }) {
+    return AppEnvironment.formatDisplayChannel(
+      rawChannel,
+      isWebSimulator: isWebSimulator,
+    );
+  }
+}
+
 class AboutPage extends StatefulWidget {
-  const AboutPage({super.key});
+  const AboutPage({
+    super.key,
+    @visibleForTesting this.versionLoader,
+    @visibleForTesting this.supportedAbisLoader,
+    @visibleForTesting this.isWebSimulatorOverride,
+    @visibleForTesting this.rawChannelOverride,
+    @visibleForTesting this.targetPlatformOverride,
+  });
+
+  final Future<String?> Function()? versionLoader;
+  final Future<List<String>> Function()? supportedAbisLoader;
+  final bool? isWebSimulatorOverride;
+  final String? rawChannelOverride;
+  final TargetPlatform? targetPlatformOverride;
 
   @override
   State<AboutPage> createState() => _AboutPageState();
 }
 
 class _AboutPageState extends State<AboutPage> {
-  String _version = '1.3.3';
+  String _version = AboutBadgeResolver.unknownPlaceholder;
+  late String _architecture;
+
+  bool get _isWebSimulator =>
+      widget.isWebSimulatorOverride ?? AppEnvironment.isWebSimulator;
+
+  TargetPlatform get _targetPlatform =>
+      widget.targetPlatformOverride ?? defaultTargetPlatform;
+
+  String get _channelLabel {
+    if (widget.rawChannelOverride == null &&
+        widget.isWebSimulatorOverride == null) {
+      return AppEnvironment.displayChannel;
+    }
+    return AboutBadgeResolver.formatChannel(
+      rawChannel: widget.rawChannelOverride ?? AppEnvironment.channel,
+      isWebSimulator: _isWebSimulator,
+    );
+  }
 
   @override
   void initState() {
     super.initState();
+    _architecture = _isWebSimulator
+        ? 'Web Simulator'
+        : AboutBadgeResolver.unknownPlaceholder;
     _loadVersion();
+    _loadArchitecture();
   }
 
   Future<void> _loadVersion() async {
     try {
-      final info = await PackageInfo.fromPlatform();
-      if (mounted) {
-        setState(() => _version = info.version);
+      final rawVersion = widget.versionLoader != null
+          ? await widget.versionLoader!()
+          : (await PackageInfo.fromPlatform()).version;
+      final formatted = AboutBadgeResolver.formatVersion(rawVersion);
+      if (mounted && formatted != _version) {
+        setState(() => _version = formatted);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _loadArchitecture() async {
+    if (_isWebSimulator || _targetPlatform != TargetPlatform.android) {
+      return;
+    }
+    try {
+      final supportedAbis = widget.supportedAbisLoader != null
+          ? await widget.supportedAbisLoader!()
+          : (await DeviceInfoPlugin().androidInfo).supportedAbis;
+      final formatted = AboutBadgeResolver.formatArchitecture(
+        isWebSimulator: false,
+        supportedAbis: supportedAbis,
+      );
+      if (mounted && formatted != _architecture) {
+        setState(() => _architecture = formatted);
       }
     } catch (_) {}
   }
@@ -226,8 +333,8 @@ class _AboutPageState extends State<AboutPage> {
                   alignment: WrapAlignment.center,
                   children: [
                     _PillBadge(label: _version, isAccent: false),
-                    const _PillBadge(label: 'ARM64-V8A', isAccent: false),
-                    const _PillBadge(label: 'Release', isAccent: true),
+                    _PillBadge(label: _architecture, isAccent: false),
+                    _PillBadge(label: _channelLabel, isAccent: true),
                   ],
                 ),
               ],

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 高醫信箱桌面圖示前景：1024 畫布等比例縮放至 108dp，置中藍色線條信封與 V 字摺線，落於 66dp 安全區內 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- 信封外框圓角矩形：x 262-762、y 332-692、圓角 56、線寬 42 -->
+    <path
+        android:pathData="M318,332 H706 A56,56 0 0,1 762,388 V636 A56,56 0 0,1 706,692 H318 A56,56 0 0,1 262,636 V388 A56,56 0 0,1 318,332 Z"
+        android:strokeColor="#FF2B3AB5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="42" />
+
+    <!-- 信封 V 字摺線：(300,372)->(512,552)->(724,372)、線寬 42、圓頭 -->
+    <path
+        android:pathData="M300,372 L512,552 L724,372"
+        android:strokeColor="#FF2B3AB5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="42" />
+</vector>

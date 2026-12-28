@@ -140,39 +140,15 @@ extension _IrsListQuizUi on _IrsListPageState {
                   ),
                 ),
               ),
-              if (_periodCount > 0)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: _periodCount <= 10
-                        ? theme.colorScheme.error
-                        : theme.colorScheme.primary,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    '${_periodCount}s',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: theme.colorScheme.onPrimary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
+              IrsQuestionCountdownBadge(
+                periodNotifier: _periodCountNotifier,
+              ),
             ],
           ),
-          if (_periodCount > 0) ...[
-            const SizedBox(height: 8),
-            LinearProgressIndicator(
-              value: _totalPeriod > 0
-                  ? (_periodCount / _totalPeriod).clamp(0.0, 1.0)
-                  : 0,
-              backgroundColor: theme.colorScheme.surfaceContainerHighest,
-              color: _periodCount <= 10
-                  ? theme.colorScheme.error
-                  : theme.colorScheme.primary,
-              minHeight: 4,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ],
+          IrsQuestionCountdownBar(
+            periodNotifier: _periodCountNotifier,
+            totalPeriod: _totalPeriod,
+          ),
           const SizedBox(height: 12),
           if (q.imagePath != null && q.imagePath!.isNotEmpty) ...[
             GestureDetector(

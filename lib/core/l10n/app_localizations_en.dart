@@ -2036,4 +2036,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mailUndo => 'Undo';
+
+  @override
+  String get mailPinShortcutTitle => 'Add to Home Screen';
+
+  @override
+  String get mailPinShortcutRequested =>
+      'KMU Mail shortcut request sent. Please confirm on your home screen.';
+
+  @override
+  String get mailPinShortcutUnsupported =>
+      'This launcher does not support pinning shortcuts.';
+
+  @override
+  String get loginSlowOfflineHint =>
+      'School server is responding slowly. You can enter offline mode while sign-in continues in the background.';
 }

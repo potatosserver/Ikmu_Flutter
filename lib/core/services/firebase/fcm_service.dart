@@ -1,9 +1,13 @@
 // FCM 推播服務：管理 Token 取得／自動刷新同步至 Firestore，以及前景／背景訊息通知顯示
 
-import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'dart:convert';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+
+import '../../../routing/entry_navigation.dart';
+import '../../utils/logger.dart';
+import '../notification_service.dart';
 import 'firebase_core_service.dart';
 import 'firestore_device_stats_service.dart';
 
@@ -11,9 +15,7 @@ import 'firestore_device_stats_service.dart';
 @pragma('vm:entry-point')
 Future<void> ikmuFirebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await FirebaseCoreService.instance.ensureInitialized();
-  if (kDebugMode) {
-    debugPrint('[FCM] 收到背景推播: ${message.messageId}');
-  }
+  logger.d('[FCM] 收到背景推播: ${message.messageId}');
 }
 
 class FcmTokenService {
@@ -40,14 +42,12 @@ class FcmTokenService {
 
       // ignore: deprecated_member_use
       _cachedToken = await messaging.getToken();
-      if (kDebugMode && _cachedToken != null && _cachedToken!.length >= 8) {
-        debugPrint('[FcmToken] Token: ${_cachedToken!.substring(0, 8)}...');
+      if (_cachedToken != null && _cachedToken!.isNotEmpty) {
+        logger.d('[FcmToken] Token 已取得 (${AppLogger.maskValue(_cachedToken)})');
       }
       return _cachedToken;
     } catch (e) {
-      if (kDebugMode) {
-        debugPrint('[FcmToken] 取得 Token 失敗: $e');
-      }
+      logger.w('[FcmToken] 取得 Token 失敗', error: e);
       return null;
     }
   }
@@ -64,9 +64,7 @@ class FcmTokenService {
         criticalAlert: false,
         provisional: false,
       );
-      if (kDebugMode) {
-        debugPrint('[FcmToken] 推播權限狀態: ${settings.authorizationStatus}');
-      }
+      logger.d('[FcmToken] 推播權限狀態: ${settings.authorizationStatus}');
     } catch (_) {}
   }
 
@@ -74,13 +72,9 @@ class FcmTokenService {
     _cachedToken = newToken;
     try {
       await FirestoreDeviceStatsService.instance.updateFcmToken(newToken);
-      if (kDebugMode) {
-        debugPrint('[FcmToken] Firestore fcm_token 已自動刷新');
-      }
+      logger.d('[FcmToken] Firestore fcm_token 已自動刷新');
     } catch (e) {
-      if (kDebugMode) {
-        debugPrint('[FcmToken] Firestore fcm_token 更新失敗: $e');
-      }
+      logger.w('[FcmToken] Firestore fcm_token 更新失敗', error: e);
     }
   }
 }
@@ -89,13 +83,11 @@ class FcmMessageHandler {
   FcmMessageHandler._();
   static final FcmMessageHandler instance = FcmMessageHandler._();
 
-  static const String fcmChannelId = 'fcm_channel';
-  static const String fcmChannelName = 'FCM 推播通知';
-  static const String fcmChannelDesc = 'Ikmu Plus 系統公告與即時推播通知';
+  static const String fcmChannelId = NotificationService.fcmChannelId;
+  static const String fcmChannelName = NotificationService.fcmChannelName;
+  static const String fcmChannelDesc = NotificationService.fcmChannelDesc;
 
   bool _registered = false;
-  final FlutterLocalNotificationsPlugin _local =
-      FlutterLocalNotificationsPlugin();
 
   Future<void> registerListeners() async {
     if (_registered || kIsWeb) return;
@@ -103,7 +95,7 @@ class FcmMessageHandler {
     if (!ready) return;
 
     _registered = true;
-    await _initLocalChannel();
+    await NotificationService.instance.initialize();
 
     FirebaseMessaging.onBackgroundMessage(
       ikmuFirebaseMessagingBackgroundHandler,
@@ -112,36 +104,7 @@ class FcmMessageHandler {
     FirebaseMessaging.onMessageOpenedApp.listen(_onMessageOpened);
     await _checkInitialMessage();
 
-    if (kDebugMode) {
-      debugPrint('[FcmHandler] FCM 推播監聽已註冊');
-    }
-  }
-
-  Future<void> _initLocalChannel() async {
-    try {
-      await _local.initialize(
-        settings: const InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-          iOS: DarwinInitializationSettings(
-            requestAlertPermission: false,
-            requestBadgePermission: false,
-            requestSoundPermission: false,
-          ),
-        ),
-      );
-      await _local
-          .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>()
-          ?.createNotificationChannel(
-            const AndroidNotificationChannel(
-              fcmChannelId,
-              fcmChannelName,
-              description: fcmChannelDesc,
-              importance: Importance.high,
-              playSound: true,
-            ),
-          );
-    } catch (_) {}
+    logger.d('[FcmHandler] FCM 推播監聽已註冊');
   }
 
   Future<void> _onForegroundMessage(RemoteMessage msg) async {
@@ -152,33 +115,25 @@ class FcmMessageHandler {
         msg.data['body']?.toString() ??
         '您有一則新通知';
 
-    try {
-      await _local.show(
-        id: DateTime.now().millisecondsSinceEpoch.remainder(100000),
-        title: title,
-        body: body,
-        notificationDetails: const NotificationDetails(
-          android: AndroidNotificationDetails(
-            fcmChannelId,
-            fcmChannelName,
-            channelDescription: fcmChannelDesc,
-            importance: Importance.high,
-            priority: Priority.high,
-            playSound: true,
-          ),
-          iOS: DarwinNotificationDetails(
-            presentAlert: true,
-            presentBadge: true,
-            presentSound: true,
-          ),
-        ),
-      );
-    } catch (_) {}
+    final entry = extractFcmEntryData(msg.data);
+    final String? payload = entry.irsTarget != null
+        ? jsonEncode(entry.irsTarget!.toJson())
+        : entry.route;
+
+    await NotificationService.instance.showFcmNotification(
+      title: title,
+      body: body,
+      payload: payload,
+    );
   }
 
   void _onMessageOpened(RemoteMessage msg) {
-    if (kDebugMode) {
-      debugPrint('[FCM] 點擊推播通知開啟 App: ${msg.messageId}');
+    logger.d('[FCM] 點擊推播通知開啟 App: ${msg.messageId}');
+    final entry = extractFcmEntryData(msg.data);
+    if (entry.irsTarget != null) {
+      NotificationService.instance.handleExternalIrsTarget(entry.irsTarget);
+    } else if (entry.route != null) {
+      NotificationService.instance.handleExternalRoute(entry.route);
     }
   }
 

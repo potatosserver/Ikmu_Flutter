@@ -21,14 +21,17 @@ object IrsAlarmScheduler {
         val appContext = context.applicationContext
         val config = IrsMonitorConfigStore.load(appContext)
 
+        val now = System.currentTimeMillis()
+        val hasManualSession = IrsMonitorForegroundService.hasActiveManualSession(now)
+
         if (!IrsMonitorConfigStore.hasAnyScheduledWork(config)) {
             cancelAlarm(appContext)
-            IrsMonitorForegroundService.stop(appContext)
-            Log.i(TAG, "Background IRS monitor & class reminders disabled or empty; stopped service & alarm.")
+            if (!hasManualSession) {
+                IrsMonitorForegroundService.stop(appContext)
+            }
+            Log.i(TAG, "Background IRS monitor & class reminders disabled or empty; cancelled alarm (manualActive=$hasManualSession).")
             return
         }
-
-        val now = System.currentTimeMillis()
 
         // 若正好觸發「課前 10 分鐘上課提醒」，立即發送高優先級提醒通知（即使未開課前倒數也能獨立運作）
         val tenMinAlerts = IrsMonitorConfigStore.getTenMinAlertSlots(config, now)
@@ -40,7 +43,7 @@ object IrsAlarmScheduler {
             }
         }
 
-        if (IrsMonitorConfigStore.shouldRunForegroundService(config, now)) {
+        if (IrsMonitorForegroundService.shouldKeepServiceRunning(config, now)) {
             // 若剛發出 10 分鐘提醒且前景服務已在執行，避免同一毫秒連發兩則通知觸發穿戴裝置防抖；交由整分排程自然更新
             if (tenMinAlerts.isEmpty() || !IrsMonitorForegroundService.isRunning) {
                 val spec = IrsMonitorForegroundService.buildUnifiedNotificationSpec(

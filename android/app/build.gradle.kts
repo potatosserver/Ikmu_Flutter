@@ -73,6 +73,27 @@ android {
         jniLibs {
             // Compress native .so libraries inside the APK to substantially reduce download size
             useLegacyPackaging = true
+
+            // 當僅指定單一或部分 --target-platform（例如本機編譯 android-arm64）且未啟用 --split-per-abi 時，
+            // 排除未請求 ABI 的第三方 .so（CameraX / DataStore / dartjni），避免 arm64 APK 夾帶其他架構 .so；
+            // --split-per-abi（GitHub 分架構 APK）與未指定 target-platform 的 AAB 編譯不受影響。
+            val isSplitPerAbi = project.findProperty("split-per-abi")?.toString()?.toBoolean() == true
+            val targetPlatformsRaw = project.findProperty("target-platform")?.toString()
+            if (!isSplitPerAbi && !targetPlatformsRaw.isNullOrBlank()) {
+                val platformToAbi = mapOf(
+                    "android-arm" to "armeabi-v7a",
+                    "android-arm64" to "arm64-v8a",
+                    "android-x64" to "x86_64",
+                )
+                val requestedAbis = targetPlatformsRaw
+                    .split(",")
+                    .mapNotNull { platformToAbi[it.trim()] }
+                    .toSet()
+                if (requestedAbis.isNotEmpty()) {
+                    val excludedAbis = setOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64") - requestedAbis
+                    excludes += excludedAbis.map { "lib/$it/*.so" }
+                }
+            }
         }
         resources {
             excludes += setOf(
