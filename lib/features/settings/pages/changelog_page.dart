@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 
+import '../../../shared/widgets/app_back_button.dart';
 import '../../../shared/widgets/m3_expressive.dart';
 
 class _ChangelogRelease {
@@ -199,6 +200,7 @@ class _ChangelogPageState extends State<ChangelogPage> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: Text(AppLocalizations.of(context).l10nAuto_1e21fe37),
       ),
       body: _loading

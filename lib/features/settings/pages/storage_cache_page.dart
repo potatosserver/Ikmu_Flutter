@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core.dart';
+import '../../../shared/widgets/app_back_button.dart';
 import '../../../shared/widgets/setting_group_card.dart';
 
 class StorageCachePage extends StatefulWidget {
@@ -119,6 +120,7 @@ class _StorageCachePageState extends State<StorageCachePage> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: Text(AppLocalizations.of(context).l10nAuto_a05ec2c7),
       ),
       body: _loading

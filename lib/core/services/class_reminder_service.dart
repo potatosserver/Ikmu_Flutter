@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api/models/course_models.dart';
 import '../auth/auth_controller.dart';
+import '../cache/cache_service.dart';
 import '../config/app_environment.dart';
 import '../providers.dart';
 import '../utils/logger.dart';
@@ -81,6 +82,35 @@ class ClassReminderNotifier extends Notifier<ClassReminderState> {
   static const MethodChannel _nativeChannel =
       MethodChannel('com.potatossever.ikmuplus/irs_monitor');
 
+  static bool _readBoolPref(
+    SharedPreferences? prefs,
+    String key,
+    bool fallback,
+  ) {
+    if (prefs == null) return fallback;
+    try {
+      return prefs.getBool(key) ?? fallback;
+    } catch (e) {
+      logger.w('[ClassReminder] 讀取 $key 失敗，改用預設值 ($fallback)', error: e);
+      return fallback;
+    }
+  }
+
+  static ClassReminderState _stateFromPrefs(
+    SharedPreferences? prefs, {
+    required bool isWebSimulator,
+  }) {
+    return ClassReminderState(
+      showPreClassCountdown: _readBoolPref(prefs, _prefPreClassCountdown, true),
+      enableTenMinAlert: _readBoolPref(prefs, _prefTenMinAlert, true),
+      showInClassStatus: _readBoolPref(prefs, _prefInClassStatus, true),
+      hasSeenWelcome: _readBoolPref(prefs, _prefHasSeenWelcome, isWebSimulator),
+      postLoginSetupDone:
+          _readBoolPref(prefs, _prefPostLoginSetupDone, isWebSimulator),
+      loaded: true,
+    );
+  }
+
   @override
   ClassReminderState build() {
     ref.listen<ScheduleState>(scheduleProvider, (previous, next) {
@@ -111,39 +141,49 @@ class ClassReminderNotifier extends Notifier<ClassReminderState> {
       }
     });
 
+    final cachedPrefs = CacheService.instance.prefsOrNull;
+    if (cachedPrefs != null) {
+      final initialState = _stateFromPrefs(
+        cachedPrefs,
+        isWebSimulator: AppEnvironment.isWebSimulator,
+      );
+      if (!kIsWeb) {
+        Future.microtask(_syncInitialCoursesIfLoggedIn);
+      }
+      return initialState;
+    }
+
     unawaited(_load());
     return const ClassReminderState();
+  }
+
+  Future<void> _syncInitialCoursesIfLoggedIn() async {
+    final courses = ref.read(scheduleProvider).courses;
+    if (ref.read(authControllerProvider).isLoggedIn && courses.isNotEmpty) {
+      await _syncToPlatform(courses);
+    }
   }
 
   Future<void> _load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final showPreClassCountdown =
-          prefs.getBool(_prefPreClassCountdown) ?? true;
-      final enableTenMinAlert = prefs.getBool(_prefTenMinAlert) ?? true;
-      final showInClassStatus = prefs.getBool(_prefInClassStatus) ?? true;
-      final defaultSkippedOnboarding = AppEnvironment.isWebSimulator;
-      final hasSeenWelcome =
-          prefs.getBool(_prefHasSeenWelcome) ?? defaultSkippedOnboarding;
-      final postLoginSetupDone =
-          prefs.getBool(_prefPostLoginSetupDone) ?? defaultSkippedOnboarding;
-
-      state = ClassReminderState(
-        showPreClassCountdown: showPreClassCountdown,
-        enableTenMinAlert: enableTenMinAlert,
-        showInClassStatus: showInClassStatus,
-        hasSeenWelcome: hasSeenWelcome,
-        postLoginSetupDone: postLoginSetupDone,
-        loaded: true,
+      state = _stateFromPrefs(
+        prefs,
+        isWebSimulator: AppEnvironment.isWebSimulator,
       );
 
-      final courses = ref.read(scheduleProvider).courses;
-      if (ref.read(authControllerProvider).isLoggedIn && courses.isNotEmpty) {
-        await _syncToPlatform(courses);
+      if (!kIsWeb) {
+        final courses = ref.read(scheduleProvider).courses;
+        if (ref.read(authControllerProvider).isLoggedIn && courses.isNotEmpty) {
+          await _syncToPlatform(courses);
+        }
       }
     } catch (e) {
       logger.w('[ClassReminder] 讀取設定失敗', error: e);
-      state = state.copyWith(loaded: true);
+      state = _stateFromPrefs(
+        null,
+        isWebSimulator: AppEnvironment.isWebSimulator,
+      );
     }
   }
 

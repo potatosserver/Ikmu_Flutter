@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../shared/widgets/app_back_button.dart';
 import '../pages/calendar_page.dart' show resolveCalendarEventColor;
 
 /// 事件詳細資訊頁面
@@ -30,10 +31,7 @@ class EventDetailPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(_getEventTypeLabel(context, event.typeCode)),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
-        ),
+        leading: const AppBackButton(),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),

@@ -316,6 +316,7 @@
   "mailSwipeToggleRead": "切換已讀／未讀",
   "mailSwipeToggleStar": "切換星號",
   "mailSwipeMoveToInbox": "移至收件匣",
+  "mailSwipeMoveToTrash": "移至垃圾桶",
   "mailSwipeNone": "無動作",
   "l10nAuto_15728c7c": "個人 QR Code",
   "l10nAuto_95438b77": "今日下一堂課",
@@ -621,5 +622,11 @@
   "mailPinShortcutTitle": "建立桌面圖示",
   "mailPinShortcutRequested": "已送出「高醫信箱」桌面圖示請求，請在桌面確認",
   "mailPinShortcutUnsupported": "此桌面不支援建立圖示",
-  "loginSlowOfflineHint": "學校伺服器回應較慢，可先以離線模式進入，背景將繼續嘗試登入。"
+  "loginSlowOfflineHint": "學校伺服器回應較慢，可先以離線模式進入，背景將繼續嘗試登入。",
+  "evaluationTitle": "教學評量",
+  "mailSelectConversation": "選取對話",
+  "mailSelectConversationHint": "點選左側信件以在此閱讀內容",
+  "webViewDownloadStarted": "開始下載：{fileName}",
+  "webViewDownloadCompleted": "已下載至「下載」資料夾：{fileName}",
+  "webViewDownloadFailed": "下載失敗：{fileName}"
 }

@@ -168,6 +168,7 @@ class AuthController extends Notifier<AuthState> {
   int _authGeneration = 0;
   int? _inFlightLoginGeneration;
   Timer? _offlinePromptTimer;
+  final Set<Timer> _storageReadTimers = <Timer>{};
   bool _isDisposed = false;
 
   bool _isCurrentGeneration(int generation) =>
@@ -185,11 +186,19 @@ class AuthController extends Notifier<AuthState> {
     _cancelOfflinePromptTimer();
   }
 
+  void _cancelStorageReadTimers() {
+    for (final timer in _storageReadTimers) {
+      timer.cancel();
+    }
+    _storageReadTimers.clear();
+  }
+
   void _disposeResources() {
     _isDisposed = true;
     ++_authGeneration;
     _inFlightLoginGeneration = null;
     _cancelOfflinePromptTimer();
+    _cancelStorageReadTimers();
   }
 
   @override
@@ -348,13 +357,15 @@ class AuthController extends Notifier<AuthState> {
     // 商店審查專用測試帳號，或 Web 模擬器模式（完全拔掉校方 API 登入，強制使用本機示範資料）
     if (AppEnvironment.isWebSimulator ||
         ReviewDemoAccount.isDemoCredentials(userId, password)) {
-      await _saveAuthData(
-        token: ReviewDemoAccount.demoToken,
-        userProfile: ReviewDemoAccount.demoProfile,
-        rememberMe: rememberMe,
-        userId: rememberMe ? ReviewDemoAccount.userId : null,
-        password: rememberMe ? ReviewDemoAccount.password : null,
-      );
+      if (!AppEnvironment.isWebSimulator) {
+        await _saveAuthData(
+          token: ReviewDemoAccount.demoToken,
+          userProfile: ReviewDemoAccount.demoProfile,
+          rememberMe: rememberMe,
+          userId: rememberMe ? ReviewDemoAccount.userId : null,
+          password: rememberMe ? ReviewDemoAccount.password : null,
+        );
+      }
       if (!_isCurrentGeneration(generation)) return false;
       state = state.copyWith(
         isLoading: false,
@@ -731,6 +742,7 @@ class AuthController extends Notifier<AuthState> {
     ++_authGeneration;
     _inFlightLoginGeneration = null;
     _cancelOfflinePromptTimer();
+    _cancelStorageReadTimers();
     state = state.copyWith(
       isLoading: false,
       isCheckingAutoLogin: false,
@@ -751,14 +763,39 @@ class AuthController extends Notifier<AuthState> {
   // 私有方法
   // ===========================================
 
-  /// 安全讀取 secure storage (遠端桌面環境下 libsecret 可能不可用)
-  Future<String?> _safeRead(String key) async {
-    try {
-      return await _secureStorage.read(key: key);
-    } catch (e) {
-      logger.w('Secure storage read failed ($key)', error: e);
-      return null;
-    }
+  static const Duration _storageReadTimeout = Duration(seconds: 5);
+
+  /// 安全讀取 secure storage (遠端桌面環境下 libsecret 可能不可用，並避免 Web/桌面環境永久卡住)
+  Future<String?> _safeRead(String key) {
+    final completer = Completer<String?>();
+    late final Timer timer;
+    timer = Timer(_storageReadTimeout, () {
+      _storageReadTimers.remove(timer);
+      if (!completer.isCompleted) {
+        logger.w('Secure storage read timed out ($key)');
+        completer.complete(null);
+      }
+    });
+    _storageReadTimers.add(timer);
+
+    () async {
+      try {
+        final value = await _secureStorage.read(key: key);
+        if (!completer.isCompleted) {
+          completer.complete(value);
+        }
+      } catch (e) {
+        logger.w('Secure storage read failed ($key)', error: e);
+        if (!completer.isCompleted) {
+          completer.complete(null);
+        }
+      } finally {
+        timer.cancel();
+        _storageReadTimers.remove(timer);
+      }
+    }();
+
+    return completer.future;
   }
 
   /// 安全寫入 secure storage (遠端桌面環境下 libsecret 可能不可用)

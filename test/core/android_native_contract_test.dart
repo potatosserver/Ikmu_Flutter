@@ -44,5 +44,21 @@ void main() {
       expect(kotlinSrc, contains(expectedPattern));
       expect(dartSrc, contains(expectedPattern));
     });
+
+    test('WebViewDownloadBridge 與 MainActivity 完整接線下載監聽與生命週期釋放', () {
+      final bridgeSrc = File(
+        'android/app/src/main/kotlin/com/potatossever/ikmuplus/WebViewDownloadBridge.kt',
+      ).readAsStringSync();
+      final mainActivitySrc = File(
+        'android/app/src/main/kotlin/com/potatossever/ikmuplus/MainActivity.kt',
+      ).readAsStringSync();
+
+      expect(bridgeSrc, contains('setDownloadListener'));
+      expect(bridgeSrc, contains('Cookie'));
+      expect(bridgeSrc, contains('filename\\*'));
+      expect(mainActivitySrc, contains('WebViewDownloadBridge(this, flutterEngine)'));
+      expect(mainActivitySrc, contains('override fun onDestroy()'));
+      expect(mainActivitySrc, contains('webViewDownloadBridge?.dispose()'));
+    });
   });
 }

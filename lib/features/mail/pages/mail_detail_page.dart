@@ -14,18 +14,37 @@ import '../models/mail_models.dart';
 import '../providers/mail_providers.dart';
 import '../widgets/mail_detail_components.dart';
 import '../widgets/mail_unified_web_view.dart';
+import '../../../shared/widgets/app_back_button.dart';
 import 'mail_compose_page.dart';
 
-class MailDetailPage extends ConsumerStatefulWidget {
+class MailDetailPage extends StatelessWidget {
   const MailDetailPage({super.key, required this.initialMessage});
 
   final MailMessage initialMessage;
 
   @override
-  ConsumerState<MailDetailPage> createState() => _MailDetailPageState();
+  Widget build(BuildContext context) {
+    return MailDetailView(initialMessage: initialMessage);
+  }
 }
 
-class _MailDetailPageState extends ConsumerState<MailDetailPage> {
+class MailDetailView extends ConsumerStatefulWidget {
+  const MailDetailView({
+    super.key,
+    required this.initialMessage,
+    this.embedded = false,
+    this.onCloseOrDismissed,
+  });
+
+  final MailMessage initialMessage;
+  final bool embedded;
+  final VoidCallback? onCloseOrDismissed;
+
+  @override
+  ConsumerState<MailDetailView> createState() => _MailDetailViewState();
+}
+
+class _MailDetailViewState extends ConsumerState<MailDetailView> {
   late MailMessage _message;
   bool _isLoadingDetail = false;
   bool _showDetailsCard = false;
@@ -37,6 +56,28 @@ class _MailDetailPageState extends ConsumerState<MailDetailPage> {
     super.initState();
     _message = widget.initialMessage;
     _loadFullMessage();
+  }
+
+  @override
+  void didUpdateWidget(covariant MailDetailView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialMessage.uid != widget.initialMessage.uid ||
+        oldWidget.initialMessage.mailboxPath !=
+            widget.initialMessage.mailboxPath) {
+      _message = widget.initialMessage;
+      _showDetailsCard = false;
+      _forcePlainText = false;
+      _loadFullMessage();
+    }
+  }
+
+  void _finishAfterAction() {
+    if (!mounted) return;
+    if (widget.embedded) {
+      widget.onCloseOrDismissed?.call();
+    } else {
+      Navigator.pop(context);
+    }
   }
 
   Future<void> _loadFullMessage() async {
@@ -73,7 +114,7 @@ class _MailDetailPageState extends ConsumerState<MailDetailPage> {
     await ref
         .read(mailProvider.notifier)
         .setReadStatus(<int>[_message.uid], isRead: false);
-    if (mounted) Navigator.pop(context);
+    _finishAfterAction();
   }
 
   Future<void> _restoreToInboxAndExit() async {
@@ -82,7 +123,7 @@ class _MailDetailPageState extends ConsumerState<MailDetailPage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(AppLocalizations.of(context).l10nUi_c1e4edea)),
     );
-    Navigator.pop(context);
+    _finishAfterAction();
   }
 
   Future<void> _deleteAndExit({required bool isInTrash}) async {
@@ -123,7 +164,7 @@ class _MailDetailPageState extends ConsumerState<MailDetailPage> {
         ),
       ),
     );
-    Navigator.pop(context);
+    _finishAfterAction();
   }
 
   Future<void> _openCompose(MailComposeMode mode) async {
@@ -257,53 +298,55 @@ class _MailDetailPageState extends ConsumerState<MailDetailPage> {
     final hasHtml = _message.htmlBody != null && _message.htmlBody!.isNotEmpty;
     final dateFull = DateFormat('yyyy/MM/dd HH:mm').format(_message.date);
 
-    return Scaffold(
-      backgroundColor: cs.surfaceContainerLow,
-      appBar: AppBar(
-        backgroundColor: cs.surfaceContainerLow,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        actions: [
-          if (isInTrash)
-            IconButton(
-              icon: const Icon(Icons.move_to_inbox_outlined),
-              tooltip: AppLocalizations.of(context).l10nUi_ca5e8d48,
-              onPressed: _restoreToInboxAndExit,
-            ),
-          if (hasHtml)
-            IconButton(
-              icon: Icon(
-                _forcePlainText
-                    ? Icons.html_rounded
-                    : Icons.text_fields_rounded,
-              ),
-              tooltip: _forcePlainText
-                  ? l10n.mailViewHtml
-                  : l10n.mailViewPlainText,
-              onPressed: () =>
-                  setState(() => _forcePlainText = !_forcePlainText),
-            ),
-          IconButton(
-            icon: const Icon(Icons.mark_email_unread_outlined),
-            tooltip: l10n.mailMarkUnread,
-            onPressed: _markUnreadAndExit,
+    final actionButtons = <Widget>[
+      if (isInTrash)
+        IconButton(
+          icon: const Icon(Icons.move_to_inbox_outlined),
+          tooltip: AppLocalizations.of(context).l10nUi_ca5e8d48,
+          onPressed: _restoreToInboxAndExit,
+        ),
+      if (hasHtml)
+        IconButton(
+          icon: Icon(
+            _forcePlainText
+                ? Icons.html_rounded
+                : Icons.text_fields_rounded,
           ),
-          IconButton(
-            icon: Icon(
-              isInTrash
-                  ? Icons.delete_forever_outlined
-                  : Icons.delete_outline_rounded,
-            ),
-            tooltip: isInTrash
-                ? AppLocalizations.of(context).l10nUi_25226fcd
-                : l10n.mailDeleteAction,
-            onPressed: () => _deleteAndExit(isInTrash: isInTrash),
-          ),
-        ],
+          tooltip: _forcePlainText
+              ? l10n.mailViewHtml
+              : l10n.mailViewPlainText,
+          onPressed: () =>
+              setState(() => _forcePlainText = !_forcePlainText),
+        ),
+      IconButton(
+        icon: const Icon(Icons.mark_email_unread_outlined),
+        tooltip: l10n.mailMarkUnread,
+        onPressed: _markUnreadAndExit,
       ),
-      body: Column(
-        children: [
-          Expanded(
+      IconButton(
+        icon: Icon(
+          isInTrash
+              ? Icons.delete_forever_outlined
+              : Icons.delete_outline_rounded,
+        ),
+        tooltip: isInTrash
+            ? AppLocalizations.of(context).l10nUi_25226fcd
+            : l10n.mailDeleteAction,
+        onPressed: () => _deleteAndExit(isInTrash: isInTrash),
+      ),
+    ];
+
+    final contentBody = Column(
+      children: [
+        if (widget.embedded)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 6, 8, 2),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: actionButtons,
+            ),
+          ),
+        Expanded(
             child: (!kIsWeb &&
                     hasHtml &&
                     !_forcePlainText &&
@@ -577,7 +620,22 @@ class _MailDetailPageState extends ConsumerState<MailDetailPage> {
             onForward: () => _openCompose(MailComposeMode.forward),
           ),
         ],
+      );
+
+    if (widget.embedded) {
+      return contentBody;
+    }
+
+    return Scaffold(
+      backgroundColor: cs.surfaceContainerLow,
+      appBar: AppBar(
+        leading: const AppBackButton(),
+        backgroundColor: cs.surfaceContainerLow,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        actions: actionButtons,
       ),
+      body: contentBody,
     );
   }
 }

@@ -65,6 +65,9 @@ class WacGateQrService {
     _loggedInUserId = null;
   }
 
+  /// 目前記憶體中是否已有預熱完成的 WAC Session Cookie
+  bool get hasActiveSession => _cookies.isNotEmpty;
+
   /// 確保單一進行中的 WAC 登入（避免門禁 QR、成績查詢同時觸發重複登入）
   Future<void> _ensureLoggedIn({
     required String userId,

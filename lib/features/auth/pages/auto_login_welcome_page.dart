@@ -4,17 +4,59 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
+import '../../../core/services/class_reminder_service.dart';
+import '../../../routing/app_router.dart';
+import '../../../routing/route_paths.dart';
 import '../../../shared/widgets/kmu_logo.dart';
 
-class AutoLoginWelcomePage extends ConsumerWidget {
+class AutoLoginWelcomePage extends ConsumerStatefulWidget {
   const AutoLoginWelcomePage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AutoLoginWelcomePage> createState() =>
+      _AutoLoginWelcomePageState();
+}
+
+class _AutoLoginWelcomePageState extends ConsumerState<AutoLoginWelcomePage> {
+  bool _redirectScheduled = false;
+
+  void _scheduleSelfHealingRedirect() {
+    if (_redirectScheduled) return;
+    _redirectScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _redirectScheduled = false;
+      if (!mounted) return;
+      final router = GoRouter.maybeOf(context);
+      if (router == null) return;
+      final latestTarget = resolveAuthRedirect(
+        auth: ref.read(authControllerProvider),
+        reminder: ref.read(classReminderProvider),
+        location: RoutePaths.splash,
+      );
+      if (latestTarget == RoutePaths.home ||
+          latestTarget == RoutePaths.login) {
+        router.go(latestTarget!);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final authState = ref.watch(authControllerProvider);
+    final reminderState = ref.watch(classReminderProvider);
+    final redirectTarget = resolveAuthRedirect(
+      auth: authState,
+      reminder: reminderState,
+      location: RoutePaths.splash,
+    );
+    if (redirectTarget == RoutePaths.home ||
+        redirectTarget == RoutePaths.login) {
+      _scheduleSelfHealingRedirect();
+    }
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final l10n = AppLocalizations.of(context);

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/services/class_reminder_service.dart';
+import '../../../shared/widgets/app_back_button.dart';
 import '../../../shared/widgets/setting_group_card.dart';
 
 class ClassReminderSettingsPage extends ConsumerWidget {
@@ -21,6 +22,7 @@ class ClassReminderSettingsPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: Text(l10n.classReminderTitle),
       ),
       body: ListView(

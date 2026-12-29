@@ -78,6 +78,8 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final TextEditingController _searchCtrl = TextEditingController();
   final ScrollController _scrollCtrl = ScrollController();
+  MailMessage? _activeMessage;
+  String? _lastFolderPath;
 
   @override
   void initState() {
@@ -169,9 +171,13 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
     );
   }
 
-  Future<void> _openDetail(MailMessage message) async {
+  Future<void> _openDetail(MailMessage message, {required bool isTwoPane}) async {
     if (ref.read(mailProvider).currentFolder.type == MailFolderType.drafts) {
       await _openCompose(message);
+      return;
+    }
+    if (isTwoPane) {
+      setState(() => _activeMessage = message);
       return;
     }
     await Navigator.of(context, rootNavigator: true).push<void>(
@@ -228,16 +234,35 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
       filter: state.filter,
       searchQuery: state.searchQuery,
     );
+    final size = MediaQuery.sizeOf(context);
+    final orientation = MediaQuery.orientationOf(context);
+    final isTwoPane = size.width >= 600 &&
+        (orientation == Orientation.landscape || size.width >= 840);
 
-    return Scaffold(
-      key: _scaffoldKey,
-      drawer: MailDrawer(onPinShortcut: _pinMailShortcut),
-      appBar: isSelectionMode
-          ? _buildSelectionAppBar(context, state, notifier, l10n)
-          : null,
-      body: SafeArea(
-        child: Column(
-          children: [
+    // 資料夾切換時清空右欄選取狀態
+    if (_lastFolderPath != state.currentFolder.path) {
+      _lastFolderPath = state.currentFolder.path;
+      _activeMessage = null;
+    }
+
+    // 同步目前閱讀中郵件的最新狀態（例如標記星號／已讀）；若已被刪除則清空
+    MailMessage? resolvedActive = _activeMessage;
+    if (resolvedActive != null && state.messages.isNotEmpty) {
+      final match = state.messages.where(
+        (m) =>
+            m.uid == resolvedActive!.uid &&
+            m.mailboxPath == resolvedActive.mailboxPath,
+      );
+      if (match.isNotEmpty) {
+        resolvedActive = match.first;
+      } else {
+        resolvedActive = null;
+        _activeMessage = null;
+      }
+    }
+
+    final listColumn = Column(
+      children: [
             // 非多選模式下顯示 Gmail 風格頂部搜尋列（左側選單鈕 + 中央無框膠囊搜尋 + 右側設定鈕）
             if (!isSelectionMode)
               Padding(
@@ -413,19 +438,126 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
                   messages,
                   notifier,
                   l10n,
+                  isTwoPane: isTwoPane,
+                  activeMessage: resolvedActive,
+                ),
+              ),
+            ),
+          ],
+        );
+
+    final composeFab = isSelectionMode
+        ? null
+        : FloatingActionButton(
+            onPressed: () => _openCompose(),
+            tooltip: l10n.mailComposeAction,
+            child: const Icon(Icons.edit_outlined),
+          );
+
+    if (!isTwoPane) {
+      return Scaffold(
+        key: _scaffoldKey,
+        drawer: MailDrawer(onPinShortcut: _pinMailShortcut),
+        appBar: isSelectionMode
+            ? _buildSelectionAppBar(context, state, notifier, l10n)
+            : null,
+        body: SafeArea(child: listColumn),
+        floatingActionButton: composeFab,
+      );
+    }
+
+    final leftPaneWidth = (size.width * 0.38).clamp(300.0, 420.0);
+
+    return Scaffold(
+      key: _scaffoldKey,
+      backgroundColor: cs.surfaceContainerLow,
+      drawer: MailDrawer(onPinShortcut: _pinMailShortcut),
+      appBar: isSelectionMode
+          ? _buildSelectionAppBar(context, state, notifier, l10n)
+          : null,
+      body: SafeArea(
+        child: Row(
+          children: [
+            SizedBox(
+              width: leftPaneWidth,
+              child: Stack(
+                children: [
+                  listColumn,
+                  if (composeFab != null)
+                    Positioned(
+                      right: 16,
+                      bottom: 16,
+                      child: composeFab,
+                    ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(4, 8, 12, 8),
+                child: Material(
+                  color: cs.surface,
+                  borderRadius: BorderRadius.circular(24),
+                  clipBehavior: Clip.antiAlias,
+                  child: resolvedActive == null
+                      ? _buildEmptyDetailPane(theme, cs, l10n)
+                      : MailDetailView(
+                          key: ValueKey<String>(
+                            '${resolvedActive.mailboxPath}_${resolvedActive.uid}',
+                          ),
+                          initialMessage: resolvedActive,
+                          embedded: true,
+                          onCloseOrDismissed: () =>
+                              setState(() => _activeMessage = null),
+                        ),
                 ),
               ),
             ),
           ],
         ),
       ),
-      floatingActionButton: isSelectionMode
-          ? null
-          : FloatingActionButton(
-              onPressed: () => _openCompose(),
-              tooltip: l10n.mailComposeAction,
-              child: const Icon(Icons.edit_outlined),
+    );
+  }
+
+  Widget _buildEmptyDetailPane(
+    ThemeData theme,
+    ColorScheme cs,
+    AppLocalizations l10n,
+  ) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            M3ScallopedAvatar(
+              size: 72,
+              backgroundColor: cs.secondaryContainer,
+              child: Icon(
+                Icons.mark_email_read_outlined,
+                size: 32,
+                color: cs.onSecondaryContainer,
+              ),
             ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.mailSelectConversation,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: cs.onSurface,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              l10n.mailSelectConversationHint,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: cs.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -750,8 +882,10 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
     _MailInboxSlice state,
     List<MailMessage> messages,
     MailNotifier notifier,
-    AppLocalizations l10n,
-  ) {
+    AppLocalizations l10n, {
+    required bool isTwoPane,
+    required MailMessage? activeMessage,
+  }) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
@@ -853,7 +987,20 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
 
         final msg = messages[index];
         final isSelected = state.selectedUids.contains(msg.uid);
-        return _buildMailTile(context, msg, isSelected, state, notifier, l10n);
+        final isActive = isTwoPane &&
+            activeMessage != null &&
+            activeMessage.uid == msg.uid &&
+            activeMessage.mailboxPath == msg.mailboxPath;
+        return _buildMailTile(
+          context,
+          msg,
+          isSelected,
+          state,
+          notifier,
+          l10n,
+          isTwoPane: isTwoPane,
+          isActive: isActive,
+        );
       },
     );
   }
@@ -945,8 +1092,10 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
     bool isSelected,
     _MailInboxSlice state,
     MailNotifier notifier,
-    AppLocalizations l10n,
-  ) {
+    AppLocalizations l10n, {
+    required bool isTwoPane,
+    required bool isActive,
+  }) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final rightAction = state.swipeRightAction;
@@ -1057,7 +1206,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
         child: Material(
           color: isSelected
               ? cs.primaryContainer.withValues(alpha: 0.72)
-              : cs.surface,
+              : (isActive ? cs.secondaryContainer : cs.surface),
           borderRadius: BorderRadius.circular(16),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -1065,7 +1214,7 @@ class _MailInboxPageState extends ConsumerState<MailInboxPage> {
               if (isSelectionMode) {
                 notifier.toggleSelection(msg.uid);
               } else {
-                _openDetail(msg);
+                _openDetail(msg, isTwoPane: isTwoPane);
               }
             },
             onLongPress: () => notifier.toggleSelection(msg.uid),

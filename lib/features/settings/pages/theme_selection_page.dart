@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../shared/widgets/app_back_button.dart';
 import '../../../shared/widgets/radio_dot.dart';
 
 class ThemeSelectionPage extends ConsumerWidget {
@@ -19,6 +20,7 @@ class ThemeSelectionPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: cs.surface,
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: Text(l10n.settingsTheme),
         backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,

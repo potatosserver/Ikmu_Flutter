@@ -4,12 +4,13 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../constants/api_constants.dart';
+import '../utils/logger.dart';
 
 /// 快取項目
 class CacheItem<T> {
@@ -58,12 +59,29 @@ class CacheService {
   SharedPreferences? _prefs;
   bool _initialized = false;
 
+  /// 是否已完成初始化
+  bool get isInitialized => _initialized;
+
+  /// 已快取的 SharedPreferences 實例（尚未初始化或初始化失敗時為 null）
+  SharedPreferences? get prefsOrNull => _prefs;
+
+  @visibleForTesting
+  void setPrefsForTesting(SharedPreferences? prefs) {
+    _prefs = prefs;
+    _initialized = prefs != null;
+  }
+
   /// 初始化快取服務
   Future<void> initialize() async {
     if (_initialized) return;
 
-    // 初始化 SharedPreferences (偏好設定)
-    _prefs = await SharedPreferences.getInstance();
+    // 初始化 SharedPreferences (偏好設定；Web localStorage 受限或損毀時改以無持久化模式運作，避免阻塞啟動)
+    try {
+      _prefs = await SharedPreferences.getInstance();
+    } catch (e) {
+      logger.w('[CacheService] SharedPreferences 初始化失敗（改以無持久化模式）', error: e);
+      _prefs = null;
+    }
 
     // 初始化 sqflite (結構化快取；Web 平台不支援 path_provider / sqflite，改以記憶體/無磁碟快取模式運作)
     if (!kIsWeb) {

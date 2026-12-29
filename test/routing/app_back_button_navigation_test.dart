@@ -74,7 +74,7 @@ GoRouter _buildTestRouter({String initialLocation = RoutePaths.home}) {
 
 void main() {
   group('AppBackButton 與 GoRouter 返回導覽', () {
-    testWidgets('首頁 push 子頁後點擊 AppBackButton 正常 pop 回首頁', (tester) async {
+    testWidgets('首頁 push 子頁後點擊 AppBackButton 導回首頁', (tester) async {
       final router = _buildTestRouter();
       addTearDown(router.dispose);
 
@@ -90,7 +90,7 @@ void main() {
       expect(find.text('HOME_PAGE'), findsOneWidget);
     });
 
-    testWidgets('多層 push 後點擊 AppBackButton 逐層 pop，而非直接跳回首頁', (tester) async {
+    testWidgets('多層 push 後點擊 AppBackButton 直接導回首頁，不回上一層', (tester) async {
       final router = _buildTestRouter();
       addTearDown(router.dispose);
 
@@ -104,15 +104,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('THEME_PAGE'), findsOneWidget);
 
-      // 第一層返回應回到設定頁
-      await tester.tap(find.byType(BackButton));
-      await tester.pumpAndSettle();
-      expect(find.text('SETTINGS_PAGE'), findsOneWidget);
-
-      // 第二層返回回到首頁
+      // 點擊左上角 AppBackButton 應直接回到首頁
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(find.text('HOME_PAGE'), findsOneWidget);
+      expect(find.text('SETTINGS_PAGE'), findsNothing);
     });
 
     testWidgets('冷啟動直接 go 至子頁（無法 pop）時點擊 AppBackButton 導回首頁',
@@ -125,6 +121,73 @@ void main() {
       expect(find.text('SCHEDULE_PAGE'), findsOneWidget);
 
       await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('HOME_PAGE'), findsOneWidget);
+    });
+
+    testWidgets('GoRouter 子頁上再 push 命令式 MaterialPageRoute 後點擊 AppBackButton 清除並回首頁',
+        (tester) async {
+      final router = _buildTestRouter();
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.tap(find.text('PUSH_SETTINGS'));
+      await tester.pumpAndSettle();
+      expect(find.text('SETTINGS_PAGE'), findsOneWidget);
+
+      final ctx = tester.element(find.text('SETTINGS_PAGE'));
+      Navigator.of(ctx, rootNavigator: true).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => Scaffold(
+            appBar: AppBar(
+              leading: const AppBackButton(),
+              title: const Text('IMPERATIVE_WEBVIEW'),
+            ),
+            body: const Text('IMPERATIVE_BODY'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('IMPERATIVE_WEBVIEW'), findsOneWidget);
+
+      await tester.tap(find.byType(AppBackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('HOME_PAGE'), findsOneWidget);
+      expect(find.text('IMPERATIVE_WEBVIEW'), findsNothing);
+      expect(find.text('SETTINGS_PAGE'), findsNothing);
+    });
+
+    testWidgets('GoRouter 子頁上再 push 命令式 MaterialPageRoute 後觸發系統返回應逐層 pop',
+        (tester) async {
+      final router = _buildTestRouter();
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.tap(find.text('PUSH_SETTINGS'));
+      await tester.pumpAndSettle();
+      expect(find.text('SETTINGS_PAGE'), findsOneWidget);
+
+      final ctx = tester.element(find.text('SETTINGS_PAGE'));
+      Navigator.of(ctx, rootNavigator: true).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => Scaffold(
+            appBar: AppBar(
+              leading: const AppBackButton(),
+              title: const Text('IMPERATIVE_WEBVIEW'),
+            ),
+            body: const Text('IMPERATIVE_BODY'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('IMPERATIVE_WEBVIEW'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('SETTINGS_PAGE'), findsOneWidget);
+      expect(find.text('IMPERATIVE_WEBVIEW'), findsNothing);
+
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('HOME_PAGE'), findsOneWidget);
     });
@@ -183,6 +246,194 @@ void main() {
           ),
         ),
       );
+    });
+
+    testWidgets('RouteHomeBackScope 不會攔截或覆蓋內層 PopScope(canPop: false) 的返回處理',
+        (tester) async {
+      var innerHistory = 2;
+      final router = GoRouter(
+        initialLocation: RoutePaths.home,
+        routes: <RouteBase>[
+          GoRoute(
+            path: RoutePaths.home,
+            builder: (context, state) => Scaffold(
+              body: ElevatedButton(
+                onPressed: () => context.push(RoutePaths.schedule),
+                child: const Text('PUSH_INNER'),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: RoutePaths.schedule,
+            builder: (context, state) => RouteHomeBackScope(
+              child: StatefulBuilder(
+                builder: (context, setState) => PopScope(
+                  canPop: innerHistory <= 1,
+                  onPopInvokedWithResult: (didPop, _) {
+                    if (didPop) return;
+                    if (innerHistory > 1) {
+                      setState(() => innerHistory--);
+                    }
+                  },
+                  child: Scaffold(
+                    body: Text('INNER_HISTORY_$innerHistory'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.tap(find.text('PUSH_INNER'));
+      await tester.pumpAndSettle();
+      expect(find.text('INNER_HISTORY_2'), findsOneWidget);
+
+      // 第一次系統返回應由內層 PopScope 消費，外層 RouteHomeBackScope 不可搶先 pop
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('INNER_HISTORY_1'), findsOneWidget);
+      expect(find.text('PUSH_INNER'), findsNothing);
+
+      // 第二次系統返回內層放行，正常 pop 回首頁
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('PUSH_INNER'), findsOneWidget);
+    });
+
+    testWidgets('多層 go_router push 堆疊系統返回逐層 pop，左上角 AppBackButton 直回首頁',
+        (tester) async {
+      final router = GoRouter(
+        initialLocation: RoutePaths.home,
+        routes: <RouteBase>[
+          GoRoute(
+            path: RoutePaths.home,
+            builder: (context, state) => Scaffold(
+              body: ElevatedButton(
+                onPressed: () => context.push(RoutePaths.schedule),
+                child: const Text('HOME_PAGE'),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: RoutePaths.schedule,
+            builder: (context, state) => RouteHomeBackScope(
+              child: Scaffold(
+                appBar: AppBar(leading: const AppBackButton()),
+                body: ElevatedButton(
+                  onPressed: () => context.push(RoutePaths.settings),
+                  child: const Text('SCHEDULE_PAGE'),
+                ),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: RoutePaths.settings,
+            builder: (context, state) => RouteHomeBackScope(
+              child: Scaffold(
+                appBar: AppBar(leading: const AppBackButton()),
+                body: ElevatedButton(
+                  onPressed: () => context.push(RoutePaths.settingsTheme),
+                  child: const Text('SETTINGS_PAGE'),
+                ),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: RoutePaths.settingsTheme,
+            builder: (context, state) => RouteHomeBackScope(
+              child: Scaffold(
+                appBar: AppBar(leading: const AppBackButton()),
+                body: const Text('THEME_PAGE'),
+              ),
+            ),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.tap(find.text('HOME_PAGE'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('SCHEDULE_PAGE'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('SETTINGS_PAGE'));
+      await tester.pumpAndSettle();
+      expect(find.text('THEME_PAGE'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('SETTINGS_PAGE'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('SCHEDULE_PAGE'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('HOME_PAGE'), findsOneWidget);
+
+      // 再次多層 push，左上角 AppBackButton 應直接回到首頁
+      await tester.tap(find.text('HOME_PAGE'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('SCHEDULE_PAGE'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(AppBackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('HOME_PAGE'), findsOneWidget);
+    });
+
+    testWidgets('go() 單頁落點與混合 push 堆疊：先 pop 子頁，無法 pop 時回首頁',
+        (tester) async {
+      final router = GoRouter(
+        initialLocation: RoutePaths.home,
+        routes: <RouteBase>[
+          GoRoute(
+            path: RoutePaths.home,
+            builder: (context, state) =>
+                const Scaffold(body: Text('HOME_PAGE')),
+          ),
+          GoRoute(
+            path: RoutePaths.schedule,
+            builder: (context, state) => RouteHomeBackScope(
+              child: Scaffold(
+                body: ElevatedButton(
+                  onPressed: () => context.push(RoutePaths.settings),
+                  child: const Text('SCHEDULE_PAGE'),
+                ),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: RoutePaths.settings,
+            builder: (context, state) => RouteHomeBackScope(
+              child: const Scaffold(body: Text('SETTINGS_PAGE')),
+            ),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      router.go(RoutePaths.schedule);
+      await tester.pumpAndSettle();
+      expect(find.text('SCHEDULE_PAGE'), findsOneWidget);
+
+      await tester.tap(find.text('SCHEDULE_PAGE'));
+      await tester.pumpAndSettle();
+      expect(find.text('SETTINGS_PAGE'), findsOneWidget);
+
+      // 第一次返回先 pop 回 /schedule
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('SCHEDULE_PAGE'), findsOneWidget);
+
+      // 第二次返回因 /schedule 為 go() 單頁落點無法 pop，由冷啟動保護導回 /home
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('HOME_PAGE'), findsOneWidget);
     });
   });
 }

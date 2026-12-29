@@ -472,6 +472,7 @@
   "mailSwipeToggleRead": "Toggle Read / Unread",
   "mailSwipeToggleStar": "Toggle Star",
   "mailSwipeMoveToInbox": "Move to Inbox",
+  "mailSwipeMoveToTrash": "Move to trash",
   "mailSwipeNone": "None",
   "l10nAuto_15728c7c": "Personal QR Code",
   "l10nAuto_95438b77": "Next Class Today",
@@ -1075,5 +1076,32 @@
   "mailPinShortcutTitle": "Add to Home Screen",
   "mailPinShortcutRequested": "KMU Mail shortcut request sent. Please confirm on your home screen.",
   "mailPinShortcutUnsupported": "This launcher does not support pinning shortcuts.",
-  "loginSlowOfflineHint": "School server is responding slowly. You can enter offline mode while sign-in continues in the background."
+  "loginSlowOfflineHint": "School server is responding slowly. You can enter offline mode while sign-in continues in the background.",
+  "evaluationTitle": "Teaching Evaluation",
+  "mailSelectConversation": "Select a conversation",
+  "mailSelectConversationHint": "Choose a message from the list to read it here",
+  "webViewDownloadStarted": "Downloading: {fileName}",
+  "@webViewDownloadStarted": {
+    "placeholders": {
+      "fileName": {
+        "type": "Object"
+      }
+    }
+  },
+  "webViewDownloadCompleted": "Downloaded to Downloads: {fileName}",
+  "@webViewDownloadCompleted": {
+    "placeholders": {
+      "fileName": {
+        "type": "Object"
+      }
+    }
+  },
+  "webViewDownloadFailed": "Download failed: {fileName}",
+  "@webViewDownloadFailed": {
+    "placeholders": {
+      "fileName": {
+        "type": "Object"
+      }
+    }
+  }
 }

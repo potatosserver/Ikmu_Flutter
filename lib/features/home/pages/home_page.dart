@@ -894,9 +894,16 @@ class _QuickActions extends ConsumerWidget {
         route: RoutePaths.news,
       ),
       _QuickActionItem(
+        icon: Icons.rate_review_outlined,
+        label: l10n.evaluationTitle,
+        tone: _QuickActionTone.tertiary,
+        route: RoutePaths.evaluation,
+        badgeLabel: 'New',
+      ),
+      _QuickActionItem(
         icon: Icons.settings_outlined,
         label: l10n.navSettings,
-        tone: _QuickActionTone.tertiary,
+        tone: _QuickActionTone.primary,
         route: RoutePaths.settings,
       ),
     ];
@@ -941,6 +948,7 @@ class _QuickActionItem {
     required this.tone,
     required this.route,
     this.badgeCount = 0,
+    this.badgeLabel,
   });
 
   final IconData icon;
@@ -948,6 +956,7 @@ class _QuickActionItem {
   final _QuickActionTone tone;
   final String route;
   final int badgeCount;
+  final String? badgeLabel;
 }
 
 class _QuickActionCard extends ConsumerWidget {
@@ -990,31 +999,56 @@ class _QuickActionCard extends ConsumerWidget {
       child: InkWell(
         onTap: () => context.push(action.route),
         borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              action.badgeCount > 0
-                  ? Badge.count(
-                      count: action.badgeCount,
-                      maxCount: 999,
-                      child: iconBox,
-                    )
-                  : iconBox,
-              const SizedBox(height: 10),
-              Text(
-                action.label,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: cs.onSurface,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  action.badgeCount > 0
+                      ? Badge.count(
+                          count: action.badgeCount,
+                          maxCount: 999,
+                          child: iconBox,
+                        )
+                      : iconBox,
+                  const SizedBox(height: 10),
+                  Text(
+                    action.label,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: cs.onSurface,
+                    ),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+            if (action.badgeLabel != null)
+              Positioned(
+                top: 8,
+                right: 8,
+                child: IgnorePointer(
+                  child: Badge(
+                    label: Text(action.badgeLabel!),
+                    backgroundColor: cs.tertiary,
+                    textColor: cs.onTertiary,
+                    largeSize: 18,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    textStyle: theme.textTheme.labelSmall?.copyWith(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.2,
+                      height: 1.0,
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );

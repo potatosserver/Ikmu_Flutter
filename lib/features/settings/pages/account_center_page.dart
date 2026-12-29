@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core.dart';
 import '../../../core/auth/review_demo_account.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../shared/widgets/app_back_button.dart';
 import '../../../shared/widgets/m3_expressive.dart';
 import '../../../shared/widgets/setting_group_card.dart';
 import 'storage_cache_page.dart';
@@ -55,6 +56,7 @@ class AccountCenterPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: Text(AppLocalizations.of(context).l10nAuto_83e113c3),
       ),
       body: ListView(

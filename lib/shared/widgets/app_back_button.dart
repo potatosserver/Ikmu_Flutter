@@ -4,21 +4,26 @@ import 'package:go_router/go_router.dart';
 import '../../routing/route_paths.dart';
 
 /// 統一的左上角返回按鈕：
-/// 若導覽堆疊可 pop 則正常返回；若因系統回收重建或深層跳轉導致無法 pop，則導回首頁。
+/// 點擊一律直接導回首頁；系統返回鍵／返回手勢仍由 [RouteHomeBackScope] 維持原本逐層返回邏輯。
 class AppBackButton extends StatelessWidget {
   const AppBackButton({super.key});
+
+  /// 統一導回首頁：先清除疊在 GoRouter 頁面之上的命令式路由，再呼叫 `router.go(RoutePaths.home)`。
+  static void goHome(BuildContext context) {
+    final router = GoRouter.maybeOf(context);
+    final rootNavigator = Navigator.of(context, rootNavigator: true);
+    if (router != null) {
+      rootNavigator.popUntil((route) => route.isFirst || route.settings is Page);
+      router.go(RoutePaths.home);
+    } else if (rootNavigator.canPop()) {
+      rootNavigator.popUntil((route) => route.isFirst);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return BackButton(
-      onPressed: () {
-        final navigator = Navigator.of(context);
-        if (navigator.canPop()) {
-          navigator.pop();
-        } else {
-          context.go(RoutePaths.home);
-        }
-      },
+      onPressed: () => goHome(context),
     );
   }
 }
@@ -44,7 +49,7 @@ class RouteHomeBackScope extends StatelessWidget {
     return PopScope(
       canPop: canPop,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
+        if (didPop || canPop) return;
         final navigator = Navigator.of(context);
         if (navigator.canPop()) {
           navigator.pop();

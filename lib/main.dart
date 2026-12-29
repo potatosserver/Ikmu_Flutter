@@ -4,7 +4,7 @@
 import 'dart:async';
 import 'dart:ui';
 import 'package:firebase_app_check/firebase_app_check.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -49,13 +49,15 @@ Future<void> main() async {
 
   // 並行執行互不相依的啟動初始化，縮短冷啟動等待時間
   await Future.wait([
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
-    ]),
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge),
+    if (!kIsWeb) ...[
+      SystemChrome.setPreferredOrientations([
+        DeviceOrientation.portraitUp,
+        DeviceOrientation.portraitDown,
+        DeviceOrientation.landscapeLeft,
+        DeviceOrientation.landscapeRight,
+      ]),
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge),
+    ],
     initializeDateFormatting(),
     CacheService.instance.initialize(),
     NotificationService.instance.initialize(),

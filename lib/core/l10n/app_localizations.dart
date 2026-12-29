@@ -1994,6 +1994,12 @@ abstract class AppLocalizations {
   /// **'Move to Inbox'**
   String get mailSwipeMoveToInbox;
 
+  /// No description provided for @mailSwipeMoveToTrash.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to trash'**
+  String get mailSwipeMoveToTrash;
+
   /// No description provided for @mailSwipeNone.
   ///
   /// In en, this message translates to:
@@ -3829,6 +3835,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'School server is responding slowly. You can enter offline mode while sign-in continues in the background.'**
   String get loginSlowOfflineHint;
+
+  /// No description provided for @evaluationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Teaching Evaluation'**
+  String get evaluationTitle;
+
+  /// No description provided for @mailSelectConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a conversation'**
+  String get mailSelectConversation;
+
+  /// No description provided for @mailSelectConversationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a message from the list to read it here'**
+  String get mailSelectConversationHint;
+
+  /// No description provided for @webViewDownloadStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading: {fileName}'**
+  String webViewDownloadStarted(Object fileName);
+
+  /// No description provided for @webViewDownloadCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded to Downloads: {fileName}'**
+  String webViewDownloadCompleted(Object fileName);
+
+  /// No description provided for @webViewDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed: {fileName}'**
+  String webViewDownloadFailed(Object fileName);
 }
 
 class _AppLocalizationsDelegate

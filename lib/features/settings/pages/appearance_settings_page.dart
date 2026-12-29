@@ -3,6 +3,7 @@ import '../../../core/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers.dart';
+import '../../../shared/widgets/app_back_button.dart';
 import '../../../shared/widgets/m3_expressive.dart';
 import '../../../shared/widgets/setting_group_card.dart';
 
@@ -28,6 +29,7 @@ class AppearanceSettingsPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: cs.surface,
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: Text(AppLocalizations.of(context).l10nAuto_6336fe33),
         backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,

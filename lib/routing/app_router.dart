@@ -2,6 +2,7 @@
 // 使用 GoRouter 管理宣告式 push 導覽、深層連結與登入重導向守衛
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,6 +15,7 @@ import '../../features/auth/pages/welcome_page.dart';
 import '../../features/home/pages/home_page.dart';
 import '../../features/calendar/pages/calendar_page.dart';
 import '../../features/courses/pages/my_schedule_page.dart';
+import '../../features/courses/pages/teaching_evaluation_page.dart';
 import '../../features/courses/pages/wac_grades_page.dart';
 import '../../features/campus_info/pages/campus_links_page.dart';
 import '../../features/campus_info/pages/qr_scanner_page.dart';
@@ -44,7 +46,32 @@ MaterialPage<void> _materialPage(
     );
 
 class _RouterRefreshNotifier extends ChangeNotifier {
-  void trigger() => notifyListeners();
+  bool _disposed = false;
+  bool _scheduled = false;
+
+  void trigger() {
+    if (_disposed) return;
+    final phase = SchedulerBinding.instance.schedulerPhase;
+    if (phase == SchedulerPhase.persistentCallbacks ||
+        phase == SchedulerPhase.midFrameMicrotasks) {
+      if (_scheduled) return;
+      _scheduled = true;
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        _scheduled = false;
+        if (!_disposed) {
+          notifyListeners();
+        }
+      });
+      return;
+    }
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 }
 
 /// 依目前認證狀態與初次設定進度決定 GoRouter 重導目標
@@ -56,7 +83,9 @@ String? resolveAuthRedirect({
   final isLoggedIn = auth.isLoggedIn;
   final isCheckingAutoLogin = auth.isCheckingAutoLogin;
   final isAuthRoute = location == RoutePaths.login;
-  final isSplashRoute = location == RoutePaths.splash;
+  final isSplashRoute = location.isEmpty ||
+      location == RoutePaths.splash ||
+      location == '/index.html';
   final isWelcomeRoute = location == RoutePaths.welcome;
   final isSetupRoute = location == RoutePaths.postLoginSetup;
 
@@ -125,7 +154,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.read(classReminderProvider);
   ref.read(examSuiteEnabledProvider);
 
-  return GoRouter(
+  final router = GoRouter(
       initialLocation: RoutePaths.splash,
       refreshListenable: refreshNotifier,
       redirect: (context, state) => resolveAuthRedirect(
@@ -189,6 +218,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                 state,
                 const WacGradesPage(),
                 fallbackToHomeOnBack: true,
+              ),
+            ),
+
+            // 教學評量（由頁面自身 PopScope 統一處理 WebView 上一頁、pop 與冷啟動回首頁）
+            GoRoute(
+              path: RoutePaths.evaluation,
+              pageBuilder: (context, state) => _materialPage(
+                state,
+                const TeachingEvaluationPage(),
               ),
             ),
 
@@ -347,6 +385,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
     errorBuilder: (context, state) => _ErrorPage(error: state.error.toString()),
   );
+  ref.onDispose(router.dispose);
+  return router;
 });
 
 /// 錯誤頁

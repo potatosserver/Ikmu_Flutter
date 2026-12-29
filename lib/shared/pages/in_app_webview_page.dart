@@ -1,20 +1,24 @@
 // App 內建瀏覽器（仿 Android Chrome 頂部 Omnibar 設計、系統返回鍵聯動、網址列編輯、電腦版切換與 WAC／E-Learning 自動登入）
 
+import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
+import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import '../../core.dart';
 import '../../core/auth/review_demo_account.dart';
 import '../../core/config/app_environment.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/services/exam_suite_script_service.dart';
+import '../widgets/app_back_button.dart';
 
 enum WebAutoLoginStrategy {
   /// 高醫校務資訊系統（wac.kmu.edu.tw/loginnew.php，包含課表入口與 QR Code 點名連結）
@@ -96,7 +100,6 @@ class InAppWebViewPage extends ConsumerStatefulWidget {
   }
 
   /// 解析目前網址對應的自動登入設定；示範帳號與 Web 模擬器一律回傳 null，避免送出假帳密到校方網站
-  @visibleForTesting
   static WebAutoLoginConfig? resolveAutoLoginConfig({
     required String rawUrl,
     WebAutoLoginConfig? explicit,
@@ -149,6 +152,52 @@ class InAppWebViewPage extends ConsumerStatefulWidget {
     return null;
   }
 
+  static List<XTypeGroup> buildFileSelectorTypeGroups(
+    List<String> acceptTypes,
+  ) {
+    final mimeTypes = <String>{};
+    final extensions = <String>{};
+
+    for (final raw in acceptTypes) {
+      for (final part in raw.split(',')) {
+        final token = part.trim().toLowerCase();
+        if (token.isEmpty) continue;
+        if (token == '*/*' || token == '*') {
+          return const <XTypeGroup>[];
+        }
+        if (token.contains('/')) {
+          mimeTypes.add(token);
+        } else {
+          final ext = token.startsWith('.') ? token.substring(1) : token;
+          if (ext.isNotEmpty) {
+            extensions.add(ext);
+          }
+        }
+      }
+    }
+
+    if (mimeTypes.isEmpty && extensions.isEmpty) {
+      return const <XTypeGroup>[];
+    }
+
+    return <XTypeGroup>[
+      XTypeGroup(
+        mimeTypes: mimeTypes.isEmpty ? null : mimeTypes.toList(),
+        extensions: extensions.isEmpty ? null : extensions.toList(),
+      ),
+    ];
+  }
+
+  static String toAndroidWebViewFileUri(String rawPath) {
+    final trimmed = rawPath.trim();
+    if (trimmed.isEmpty) return '';
+    final lower = trimmed.toLowerCase();
+    if (lower.startsWith('file://') || lower.startsWith('content://')) {
+      return trimmed;
+    }
+    return Uri.file(trimmed).toString();
+  }
+
   @override
   ConsumerState<InAppWebViewPage> createState() => _InAppWebViewPageState();
 }
@@ -157,10 +206,15 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
   static const String _desktopUserAgent =
       'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+  static const MethodChannel _downloadChannel = MethodChannel(
+    'com.potatossever.ikmuplus/webview_download',
+  );
+  static const String _blobDownloadChannelName = 'IkmuBlobDownload';
 
   late final WebViewController _controller;
   late final TextEditingController _urlController;
   final FocusNode _urlFocusNode = FocusNode();
+  int? _androidWebViewId;
 
   double _progress = 0;
   String _currentUrl = '';
@@ -215,88 +269,123 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
     _urlFocusNode.addListener(_onUrlFocusChanged);
     _loadExamSuitePref();
 
-    _controller = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setNavigationDelegate(
-        NavigationDelegate(
-          onProgress: (progress) {
-            if (!mounted) return;
-            setState(() => _progress = progress / 100.0);
-          },
-          onUrlChange: (change) async {
-            final nextUrl = change.url;
-            if (nextUrl == null || nextUrl.isEmpty || !mounted) return;
-            final canBack = await _controller.canGoBack();
-            final canForward = await _controller.canGoForward();
-            if (!mounted) return;
-            setState(() {
-              _currentUrl = nextUrl;
-              if (!_isEditingUrl) _urlController.text = nextUrl;
-              _canGoBack = canBack;
-              _canGoForward = canForward;
-            });
-            await _checkBackRedirectTrap(nextUrl);
-          },
-          onPageStarted: (url) {
-            if (!mounted) return;
-            setState(() {
-              _currentUrl = url;
-              if (!_isEditingUrl) _urlController.text = url;
-              _progress = 0.08;
-            });
-            _checkBackRedirectTrap(url);
-          },
-          onPageFinished: (url) async {
-            final canBack = await _controller.canGoBack();
-            final canForward = await _controller.canGoForward();
-            if (!mounted) return;
-            setState(() {
-              _currentUrl = url;
-              if (!_isEditingUrl) _urlController.text = url;
-              _progress = 1.0;
-              _canGoBack = canBack;
-              _canGoForward = canForward;
-              if (_isAutoLoggingIn &&
-                  (!url.toLowerCase().contains('login') ||
-                      Uri.tryParse(url)?.host.toLowerCase() != 'wac.kmu.edu.tw')) {
-                _isAutoLoggingIn = false;
-              }
-            });
+    _controller = WebViewController();
+    unawaited(
+      _initializeWebView(
+        safeInitialUri: safeInitialUri,
+        rawInitialUri: rawInitialUri,
+        initialScheme: initialScheme,
+      ),
+    );
+  }
 
-            await _checkBackRedirectTrap(url);
-            await _injectExamSuiteIfEnabled(url);
-            await _tryAutoLoginIfMatched(url);
-          },
-          onNavigationRequest: (request) async {
-            final uri = Uri.tryParse(request.url);
-            if (uri == null) return NavigationDecision.prevent;
-            final scheme = uri.scheme.toLowerCase();
-            if (scheme == 'https' || scheme == 'about') {
-              return NavigationDecision.navigate;
+  Future<void> _initializeWebView({
+    required Uri? safeInitialUri,
+    required Uri? rawInitialUri,
+    required String? initialScheme,
+  }) async {
+    await _controller.setJavaScriptMode(JavaScriptMode.unrestricted);
+    await _controller.addJavaScriptChannel(
+      _blobDownloadChannelName,
+      onMessageReceived: _handleBlobDownloadMessage,
+    );
+    await _controller.setNavigationDelegate(
+      NavigationDelegate(
+        onProgress: (progress) {
+          if (!mounted) return;
+          setState(() => _progress = progress / 100.0);
+        },
+        onUrlChange: (change) async {
+          final nextUrl = change.url;
+          if (nextUrl == null || nextUrl.isEmpty || !mounted) return;
+          final canBack = await _controller.canGoBack();
+          final canForward = await _controller.canGoForward();
+          if (!mounted) return;
+          setState(() {
+            _currentUrl = nextUrl;
+            if (!_isEditingUrl) _urlController.text = nextUrl;
+            _canGoBack = canBack;
+            _canGoForward = canForward;
+          });
+          await _checkBackRedirectTrap(nextUrl);
+        },
+        onPageStarted: (url) {
+          if (!mounted) return;
+          setState(() {
+            _currentUrl = url;
+            if (!_isEditingUrl) _urlController.text = url;
+            _progress = 0.08;
+          });
+          _checkBackRedirectTrap(url);
+        },
+        onPageFinished: (url) async {
+          final canBack = await _controller.canGoBack();
+          final canForward = await _controller.canGoForward();
+          if (!mounted) return;
+          setState(() {
+            _currentUrl = url;
+            if (!_isEditingUrl) _urlController.text = url;
+            _progress = 1.0;
+            _canGoBack = canBack;
+            _canGoForward = canForward;
+            if (_isAutoLoggingIn &&
+                (!url.toLowerCase().contains('login') ||
+                    Uri.tryParse(url)?.host.toLowerCase() != 'wac.kmu.edu.tw')) {
+              _isAutoLoggingIn = false;
             }
-            if (scheme == 'http') {
-              // 自動升級為 HTTPS，避免明文傳輸
-              final upgraded = uri.replace(scheme: 'https');
-              await _controller.loadRequest(upgraded);
-              return NavigationDecision.prevent;
-            }
-            // 僅允許安全外部通訊 Scheme，阻擋 file:/javascript:/intent: 等高風險 Scheme
-            if (_allowedExternalSchemes.contains(scheme)) {
-              try {
-                await launchUrl(uri, mode: LaunchMode.externalApplication);
-              } catch (_) {}
-            }
+          });
+
+          await _checkBackRedirectTrap(url);
+          await _injectExamSuiteIfEnabled(url);
+          await _tryAutoLoginIfMatched(url);
+        },
+        onNavigationRequest: (request) async {
+          final uri = Uri.tryParse(request.url);
+          if (uri == null) return NavigationDecision.prevent;
+          final scheme = uri.scheme.toLowerCase();
+          if (scheme == 'https' || scheme == 'about') {
+            return NavigationDecision.navigate;
+          }
+          if (scheme == 'http') {
+            // 自動升級為 HTTPS，避免明文傳輸
+            final upgraded = uri.replace(scheme: 'https');
+            await _controller.loadRequest(upgraded);
             return NavigationDecision.prevent;
-          },
-        ),
-      );
+          }
+          // 僅允許安全外部通訊 Scheme，阻擋 file:/javascript:/intent: 等高風險 Scheme
+          if (_allowedExternalSchemes.contains(scheme)) {
+            try {
+              await launchUrl(uri, mode: LaunchMode.externalApplication);
+            } catch (_) {}
+          }
+          return NavigationDecision.prevent;
+        },
+      ),
+    );
+
+    final platform = _controller.platform;
+    if (platform is AndroidWebViewController) {
+      await platform.setAllowFileAccess(true);
+      await platform.setAllowContentAccess(true);
+      await platform.setOnShowFileSelector(_handleAndroidFileSelector);
+      _androidWebViewId = platform.webViewIdentifier;
+      _downloadChannel.setMethodCallHandler(_handleNativeDownloadEvent);
+      try {
+        await _downloadChannel.invokeMethod<bool>(
+          'attachDownloadListener',
+          <String, Object>{'webViewId': platform.webViewIdentifier},
+        );
+      } catch (e) {
+        logger.w('[InAppWebView] 掛載下載監聽失敗: $e');
+      }
+    }
 
     if (safeInitialUri != null) {
-      _controller.loadRequest(safeInitialUri);
+      await _controller.loadRequest(safeInitialUri);
     } else if (rawInitialUri != null &&
         initialScheme != null &&
         _allowedExternalSchemes.contains(initialScheme)) {
-      _controller.loadRequest(Uri.parse('about:blank'));
+      await _controller.loadRequest(Uri.parse('about:blank'));
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         try {
           await launchUrl(rawInitialUri, mode: LaunchMode.externalApplication);
@@ -306,12 +395,185 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
       logger.w(
         '[InAppWebView] 已阻擋不安全的初始網址 scheme: ${initialScheme ?? 'invalid'}',
       );
-      _controller.loadRequest(Uri.parse('about:blank'));
+      await _controller.loadRequest(Uri.parse('about:blank'));
+    }
+  }
+
+  Future<List<String>> _handleAndroidFileSelector(
+    FileSelectorParams params,
+  ) async {
+    try {
+      final typeGroups = InAppWebViewPage.buildFileSelectorTypeGroups(
+        params.acceptTypes,
+      );
+      if (params.mode == FileSelectorMode.openMultiple) {
+        final files = await openFiles(acceptedTypeGroups: typeGroups);
+        return files
+            .map((f) => InAppWebViewPage.toAndroidWebViewFileUri(f.path))
+            .where((u) => u.isNotEmpty)
+            .toList();
+      }
+      final file = await openFile(acceptedTypeGroups: typeGroups);
+      if (file == null) return const <String>[];
+      final uri = InAppWebViewPage.toAndroidWebViewFileUri(file.path);
+      return uri.isEmpty ? const <String>[] : <String>[uri];
+    } catch (e) {
+      logger.w('[InAppWebView] 選取上傳檔案失敗: $e');
+      return const <String>[];
+    }
+  }
+
+  Future<void> _handleNativeDownloadEvent(MethodCall call) async {
+    if (call.method != 'onDownloadEvent' || !mounted) return;
+    final args = call.arguments;
+    if (args is! Map) return;
+    final status = args['status']?.toString() ?? '';
+    final fileName = args['fileName']?.toString() ?? 'download';
+    final l10n = AppLocalizations.of(context);
+
+    switch (status) {
+      case 'started':
+        _showDownloadSnackBar(l10n.webViewDownloadStarted(fileName));
+      case 'completed':
+        _showDownloadSnackBar(l10n.webViewDownloadCompleted(fileName));
+      case 'failed':
+        _showDownloadSnackBar(l10n.webViewDownloadFailed(fileName));
+      case 'blob_or_data':
+        final url = args['url']?.toString() ?? '';
+        final mimeType =
+            args['mimeType']?.toString() ?? 'application/octet-stream';
+        await _handleBlobOrDataDownload(url, fileName, mimeType);
+    }
+  }
+
+  void _showDownloadSnackBar(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  Future<void> _handleBlobOrDataDownload(
+    String url,
+    String fileName,
+    String mimeType,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final lower = url.toLowerCase();
+    if (lower.startsWith('data:')) {
+      try {
+        final bytes = UriData.parse(url).contentAsBytes();
+        _showDownloadSnackBar(l10n.webViewDownloadStarted(fileName));
+        final savedName = await _downloadChannel.invokeMethod<String>(
+          'saveDownloadedFile',
+          <String, Object>{
+            'bytes': bytes,
+            'fileName': fileName,
+            'mimeType': mimeType,
+          },
+        );
+        _showDownloadSnackBar(
+          l10n.webViewDownloadCompleted(savedName ?? fileName),
+        );
+      } catch (e) {
+        logger.w('[InAppWebView] data URL 下載失敗: $e');
+        _showDownloadSnackBar(l10n.webViewDownloadFailed(fileName));
+      }
+      return;
+    }
+
+    if (lower.startsWith('blob:')) {
+      _showDownloadSnackBar(l10n.webViewDownloadStarted(fileName));
+      final encodedUrl = jsonEncode(url);
+      final encodedName = jsonEncode(fileName);
+      final encodedMime = jsonEncode(mimeType);
+      try {
+        await _controller.runJavaScript('''
+          (function() {
+            fetch($encodedUrl)
+              .then(function(res) { return res.blob(); })
+              .then(function(blob) {
+                var reader = new FileReader();
+                reader.onloadend = function() {
+                  $_blobDownloadChannelName.postMessage(JSON.stringify({
+                    fileName: $encodedName,
+                    mimeType: blob.type || $encodedMime,
+                    dataUrl: reader.result
+                  }));
+                };
+                reader.onerror = function() {
+                  $_blobDownloadChannelName.postMessage(JSON.stringify({
+                    fileName: $encodedName,
+                    error: 'read_error'
+                  }));
+                };
+                reader.readAsDataURL(blob);
+              })
+              .catch(function(err) {
+                $_blobDownloadChannelName.postMessage(JSON.stringify({
+                  fileName: $encodedName,
+                  error: String(err)
+                }));
+              });
+          })();
+        ''');
+      } catch (e) {
+        logger.w('[InAppWebView] blob URL 下載失敗: $e');
+        _showDownloadSnackBar(l10n.webViewDownloadFailed(fileName));
+      }
+    }
+  }
+
+  Future<void> _handleBlobDownloadMessage(JavaScriptMessage message) async {
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    try {
+      final payload = jsonDecode(message.message);
+      if (payload is! Map) return;
+      final fileName = payload['fileName']?.toString() ?? 'download';
+      final error = payload['error']?.toString();
+      if (error != null && error.isNotEmpty) {
+        _showDownloadSnackBar(l10n.webViewDownloadFailed(fileName));
+        return;
+      }
+      final dataUrl = payload['dataUrl']?.toString() ?? '';
+      final mimeType =
+          payload['mimeType']?.toString() ?? 'application/octet-stream';
+      final bytes = UriData.parse(dataUrl).contentAsBytes();
+      final savedName = await _downloadChannel.invokeMethod<String>(
+        'saveDownloadedFile',
+        <String, Object>{
+          'bytes': bytes,
+          'fileName': fileName,
+          'mimeType': mimeType,
+        },
+      );
+      _showDownloadSnackBar(
+        l10n.webViewDownloadCompleted(savedName ?? fileName),
+      );
+    } catch (e) {
+      logger.w('[InAppWebView] 儲存 blob 下載檔失敗: $e');
+      _showDownloadSnackBar(l10n.webViewDownloadFailed('download'));
     }
   }
 
   @override
   void dispose() {
+    final webViewId = _androidWebViewId;
+    if (webViewId != null) {
+      _downloadChannel.setMethodCallHandler(null);
+      unawaited(
+        _downloadChannel
+            .invokeMethod<bool>(
+              'detachDownloadListener',
+              <String, Object>{'webViewId': webViewId},
+            )
+            .catchError((Object _) => false),
+      );
+    }
     _urlFocusNode.removeListener(_onUrlFocusChanged);
     _urlController.dispose();
     _urlFocusNode.dispose();
@@ -742,7 +1004,7 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
           await _controller.goBack();
         } else if (_allowPopOnBackTrap && mounted) {
           _clearBackTracking();
-          Navigator.of(context).pop();
+          _popPageOrGoHome();
         } else {
           _clearBackTracking();
         }
@@ -773,10 +1035,20 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
 
       if (_allowPopOnBackTrap && mounted) {
         _clearBackTracking();
-        Navigator.of(context).pop();
+        _popPageOrGoHome();
       } else {
         _clearBackTracking();
       }
+    }
+  }
+
+  void _popPageOrGoHome() {
+    if (!mounted) return;
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop();
+    } else {
+      AppBackButton.goHome(context);
     }
   }
 
@@ -800,7 +1072,7 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
       return;
     }
     if (allowPopPage && mounted) {
-      Navigator.of(context).pop();
+      _popPageOrGoHome();
     }
   }
 
@@ -946,8 +1218,11 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
     final isWide = MediaQuery.sizeOf(context).width >= 600;
     final omnibar = _formattedOmnibarParts;
 
+    final routeCanPop =
+        ModalRoute.of(context)?.canPop ?? Navigator.of(context).canPop();
+
     return PopScope(
-      canPop: !_isEditingUrl && !_canGoBack,
+      canPop: !_isEditingUrl && !_canGoBack && routeCanPop,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
         if (_isEditingUrl) {
@@ -988,7 +1263,7 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
                               visualDensity: VisualDensity.compact,
                               onPressed: _isEditingUrl
                                   ? _stopEditingUrl
-                                  : () => Navigator.of(context).pop(),
+                                  : () => AppBackButton.goHome(context),
                             ),
                             // 寬螢幕（平板／橫向）仿 Chrome 完整左側導覽列：上一頁、下一頁、重新整理
                             if (isWide && !_isEditingUrl) ...[

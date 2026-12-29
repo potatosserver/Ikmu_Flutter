@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ikmu_flutter/core.dart';
 import 'package:ikmu_flutter/core/auth/review_demo_account.dart';
@@ -17,6 +18,55 @@ import 'package:ikmu_flutter/features/irs/services/irs_background_monitor_servic
 import 'package:ikmu_flutter/features/irs/services/irs_live_session_manager.dart';
 import 'package:ikmu_flutter/features/irs/widgets/irs_list_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _InMemorySecureStorage extends FlutterSecureStorage {
+  _InMemorySecureStorage();
+
+  final Map<String, String> _data = <String, String>{};
+
+  @override
+  Future<String?> read({
+    required String key,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async =>
+      _data[key];
+
+  @override
+  Future<void> write({
+    required String key,
+    required String? value,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    if (value == null) {
+      _data.remove(key);
+    } else {
+      _data[key] = value;
+    }
+  }
+
+  @override
+  Future<void> delete({
+    required String key,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    _data.remove(key);
+  }
+}
 
 void main() {
   group('IrsAutoConnectController', () {
@@ -395,7 +445,11 @@ void main() {
             .setMockMethodCallHandler(channel, null),
       );
 
-      final container = ProviderContainer();
+      final container = ProviderContainer(
+        overrides: [
+          secureStorageProvider.overrideWithValue(_InMemorySecureStorage()),
+        ],
+      );
       addTearDown(container.dispose);
 
       final notifier = container.read(irsBackgroundMonitorProvider.notifier);

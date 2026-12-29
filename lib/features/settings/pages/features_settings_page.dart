@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../shared/widgets/app_back_button.dart';
 import '../../../shared/widgets/setting_group_card.dart';
 
 class FeaturesSettingsPage extends ConsumerWidget {
@@ -22,6 +23,7 @@ class FeaturesSettingsPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: Text(
           AppLocalizations.of(context).l10nAuto_75bb0ced,
         ),

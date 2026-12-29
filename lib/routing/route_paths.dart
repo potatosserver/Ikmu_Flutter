@@ -37,6 +37,9 @@ class RoutePaths {
   /// 成績查詢
   static const String grades = '/grades';
 
+  /// 教學評量
+  static const String evaluation = '/evaluation';
+
   // ===========================================
   // 校園資訊
   // ===========================================

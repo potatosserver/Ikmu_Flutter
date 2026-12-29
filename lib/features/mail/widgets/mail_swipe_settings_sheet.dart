@@ -13,6 +13,7 @@ class MailSwipeSettingsSheet {
       context: context,
       useRootNavigator: false,
       isScrollControlled: true,
+      useSafeArea: true,
       showDragHandle: true,
       builder: (ctx) {
         return Consumer(
@@ -29,6 +30,7 @@ class MailSwipeSettingsSheet {
               required MailSwipeAction selected,
               required ValueChanged<MailSwipeAction> onSelected,
             }) {
+              final actions = MailSwipeAction.values;
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -45,32 +47,77 @@ class MailSwipeSettingsSheet {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: MailSwipeAction.values.map((action) {
-                      final isChosen = selected == action;
-                      return ChoiceChip(
-                        avatar: Icon(
-                          _swipeActionIcon(action),
-                          size: 18,
-                          color: isChosen
-                              ? cs.onSecondaryContainer
-                              : cs.onSurfaceVariant,
-                        ),
-                        label: Text(_swipeActionLabel(l10n, action)),
-                        selected: isChosen,
-                        showCheckmark: false,
-                        onSelected: (_) => onSelected(action),
-                      );
-                    }).toList(),
+                  Material(
+                    color: cs.surfaceContainerLowest,
+                    borderRadius: BorderRadius.circular(20),
+                    clipBehavior: Clip.antiAlias,
+                    child: RadioGroup<MailSwipeAction>(
+                      groupValue: selected,
+                      onChanged: (action) {
+                        if (action != null) onSelected(action);
+                      },
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (var i = 0; i < actions.length; i++) ...[
+                            Builder(
+                              builder: (_) {
+                                final action = actions[i];
+                                final isChosen = selected == action;
+                                return RadioListTile<MailSwipeAction>(
+                                  value: action,
+                                  controlAffinity:
+                                      ListTileControlAffinity.trailing,
+                                  secondary: Icon(
+                                    _swipeActionIcon(action),
+                                    size: 22,
+                                    color: isChosen
+                                        ? cs.primary
+                                        : cs.onSurfaceVariant,
+                                  ),
+                                  title: Text(
+                                    _swipeActionLabel(l10n, action),
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      fontWeight: isChosen
+                                          ? FontWeight.w600
+                                          : FontWeight.w500,
+                                      color: isChosen
+                                          ? cs.onSurface
+                                          : cs.onSurfaceVariant,
+                                    ),
+                                  ),
+                                  selected: isChosen,
+                                  selectedTileColor: cs.secondaryContainer
+                                      .withValues(alpha: 0.45),
+                                  dense: true,
+                                  visualDensity:
+                                      const VisualDensity(vertical: -1),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                  ),
+                                );
+                              },
+                            ),
+                            if (i < actions.length - 1)
+                              Divider(
+                                height: 1,
+                                indent: 56,
+                                endIndent: 16,
+                                color:
+                                    cs.outlineVariant.withValues(alpha: 0.35),
+                              ),
+                          ],
+                        ],
+                      ),
+                    ),
                   ),
                 ],
               );
             }
 
             return SafeArea(
-              child: Padding(
+              top: false,
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -97,7 +144,12 @@ class MailSwipeSettingsSheet {
                       onSelected: (action) =>
                           notifier.setSwipeActions(rightAction: action),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 16),
+                    Divider(
+                      height: 1,
+                      color: cs.outlineVariant.withValues(alpha: 0.5),
+                    ),
+                    const SizedBox(height: 16),
                     buildActionSection(
                       icon: Icons.swipe_left_rounded,
                       title: l10n.mailSwipeLeft,
@@ -138,7 +190,7 @@ class MailSwipeSettingsSheet {
       case MailSwipeAction.toggleRead:
         return l10n.mailSwipeToggleRead;
       case MailSwipeAction.delete:
-        return l10n.l10nUi_363f6fc5;
+        return l10n.mailSwipeMoveToTrash;
       case MailSwipeAction.toggleStar:
         return l10n.mailSwipeToggleStar;
       case MailSwipeAction.moveToInbox:

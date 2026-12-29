@@ -29,6 +29,7 @@ class MainActivity : FlutterActivity() {
     }
 
     private var methodChannel: MethodChannel? = null
+    private var webViewDownloadBridge: WebViewDownloadBridge? = null
     private var pendingNotificationPayload: String? = null
     private var pendingTargetRoute: String? = null
 
@@ -135,6 +136,8 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        webViewDownloadBridge?.dispose()
+        webViewDownloadBridge = WebViewDownloadBridge(this, flutterEngine)
         val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
         methodChannel = channel
         channel.setMethodCallHandler { call, result ->
@@ -371,6 +374,12 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+    }
+
+    override fun onDestroy() {
+        webViewDownloadBridge?.dispose()
+        webViewDownloadBridge = null
+        super.onDestroy()
     }
 
     @TargetApi(Build.VERSION_CODES.O)

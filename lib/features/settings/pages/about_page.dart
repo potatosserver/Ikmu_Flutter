@@ -15,6 +15,7 @@ import '../../../shared/widgets/instagram_icon.dart';
 import '../../../shared/widgets/google_play_icon.dart';
 import '../../../shared/widgets/kmu_logo.dart';
 import '../../../shared/widgets/m3_expressive.dart';
+import '../../../shared/widgets/app_back_button.dart';
 import '../../../shared/widgets/setting_group_card.dart';
 import '../../auth/pages/welcome_page.dart';
 import 'changelog_page.dart';
@@ -302,6 +303,7 @@ class _AboutPageState extends State<AboutPage> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: Text(AppLocalizations.of(context).settingsAboutApp),
       ),
       body: ListView(

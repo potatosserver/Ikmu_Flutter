@@ -6,6 +6,7 @@ import '../../../core/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core.dart';
+import '../../../shared/widgets/app_back_button.dart';
 import '../providers/irs_providers.dart';
 
 class IrsDetailPage extends ConsumerWidget {
@@ -19,7 +20,10 @@ class IrsDetailPage extends ConsumerWidget {
     final detail = state.currentQuestionnaire;
     if (detail == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(AppLocalizations.of(context).navIrs)),
+        appBar: AppBar(
+          leading: const AppBackButton(),
+          title: Text(AppLocalizations.of(context).navIrs),
+        ),
         body: Center(child: Text(AppLocalizations.of(context).l10nUi_59dadf9f)),
       );
     }
@@ -30,6 +34,7 @@ class IrsDetailPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: Text(detail.questionnaire.title),
         actions: [
           if (!detail.questionnaire.isSubmitted)

@@ -1012,6 +1012,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mailSwipeMoveToInbox => '移至收件匣';
 
   @override
+  String get mailSwipeMoveToTrash => '移至垃圾桶';
+
+  @override
   String get mailSwipeNone => '無動作';
 
   @override
@@ -2010,4 +2013,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get loginSlowOfflineHint => '學校伺服器回應較慢，可先以離線模式進入，背景將繼續嘗試登入。';
+
+  @override
+  String get evaluationTitle => '教學評量';
+
+  @override
+  String get mailSelectConversation => '選取對話';
+
+  @override
+  String get mailSelectConversationHint => '點選左側信件以在此閱讀內容';
+
+  @override
+  String webViewDownloadStarted(Object fileName) {
+    return '開始下載：$fileName';
+  }
+
+  @override
+  String webViewDownloadCompleted(Object fileName) {
+    return '已下載至「下載」資料夾：$fileName';
+  }
+
+  @override
+  String webViewDownloadFailed(Object fileName) {
+    return '下載失敗：$fileName';
+  }
 }

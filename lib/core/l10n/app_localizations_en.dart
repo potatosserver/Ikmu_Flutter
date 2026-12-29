@@ -1037,6 +1037,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mailSwipeMoveToInbox => 'Move to Inbox';
 
   @override
+  String get mailSwipeMoveToTrash => 'Move to trash';
+
+  @override
   String get mailSwipeNone => 'None';
 
   @override
@@ -2051,4 +2054,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get loginSlowOfflineHint =>
       'School server is responding slowly. You can enter offline mode while sign-in continues in the background.';
+
+  @override
+  String get evaluationTitle => 'Teaching Evaluation';
+
+  @override
+  String get mailSelectConversation => 'Select a conversation';
+
+  @override
+  String get mailSelectConversationHint =>
+      'Choose a message from the list to read it here';
+
+  @override
+  String webViewDownloadStarted(Object fileName) {
+    return 'Downloading: $fileName';
+  }
+
+  @override
+  String webViewDownloadCompleted(Object fileName) {
+    return 'Downloaded to Downloads: $fileName';
+  }
+
+  @override
+  String webViewDownloadFailed(Object fileName) {
+    return 'Download failed: $fileName';
+  }
 }
