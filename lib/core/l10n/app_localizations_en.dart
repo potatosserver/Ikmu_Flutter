@@ -1647,6 +1647,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get l10nAuto_a247c22e => 'Signing in automatically...';
 
   @override
+  String get webViewAutoLoginRollcall => 'Signing in to attendance...';
+
+  @override
+  String get webViewAutoLoginElearning => 'Signing in to E-Learning...';
+
+  @override
+  String get webViewConnectionLostTitle => 'Connection lost';
+
+  @override
+  String get webViewConnectionLostHint =>
+      'Check your connection and reload this page';
+
+  @override
+  String get webViewReloadPage => 'Reload';
+
+  @override
   String get l10nAuto_0fc95715 => 'Copy link';
 
   @override

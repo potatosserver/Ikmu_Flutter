@@ -4,7 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:file_selector/file_selector.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,6 +26,9 @@ enum WebAutoLoginStrategy {
 
   /// 高醫數位學習平台（wm.kmu.edu.tw/moocs，Angular SPA 登入表單；若偵測到驗證碼則自動放棄不介入）
   elearning,
+
+  /// 高醫數位學習平台點名獨立登入頁（wm.kmu.edu.tw/mooc/teach/rollcall/...）
+  rollcall,
 }
 
 /// 內建瀏覽器自動登入設定（僅供無驗證碼的校務系統登入頁使用）
@@ -99,6 +102,116 @@ class InAppWebViewPage extends ConsumerStatefulWidget {
     );
   }
 
+  /// 判斷是否為高醫數位學習平台點名網址（wm.kmu.edu.tw/mooc/teach/rollcall/）
+  static bool isRollcallUrl(String rawUrl) {
+    final uri = Uri.tryParse(rawUrl.trim());
+    if (uri == null) return false;
+    final scheme = uri.scheme.toLowerCase();
+    if (scheme != 'https' && scheme != 'http') return false;
+    if (uri.host.toLowerCase() != 'wm.kmu.edu.tw') return false;
+    return uri.path.toLowerCase().startsWith('/mooc/teach/rollcall/');
+  }
+
+  static bool _isWmLoginPath(String rawUrl) {
+    final uri = Uri.tryParse(rawUrl.trim());
+    if (uri == null) return false;
+    final scheme = uri.scheme.toLowerCase();
+    if (scheme != 'https' && scheme != 'http') return false;
+    if (uri.host.toLowerCase() != 'wm.kmu.edu.tw') return false;
+    return uri.path.toLowerCase() == '/login.php';
+  }
+
+  /// 判斷是否為數位學習平台點名登入頁（login.php 或 rollcall/login*）
+  @visibleForTesting
+  static bool isRollcallLoginUrl(String rawUrl) {
+    final uri = Uri.tryParse(rawUrl.trim());
+    if (uri == null) return false;
+    final scheme = uri.scheme.toLowerCase();
+    if (scheme != 'https' && scheme != 'http') return false;
+    if (uri.host.toLowerCase() != 'wm.kmu.edu.tw') return false;
+    final path = uri.path.toLowerCase();
+    if (path == '/login.php' || path == '/mooc/login.php') return true;
+    return path.startsWith('/mooc/teach/rollcall/') && path.contains('login');
+  }
+
+  /// 判斷是否為數位學習平台首頁／大廳導向網址
+  @visibleForTesting
+  static bool isElearningHomeRedirectUrl(String rawUrl) {
+    final uri = Uri.tryParse(rawUrl.trim());
+    if (uri == null) return false;
+    final scheme = uri.scheme.toLowerCase();
+    if (scheme != 'https' && scheme != 'http') return false;
+    if (uri.host.toLowerCase() != 'wm.kmu.edu.tw') return false;
+    final path = uri.path.toLowerCase();
+    return path.isEmpty ||
+        path == '/' ||
+        path == '/index.php' ||
+        path == '/mooc' ||
+        path == '/mooc/' ||
+        path == '/mooc/index.php' ||
+        path == '/learn' ||
+        path == '/learn/' ||
+        path == '/learn/index.php' ||
+        path.startsWith('/moocs');
+  }
+
+  /// 判斷此工作階段是否應掛載 onNavigationRequest 導航攔截。
+  /// 點名工作階段刻意不掛載（回傳 false），讓 webview_flutter_android 的
+  /// shouldOverrideUrlLoading 維持同步回傳 false，由 Chromium 原生處理
+  /// start.php -> login.php -> message.php 的 302 轉址與 Set-Cookie 鏈，
+  /// 從根源消除攔截與轉址的競態條件。
+  @visibleForTesting
+  static bool shouldInterceptNavigationRequests({
+    required bool isRollcallSession,
+  }) {
+    return !isRollcallSession;
+  }
+
+  /// 判斷點名工作階段遇到主框架暫時性錯誤時是否應自動重試
+  @visibleForTesting
+  static bool shouldAutoRetryMainFrameError({
+    required bool isRollcallSession,
+    required String errorDescription,
+    required int retryCount,
+    int maxRetries = 3,
+  }) {
+    if (!isRollcallSession) return false;
+    if (errorDescription.toUpperCase().contains('ERR_ABORTED')) return false;
+    return retryCount < maxRetries;
+  }
+
+  /// 計算點名工作階段自動重試的退避延遲（第 1 次 350ms，遞增上限 1800ms）
+  @visibleForTesting
+  static Duration rollcallRetryDelay(int attempt) {
+    final safeAttempt = attempt < 1 ? 1 : attempt;
+    final ms = (350 * safeAttempt).clamp(350, 1800);
+    return Duration(milliseconds: ms);
+  }
+
+  /// 判斷點名工作階段是否被異常導向數位學習平台首頁，需要拉回原本的點名網址
+  @visibleForTesting
+  static bool shouldBounceBackToRollcall({
+    required bool isRollcallSession,
+    required bool userNavigatedManually,
+    required String targetUrl,
+    required String? initialRollcallUrl,
+    required int bounceCount,
+    int maxBounces = 2,
+  }) {
+    return isRollcallSession &&
+        !userNavigatedManually &&
+        initialRollcallUrl != null &&
+        isRollcallUrl(initialRollcallUrl) &&
+        bounceCount < maxBounces &&
+        isElearningHomeRedirectUrl(targetUrl);
+  }
+
+  /// 正規化數位學習平台帳號：若為 u/U 開頭加上純數字學號，移除 u 前綴（例：u115029028 -> 115029028）
+  static String normalizeElearningUserId(String rawUserId) {
+    final trimmed = rawUserId.trim();
+    return trimmed.replaceFirst(RegExp(r'^[uU](?=\d+$)'), '');
+  }
+
   /// 解析目前網址對應的自動登入設定；示範帳號與 Web 模擬器一律回傳 null，避免送出假帳密到校方網站
   static WebAutoLoginConfig? resolveAutoLoginConfig({
     required String rawUrl,
@@ -112,6 +225,21 @@ class InAppWebViewPage extends ConsumerStatefulWidget {
     if (explicit != null) {
       if (ReviewDemoAccount.isDemoUser(explicit.userId)) return null;
       if (explicit.isValid && explicit.matchesUrl(rawUrl)) {
+        if (explicit.strategy == WebAutoLoginStrategy.elearning ||
+            explicit.strategy == WebAutoLoginStrategy.rollcall) {
+          final isRollcall = isRollcallUrl(rawUrl) || _isWmLoginPath(rawUrl);
+          return WebAutoLoginConfig(
+            allowedHost: explicit.allowedHost,
+            requiredPathPrefix: isRollcall
+                ? (isRollcallUrl(rawUrl) ? '/mooc/teach/rollcall/' : '/login.php')
+                : explicit.requiredPathPrefix,
+            userId: normalizeElearningUserId(explicit.userId),
+            password: explicit.password,
+            strategy: isRollcall
+                ? WebAutoLoginStrategy.rollcall
+                : explicit.strategy,
+          );
+        }
         return explicit;
       }
     }
@@ -140,16 +268,309 @@ class InAppWebViewPage extends ConsumerStatefulWidget {
     }
 
     if (host == 'wm.kmu.edu.tw') {
+      final isRollcall = isRollcallUrl(rawUrl) || _isWmLoginPath(rawUrl);
       return WebAutoLoginConfig(
         allowedHost: 'wm.kmu.edu.tw',
-        requiredPathPrefix: '',
-        userId: userId,
+        requiredPathPrefix: isRollcall
+            ? (isRollcallUrl(rawUrl) ? '/mooc/teach/rollcall/' : '/login.php')
+            : '',
+        userId: normalizeElearningUserId(userId),
         password: password,
-        strategy: WebAutoLoginStrategy.elearning,
+        strategy: isRollcall
+            ? WebAutoLoginStrategy.rollcall
+            : WebAutoLoginStrategy.elearning,
       );
     }
 
     return null;
+  }
+
+  /// 決定自動登入遮罩應顯示的情境策略
+  @visibleForTesting
+  static WebAutoLoginStrategy resolveAutoLoginOverlayStrategy({
+    required WebAutoLoginStrategy? activeStrategy,
+    required String currentUrl,
+  }) {
+    if (activeStrategy == WebAutoLoginStrategy.rollcall ||
+        isRollcallUrl(currentUrl)) {
+      return WebAutoLoginStrategy.rollcall;
+    }
+    if (activeStrategy == WebAutoLoginStrategy.elearning) {
+      return WebAutoLoginStrategy.elearning;
+    }
+    return WebAutoLoginStrategy.wac;
+  }
+
+  /// 決定主框架連線中斷後的重試網址（點名工作階段絕不導向 e-learning 首頁，優先回到原始點名網址）
+  @visibleForTesting
+  static String resolveRetryUrlAfterError({
+    required String? errorUrl,
+    required String currentUrl,
+    required String? lastRollcallUrl,
+    required bool isRollcallSession,
+    String? initialRollcallUrl,
+  }) {
+    if (isRollcallSession) {
+      if (initialRollcallUrl != null &&
+          isRollcallUrl(initialRollcallUrl) &&
+          !isRollcallLoginUrl(initialRollcallUrl)) {
+        return initialRollcallUrl;
+      }
+      if (errorUrl != null &&
+          isRollcallUrl(errorUrl) &&
+          !isRollcallLoginUrl(errorUrl)) {
+        return errorUrl;
+      }
+      if (lastRollcallUrl != null &&
+          lastRollcallUrl.trim().isNotEmpty &&
+          !isRollcallLoginUrl(lastRollcallUrl)) {
+        return lastRollcallUrl;
+      }
+      if (initialRollcallUrl != null && initialRollcallUrl.trim().isNotEmpty) {
+        return initialRollcallUrl;
+      }
+      if (errorUrl != null && isRollcallUrl(errorUrl)) {
+        return errorUrl;
+      }
+      if (lastRollcallUrl != null && lastRollcallUrl.trim().isNotEmpty) {
+        return lastRollcallUrl;
+      }
+      return currentUrl;
+    }
+    if (errorUrl != null) {
+      final parsed = Uri.tryParse(errorUrl.trim());
+      if (parsed != null &&
+          (parsed.scheme.toLowerCase() == 'https' ||
+              parsed.scheme.toLowerCase() == 'http')) {
+        return errorUrl;
+      }
+    }
+    return currentUrl;
+  }
+
+  /// 建立「愛上點名」獨立登入頁專用自動填表與送出腳本（同步執行並回傳狀態字串）
+  @visibleForTesting
+  static String buildRollcallAutoLoginScript({
+    required String userId,
+    required String password,
+  }) {
+    final encodedUser = jsonEncode(normalizeElearningUserId(userId));
+    final encodedPwd = jsonEncode(password);
+    return '''
+      (function() {
+        try {
+          if (window.__ikmuRollcallDone) return 'already_done';
+          var setter = Object.getOwnPropertyDescriptor(
+            window.HTMLInputElement.prototype,
+            'value'
+          );
+          var nativeSetter = setter && setter.set;
+
+          function isVisible(el) {
+            if (!el) return false;
+            var style = window.getComputedStyle(el);
+            if (!style || style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') {
+              return false;
+            }
+            var rect = el.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          }
+
+          function hasVisibleAlert(root) {
+            var alerts = (root || document).querySelectorAll('.alert');
+            for (var i = 0; i < alerts.length; i++) {
+              if (!isVisible(alerts[i])) continue;
+              var msg = (alerts[i].innerText || alerts[i].textContent || '').trim();
+              if (msg.length > 0) return true;
+            }
+            return false;
+          }
+
+          function hasVisibleCaptcha(root) {
+            var captchaEl = document.getElementById('captcha');
+            if (captchaEl && isVisible(captchaEl)) return true;
+            var namedCaptcha = (root || document).querySelector('input[name="captcha"]');
+            if (namedCaptcha && isVisible(namedCaptcha)) return true;
+            var inputs = (root || document).querySelectorAll('input');
+            for (var i = 0; i < inputs.length; i++) {
+              if (!isVisible(inputs[i])) continue;
+              var key = (
+                (inputs[i].id || '') + ' ' +
+                (inputs[i].name || '') + ' ' +
+                (inputs[i].placeholder || '') + ' ' +
+                (inputs[i].getAttribute('formcontrolname') || '')
+              ).toLowerCase();
+              if (key.indexOf('captcha') !== -1 || key.indexOf('驗證碼') !== -1) {
+                return true;
+              }
+            }
+            return false;
+          }
+
+          function setVal(el, val) {
+            el.focus();
+            if (nativeSetter) {
+              nativeSetter.call(el, val);
+            } else {
+              el.value = val;
+            }
+            if (el.value !== val) {
+              el.value = val;
+            }
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+            el.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
+            el.dispatchEvent(new Event('blur', { bubbles: true }));
+          }
+
+          function findVisiblePassword() {
+            var pwList = document.querySelectorAll('input[type="password"]');
+            for (var i = 0; i < pwList.length; i++) {
+              if (isVisible(pwList[i])) return pwList[i];
+            }
+            var namedPw = document.querySelectorAll(
+              'input[name="password"], input[id="password"], input[name="passwd"], input[id="passwd"]'
+            );
+            for (var j = 0; j < namedPw.length; j++) {
+              if (isVisible(namedPw[j])) return namedPw[j];
+            }
+            return null;
+          }
+
+          function findVisibleUserInput(scope, pw) {
+            var named = scope.querySelectorAll(
+              'input[name="username"], input[id="username"], input[name="userid"], input[id="userid"], input[name="account"], input[id="account"], input[name="user"], input[id="user"]'
+            );
+            for (var i = 0; i < named.length; i++) {
+              if (named[i] !== pw && isVisible(named[i])) return named[i];
+            }
+            var inputs = scope.querySelectorAll('input');
+            for (var j = 0; j < inputs.length; j++) {
+              var inp = inputs[j];
+              if (inp === pw || !isVisible(inp)) continue;
+              var t = (inp.type || 'text').toLowerCase();
+              if (t === '' || t === 'text' || t === 'email' || t === 'tel' || t === 'search' || t === 'number') {
+                return inp;
+              }
+            }
+            return null;
+          }
+
+          function findSubmitButton(scope) {
+            var primary = scope.querySelectorAll(
+              '.button-login, button[type="submit"], input[type="submit"], #btnSignIn, #loginBtn, #btnLogin, #submit'
+            );
+            for (var i = 0; i < primary.length; i++) {
+              if (isVisible(primary[i])) return primary[i];
+            }
+            var candidates = scope.querySelectorAll(
+              'button, input[type="button"], a, div.button-login, span.button-login, [role="button"]'
+            );
+            for (var j = 0; j < candidates.length; j++) {
+              var el = candidates[j];
+              if (!isVisible(el)) continue;
+              var txt = (el.innerText || el.value || '').replace(/\\s+/g, '').toLowerCase();
+              if (
+                txt === '登入' ||
+                txt === 'login' ||
+                txt === 'signin' ||
+                txt.indexOf('登入') !== -1
+              ) {
+                return el;
+              }
+            }
+            return null;
+          }
+
+          if (hasVisibleCaptcha(document)) return 'captcha';
+          if (hasVisibleAlert(document)) return 'alert';
+
+          var loginForm =
+            document.getElementById('loginForm') ||
+            document.querySelector('form[name="loginForm"]') ||
+            document.querySelector('form[action="/login.php"]');
+          var scope = loginForm || document;
+          var u = null;
+          var p = null;
+
+          if (loginForm) {
+            var exactU =
+              loginForm.querySelector('#username, input[name="username"]') ||
+              document.getElementById('username');
+            var exactP =
+              loginForm.querySelector('#password, input[name="password"]') ||
+              document.getElementById('password');
+            if (exactU && exactP &&
+                (exactU.type || '').toLowerCase() !== 'hidden' &&
+                (exactP.type || '').toLowerCase() !== 'hidden') {
+              u = exactU;
+              p = exactP;
+            }
+          }
+
+          if (!p) {
+            p = findVisiblePassword();
+          }
+          if (!p) return 'not_ready';
+
+          scope = loginForm || p.closest('form') || document;
+          if (hasVisibleCaptcha(scope)) return 'captcha';
+          if (hasVisibleAlert(scope)) return 'alert';
+
+          if (!u) {
+            u = findVisibleUserInput(scope, p);
+          }
+          if (!u && scope !== document) {
+            u = findVisibleUserInput(document, p);
+          }
+          if (!u) return 'not_ready';
+
+          window.__ikmuRollcallDone = true;
+          var userVal = $encodedUser;
+          var pwdVal = $encodedPwd;
+          setVal(u, userVal);
+          setVal(p, pwdVal);
+
+          setTimeout(function() {
+            try {
+              if (hasVisibleCaptcha(scope) || hasVisibleAlert(scope)) return;
+              if (u.value !== userVal) setVal(u, userVal);
+              if (p.value !== pwdVal) setVal(p, pwdVal);
+              var submitBtn = findSubmitButton(scope);
+              if (!submitBtn && scope !== document) {
+                submitBtn = findSubmitButton(document);
+              }
+              if (submitBtn && submitBtn.classList && submitBtn.classList.contains('disabledbutton')) {
+                return;
+              }
+              var submitted = false;
+              if (typeof window.doLogin === 'function') {
+                try {
+                  window.doLogin();
+                  submitted = true;
+                } catch (_) {
+                  submitted = false;
+                }
+              }
+              if (!submitted && submitBtn && !submitBtn.disabled) {
+                submitBtn.click();
+                submitted = true;
+              }
+              if (!submitted) {
+                var form = loginForm || p.closest('form') || document.querySelector('form');
+                if (form) {
+                  form.submit();
+                }
+              }
+            } catch (_) {}
+          }, 120);
+
+          return 'filled';
+        } catch (e) {
+          return 'error:' + String(e);
+        }
+      })();
+    ''';
   }
 
   static List<XTypeGroup> buildFileSelectorTypeGroups(
@@ -220,10 +641,27 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
   String _currentUrl = '';
   bool _canGoBack = false;
   bool _canGoForward = false;
-  final Map<WebAutoLoginStrategy, DateTime> _lastAutoLoginAttempt =
-      <WebAutoLoginStrategy, DateTime>{};
+  final Map<WebAutoLoginStrategy, ({DateTime at, String path})>
+      _lastAutoLoginAttempt =
+      <WebAutoLoginStrategy, ({DateTime at, String path})>{};
   static const Duration _autoLoginCooldown = Duration(seconds: 12);
+  static const int _maxRollcallAutoRetries = 3;
+  static const int _maxRollcallHomeBounces = 2;
   bool _isAutoLoggingIn = false;
+  bool _rollcallAutoLoginInFlight = false;
+  bool _isRollcallAutoRetrying = false;
+  WebAutoLoginStrategy? _activeAutoLoginStrategy;
+  late final bool _isRollcallSession =
+      InAppWebViewPage.isRollcallUrl(widget.url) ||
+          widget.autoLogin?.strategy == WebAutoLoginStrategy.rollcall;
+  String? _initialRollcallUrl;
+  String? _lastRollcallUrl;
+  int _rollcallAutoRetryCount = 0;
+  int _rollcallHomeBounceCount = 0;
+  bool _userNavigatedManually = false;
+  Timer? _rollcallRetryTimer;
+  String? _mainFrameErrorDescription;
+  String? _failedUrl;
   bool _isEditingUrl = false;
   bool _desktopMode = false;
   bool _examSuiteEnabled = false;
@@ -265,6 +703,10 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
     final safeInitialUri = _normalizeWebViewUri(widget.url);
 
     _currentUrl = safeInitialUri?.toString() ?? 'about:blank';
+    if (_isRollcallSession && safeInitialUri != null) {
+      _initialRollcallUrl = _currentUrl;
+      _lastRollcallUrl = _currentUrl;
+    }
     _urlController = TextEditingController(text: _currentUrl);
     _urlFocusNode.addListener(_onUrlFocusChanged);
     _loadExamSuitePref();
@@ -294,44 +736,156 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
         onProgress: (progress) {
           if (!mounted) return;
           setState(() => _progress = progress / 100.0);
+          if (progress >= 80 &&
+              (InAppWebViewPage.isRollcallUrl(_currentUrl) ||
+                  _currentUrl.toLowerCase().contains('wm.kmu.edu.tw/login.php'))) {
+            unawaited(_tryAutoLoginIfMatched(_currentUrl));
+          }
         },
         onUrlChange: (change) async {
           final nextUrl = change.url;
           if (nextUrl == null || nextUrl.isEmpty || !mounted) return;
+          if (InAppWebViewPage.shouldBounceBackToRollcall(
+            isRollcallSession: _isRollcallSession,
+            userNavigatedManually: _userNavigatedManually,
+            targetUrl: nextUrl,
+            initialRollcallUrl: _initialRollcallUrl,
+            bounceCount: _rollcallHomeBounceCount,
+            maxBounces: _maxRollcallHomeBounces,
+          )) {
+            _rollcallHomeBounceCount++;
+            _rollcallRetryTimer?.cancel();
+            unawaited(_loadRollcallRecoveryUrl(_initialRollcallUrl!));
+            return;
+          }
           final canBack = await _controller.canGoBack();
           final canForward = await _controller.canGoForward();
           if (!mounted) return;
           setState(() {
             _currentUrl = nextUrl;
+            if (InAppWebViewPage.isRollcallUrl(nextUrl) &&
+                !InAppWebViewPage.isRollcallLoginUrl(nextUrl)) {
+              _lastRollcallUrl = nextUrl;
+            }
             if (!_isEditingUrl) _urlController.text = nextUrl;
             _canGoBack = canBack;
             _canGoForward = canForward;
           });
           await _checkBackRedirectTrap(nextUrl);
+          if (InAppWebViewPage.isRollcallUrl(nextUrl) ||
+              nextUrl.toLowerCase().contains('wm.kmu.edu.tw/login.php')) {
+            unawaited(_tryAutoLoginIfMatched(nextUrl));
+          }
         },
         onPageStarted: (url) {
           if (!mounted) return;
+          if (InAppWebViewPage.shouldBounceBackToRollcall(
+            isRollcallSession: _isRollcallSession,
+            userNavigatedManually: _userNavigatedManually,
+            targetUrl: url,
+            initialRollcallUrl: _initialRollcallUrl,
+            bounceCount: _rollcallHomeBounceCount,
+            maxBounces: _maxRollcallHomeBounces,
+          )) {
+            _rollcallHomeBounceCount++;
+            _rollcallRetryTimer?.cancel();
+            unawaited(_loadRollcallRecoveryUrl(_initialRollcallUrl!));
+            return;
+          }
+          final isErrorPage = url.toLowerCase().startsWith('chrome-error://');
           setState(() {
             _currentUrl = url;
+            if (InAppWebViewPage.isRollcallUrl(url) &&
+                !InAppWebViewPage.isRollcallLoginUrl(url)) {
+              _lastRollcallUrl = url;
+            }
+            if (!isErrorPage) {
+              _mainFrameErrorDescription = null;
+              _isRollcallAutoRetrying = false;
+            }
             if (!_isEditingUrl) _urlController.text = url;
             _progress = 0.08;
           });
           _checkBackRedirectTrap(url);
         },
+        onWebResourceError: (error) {
+          if (error.isForMainFrame != true) return;
+          if (error.description.toUpperCase().contains('ERR_ABORTED')) return;
+          if (!mounted) return;
+          final retryUrl = InAppWebViewPage.resolveRetryUrlAfterError(
+            errorUrl: error.url,
+            currentUrl: _currentUrl,
+            lastRollcallUrl: _lastRollcallUrl,
+            isRollcallSession: _isRollcallSession,
+            initialRollcallUrl: _initialRollcallUrl,
+          );
+          if (InAppWebViewPage.shouldAutoRetryMainFrameError(
+            isRollcallSession: _isRollcallSession,
+            errorDescription: error.description,
+            retryCount: _rollcallAutoRetryCount,
+            maxRetries: _maxRollcallAutoRetries,
+          )) {
+            _rollcallAutoRetryCount++;
+            _rollcallRetryTimer?.cancel();
+            logger.w(
+              '[InAppWebView] 主框架錯誤 code=${error.errorCode} type=${error.errorType?.name} desc=${error.description} url=${error.url}，自動重試 $_rollcallAutoRetryCount/$_maxRollcallAutoRetries: $retryUrl',
+            );
+            setState(() {
+              _failedUrl = retryUrl;
+              _mainFrameErrorDescription = null;
+              _isRollcallAutoRetrying = true;
+              _progress = 0.15;
+            });
+            _rollcallRetryTimer = Timer(
+              InAppWebViewPage.rollcallRetryDelay(_rollcallAutoRetryCount),
+              () {
+                if (!mounted) return;
+                unawaited(_loadRollcallRecoveryUrl(retryUrl));
+              },
+            );
+            return;
+          }
+          _rollcallRetryTimer?.cancel();
+          logger.w(
+            '[InAppWebView] 主框架錯誤 code=${error.errorCode} type=${error.errorType?.name} desc=${error.description} url=${error.url}，停止重試並顯示錯誤頁: $retryUrl',
+          );
+          setState(() {
+            _isAutoLoggingIn = false;
+            _activeAutoLoginStrategy = null;
+            _isRollcallAutoRetrying = false;
+            _progress = 1.0;
+            _failedUrl = retryUrl;
+            _mainFrameErrorDescription = error.description;
+          });
+        },
         onPageFinished: (url) async {
+          if (_mainFrameErrorDescription != null ||
+              _rollcallRetryTimer?.isActive == true) {
+            return;
+          }
+          if (_isRollcallSession &&
+              !url.toLowerCase().startsWith('chrome-error://') &&
+              InAppWebViewPage.isRollcallUrl(url) &&
+              !InAppWebViewPage.isRollcallLoginUrl(url)) {
+            _rollcallAutoRetryCount = 0;
+          }
           final canBack = await _controller.canGoBack();
           final canForward = await _controller.canGoForward();
           if (!mounted) return;
           setState(() {
             _currentUrl = url;
+            _isRollcallAutoRetrying = false;
             if (!_isEditingUrl) _urlController.text = url;
             _progress = 1.0;
             _canGoBack = canBack;
             _canGoForward = canForward;
             if (_isAutoLoggingIn &&
                 (!url.toLowerCase().contains('login') ||
-                    Uri.tryParse(url)?.host.toLowerCase() != 'wac.kmu.edu.tw')) {
+                    (Uri.tryParse(url)?.host.toLowerCase() != 'wac.kmu.edu.tw' &&
+                        Uri.tryParse(url)?.host.toLowerCase() !=
+                            'wm.kmu.edu.tw'))) {
               _isAutoLoggingIn = false;
+              _activeAutoLoginStrategy = null;
             }
           });
 
@@ -339,33 +893,18 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
           await _injectExamSuiteIfEnabled(url);
           await _tryAutoLoginIfMatched(url);
         },
-        onNavigationRequest: (request) async {
-          final uri = Uri.tryParse(request.url);
-          if (uri == null) return NavigationDecision.prevent;
-          final scheme = uri.scheme.toLowerCase();
-          if (scheme == 'https' || scheme == 'about') {
-            return NavigationDecision.navigate;
-          }
-          if (scheme == 'http') {
-            // 自動升級為 HTTPS，避免明文傳輸
-            final upgraded = uri.replace(scheme: 'https');
-            await _controller.loadRequest(upgraded);
-            return NavigationDecision.prevent;
-          }
-          // 僅允許安全外部通訊 Scheme，阻擋 file:/javascript:/intent: 等高風險 Scheme
-          if (_allowedExternalSchemes.contains(scheme)) {
-            try {
-              await launchUrl(uri, mode: LaunchMode.externalApplication);
-            } catch (_) {}
-          }
-          return NavigationDecision.prevent;
-        },
+        onNavigationRequest:
+            InAppWebViewPage.shouldInterceptNavigationRequests(
+          isRollcallSession: _isRollcallSession,
+        )
+                ? _handleNavigationRequest
+                : null,
       ),
     );
 
     final platform = _controller.platform;
     if (platform is AndroidWebViewController) {
-      await platform.setAllowFileAccess(true);
+      await platform.setAllowFileAccess(!_isRollcallSession);
       await platform.setAllowContentAccess(true);
       await platform.setOnShowFileSelector(_handleAndroidFileSelector);
       _androidWebViewId = platform.webViewIdentifier;
@@ -379,6 +918,9 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
         logger.w('[InAppWebView] 掛載下載監聽失敗: $e');
       }
     }
+
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
 
     if (safeInitialUri != null) {
       await _controller.loadRequest(safeInitialUri);
@@ -397,6 +939,29 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
       );
       await _controller.loadRequest(Uri.parse('about:blank'));
     }
+  }
+
+  NavigationDecision _handleNavigationRequest(NavigationRequest request) {
+    final uri = Uri.tryParse(request.url);
+    if (uri == null) return NavigationDecision.prevent;
+    final scheme = uri.scheme.toLowerCase();
+    if (scheme == 'https' || scheme == 'about') {
+      return NavigationDecision.navigate;
+    }
+    if (scheme == 'http') {
+      if (!request.isMainFrame) return NavigationDecision.prevent;
+      // 自動升級為 HTTPS，避免明文傳輸（改於 microtask 呼叫避免與 prevent 競態）
+      final upgraded = uri.replace(scheme: 'https');
+      unawaited(
+        Future<void>.microtask(() => _controller.loadRequest(upgraded)),
+      );
+      return NavigationDecision.prevent;
+    }
+    // 僅允許安全外部通訊 Scheme，阻擋 file:/javascript:/intent: 等高風險 Scheme
+    if (_allowedExternalSchemes.contains(scheme)) {
+      unawaited(_launchExternalUri(uri));
+    }
+    return NavigationDecision.prevent;
   }
 
   Future<List<String>> _handleAndroidFileSelector(
@@ -560,8 +1125,16 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
     }
   }
 
+  Future<void> _launchExternalUri(Uri uri) async {
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {}
+  }
+
   @override
   void dispose() {
+    _rollcallRetryTimer?.cancel();
+    _isRollcallAutoRetrying = false;
     final webViewId = _androidWebViewId;
     if (webViewId != null) {
       _downloadChannel.setMethodCallHandler(null);
@@ -643,20 +1216,44 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
   }
 
   WebAutoLoginConfig? _resolveAutoLoginConfig(String rawUrl) {
+    Map<String, String>? credentials = ref.read(currentUserCredentialsProvider);
+    if (credentials == null) {
+      final auth = ref.read(authControllerProvider);
+      final userId = (auth.userId ?? '').trim();
+      final password = auth.password ?? '';
+      if (userId.isNotEmpty && password.isNotEmpty) {
+        credentials = <String, String>{
+          'userId': userId,
+          'password': password,
+        };
+      }
+    }
     return InAppWebViewPage.resolveAutoLoginConfig(
       rawUrl: rawUrl,
       explicit: widget.autoLogin,
-      credentials: ref.read(currentUserCredentialsProvider),
+      credentials: credentials,
     );
   }
 
   Future<void> _tryAutoLoginIfMatched(String url) async {
-    final cfg = _resolveAutoLoginConfig(url);
+    String effectiveUrl = url;
+    try {
+      final actual = await _controller.currentUrl();
+      if (actual != null && actual.trim().isNotEmpty) {
+        effectiveUrl = actual.trim();
+      }
+    } catch (_) {}
+
+    final cfg = _resolveAutoLoginConfig(effectiveUrl);
     if (cfg == null || !cfg.isValid) return;
 
+    final uri = Uri.tryParse(effectiveUrl);
+    final currentPath =
+        '${uri?.host.toLowerCase() ?? ''}${uri?.path.toLowerCase() ?? ''}';
     final lastAttempt = _lastAutoLoginAttempt[cfg.strategy];
     if (lastAttempt != null &&
-        DateTime.now().difference(lastAttempt) < _autoLoginCooldown) {
+        lastAttempt.path == currentPath &&
+        DateTime.now().difference(lastAttempt.at) < _autoLoginCooldown) {
       return;
     }
 
@@ -676,20 +1273,108 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
       } catch (_) {
         return;
       }
-      _lastAutoLoginAttempt[WebAutoLoginStrategy.wac] = DateTime.now();
+      _lastAutoLoginAttempt[WebAutoLoginStrategy.wac] = (
+        at: DateTime.now(),
+        path: currentPath,
+      );
       await _runWacAutoLogin(cfg);
       return;
     }
 
+    if (cfg.strategy == WebAutoLoginStrategy.rollcall) {
+      await _runRollcallAutoLogin(
+        cfg,
+        currentUrl: effectiveUrl,
+        currentPath: currentPath,
+      );
+      return;
+    }
+
     if (cfg.strategy == WebAutoLoginStrategy.elearning) {
-      _lastAutoLoginAttempt[WebAutoLoginStrategy.elearning] = DateTime.now();
-      await _runElearningAutoLogin(cfg);
+      _lastAutoLoginAttempt[WebAutoLoginStrategy.elearning] = (
+        at: DateTime.now(),
+        path: currentPath,
+      );
+      await _runElearningAutoLogin(cfg, currentUrl: effectiveUrl);
+    }
+  }
+
+  String _parseJsStringResult(Object? raw) {
+    final trimmed = (raw ?? '').toString().trim();
+    if (trimmed.length >= 2 &&
+        ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+            (trimmed.startsWith("'") && trimmed.endsWith("'")))) {
+      return trimmed.substring(1, trimmed.length - 1);
+    }
+    return trimmed;
+  }
+
+  Future<void> _runRollcallAutoLogin(
+    WebAutoLoginConfig cfg, {
+    required String currentUrl,
+    required String currentPath,
+  }) async {
+    if (_rollcallAutoLoginInFlight) return;
+    _rollcallAutoLoginInFlight = true;
+    try {
+      final rawStatus = await _controller.runJavaScriptReturningResult(
+        InAppWebViewPage.buildRollcallAutoLoginScript(
+          userId: cfg.userId,
+          password: cfg.password,
+        ),
+      );
+      final status = _parseJsStringResult(rawStatus);
+      logger.d('[InAppWebView] rollcall auto-login status=$status path=$currentPath');
+
+      if (status == 'filled') {
+        _lastAutoLoginAttempt[WebAutoLoginStrategy.rollcall] = (
+          at: DateTime.now(),
+          path: currentPath,
+        );
+        if (mounted) {
+          setState(() {
+            _isAutoLoggingIn = true;
+            _activeAutoLoginStrategy = WebAutoLoginStrategy.rollcall;
+          });
+        }
+        Future<void>.delayed(const Duration(seconds: 5), () {
+          if (mounted && _isAutoLoggingIn) {
+            setState(() {
+              _isAutoLoggingIn = false;
+              _activeAutoLoginStrategy = null;
+            });
+          }
+        });
+      } else if (status == 'captcha' ||
+          status == 'alert' ||
+          status.startsWith('error:')) {
+        if (mounted) {
+          setState(() {
+            _isAutoLoggingIn = false;
+            _activeAutoLoginStrategy = null;
+          });
+        }
+      }
+      // 'not_ready' 不記錄冷卻，讓後續 onProgress / onPageFinished 立即重試
+    } catch (e) {
+      logger.w('[InAppWebView] rollcall auto-login 執行失敗: $e');
+      if (mounted) {
+        setState(() {
+          _isAutoLoggingIn = false;
+          _activeAutoLoginStrategy = null;
+        });
+      }
+    } finally {
+      _rollcallAutoLoginInFlight = false;
     }
   }
 
   Future<void> _runWacAutoLogin(WebAutoLoginConfig cfg) async {
     if (mounted) {
-      setState(() => _isAutoLoggingIn = true);
+      setState(() {
+        _isAutoLoggingIn = true;
+        _activeAutoLoginStrategy = WebAutoLoginStrategy.wac;
+      });
     }
 
     final encodedUser = jsonEncode(cfg.userId.trim());
@@ -710,20 +1395,43 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
       ''');
       Future<void>.delayed(const Duration(seconds: 5), () {
         if (mounted && _isAutoLoggingIn) {
-          setState(() => _isAutoLoggingIn = false);
+          setState(() {
+            _isAutoLoggingIn = false;
+            _activeAutoLoginStrategy = null;
+          });
         }
       });
     } catch (_) {
       if (mounted) {
-        setState(() => _isAutoLoggingIn = false);
+        setState(() {
+          _isAutoLoggingIn = false;
+          _activeAutoLoginStrategy = null;
+        });
       }
     }
   }
 
-  Future<void> _runElearningAutoLogin(WebAutoLoginConfig cfg) async {
+  Future<void> _runElearningAutoLogin(
+    WebAutoLoginConfig cfg, {
+    required String currentUrl,
+  }) async {
     // 高醫數位學習平台直接使用學號登入（不需加 u 前綴）
-    final encodedUser = jsonEncode(cfg.userId.trim());
+    final encodedUser = jsonEncode(
+      InAppWebViewPage.normalizeElearningUserId(cfg.userId),
+    );
     final encodedPwd = jsonEncode(cfg.password);
+
+    if (InAppWebViewPage.isRollcallUrl(currentUrl) &&
+        currentUrl.toLowerCase().contains('login')) {
+      if (mounted) {
+        setState(() => _isAutoLoggingIn = true);
+      }
+      Future<void>.delayed(const Duration(seconds: 5), () {
+        if (mounted && _isAutoLoggingIn) {
+          setState(() => _isAutoLoggingIn = false);
+        }
+      });
+    }
 
     try {
       // Angular SPA 非同步渲染登入彈窗：
@@ -804,16 +1512,27 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
                 return;
               }
 
-              // 在同一容器內尋找帳號欄位（排除密碼、隱藏、核取方塊與按鈕）
-              var inputs = container.querySelectorAll('input');
+              // 在同一容器內尋找帳號欄位（優先比對常見帳號屬性，再退回可見文字欄位）
               var u = null;
-              for (var j = 0; j < inputs.length; j++) {
-                var inp = inputs[j];
-                if (inp === p || !isVisible(inp)) continue;
-                var t = (inp.type || 'text').toLowerCase();
-                if (t === 'text' || t === 'email' || t === 'tel' || t === 'search' || t === '') {
-                  u = inp;
+              var namedInputs = container.querySelectorAll(
+                'input[name="username"], input[id="username"], input[name="userid"], input[id="userid"], input[name="account"]'
+              );
+              for (var n = 0; n < namedInputs.length; n++) {
+                if (isVisible(namedInputs[n])) {
+                  u = namedInputs[n];
                   break;
+                }
+              }
+              if (!u) {
+                var inputs = container.querySelectorAll('input');
+                for (var j = 0; j < inputs.length; j++) {
+                  var inp = inputs[j];
+                  if (inp === p || !isVisible(inp)) continue;
+                  var t = (inp.type || 'text').toLowerCase();
+                  if (t === 'text' || t === 'email' || t === 'tel' || t === 'search' || t === '') {
+                    u = inp;
+                    break;
+                  }
                 }
               }
 
@@ -823,14 +1542,26 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
                 setVal(p, $encodedPwd);
                 setTimeout(function() {
                   if (hasCaptcha(container)) return;
-                  var submitBtn = container.querySelector('button[type="submit"], input[type="submit"]');
+                  var submitBtn = null;
+                  var primaryBtns = container.querySelectorAll(
+                    'button[type="submit"], input[type="submit"], .button-login, #btnSignIn'
+                  );
+                  for (var s = 0; s < primaryBtns.length; s++) {
+                    if (isVisible(primaryBtns[s])) {
+                      submitBtn = primaryBtns[s];
+                      break;
+                    }
+                  }
                   if (!submitBtn) {
-                    var btns = container.querySelectorAll('button');
+                    var btns = container.querySelectorAll('button, input[type="button"], a, [role="button"]');
                     for (var k = 0; k < btns.length; k++) {
-                      var btxt = (btns[k].innerText || '').trim();
+                      if (!isVisible(btns[k])) continue;
+                      var btxt = (btns[k].innerText || btns[k].value || '').replace(/\\s+/g, '').toLowerCase();
                       if (
-                        isVisible(btns[k]) &&
-                        (btxt === '登入' || btxt === 'Login' || btxt === 'Sign in')
+                        btxt === '登入' ||
+                        btxt === 'login' ||
+                        btxt === 'signin' ||
+                        btxt.indexOf('登入') !== -1
                       ) {
                         submitBtn = btns[k];
                         break;
@@ -839,6 +1570,15 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
                   }
                   if (submitBtn && !submitBtn.disabled) {
                     submitBtn.click();
+                  } else {
+                    var form = p.closest('form');
+                    if (form) {
+                      if (typeof form.requestSubmit === 'function') {
+                        form.requestSubmit();
+                      } else {
+                        form.submit();
+                      }
+                    }
                   }
                 }, 260);
                 return;
@@ -944,6 +1684,9 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
     );
 
     setState(() {
+      _userNavigatedManually = true;
+      _rollcallRetryTimer?.cancel();
+      _isRollcallAutoRetrying = false;
       _isEditingUrl = false;
       _currentUrl = targetUri.toString();
       _urlController.text = _currentUrl;
@@ -988,12 +1731,18 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
     if (!_urlsEquivalent(url, origin)) {
       _sawIntermediateUrlAfterBack = true;
 
-      // 若已自動登入 WAC 後按返回落回 loginnew.php，自動跳過登入頁或直接退出瀏覽器
+      // 若已自動登入 WAC 或點名頁後按返回落回登入頁，自動跳過登入頁或直接退出瀏覽器
       final cfg = _resolveAutoLoginConfig(url);
-      if (_lastAutoLoginAttempt.containsKey(WebAutoLoginStrategy.wac) &&
-          cfg != null &&
-          cfg.strategy == WebAutoLoginStrategy.wac &&
-          url.toLowerCase().contains('login')) {
+      final isWacLoginTrap =
+          _lastAutoLoginAttempt.containsKey(WebAutoLoginStrategy.wac) &&
+              cfg != null &&
+              cfg.strategy == WebAutoLoginStrategy.wac &&
+              url.toLowerCase().contains('login');
+      final isRollcallLoginTrap =
+          _lastAutoLoginAttempt.containsKey(WebAutoLoginStrategy.rollcall) &&
+              InAppWebViewPage.isRollcallUrl(url) &&
+              url.toLowerCase().contains('login');
+      if (isWacLoginTrap || isRollcallLoginTrap) {
         if (_backBounceCount >= 3) {
           _clearBackTracking();
           return;
@@ -1088,6 +1837,32 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
         });
       }
     }
+  }
+
+  Future<void> _loadRollcallRecoveryUrl(String targetUrl) async {
+    final uri = _normalizeWebViewUri(targetUrl);
+    if (uri == null || !mounted) return;
+    _lastAutoLoginAttempt.remove(WebAutoLoginStrategy.rollcall);
+    setState(() {
+      _mainFrameErrorDescription = null;
+      _progress = 0.15;
+      _currentUrl = uri.toString();
+      if (!_isEditingUrl) _urlController.text = _currentUrl;
+    });
+    await _controller.loadRequest(uri);
+  }
+
+  Future<void> _retryFailedLoad() async {
+    _rollcallAutoRetryCount = 0;
+    _rollcallRetryTimer?.cancel();
+    final target = InAppWebViewPage.resolveRetryUrlAfterError(
+      errorUrl: _failedUrl,
+      currentUrl: _currentUrl,
+      lastRollcallUrl: _lastRollcallUrl,
+      isRollcallSession: _isRollcallSession,
+      initialRollcallUrl: _initialRollcallUrl,
+    );
+    await _loadRollcallRecoveryUrl(target);
   }
 
   Future<void> _toggleDesktopMode() async {
@@ -1300,6 +2075,9 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
                                   if (isLoading) {
                                     _controller.runJavaScript('window.stop();');
                                     setState(() => _progress = 1.0);
+                                  } else if (_mainFrameErrorDescription !=
+                                      null) {
+                                    _retryFailedLoad();
                                   } else {
                                     _controller.reload();
                                   }
@@ -1457,6 +2235,9 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
                                       _controller
                                           .runJavaScript('window.stop();');
                                       setState(() => _progress = 1.0);
+                                    } else if (_mainFrameErrorDescription !=
+                                        null) {
+                                      _retryFailedLoad();
                                     } else {
                                       _controller.reload();
                                     }
@@ -1527,6 +2308,56 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
                         child: const ColoredBox(color: Colors.transparent),
                       ),
                     ),
+                  if (_isRollcallAutoRetrying &&
+                      _mainFrameErrorDescription == null &&
+                      !_isAutoLoggingIn)
+                    Container(
+                      color: cs.surface,
+                      alignment: Alignment.center,
+                      child: const CircularProgressIndicator(),
+                    ),
+                  if (_mainFrameErrorDescription != null)
+                    Container(
+                      color: cs.surface,
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(horizontal: 28),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.wifi_off_rounded,
+                            size: 48,
+                            color: cs.onSurfaceVariant,
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            AppLocalizations.of(context)
+                                .webViewConnectionLostTitle,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            AppLocalizations.of(context)
+                                .webViewConnectionLostHint,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: cs.onSurfaceVariant,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 20),
+                          FilledButton.icon(
+                            onPressed: _retryFailedLoad,
+                            icon: const Icon(Icons.refresh_rounded, size: 18),
+                            label: Text(
+                              AppLocalizations.of(context).webViewReloadPage,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   if (_isAutoLoggingIn)
                     Container(
                       color: cs.surface.withValues(alpha: 0.88),
@@ -1537,7 +2368,20 @@ class _InAppWebViewPageState extends ConsumerState<InAppWebViewPage> {
                           const CircularProgressIndicator(),
                           const SizedBox(height: 16),
                           Text(
-                            AppLocalizations.of(context).l10nAuto_a247c22e,
+                            switch (InAppWebViewPage
+                                .resolveAutoLoginOverlayStrategy(
+                              activeStrategy: _activeAutoLoginStrategy,
+                              currentUrl: _currentUrl,
+                            )) {
+                              WebAutoLoginStrategy.rollcall =>
+                                AppLocalizations.of(context)
+                                    .webViewAutoLoginRollcall,
+                              WebAutoLoginStrategy.elearning =>
+                                AppLocalizations.of(context)
+                                    .webViewAutoLoginElearning,
+                              WebAutoLoginStrategy.wac =>
+                                AppLocalizations.of(context).l10nAuto_a247c22e,
+                            },
                             style: theme.textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),

@@ -26,6 +26,44 @@ class QrScannerPage extends ConsumerStatefulWidget {
   final MobileScannerController? controller;
   final bool showCameraPreview;
 
+  /// 依掃描到的網址決定自動登入設定（支援 WAC 與數位學習平台／點名網址）
+  @visibleForTesting
+  static WebAutoLoginConfig? resolveAutoLoginForScannedUri(
+    Uri uri, {
+    required String userId,
+    required String password,
+    required bool canAutoLogin,
+  }) {
+    if (!canAutoLogin) return null;
+    final scheme = uri.scheme.toLowerCase();
+    final host = uri.host.toLowerCase();
+
+    if (scheme == 'https' && host == 'wac.kmu.edu.tw') {
+      return WebAutoLoginConfig(
+        allowedHost: 'wac.kmu.edu.tw',
+        requiredPathPrefix: '/loginnew.php',
+        userId: userId,
+        password: password,
+        strategy: WebAutoLoginStrategy.wac,
+      );
+    }
+
+    if ((scheme == 'https' || scheme == 'http') && host == 'wm.kmu.edu.tw') {
+      final isRollcall = InAppWebViewPage.isRollcallUrl(uri.toString());
+      return WebAutoLoginConfig(
+        allowedHost: 'wm.kmu.edu.tw',
+        requiredPathPrefix: isRollcall ? '/mooc/teach/rollcall/' : '',
+        userId: InAppWebViewPage.normalizeElearningUserId(userId),
+        password: password,
+        strategy: isRollcall
+            ? WebAutoLoginStrategy.rollcall
+            : WebAutoLoginStrategy.elearning,
+      );
+    }
+
+    return null;
+  }
+
   @override
   ConsumerState<QrScannerPage> createState() => _QrScannerPageState();
 }
@@ -187,32 +225,21 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
           password.isNotEmpty &&
           !ReviewDemoAccount.isDemoUser(userId);
 
-      WebAutoLoginConfig? autoLogin;
+      final autoLogin = QrScannerPage.resolveAutoLoginForScannedUri(
+        uri,
+        userId: userId,
+        password: password,
+        canAutoLogin: canAutoLogin,
+      );
       String pageTitle = uri.host;
       final isHttps = uri.scheme.toLowerCase() == 'https';
       final host = uri.host.toLowerCase();
       if (isHttps && host == 'wac.kmu.edu.tw') {
         pageTitle = AppLocalizations.of(context).l10nAuto_46152f50;
-        if (canAutoLogin) {
-          autoLogin = WebAutoLoginConfig(
-            allowedHost: 'wac.kmu.edu.tw',
-            requiredPathPrefix: '/loginnew.php',
-            userId: userId,
-            password: password,
-            strategy: WebAutoLoginStrategy.wac,
-          );
-        }
-      } else if (isHttps && host == 'wm.kmu.edu.tw') {
-        pageTitle = AppLocalizations.of(context).l10nAuto_a4729e99;
-        if (canAutoLogin) {
-          autoLogin = WebAutoLoginConfig(
-            allowedHost: 'wm.kmu.edu.tw',
-            requiredPathPrefix: '/moocs',
-            userId: userId,
-            password: password,
-            strategy: WebAutoLoginStrategy.elearning,
-          );
-        }
+      } else if (host == 'wm.kmu.edu.tw') {
+        pageTitle = InAppWebViewPage.isRollcallUrl(raw)
+            ? AppLocalizations.of(context).l10nAuto_46152f50
+            : AppLocalizations.of(context).l10nAuto_a4729e99;
       }
 
       if (!mounted) return;
@@ -228,15 +255,23 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
         }
         return;
       }
-      await Navigator.of(context, rootNavigator: true).pushReplacement<void, void>(
-        MaterialPageRoute<void>(
-          builder: (_) => InAppWebViewPage(
-            url: raw,
-            title: pageTitle,
-            autoLogin: autoLogin,
-          ),
+      final isPageBasedRoute = ModalRoute.of(context)?.settings is Page<dynamic>;
+      final route = MaterialPageRoute<void>(
+        builder: (_) => InAppWebViewPage(
+          url: raw,
+          title: pageTitle,
+          autoLogin: autoLogin,
         ),
       );
+      if (isPageBasedRoute) {
+        await Navigator.of(context, rootNavigator: true).push<void>(route);
+        if (mounted) {
+          setState(() => _hasHandledScan = false);
+        }
+        return;
+      }
+      await Navigator.of(context, rootNavigator: true)
+          .pushReplacement<void, void>(route);
       return;
     }
 

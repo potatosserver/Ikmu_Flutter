@@ -1615,6 +1615,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get l10nAuto_a247c22e => '正在自動登入校務系統...';
 
   @override
+  String get webViewAutoLoginRollcall => '正在自動登入點名系統...';
+
+  @override
+  String get webViewAutoLoginElearning => '正在自動登入數位學習平台...';
+
+  @override
+  String get webViewConnectionLostTitle => '網頁連線中斷';
+
+  @override
+  String get webViewConnectionLostHint => '請確認網路連線後重新載入目前頁面';
+
+  @override
+  String get webViewReloadPage => '重新載入';
+
+  @override
   String get l10nAuto_0fc95715 => '複製網址';
 
   @override

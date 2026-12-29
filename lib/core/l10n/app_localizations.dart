@@ -3140,6 +3140,36 @@ abstract class AppLocalizations {
   /// **'Signing in automatically...'**
   String get l10nAuto_a247c22e;
 
+  /// No description provided for @webViewAutoLoginRollcall.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in to attendance...'**
+  String get webViewAutoLoginRollcall;
+
+  /// No description provided for @webViewAutoLoginElearning.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in to E-Learning...'**
+  String get webViewAutoLoginElearning;
+
+  /// No description provided for @webViewConnectionLostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost'**
+  String get webViewConnectionLostTitle;
+
+  /// No description provided for @webViewConnectionLostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and reload this page'**
+  String get webViewConnectionLostHint;
+
+  /// No description provided for @webViewReloadPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get webViewReloadPage;
+
   /// No description provided for @l10nAuto_0fc95715.
   ///
   /// In en, this message translates to:
