@@ -2060,8 +2060,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mailPinShortcutTitle => 'Add to Home Screen';
 
   @override
-  String get mailPinShortcutRequested =>
-      'KMU Mail shortcut request sent. Please confirm on your home screen.';
+  String get mailPinShortcutRequested => 'Shortcut added to home screen';
 
   @override
   String get mailPinShortcutUnsupported =>

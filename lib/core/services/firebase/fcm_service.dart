@@ -129,6 +129,7 @@ class FcmMessageHandler {
 
   void _onMessageOpened(RemoteMessage msg) {
     logger.d('[FCM] 點擊推播通知開啟 App: ${msg.messageId}');
+    NotificationService.instance.markExternalLaunch();
     final entry = extractFcmEntryData(msg.data);
     if (entry.irsTarget != null) {
       NotificationService.instance.handleExternalIrsTarget(entry.irsTarget);

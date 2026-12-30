@@ -3851,7 +3851,7 @@ abstract class AppLocalizations {
   /// No description provided for @mailPinShortcutRequested.
   ///
   /// In en, this message translates to:
-  /// **'KMU Mail shortcut request sent. Please confirm on your home screen.'**
+  /// **'Shortcut added to home screen'**
   String get mailPinShortcutRequested;
 
   /// No description provided for @mailPinShortcutUnsupported.

@@ -195,11 +195,13 @@ extension _IrsListSelectorUi on _IrsListPageState {
                               color: colorScheme.primary,
                             ),
                             const SizedBox(width: 6),
-                            Text(
-                              l10n.irsSmartRecommendBanner,
-                              style: textTheme.labelMedium?.copyWith(
-                                color: colorScheme.primary,
-                                fontWeight: FontWeight.w700,
+                            Expanded(
+                              child: Text(
+                                l10n.irsSmartRecommendBanner,
+                                style: textTheme.labelMedium?.copyWith(
+                                  color: colorScheme.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ],

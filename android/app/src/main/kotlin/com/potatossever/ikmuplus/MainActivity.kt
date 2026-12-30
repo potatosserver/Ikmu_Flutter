@@ -34,8 +34,8 @@ class MainActivity : FlutterActivity() {
     private var pendingTargetRoute: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
         extractLaunchExtras(intent)
+        super.onCreate(savedInstanceState)
         refreshPinnedMailShortcutIfPresent()
     }
 
@@ -124,12 +124,20 @@ class MainActivity : FlutterActivity() {
         )?.trim()?.takeIf { it.isNotEmpty() }
         val route = intent.getStringExtra(EXTRA_TARGET_ROUTE)
             ?.trim()?.takeIf { it.isNotEmpty() }
+            ?: when (intent.action) {
+                "com.potatossever.ikmuplus.OPEN_SCHEDULE_WIDGET" -> "/schedule"
+                "com.potatossever.ikmuplus.OPEN_CLASS_REMINDER" -> "/schedule"
+                "com.potatossever.ikmuplus.OPEN_IRS_ALERT" -> "/irs"
+                else -> null
+            }
         if (payload != null) {
             pendingNotificationPayload = payload
             pendingTargetRoute = null
+            Log.d(TAG, "Extracted launch IRS payload (action=${intent.action})")
         } else if (route != null) {
             pendingTargetRoute = route
             pendingNotificationPayload = null
+            Log.d(TAG, "Extracted launch target route=$route (action=${intent.action})")
         }
         return payload to route
     }

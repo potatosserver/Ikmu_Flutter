@@ -60,5 +60,31 @@ void main() {
       expect(mainActivitySrc, contains('override fun onDestroy()'));
       expect(mainActivitySrc, contains('webViewDownloadBridge?.dispose()'));
     });
+
+    test('MainActivity.onCreate 先擷取啟動 extras 再呼叫 super.onCreate，且支援課表小工具 action 回退', () {
+      final mainActivitySrc = File(
+        'android/app/src/main/kotlin/com/potatossever/ikmuplus/MainActivity.kt',
+      ).readAsStringSync();
+
+      final onCreateStart = mainActivitySrc.indexOf('override fun onCreate(');
+      expect(onCreateStart, greaterThan(-1));
+      final extractIdx = mainActivitySrc.indexOf('extractLaunchExtras(intent)', onCreateStart);
+      final superIdx = mainActivitySrc.indexOf('super.onCreate(savedInstanceState)', onCreateStart);
+      expect(extractIdx, greaterThan(onCreateStart));
+      expect(superIdx, greaterThan(extractIdx));
+
+      expect(
+        mainActivitySrc,
+        contains('"com.potatossever.ikmuplus.OPEN_SCHEDULE_WIDGET" -> "/schedule"'),
+      );
+      expect(
+        mainActivitySrc,
+        contains('"com.potatossever.ikmuplus.OPEN_CLASS_REMINDER" -> "/schedule"'),
+      );
+      expect(
+        mainActivitySrc,
+        contains('"com.potatossever.ikmuplus.OPEN_IRS_ALERT" -> "/irs"'),
+      );
+    });
   });
 }

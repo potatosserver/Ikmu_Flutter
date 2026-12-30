@@ -5,7 +5,7 @@
 import 'dart:io' show Platform;
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:in_app_update/in_app_update.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -68,6 +68,9 @@ class UpdateCheckerService {
 
   static bool get hasRunStartupCheck => _hasRunStartupCheck;
   static void markStartupCheckDone() => _hasRunStartupCheck = true;
+
+  @visibleForTesting
+  static void resetStartupCheckForTesting() => _hasRunStartupCheck = false;
 
   Future<UpdateCheckResult> checkForUpdate({
     required String currentVersion,

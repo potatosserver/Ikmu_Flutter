@@ -4,7 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
@@ -76,8 +76,30 @@ class NotificationService {
 
   bool _initialized = false;
   bool _tzInitialized = false;
+  bool _launchedFromExternalEntry = false;
   IrsNotificationTarget? _pendingTarget;
   String? _pendingRoute;
+
+  /// 本次 App 啟動是否由外部入口觸發（通知、課表小工具、信箱捷徑等）
+  bool get launchedFromExternalEntry => _launchedFromExternalEntry;
+
+  /// 是否已偵測到外部入口（含尚未消費的 pending 目標與已消費但仍屬於本次啟動的外部入口）
+  bool get hasExternalEntry =>
+      _launchedFromExternalEntry ||
+      _pendingTarget != null ||
+      (_pendingRoute != null && _pendingRoute!.isNotEmpty);
+
+  /// 標記本次啟動為外部入口（通知點擊、小工具、捷徑或 FCM 推播開啟）
+  void markExternalLaunch() {
+    _launchedFromExternalEntry = true;
+  }
+
+  @visibleForTesting
+  void resetExternalEntryForTesting() {
+    _launchedFromExternalEntry = false;
+    _pendingTarget = null;
+    _pendingRoute = null;
+  }
 
   static const int _iosReminderIdBase = 71000;
   static const int _maxIosReminders = 48;
@@ -115,6 +137,7 @@ class NotificationService {
   bool handleExternalRoute(String? rawRoute) {
     final normalized = normalizeEntryRoute(rawRoute);
     if (normalized == null) return false;
+    _launchedFromExternalEntry = true;
     if (_routeController.hasListener) {
       _pendingRoute = null;
       _pendingTarget = null;
@@ -129,6 +152,7 @@ class NotificationService {
   /// 外部入口統一分派 IRS 題目通知目標（已有監聽者直接派發，否則暫存供冷啟動消費）
   bool handleExternalIrsTarget(IrsNotificationTarget? target) {
     if (target == null || !target.isValid) return false;
+    _launchedFromExternalEntry = true;
     if (_tapController.hasListener) {
       _pendingTarget = null;
       _pendingRoute = null;
@@ -202,43 +226,47 @@ class NotificationService {
       // 檢查是否由點擊本地通知冷啟動（支援 IRS JSON payload 與路由字串 payload）
       final launchDetails = await _plugin.getNotificationAppLaunchDetails();
       if (launchDetails?.didNotificationLaunchApp == true) {
+        markExternalLaunch();
         dispatchNotificationPayload(launchDetails?.notificationResponse?.payload);
-      }
-
-      // 接聽原生 Android IRS 前景服務、上課提醒通知與桌面小工具點擊
-      if (!kIsWeb && Platform.isAndroid) {
-        _nativeMonitorChannel.setMethodCallHandler((call) async {
-          if (call.method == 'onNotificationTap') {
-            final payload = call.arguments?.toString();
-            dispatchNotificationPayload(payload);
-            return true;
-          } else if (call.method == 'onTargetRoute') {
-            final route = call.arguments?.toString();
-            return handleExternalRoute(route);
-          }
-          return null;
-        });
-        try {
-          final nativePayload = await _nativeMonitorChannel
-              .invokeMethod<String>('consumePendingNotificationPayload');
-          if (nativePayload != null && nativePayload.isNotEmpty) {
-            dispatchNotificationPayload(nativePayload);
-          }
-        } catch (e) {
-          logger.w('[NotificationService] 讀取原生通知 payload 失敗', error: e);
-        }
-        try {
-          final nativeRoute = await _nativeMonitorChannel
-              .invokeMethod<String>('consumePendingTargetRoute');
-          if (nativeRoute != null && nativeRoute.isNotEmpty) {
-            handleExternalRoute(nativeRoute);
-          }
-        } catch (e) {
-          logger.w('[NotificationService] 讀取原生目標路由失敗', error: e);
-        }
       }
     } catch (e) {
       logger.w('[NotificationService] 初始化失敗', error: e);
+    }
+
+    // 接聽原生 Android IRS 前景服務、上課提醒通知與桌面小工具點擊
+    // 獨立於 flutter_local_notifications try/catch，避免插件錯誤阻斷冷啟動外部入口導航
+    if (!kIsWeb && Platform.isAndroid) {
+      _nativeMonitorChannel.setMethodCallHandler((call) async {
+        if (call.method == 'onNotificationTap') {
+          final payload = call.arguments?.toString();
+          dispatchNotificationPayload(payload);
+          return true;
+        } else if (call.method == 'onTargetRoute') {
+          final route = call.arguments?.toString();
+          return handleExternalRoute(route);
+        }
+        return null;
+      });
+      try {
+        final nativePayload = await _nativeMonitorChannel
+            .invokeMethod<String>('consumePendingNotificationPayload');
+        if (nativePayload != null && nativePayload.isNotEmpty) {
+          markExternalLaunch();
+          dispatchNotificationPayload(nativePayload);
+        }
+      } catch (e) {
+        logger.w('[NotificationService] 讀取原生通知 payload 失敗', error: e);
+      }
+      try {
+        final nativeRoute = await _nativeMonitorChannel
+            .invokeMethod<String>('consumePendingTargetRoute');
+        if (nativeRoute != null && nativeRoute.isNotEmpty) {
+          markExternalLaunch();
+          handleExternalRoute(nativeRoute);
+        }
+      } catch (e) {
+        logger.w('[NotificationService] 讀取原生目標路由失敗', error: e);
+      }
     }
   }
 
@@ -280,6 +308,7 @@ class NotificationService {
   }
 
   void _handleNotificationResponse(NotificationResponse response) {
+    markExternalLaunch();
     dispatchNotificationPayload(response.payload);
   }
 

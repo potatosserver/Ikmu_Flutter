@@ -151,7 +151,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(calls.map((c) => c.method), contains('pinMailShortcut'));
-      expect(find.text('已送出「高醫信箱」桌面圖示請求，請在桌面確認'), findsOneWidget);
+      expect(find.text('已建立桌面圖示'), findsOneWidget);
     });
 
     testWidgets('英文語系下顯示 Add to Home Screen 與 KMU Mail 提示', (tester) async {
@@ -186,7 +186,7 @@ void main() {
       expect(calls.map((c) => c.method), contains('pinMailShortcut'));
       expect(
         find.text(
-          'KMU Mail shortcut request sent. Please confirm on your home screen.',
+          'Shortcut added to home screen',
         ),
         findsOneWidget,
       );

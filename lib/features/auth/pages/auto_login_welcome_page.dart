@@ -10,6 +10,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/services/class_reminder_service.dart';
 import '../../../routing/app_router.dart';
+import '../../../routing/entry_navigation.dart';
 import '../../../routing/route_paths.dart';
 import '../../../shared/widgets/kmu_logo.dart';
 
@@ -32,6 +33,7 @@ class _AutoLoginWelcomePageState extends ConsumerState<AutoLoginWelcomePage> {
       if (!mounted) return;
       final router = GoRouter.maybeOf(context);
       if (router == null) return;
+      if (currentRouterPath(router) != RoutePaths.splash) return;
       final latestTarget = resolveAuthRedirect(
         auth: ref.read(authControllerProvider),
         reminder: ref.read(classReminderProvider),

@@ -188,6 +188,7 @@ class _IKmuAppState extends ConsumerState<IKmuApp> {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) action();
         });
+        WidgetsBinding.instance.ensureVisualUpdate();
       },
     );
   }
@@ -277,6 +278,9 @@ class _IKmuAppState extends ConsumerState<IKmuApp> {
             ),
             child: AppScaffold(
               router: router,
+              shouldSkipStartupUpdate: () =>
+                  NotificationService.instance.hasExternalEntry ||
+                  _entryCoordinator.hasDeferred,
               child: child!,
             ),
           ),

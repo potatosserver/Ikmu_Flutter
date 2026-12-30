@@ -2021,7 +2021,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mailPinShortcutTitle => '建立桌面圖示';
 
   @override
-  String get mailPinShortcutRequested => '已送出「高醫信箱」桌面圖示請求，請在桌面確認';
+  String get mailPinShortcutRequested => '已建立桌面圖示';
 
   @override
   String get mailPinShortcutUnsupported => '此桌面不支援建立圖示';

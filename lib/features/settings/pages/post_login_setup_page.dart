@@ -16,6 +16,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/services/class_reminder_service.dart';
 import '../../../core/services/permission_service.dart';
 import '../../../core/utils/course_name_formatter.dart';
+import '../../../routing/entry_navigation.dart';
 import '../../../routing/route_paths.dart';
 import '../../courses/pages/my_schedule_page.dart';
 import '../../irs/models/irs_models.dart';
@@ -357,8 +358,9 @@ class _PostLoginSetupPageState extends ConsumerState<PostLoginSetupPage>
     setState(() => _saving = true);
     await ref.read(classReminderProvider.notifier).markPostLoginSetupDone();
     if (!mounted) return;
-    if (GoRouterState.of(context).matchedLocation == RoutePaths.postLoginSetup) {
-      context.go(RoutePaths.home);
+    final router = GoRouter.of(context);
+    if (currentRouterPath(router) == RoutePaths.postLoginSetup) {
+      router.go(RoutePaths.home);
     }
   }
 
@@ -384,9 +386,9 @@ class _PostLoginSetupPageState extends ConsumerState<PostLoginSetupPage>
 
       await ref.read(classReminderProvider.notifier).markPostLoginSetupDone();
       if (!mounted) return;
-      if (GoRouterState.of(context).matchedLocation ==
-          RoutePaths.postLoginSetup) {
-        context.go(RoutePaths.home);
+      final router = GoRouter.of(context);
+      if (currentRouterPath(router) == RoutePaths.postLoginSetup) {
+        router.go(RoutePaths.home);
       }
     } finally {
       if (mounted) setState(() => _saving = false);

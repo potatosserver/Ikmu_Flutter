@@ -1,12 +1,38 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ikmu_flutter/core/auth/auth_controller.dart';
+import 'package:ikmu_flutter/core/l10n/app_localizations.dart';
+import 'package:ikmu_flutter/core/providers.dart';
+import 'package:ikmu_flutter/core/services/class_reminder_service.dart';
 import 'package:ikmu_flutter/core/services/notification_service.dart';
+import 'package:ikmu_flutter/features/auth/pages/auto_login_welcome_page.dart';
+import 'package:ikmu_flutter/routing/app_router.dart';
 import 'package:ikmu_flutter/routing/entry_navigation.dart';
 import 'package:ikmu_flutter/routing/route_paths.dart';
 import 'package:ikmu_flutter/shared/widgets/app_back_button.dart';
+
+class _ControlledAuthController extends AuthController {
+  _ControlledAuthController(this._initial);
+  final AuthState _initial;
+
+  @override
+  AuthState build() => _initial;
+
+  void setStateForTest(AuthState next) => state = next;
+}
+
+class _StaticReminderNotifier extends ClassReminderNotifier {
+  _StaticReminderNotifier(this._initial);
+  final ClassReminderState _initial;
+
+  @override
+  ClassReminderState build() => _initial;
+}
 
 GoRouter _buildGuardedRouter({
   String initialLocation = RoutePaths.home,
@@ -747,6 +773,300 @@ void main() {
       expect(targets.length, 1);
       expect(targets.first.classId, 'C502');
       expect(NotificationService.instance.consumePendingTarget(), isNull);
+    });
+  });
+
+  group('AutoLoginWelcomePage 冷啟動外部入口不應被自我修復導航覆蓋', () {
+    Widget wrapSplashApp(ProviderContainer container, GoRouter router) {
+      return UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(
+          routerConfig: router,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: const [
+            Locale.fromSubtags(
+              languageCode: 'zh',
+              scriptCode: 'Hant',
+              countryCode: 'TW',
+            ),
+            Locale('en', 'US'),
+          ],
+        ),
+      );
+    }
+
+    GoRouter buildSplashRouter(ProviderContainer container) {
+      final refresh = ChangeNotifier();
+      container.listen<AuthState>(
+        authControllerProvider,
+        (_, __) => refresh.notifyListeners(),
+      );
+      container.listen<ClassReminderState>(
+        classReminderProvider,
+        (_, __) => refresh.notifyListeners(),
+      );
+
+      final router = GoRouter(
+        initialLocation: RoutePaths.splash,
+        refreshListenable: refresh,
+        redirect: (context, state) => resolveAuthRedirect(
+          auth: container.read(authControllerProvider),
+          reminder: container.read(classReminderProvider),
+          location: state.matchedLocation,
+        ),
+        routes: <RouteBase>[
+          GoRoute(
+            path: RoutePaths.splash,
+            builder: (context, state) => const AutoLoginWelcomePage(),
+          ),
+          GoRoute(
+            path: RoutePaths.home,
+            builder: (context, state) =>
+                const Scaffold(body: Text('HOME_PAGE')),
+          ),
+          GoRoute(
+            path: RoutePaths.mail,
+            builder: (context, state) =>
+                const Scaffold(body: Text('MAIL_PAGE')),
+          ),
+          GoRoute(
+            path: RoutePaths.schedule,
+            builder: (context, state) =>
+                const Scaffold(body: Text('SCHEDULE_PAGE')),
+          ),
+          GoRoute(
+            path: RoutePaths.irs,
+            builder: (context, state) => const Scaffold(body: Text('IRS_PAGE')),
+          ),
+        ],
+      );
+      addTearDown(refresh.dispose);
+      addTearDown(router.dispose);
+      return router;
+    }
+
+    testWidgets('冷啟動點信箱捷徑：自動登入完成後直達 /mail 且不被覆蓋回首頁',
+        (tester) async {
+      final container = ProviderContainer(
+        overrides: [
+          authControllerProvider.overrideWith(
+            () => _ControlledAuthController(
+              const AuthState(isCheckingAutoLogin: true, isLoggedIn: false),
+            ),
+          ),
+          classReminderProvider.overrideWith(
+            () => _StaticReminderNotifier(
+              const ClassReminderState(
+                loaded: true,
+                hasSeenWelcome: true,
+                postLoginSetupDone: true,
+              ),
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final router = buildSplashRouter(container);
+      final coordinator = EntryNavigationCoordinator();
+      bool canDeepLinkNow() {
+        final auth = container.read(authControllerProvider);
+        final reminder = container.read(classReminderProvider);
+        return auth.isLoggedIn &&
+            !auth.isCheckingAutoLogin &&
+            reminder.loaded &&
+            reminder.postLoginSetupDone;
+      }
+
+      container.listen<AuthState>(authControllerProvider, (_, __) {
+        coordinator.flushDeferred(
+          canNavigateNow: canDeepLinkNow,
+          readRouter: () => router,
+          onSetIrsPendingTarget: (_) {},
+          schedule: (action) {
+            WidgetsBinding.instance.addPostFrameCallback((_) => action());
+          },
+        );
+      });
+
+      await tester.pumpWidget(wrapSplashApp(container, router));
+      await tester.pump();
+      expect(find.byType(AutoLoginWelcomePage), findsOneWidget);
+
+      coordinator.handleTargetRoute(
+        rawRoute: RoutePaths.mail,
+        canNavigateNow: canDeepLinkNow(),
+        readRouter: () => router,
+      );
+      expect(coordinator.deferredRoute, RoutePaths.mail);
+
+      (container.read(authControllerProvider.notifier)
+              as _ControlledAuthController)
+          .setStateForTest(
+        const AuthState(isCheckingAutoLogin: false, isLoggedIn: true),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('MAIL_PAGE'), findsOneWidget);
+      expect(find.text('HOME_PAGE'), findsNothing);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('HOME_PAGE'), findsOneWidget);
+    });
+
+    testWidgets('冷啟動點 IRS 通知：自動登入完成後交付目標並直達 /irs 且不被覆蓋回首頁',
+        (tester) async {
+      final container = ProviderContainer(
+        overrides: [
+          authControllerProvider.overrideWith(
+            () => _ControlledAuthController(
+              const AuthState(isCheckingAutoLogin: true, isLoggedIn: false),
+            ),
+          ),
+          classReminderProvider.overrideWith(
+            () => _StaticReminderNotifier(
+              const ClassReminderState(
+                loaded: true,
+                hasSeenWelcome: true,
+                postLoginSetupDone: true,
+              ),
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final router = buildSplashRouter(container);
+      final coordinator = EntryNavigationCoordinator();
+      IrsNotificationTarget? deliveredTarget;
+
+      bool canDeepLinkNow() {
+        final auth = container.read(authControllerProvider);
+        final reminder = container.read(classReminderProvider);
+        return auth.isLoggedIn &&
+            !auth.isCheckingAutoLogin &&
+            reminder.loaded &&
+            reminder.postLoginSetupDone;
+      }
+
+      container.listen<AuthState>(authControllerProvider, (_, __) {
+        coordinator.flushDeferred(
+          canNavigateNow: canDeepLinkNow,
+          readRouter: () => router,
+          onSetIrsPendingTarget: (t) => deliveredTarget = t,
+          schedule: (action) {
+            WidgetsBinding.instance.addPostFrameCallback((_) => action());
+          },
+        );
+      });
+
+      await tester.pumpWidget(wrapSplashApp(container, router));
+      await tester.pump();
+      expect(find.byType(AutoLoginWelcomePage), findsOneWidget);
+
+      const target = IrsNotificationTarget(
+        classId: 'C777',
+        teacherNo: 'T077',
+      );
+      coordinator.handleIrsTarget(
+        target: target,
+        canNavigateNow: canDeepLinkNow(),
+        readRouter: () => router,
+        onSetIrsPendingTarget: (t) => deliveredTarget = t,
+      );
+      expect(coordinator.deferredIrsTarget, target);
+
+      (container.read(authControllerProvider.notifier)
+              as _ControlledAuthController)
+          .setStateForTest(
+        const AuthState(isCheckingAutoLogin: false, isLoggedIn: true),
+      );
+      await tester.pumpAndSettle();
+
+      expect(deliveredTarget, target);
+      expect(find.text('IRS_PAGE'), findsOneWidget);
+      expect(find.text('HOME_PAGE'), findsNothing);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('HOME_PAGE'), findsOneWidget);
+    });
+
+    testWidgets('冷啟動點課表小工具：自動登入完成後直達 /schedule 且不被覆蓋回首頁',
+        (tester) async {
+      final container = ProviderContainer(
+        overrides: [
+          authControllerProvider.overrideWith(
+            () => _ControlledAuthController(
+              const AuthState(isCheckingAutoLogin: true, isLoggedIn: false),
+            ),
+          ),
+          classReminderProvider.overrideWith(
+            () => _StaticReminderNotifier(
+              const ClassReminderState(
+                loaded: true,
+                hasSeenWelcome: true,
+                postLoginSetupDone: true,
+              ),
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final router = buildSplashRouter(container);
+      final coordinator = EntryNavigationCoordinator();
+      bool canDeepLinkNow() {
+        final auth = container.read(authControllerProvider);
+        final reminder = container.read(classReminderProvider);
+        return auth.isLoggedIn &&
+            !auth.isCheckingAutoLogin &&
+            reminder.loaded &&
+            reminder.postLoginSetupDone;
+      }
+
+      container.listen<AuthState>(authControllerProvider, (_, __) {
+        coordinator.flushDeferred(
+          canNavigateNow: canDeepLinkNow,
+          readRouter: () => router,
+          onSetIrsPendingTarget: (_) {},
+          schedule: (action) {
+            WidgetsBinding.instance.addPostFrameCallback((_) => action());
+            WidgetsBinding.instance.ensureVisualUpdate();
+          },
+        );
+      });
+
+      await tester.pumpWidget(wrapSplashApp(container, router));
+      await tester.pump();
+      expect(find.byType(AutoLoginWelcomePage), findsOneWidget);
+
+      coordinator.handleTargetRoute(
+        rawRoute: RoutePaths.schedule,
+        canNavigateNow: canDeepLinkNow(),
+        readRouter: () => router,
+      );
+      expect(coordinator.deferredRoute, RoutePaths.schedule);
+
+      (container.read(authControllerProvider.notifier)
+              as _ControlledAuthController)
+          .setStateForTest(
+        const AuthState(isCheckingAutoLogin: false, isLoggedIn: true),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('SCHEDULE_PAGE'), findsOneWidget);
+      expect(find.text('HOME_PAGE'), findsNothing);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('HOME_PAGE'), findsOneWidget);
     });
   });
 }
